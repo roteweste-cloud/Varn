@@ -38,6 +38,19 @@ func _enter_tree() -> void:
 			var e := _event(b)
 			if e: InputMap.action_add_event(a, e)
 
+## 3D-Bild hoechstens mit rund 1,1 Mio. Pixeln rechnen (Deck: 1280x800 = volle Schaerfe), Oberflaeche bleibt scharf.
+const PIXEL_BUDGET := 1_100_000.0
+static func render_scale(size: Vector2i) -> float:
+	return clampf(sqrt(PIXEL_BUDGET / maxf(float(size.x) * size.y, 1.0)), 0.35, 1.0)
+
+func _ready() -> void:
+	var w := get_window()
+	var fit := func() -> void:
+		var s := render_scale(w.size)
+		w.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if s < 0.99 else Viewport.SCALING_3D_MODE_BILINEAR
+		w.scaling_3d_scale = s
+	w.size_changed.connect(fit); fit.call()
+
 func _event(b: Variant) -> InputEvent:
 	if b == null: return null
 	if b is String:

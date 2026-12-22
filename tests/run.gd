@@ -13,6 +13,8 @@ func _ready() -> void:
 	ok(Rules.damage(20, 1.0, 0, true, false, false) == 27, "Bonus bei gebrochener Haltung")
 	ok(Rules.damage(1, 0.01, 500, false, false, false) == 1, "Mindestschaden 1")
 	ok(Rules.damage(10, 1.0, -50, false, false, false) == 10, "negative Ruestung zaehlt als 0")
+	# Aufloesungsgrenze
+	ok(Game.render_scale(Vector2i(1280, 800)) == 1.0, "Deck rechnet in voller Aufloesung"); ok(absf(Game.render_scale(Vector2i(1920, 1080)) - 0.728) < 0.01, "Dock-Aufloesung begrenzt")
 	# Haltung
 	ok(Rules.poise_hit(30, 10) == [20.0, false], "Haltung sinkt"); ok(Rules.poise_hit(10, 10) == [0.0, true], "Haltung bricht bei genau 0")
 	# Trefferbogen
