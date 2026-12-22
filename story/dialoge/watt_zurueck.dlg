@@ -1,0 +1,7 @@
+@start
+erzaehler: Die Ebbtreppe führt hinauf zum Laternenkai.
+> Zurück zum Kai. -> ja
+> Hier bleiben. -> ende
+@ja
+! ereignis zum_kai
+-> ende

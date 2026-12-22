@@ -8,6 +8,7 @@ const SLOTS := ["attack", "core", "skill1", "skill2", "skill3", "ult"]
 var unit := ""
 var klasse := ""
 var name := ""
+var gestalt := ""                   # "" oder "w": Aussehen der Hauptfigur
 var xp := 0
 var bonus_punkte := 0
 var attr := {}
@@ -134,6 +135,7 @@ func blatt() -> Dictionary:
 	var g := grund(); var d: Dictionary = (Abilities.UNITS[unit] as Dictionary).duplicate(true); d.merge(g, true)
 	var s := stufe() - 1
 	d.name = name; d.ai = verhalten
+	if gestalt != "": d.look = str(d.look) + "_" + gestalt
 	var wa: Dictionary = ausr.get("waffe", {})
 	d.base = (float(g.base) + float(wa.get("wucht", 0.0))) * (1.0 + 0.07 * s)
 	d.hp = maxf(roundf((float(g.hp) + mod("leben")) * (1.0 + 0.08 * s) * maxf(1.0 + mod("leben_p") / 100.0, 0.2)), 10.0)
@@ -169,11 +171,11 @@ func wirksam(id: String) -> Dictionary:
 	return a
 
 func to_dict() -> Dictionary:
-	return {"unit": unit, "klasse": klasse, "name": name, "xp": xp, "bonus": bonus_punkte, "attr": attr, "attr_frei": attr_frei, "baum": baum, "belegung": belegung, "ausr": ausr, "verhalten": verhalten, "regeln": regeln, "nur_befehl": nur_befehl, "hp": hp_anteil}
+	return {"unit": unit, "klasse": klasse, "name": name, "gestalt": gestalt, "xp": xp, "bonus": bonus_punkte, "attr": attr, "attr_frei": attr_frei, "baum": baum, "belegung": belegung, "ausr": ausr, "verhalten": verhalten, "regeln": regeln, "nur_befehl": nur_befehl, "hp": hp_anteil}
 
 static func from_dict(d: Dictionary) -> Hero:
 	var h := Hero.neu(d.unit, d.klasse)
-	h.name = d.name; h.xp = int(d.xp); h.bonus_punkte = int(d.bonus); h.attr_frei = int(d.attr_frei); h.verhalten = d.verhalten; h.regeln = d.regeln; h.nur_befehl = d.nur_befehl; h.hp_anteil = d.hp; h.ausr = d.ausr
+	h.name = d.name; h.gestalt = d.get("gestalt", ""); h.xp = int(d.xp); h.bonus_punkte = int(d.bonus); h.attr_frei = int(d.attr_frei); h.verhalten = d.verhalten; h.regeln = d.regeln; h.nur_befehl = d.nur_befehl; h.hp_anteil = d.hp; h.ausr = d.ausr
 	for k: String in d.attr: h.attr[k] = int(d.attr[k])
 	# Hat sich der Baum seit dem Speichern geaendert, gibt es alle Punkte zurueck statt eines kaputten Baums.
 	var b: Array = d.baum

@@ -1,5 +1,5 @@
 extends "res://tests/pruefer.gd"
-## Ganzer Ablauf nur mit Controller-Eingaben: Titel, Klassenwahl, Gespraech, Beitritt, Baum, Speichern, Titel, Fortsetzen, Laden.
+## Ganzer Ablauf nur mit Controller-Eingaben: Titel, Lizenzamt, Baum, Laden, Beitritt, Reise, Markt, Rast, Speichern, Titel, Fortsetzen, Laden.
 const DP := {Vector2.LEFT: JOY_BUTTON_DPAD_LEFT, Vector2.RIGHT: JOY_BUTTON_DPAD_RIGHT, Vector2.UP: JOY_BUTTON_DPAD_UP, Vector2.DOWN: JOY_BUTTON_DPAD_DOWN}
 var foto := ""
 func _ready() -> void:
@@ -39,11 +39,14 @@ func _zu(u: Ui, id: String) -> bool:
 		war[u.fokus] = true; await _knopf(DP[r]); await _w(2)
 	return u.fokus == id
 func _gehe(ziel: String) -> bool:
-	for i in 900:
-		var m := szene(); var p: Party = m.party
+	for i in 1500:
+		var m := szene(); var p: Party = m.party; var a := p.leader()
 		if p.nah != null and p.nah.text == ziel: _stick(Vector2.ZERO); await _w(10); return true
 		for q: Interact in get_tree().get_nodes_in_group("benutzbar"):
-			if q.text == ziel: var d := (q.global_position - p.leader().global_position).rotated(Vector3.UP, -get_viewport().get_camera_3d().global_rotation.y); _stick(Vector2(d.x, d.z).normalized())
+			if q.text != ziel or not q.bereit(): continue
+			if a._nav.target_position.distance_to(q.global_position) > 0.5: a._nav.target_position = q.global_position
+			var n := a._nav.get_next_path_position() - a.global_position; n.y = 0.0; if n.length() < 0.15: n = q.global_position - a.global_position
+			var d := n.rotated(Vector3.UP, -get_viewport().get_camera_3d().global_rotation.y); _stick(Vector2(d.x, d.z).normalized())
 		await _w(1)
 	_stick(Vector2.ZERO); return false
 ## Spricht bis zum Ende. Antworten, deren Text einen der Wuensche enthaelt, werden bevorzugt.
@@ -58,23 +61,37 @@ func _rede(wunsch: Array) -> int:
 func _lauf() -> void:
 	get_tree().change_scene_to_file("res://ui/title.tscn"); await _w(10)
 	ok(szene() is Ui and szene().hots.size() == 2, "Titel ohne Spielstand: Neues Spiel, Beenden"); await _foto("titel")
-	await _knopf(JOY_BUTTON_A); ok(szene()._stufe == 1, "Klassenwahl offen"); await _w(3); ok(await _zu(szene(), "k1"), "Zweite Klasse waehlbar"); await _foto("klassen")
-	await _knopf(JOY_BUTTON_A); await _foto("grad"); ok(szene()._stufe == 2 and szene().fokus == "g1", "Schwierigkeit offen, Mitte gewaehlt"); await _knopf(JOY_BUTTON_A)
-	ok(await _bis(func() -> bool: return szene() != null and "party" in szene() and szene().party != null, 600), "Markt geladen"); await _w(150)
-	ok(State.held().klasse == "schattengaenger" and State.gruppe == ["held", "hedda", "sefka"], "Start als Schattengaenger zu dritt"); await _foto("start")
+	await _knopf(JOY_BUTTON_A); await _foto("grad"); ok(szene()._stufe == 1 and szene().fokus == "g1", "Schwierigkeit offen, Mitte gewaehlt"); await _knopf(JOY_BUTTON_A)
+	ok(await _da("kai"), "Kai geladen"); ok(State.gruppe == ["held"] and State.held().name != "", "Start allein am Kai")
+	ok(await _bis(func() -> bool: return Game.talking, 400), "Ankunft beginnt von selbst"); await _foto("ankunft"); var n := await _rede([]); ok(n < 80 and State.quests.get("abstieg", 0) == 1, "Auftrag Lange Ebbe")
+	# Ohne Marke geht es nicht hinunter
+	ok(await _gehe("Mit der Treppenwache sprechen"), "Weg zur Treppenwache"); await _knopf(JOY_BUTTON_A); await _rede([]); ok(not State.flags.has("unten") and szene().id == "kai", "Wache haelt ohne Marke auf")
+	ok(await _gehe("Am Lizenzamt vorsprechen"), "Weg zum Lizenzamt"); await _knopf(JOY_BUTTON_A); await _foto("pell"); n = await _rede(["nicht mehr da", "Angeln", "woher ich komme", "Wiebke", "eine Frau", "Lassen Sie mich sehen"]); await _w(10)
+	var li: Lizenz = szene().hud.lizenz; ok(li.offen and li.fokus == "k1" and li.vorschlag == "schattengaenger", "Lizenz schlaegt Schattengaenger vor"); await _foto("lizenz")
+	ok(State.held().name == "Wiebke" and State.held().gestalt == "w", "Name und Gestalt"); await _knopf(JOY_BUTTON_A); ok(await _bis(func() -> bool: return Game.talking, 60), "Pell uebergibt die Marke"); await _rede([]); await _w(10)
+	ok(State.held().klasse == "schattengaenger" and State.flags.has("marke") and szene().party.members.size() == 1 and szene().party.leader().hero == State.held(), "Figur ist Schattengaenger"); ok(int(State.held().attr.gewandt) > int(Abilities.KLASSEN.schattengaenger.attr.gewandt), "Antworten zaehlen als Attribute"); await _foto("held")
 	# Baum: ersten Weg lernen
 	await _knopf(JOY_BUTTON_BACK); var me: Menu = szene().hud.menu; ok(me.offen and me.reiter == 0 and get_tree().paused, "Gruppenmenue offen, Spiel steht"); await _w(10)
 	var frei := State.held().punkte_frei(); var gross := State.held().baum.size()
 	for i in 3: await _knopf(JOY_BUTTON_DPAD_UP); await _w(4)
 	await _knopf(JOY_BUTTON_A); var kosten := frei - State.held().punkte_frei()
-	ok(kosten > 0 and State.held().baum.size() == gross + kosten, "Weg im Baum gelernt (%d Punkte)" % kosten)
-	print("   gelernt: ", me.baum.ziel, " Kosten ", kosten, ", frei ", State.held().punkte_frei(), ", Belegung ", State.held().belegung); await _foto("baum_neu")
+	ok(kosten > 0 and State.held().baum.size() == gross + kosten, "Weg im Baum gelernt (%d Punkte)" % kosten); await _foto("baum_neu")
 	await _knopf(JOY_BUTTON_B); ok(not me.offen and not get_tree().paused, "Menue zu, Spiel laeuft")
+	# Haendler, Beitritt, Treppe
+	ok(await _gehe("Mit dem Händler sprechen"), "Weg zu Ollo"); await _knopf(JOY_BUTTON_A); await _rede(["Zeig mir"]); await _w(10); var ha: Handel = szene().hud.handel; ok(ha.offen, "Laden offen"); await _foto("laden_ollo")
+	State.gold = 100; var tr := State.traenke; ok(await _zu(ha, "t"), "Trank waehlbar"); await _knopf(JOY_BUTTON_A); ok(State.traenke == tr + 1 and State.gold < 100, "Trank gekauft"); await _knopf(JOY_BUTTON_B); ok(not ha.offen and not Game.menu_open, "Laden zu"); await _w(5)
+	ok(await _gehe("Mit der Bergungsmeisterin sprechen"), "Weg zu Hedda"); await _knopf(JOY_BUTTON_A); await _rede(["vorn steht", "Einverstanden"]); await _w(30); ok(State.gruppe == ["held", "hedda"] and State.quests.get("abstieg", 0) == 3, "Hedda geht mit, Auftrag rueckt vor"); await _foto("kai_zwei")
+	ok(await _gehe("Die Ebbtreppe"), "Weg zur Treppe"); await _knopf(JOY_BUTTON_A); await _rede(["Hinunter"]); ok(await _da("watt"), "Watt geladen"); ok(Save.daten("auto").get("gebiet", "") == "watt", "Ankunft gespeichert"); ok(await _bis(func() -> bool: return Game.talking, 300), "Watt beginnt mit Gespraech"); await _rede([]); await _foto("watt")
+	ok(szene().party.members.size() == 2 and not szene().party.in_fight(), "Zu zweit im Watt, noch ruhig")
+	# Zurueck und wieder hin: Gegner und Figuren bleiben stimmig
+	ok(await _gehe("Die Ebbtreppe hinauf"), "Weg zurueck"); await _knopf(JOY_BUTTON_A); await _rede(["inauf", "urück", "Ja"]); ok(await _da("kai"), "Wieder am Kai"); await _w(60); ok(szene().party.leader().flach(szene().tore.treppe) < 3.0, "Ankunft an der Treppe"); ok(not szene()._npcs.has("bente") and not szene()._npcs.has("hedda"), "Karsk ist unten, Hedda in der Gruppe")
+	# Ab hier der Markt mit dem fertigen Trupp
+	State.neues_spiel("schattengaenger", 1); Gebiete.lade(); ok(await _da("markt"), "Markt geladen")
 	# Gespraech und Beitritt
-	ok(await _gehe("Mit dem Mönch sprechen"), "Weg zu Iven"); ok(not szene().party.in_fight() and not State.flags.has("tot0"), "Bis zu Iven bleibt es ruhig"); await _knopf(JOY_BUTTON_A); ok(Game.talking, "Gespraech laeuft"); await _foto("iven")
-	var n := await _rede(["Wunden", "Einverstanden"]); await _w(20)
+	me = szene().hud.menu; ok(await _gehe("Mit dem Mönch sprechen"), "Weg zu Iven"); ok(not szene().party.in_fight() and not State.flags.has("markt_tot0"), "Bis zu Iven bleibt es ruhig"); await _knopf(JOY_BUTTON_A); ok(Game.talking, "Gespraech laeuft"); await _foto("iven")
+	n = await _rede(["Wunden", "Einverstanden"]); await _w(20)
 	ok(n < 80 and not Game.talking, "Gespraech endet (%d Tastendruecke)" % n); ok("iven" in State.gruppe and szene().party.members.size() == 4, "Iven kaempft mit"); ok(State.quests.get("lichter", 0) == 1, "Auftrag Laternen")
-	ok(get_tree().get_nodes_in_group("team1").all(func(e: Actor) -> bool: return is_equal_approx(e.staerke_f, 1.55) and is_equal_approx(e.max_hp, roundf(Abilities.UNITS[e.unit].hp * 1.55)) and e.hp == e.max_hp), "Gegner ziehen beim Beitritt nach")
+	ok(get_tree().get_nodes_in_group("team1").all(func(e: Actor) -> bool: return is_equal_approx(e.staerke_f, 1.55 * szene().stufe_f) and is_equal_approx(e.max_hp, roundf(Abilities.UNITS[e.unit].hp * e.staerke_f)) and e.hp == e.max_hp), "Gegner ziehen beim Beitritt nach")
 	ok(Save.neuester() == "auto", "Automatisch gespeichert")
 	# Rasten oeffnet das Lager
 	ok(await _gehe("Rasten"), "Weg zum Lager"); await _knopf(JOY_BUTTON_A); await _w(5); n = await _rede(["ausruhen"]); await _w(10); ok(n < 80 and me.offen and me.am_lager, "Nach der Rast geht das Lagermenue auf")
@@ -86,10 +103,14 @@ func _lauf() -> void:
 	await _w(3); ok(await _zu(me, "y5"), "Zum Titelbild waehlbar"); await _knopf(JOY_BUTTON_A); await _w(3); await _ja(me)
 	ok(await _bis(func() -> bool: return szene() is Ui, 300), "Zurueck am Titel"); await _w(10); ok(szene().hots.size() == 4, "Titel mit Fortsetzen und Laden"); await _foto("titel2")
 	State.neues_spiel("glutweber"); ok(await _zu(szene(), "t2"), "Laden waehlbar"); await _knopf(JOY_BUTTON_A); await _w(5); await _foto("laden"); ok(await _zu(szene(), "l1"), "Platz 1 waehlbar"); await _knopf(JOY_BUTTON_A)
-	ok(await _bis(func() -> bool: return szene() != null and "party" in szene() and szene().party != null, 600), "Markt aus Spielstand"); await _w(60)
+	ok(await _da("markt"), "Markt aus Spielstand"); await _w(60)
 	var nach := State.to_dict(); for k: String in ["gruppe", "gold", "quests", "zustimmung", "grad"]: ok(JSON.stringify(vor[k]) == JSON.stringify(nach[k]), "Gleich nach dem Laden: %s" % k)
 	for k: String in ["baum", "belegung", "xp", "attr"]: ok(JSON.stringify(vor.helden.held.get(k)) == JSON.stringify(nach.helden.held.get(k)), "Held gleich nach dem Laden: %s" % k)
 	ok(szene().party.members.size() == 4 and szene().party.leader().global_position.distance_to(ort) < 1.5, "Vier Figuren am alten Ort"); ok(get_tree().get_nodes_in_group("benutzbar").all(func(i: Interact) -> bool: return i.text != "Mit dem Mönch sprechen"), "Iven steht nicht doppelt da"); await _foto("geladen")
 	ok(not szene().party.in_fight(), "Nach dem Laden kein Kampf")
+	# Niederlage: Tafel, A laedt den letzten Stand
+	var stand: String = Save.daten("auto").gebiet; for a: Actor in szene().party.members.duplicate(): a.leide(99999.0, a, "zustand")
+	ok(await _bis(func() -> bool: return szene().hud.banner != "", 400), "Tafel nach der Niederlage"); await _foto("niederlage"); await _knopf(JOY_BUTTON_A); await _w(5); ok(await _da(stand), "Letzter Stand geladen"); ok(szene().party.members.all(func(m: Actor) -> bool: return not m.is_dead()), "Alle stehen wieder")
 	Save.probe_weg(); fertig("ABLAUF")
+func _da(g: String) -> bool: var r := await _bis(func() -> bool: return szene() is Gebiet and szene().id == g and szene().party != null and szene().hud.fade < 0.05, 900); await _w(20); return r
 func _ja(me: Menu) -> void: ok(await _zu(me, "f1"), "Ja waehlbar"); await _knopf(JOY_BUTTON_A)

@@ -1,0 +1,14 @@
+# Die grosse Laterne an der Kaiecke
+@start
+{!flag:oel} erzaehler: Die Kailaterne, doppelt mannshoch und kalt. Der Öltank ist trocken. Auf der Klappe steht: „Oben drehen.“
+{!flag:oel} -> ende
+erzaehler: Das Öl gluckert in den Tank. Zwei Rädchen, eines oben, eines unten.
+> Oben drehen. -> an
+> Unten drehen. -> unten
+@unten
+erzaehler: Nichts. Irgendwo hinter dir seufzt ein Kind sehr laut.
+-> an
+@an
+erzaehler: Die Flamme steht auf wie jemand, der lange gesessen hat. Das Licht fällt über das Hafenbecken und weiter, bis hinaus in den Nebel.
+! ereignis leuchtfeuer; flag kailicht; quest kerze 2
+-> ende

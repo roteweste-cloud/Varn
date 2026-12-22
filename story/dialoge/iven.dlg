@@ -4,8 +4,9 @@
 {flag:iven_ab} -> angebot
 erzaehler: Ein Mönch kniet zwischen kalten Kerzen. Er zündet sie nicht an. Er zählt sie.
 iven: Einundzwanzig. Oben waren es zweiundzwanzig. Eine habe ich dem Kind auf der Treppe gegeben. Das war vielleicht dumm.
-hedda: Ein Bruder. Hier unten. Der Orden hat für diese Ebbe keine Lizenz bekommen.
+{mit:hedda} hedda: Ein Bruder. Hier unten. Der Orden hat für diese Ebbe keine Lizenz bekommen.
 iven: Der Orden nicht.
+{flag:kailicht} iven: Vorhin ist oben die große Laterne angegangen. Ich habe sie von hier gesehen. Wart ihr das?
 -> fragen
 @fragen
 > Was macht ein Mönch in Tiefvarn? -> warum

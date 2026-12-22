@@ -1,0 +1,18 @@
+# Der Laternenwaerter, wenn die Kailaterne brennt
+@start
+{flag:jonte_da} jonte: Ich ruhe mich nur kurz aus. Dann gehe ich dem Licht nach. Immer dem Licht nach.
+{flag:jonte_da} -> ende
+jonte: Ist das ... Habt ihr sie angemacht? Die große? Ich habe hier gesessen und gedacht, das war es, und dann geht da hinten der Mond auf.
+> Deine Tochter hat darauf bestanden. -> nele
+> Kannst du laufen? -> laufen
+@nele
+jonte: Oben gedreht?
+> Oben gedreht. -> gut ! zust sefka 5; zust hedda 3
+@gut
+jonte: Dann hat sie besser zugehört als ich dachte.
+-> laufen
+@laufen
+jonte: Es geht schon. Hört zu: Beim zerbrochenen Schiff vorn sind Leute, die nicht zum Bergen da sind. Und unten am Markt haust etwas, das die Wegzeichen frisst. Ganz. Mit Laterne.
+jonte: Hier. Das war für den Rückweg. Ich habe ja jetzt Licht.
+! trank 2; xp 10; flag jonte_da; flag bente_durchschaut; quest vater 2
+-> ende

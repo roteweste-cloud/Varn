@@ -1,0 +1,100 @@
+# Pell am Tisch des Lizenzamts: drei Fragen, Name, Gestalt
+@start
+{flag:marke & quest:sechs=2} -> tote
+{flag:marke} -> danach
+pell: Der Nächste, bitte. Sie stehen nicht auf der Liste. Das macht nichts. Die Liste ist kurz, seit die See mitliest.
+pell: Drei Fragen, eine Unterschrift. Lügen Sie ruhig. Ich schreibe es trotzdem auf.
+-> frage1
+@frage1
+pell: Erstens. Im Watt kommt Ihnen jemand entgegen, der seit dreihundert Jahren tot ist. Was tun Sie?
+> Ich stelle mich vor die anderen. -> frage2 ! neigung klingenwacht; plus zaeh
+> Ich bin nicht mehr da, wo er mich vermutet. -> frage2 ! neigung schattengaenger; plus gewandt
+> Ich zünde ihn an. -> frage2 ! neigung glutweber; plus geist
+@frage2
+pell: Verständlich. Zweitens. Eine Tür klemmt, dahinter steigt das Wasser.
+> Schulter dagegen. -> frage3 ! neigung klingenwacht; plus kraft
+> Ich sehe mir erst die Angeln an. -> frage3 ! neigung schattengaenger; plus gespuer
+> Türen sind aus Holz. Holz brennt. -> frage3 ! neigung glutweber; plus gespuer
+@frage3
+pell: Ich vermerke: wohnt hoffentlich nicht zur Miete. Drittens. Warum gehen Sie hinunter?
+> Ich will wissen, woher ich komme. -> name ! flag grund_herkunft
+> Gold. Wie alle. -> name ! flag grund_gold
+> Jemand läutet da unten. Hören Sie es nicht? -> name ! flag grund_glocke
+@name
+{flag:grund_glocke} pell: Nein. Und Sie sollten das niemandem erzählen, der Formulare ausfüllt.
+{flag:grund_gold} pell: Endlich eine ehrliche Antwort. Dafür gibt es leider kein Feld.
+{flag:grund_herkunft} pell: Dafür haben wir ein Buch. Ein sehr altes. Einen Moment.
+pell: Ihr Name?
+> Joris -> gestalt ! name Joris
+> Keno -> gestalt ! name Keno
+> Tamme -> gestalt ! name Tamme
+> Elin -> gestalt ! name Elin
+> Mara -> gestalt ! name Mara
+> Wiebke -> gestalt ! name Wiebke
+@gestalt
+pell: %name%. Und für das Bild auf der Marke schreibe ich auf, was ich sehe. Ich sehe ...
+> ... eine Frau Anfang dreißig. -> buch ! gestalt w
+> ... einen Mann Anfang dreißig. -> buch ! gestalt m
+@buch
+erzaehler: Pell schlägt das Taufbuch auf, um den Namen einzutragen. Die Feder bleibt in der Luft stehen.
+pell: Das ist unangenehm. Der Name steht schon da. Mit Datum.
+pell: Die Tinte ist braun. Das Buch ist seit dreihundertdreißig Jahren verschlossen, und ich habe den Schlüssel.
+> Dann ist es ein anderer Mensch mit meinem Namen. -> eintrag
+> Lassen Sie mich sehen. -> sehen ! flag taufbuch_gesehen
+@sehen
+erzaehler: Es ist dein Name. Daneben, in derselben Schrift: „Für die Nacht, in der das Meer sich irrt.“
+pell: Ich habe das nicht vorgelesen, und Sie haben es nicht gelesen.
+-> eintrag
+@eintrag
+pell: Kommen wir zum Amtlichen. Nach Ihren Antworten würde ich Folgendes eintragen.
+! ereignis lizenz
+-> ende
+@tote
+pell: Sie waren an meinem zweiten Tisch.
+{flag:seite} > Diese Seite gehört Ihnen. Vier Namen darauf sind tot. -> beweis
+> Sie kassieren für Tote. -> leugnen
+> Schon gut. Ich brauche nichts. -> ende
+@leugnen
+pell: Das Amt stellt Lizenzen aus. Dass sie zurückgegeben werden müssen, steht auf der Rückseite. Die Toten haben das versäumt.
+{gespuer>=3} > [Gespür 3] Ihre Hand zittert. Sie zahlen selbst für jemanden. -> hand ! zust hedda 3
+{mit:hedda} > Vier davon gehörten zu Heddas Trupp. Sie steht hinter mir. -> hedda
+> Streichen Sie wenigstens Mutter Harms Sohn. -> einer
+@hand
+pell: Meinen Bruder. Seit dreiunddreißig Jahren. Ich dachte, wenn ich ihn streiche, dann war es das.
+> Streichen Sie sie alle. Ihn zuletzt. -> alle
+@beweis
+pell: Das ist ein amtliches Dokument. Geben Sie es mir, und wir finden eine Lösung.
+> Alle Toten werden gestrichen. Heute. -> alle
+> Sechzig Gold, und Sie bekommen die Seite zurück. -> gold ! gold 60; zust hedda -10; zust sefka -4; flag pell_erpresst
+{mit:hedda} > Heddas Schuld ist erledigt. Der Rest ist Ihre Sache. -> hedda_frei
+@hedda
+hedda: Guten Abend, Pell. Sag mir die vier Namen. Du hast sie ja jeden Monat gelesen.
+erzaehler: Er sagt sie. Er braucht das Buch dafür nicht.
+-> hedda_frei
+@hedda_frei
+pell: Vier Lizenzen, zurückgegeben. Ohne Rückstand. Frau Rauk, es tut mir ... Das Amt bedauert.
+{mit:hedda} hedda: Das Amt kann mich mal in Ruhe lassen. Das reicht schon.
+! zust hedda 12; flag hedda_frei; quest sechs 3
+-> ende
+@alle
+erzaehler: Er streicht lange. Es sind mehr Namen, als an den Tisch passen würden.
+pell: So. Ab heute schuldet der Kai seinen Toten etwas und nicht umgekehrt.
+! zust hedda 12; zust sefka 5; flag hedda_frei; flag tote_frei; quest sechs 3
+-> ende
+@einer
+pell: Einen. Gut. Einer fällt nicht auf.
+! flag harm_frei; quest sechs 3
+-> ende
+@gold
+pell: Sie werden es weit bringen. Hoffentlich weit weg.
+! quest sechs 3
+-> ende
+@danach
+{quest:sechs>=3 & flag:tote_frei} pell: Ich schlafe besser. Schreiben Sie das nirgendwo auf.
+{quest:abstieg=2} pell: Allein lässt die Wache Sie nicht hinunter. Vorschrift. Fragen Sie Hedda Rauk, die steht bei den Kisten. Sie nimmt sonst niemand, also ist sie frei.
+{quest:abstieg>=3} pell: Die Marke gilt bis zum sechsten Schlag. Danach gilt gar nichts mehr.
+{flag:grund_glocke} > Sieben Schläge. Was wissen Sie darüber? -> sieben
+> Auf Wiedersehen. -> ende
+@sieben
+pell: Dass ein Gelehrter namens Asch deswegen entlassen wurde. Er ist heute Mittag hinunter, ohne Lizenz. Ich habe weggesehen. Es war sehr hell.
+-> ende

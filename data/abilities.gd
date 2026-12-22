@@ -106,6 +106,23 @@ const BASE := {
 		{"clip": "Sword_Regular_C", "speed": 0.62, "hits": [0.65], "end": 1.5, "dmg": 1.7, "poise": 30, "lunge": 0.6, "heavy": true, "warn": true, "color": Color(1.0, 0.3, 0.2)}]},
 	"walze": {"name": "Walze", "kind": "melee", "reach": 2.6, "arc": 160, "cd": 8, "far": 9.0, "chain": [
 		{"clip": "Shield_Dash", "speed": 0.8, "hits": [0.42], "end": 1.05, "dmg": 1.3, "poise": 25, "lunge": 7.0, "push": 6.0, "heavy": true}]},
+	"irrfunke": {"name": "Irrfunke", "grund": true, "tags": ["frost"], "kind": "shot", "look": "eis", "reach": 11.0, "cd": 2.3, "chain": [
+		{"clip": "OverhandThrow", "speed": 1.0, "hits": [0.42], "end": 0.95, "dmg": 0.9, "poise": 6, "lunge": 0.0, "vel": 11.0}]},
+	"speerwurf": {"name": "Speerwurf", "grund": true, "tags": ["wurf"], "kind": "shot", "look": "harpune", "reach": 11.0, "cd": 2.6, "chain": [
+		{"clip": "OverhandThrow", "speed": 0.9, "hits": [0.42], "end": 0.95, "dmg": 1.0, "poise": 9, "lunge": 0.0, "vel": 15.0}]},
+	"saebel": {"name": "Säbelhieb", "grund": true, "kind": "melee", "reach": 2.0, "arc": 100, "cd": 1.5, "chain": [
+		{"clip": "Sword_Attack", "speed": 0.9, "hits": [0.38], "end": 1.0, "dmg": 0.9, "poise": 9, "lunge": 1.6, "side": 1}]},
+	"doppelhieb": {"name": "Doppelhieb", "grund": true, "kind": "melee", "reach": 2.3, "arc": 120, "cd": 1.9, "chain": [
+		{"clip": "Sword_Regular_Combo", "speed": 1.05, "hits": [0.27, 0.73], "end": 1.3, "dmg": 0.75, "poise": 9, "lunge": 1.6, "side": 1}]},
+	"ansturm": {"name": "Ansturm", "kind": "melee", "reach": 2.3, "arc": 120, "cd": 7, "far": 9.0, "chain": [
+		{"clip": "Shield_Dash", "speed": 0.8, "hits": [0.42], "end": 1.05, "dmg": 1.2, "poise": 22, "lunge": 6.5, "push": 4.0, "heavy": true}]},
+	"zollhammer": {"name": "Zollhammer", "grund": true, "kind": "burst", "reach": 3.9, "arc": 360, "cd": 2.9, "chain": [
+		{"clip": "Sword_Regular_C", "speed": 0.55, "hits": [0.65], "end": 1.5, "dmg": 1.55, "poise": 30, "lunge": 0.4, "heavy": true, "warn": true, "color": Color(1.0, 0.45, 0.2)},
+		{"clip": "NinjaJump_Land", "speed": 0.24, "hits": [0.20], "end": 0.75, "dmg": 1.2, "poise": 24, "lunge": 0.0, "heavy": true, "warn": true, "color": Color(1.0, 0.45, 0.2)}]},
+	"zollkette": {"name": "Eintreiben", "kind": "linie", "reach": 9.5, "breite": 1.0, "cd": 7, "far": 9.5, "chain": [
+		{"clip": "OverhandThrow", "speed": 0.42, "hits": [0.42], "end": 0.95, "dmg": 0.8, "poise": 12, "lunge": 0.0, "push": -9.0, "heavy": true, "warn": true, "color": Color(1.0, 0.72, 0.32)}]},
+	"flutmarke": {"name": "Steigendes Wasser", "tags": ["wasser"], "kind": "zone", "reach": 20.0, "radius": 2.3, "t": 1.35, "erst": 1.15, "takt": 9.0, "status": ["nass", 5.0], "chain": [
+		{"clip": "Spell_Simple_Shoot", "speed": 1.0, "hits": [0.12], "end": 0.45, "dmg": 1.25, "poise": 18, "lunge": 0.0, "push": 1.0, "color": Color(0.25, 0.75, 1.0)}]},
 }
 const UNITS := {
 	"held": {"name": "Joris", "team": 0, "look": "held", "hp": 220, "base": 13, "armor": 20, "poise": 60, "speed": 5.2, "idle": "Sword_Idle", "slots": {"attack": "hieb", "core": "gezeitenschnitt"}, "range": 1.9, "ai": "aggressiv"},
@@ -113,9 +130,16 @@ const UNITS := {
 	"sefka": {"name": "Sefka", "team": 0, "look": "sefka", "hp": 165, "base": 11, "armor": 10, "poise": 40, "speed": 5.4, "idle": "Idle", "slots": {"attack": "harpune", "core": "widerhaken"}, "range": 8.5, "ai": "unterstützend"},
 	"iven": {"name": "Iven", "team": 0, "look": "iven", "hp": 175, "base": 10, "armor": 10, "poise": 45, "speed": 4.9, "idle": "Idle", "slots": {"attack": "kerzenwurf", "core": "lichtstoss"}, "range": 8.0, "ai": "unterstützend"},
 	"dorrin": {"name": "Dorrin", "team": 0, "look": "dorrin", "hp": 180, "base": 12, "armor": 5, "poise": 40, "speed": 5.0, "idle": "Idle", "slots": {"attack": "wassergeschoss", "core": "woge"}, "range": 8.5, "ai": "unterstützend"},
-	"ertrunkener": {"name": "Ertrunkener", "team": 1, "xp": 16, "look": "ertrunkener", "hp": 150, "base": 27, "armor": 0, "poise": 46, "speed": 1.9, "idle": "Zombie_Idle", "walk": "Zombie_Walk_Fwd", "walk_speed": 1.02, "slots": {"attack": "kratzen"}, "range": 1.5},
-	"salzling": {"name": "Salzling", "team": 1, "xp": 18, "look": "salzling", "hp": 110, "base": 25, "armor": 0, "poise": 32, "speed": 5.6, "idle": "Idle", "slots": {"attack": "keule"}, "range": 2.8},
-	"schlickfresser": {"name": "Schlickfresser", "team": 1, "xp": 150, "look": "schlickfresser", "hp": 1350, "base": 42, "armor": 25, "poise": 260, "speed": 3.6, "idle": "Zombie_Idle", "walk": "Walk", "walk_speed": 1.04, "radius": 0.75, "slots": {"attack": "wuchtschlag", "skill1": "walze"}, "range": 2.3, "boss": true},
+	"ertrunkener": {"name": "Ertrunkener", "team": 1, "xp": 9, "look": "ertrunkener", "hp": 150, "base": 27, "armor": 0, "poise": 46, "speed": 1.9, "idle": "Zombie_Idle", "walk": "Zombie_Walk_Fwd", "walk_speed": 1.02, "slots": {"attack": "kratzen"}, "range": 1.5},
+	"salzling": {"name": "Salzling", "team": 1, "xp": 10, "look": "salzling", "hp": 110, "base": 25, "armor": 0, "poise": 32, "speed": 5.6, "idle": "Idle", "slots": {"attack": "keule"}, "range": 2.8},
+	"schlickfresser": {"name": "Schlickfresser", "team": 1, "xp": 70, "look": "schlickfresser", "hp": 1350, "base": 42, "armor": 25, "poise": 260, "speed": 3.6, "idle": "Zombie_Idle", "walk": "Walk", "walk_speed": 1.04, "radius": 0.75, "slots": {"attack": "wuchtschlag", "skill1": "walze"}, "range": 2.3, "boss": true},
+	"wattling": {"name": "Wattling", "team": 1, "xp": 7, "look": "wattling", "hp": 78, "base": 20, "armor": 0, "poise": 26, "speed": 5.2, "idle": "Idle", "slots": {"attack": "keule"}, "range": 2.8},
+	"irrlicht": {"name": "Irrlicht", "team": 1, "xp": 12, "look": "irrlicht", "hp": 92, "base": 22, "armor": 0, "poise": 28, "speed": 3.6, "idle": "Idle", "slots": {"attack": "irrfunke"}, "range": 8.5},
+	"buettel": {"name": "Zollbüttel", "team": 1, "xp": 16, "look": "buettel", "hp": 230, "base": 28, "armor": 45, "poise": 85, "speed": 3.0, "idle": "Idle_Shield", "slots": {"attack": "saebel"}, "range": 1.6},
+	"karsk_klinge": {"name": "Karsks Klinge", "team": 1, "xp": 12, "look": "karsk_klinge", "hp": 150, "base": 22, "armor": 15, "poise": 46, "speed": 4.6, "idle": "Sword_Idle", "slots": {"attack": "saebel"}, "range": 1.6},
+	"karsk_speer": {"name": "Karsks Werfer", "team": 1, "xp": 12, "look": "karsk_speer", "hp": 110, "base": 20, "armor": 5, "poise": 34, "speed": 4.4, "idle": "Idle", "slots": {"attack": "speerwurf"}, "range": 8.0},
+	"bente": {"name": "Bente Karsk", "team": 1, "xp": 50, "look": "bente", "hp": 620, "base": 27, "armor": 25, "poise": 130, "speed": 5.0, "idle": "Sword_Idle", "slots": {"attack": "doppelhieb", "skill1": "ansturm"}, "range": 1.7, "boss": true},
+	"zoellner": {"name": "Der Zöllner von Tiefvarn", "team": 1, "xp": 140, "look": "zoellner", "hp": 3400, "base": 38, "armor": 35, "poise": 300, "speed": 3.1, "idle": "Idle_Shield", "radius": 0.6, "slots": {"attack": "zollhammer", "skill1": "zollkette"}, "range": 2.2, "boss": true},
 }
 
 ## Heldenklassen: Grundwerte, Aussehen, Startfaehigkeiten. vorschlag = erste Punkte fuer Eilige und den Bot.

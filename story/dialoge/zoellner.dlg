@@ -1,0 +1,43 @@
+# Der Zoellner von Tiefvarn
+@start
+zoellner: HALT. NAME. GEWICHT. GRUND.
+erzaehler: Er ist groß wie eine Tür. Das Buch in seiner Linken tropft, und er blättert trotzdem darin.
+{flag:kiste_hedda} zoellner: EINE KISTE FEHLT. DAS SIEGEL WAR HEIL. JETZT IST ES IN DEINER TASCHE.
+{flag:kiste_hedda & mit:dorrin} dorrin: Ich möchte nur anmerken, dass ich es gesagt habe.
+{flag:kiste_leise} zoellner: KISTEN: VOLLZÄHLIG. SELTSAM LEICHT. ABER VOLLZÄHLIG.
+{flag:kiste_zu} zoellner: KISTEN: VOLLZÄHLIG. IHR HABT NICHTS GENOMMEN. DAS KAM NOCH NIE VOR.
+-> wahl
+@wahl
+{gold>=50} > Was kostet der Durchgang? -> zahlen
+> Mein Name ist %name%. -> name
+{flag:kiste_zu} > Eure Kiste ist unversehrt. Das sollte etwas wert sein. -> kiste ! flag zoll_milde
+{mit:hedda} > Hedda? -> hedda
+> Wir zahlen nicht. -> kampf
+@zahlen
+zoellner: FÜNFZIG FÜR DAS LEBENDE GEWICHT.
+{gold>=50} > Fünfzig Gold. -> quittung ! gold -50; flag zoll_bezahlt; zust hedda -2; zust dorrin 3
+> Zu teuer. -> kampf
+@quittung
+erzaehler: Er zählt jede Münze zweimal. Dann stempelt er etwas in die Luft und nickt.
+zoellner: BEZAHLT: EINGANG. OFFEN: AUSGANG. DEN AUSGANG ZAHLT MAN MIT DEM REST.
+-> kampf
+@name
+erzaehler: Das Blättern hört auf.
+zoellner: %name%. STEHT HIER. ABGEHAKT. VOR ELF EBBEN.
+zoellner: DU BIST SCHON DURCH. DU KANNST NICHT ZWEIMAL ... ICH ZÄHLE NIE FALSCH.
+{mit:dorrin} dorrin: Elf Ebben. Dreihundertdreiundsechzig Jahre. Das ist dreiunddreißig mehr, als ich ausgerechnet hatte.
+{mit:iven} iven: Er hat Angst. Seht ihr das? Er hat Angst vor einem Namen.
+! flag zoll_name
+-> kampf
+@kiste
+zoellner: EHRLICHKEIT. DAFÜR GIBT ES KEINE SPALTE.
+erzaehler: Einer der Büttel hinter ihm legt den Schild nieder und bleibt liegen, wie von einer sehr alten Schicht entlassen.
+-> kampf
+@hedda
+hedda: Ich habe mein halbes Leben einem Mann mit einem Buch Geld gebracht. Heute nicht.
+! zust hedda 5
+-> kampf
+@kampf
+zoellner: DANN WIRD EINGETRIEBEN.
+! ereignis zoellner_kampf
+-> ende

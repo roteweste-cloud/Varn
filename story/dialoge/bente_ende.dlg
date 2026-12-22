@@ -1,0 +1,21 @@
+# Bente gibt auf
+@start
+bente: Genug! Genug. Ich ... habe schlechter geplant als ihr.
+erzaehler: Sie lässt den Säbel fallen. Ihre Leute, soweit sie noch stehen, tun es ihr nach.
+{mit:hedda} hedda: Sie hätte uns liegen lassen. Ich weiß genau, wie das aussieht.
+{mit:sefka} sefka: Wir lassen niemanden unten. Auch die nicht. Leider.
+> Nimm deine Leute und geh. -> gehen ! flag bente_verschont; zust sefka 6; zust hedda -2
+> Du hilfst uns. Dann sind wir quitt. -> hilfe ! flag bente_verschont; flag bente_hilft; zust hedda 3
+> Du hättest uns hier begraben. -> tot ! flag bente_tot; zust hedda 2; zust sefka -10
+@gehen
+bente: Einfach so? Du bist zu weich für hier unten. Ich vergesse das nicht. Beides nicht.
+! ereignis bente_weg
+-> ende
+@hilfe
+bente: Am Markt gibt es einen Steg am Wasser, mit Brettern vernagelt. Ich mache ihn euch auf. Dann schulde ich niemandem mehr etwas, und das ist mir sehr wichtig.
+! ereignis bente_weg
+-> ende
+@tot
+erzaehler: Es geht schnell. Danach redet eine Weile niemand.
+! gold 30; item schuldschein; ereignis bente_tot
+-> ende

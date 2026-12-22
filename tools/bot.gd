@@ -27,7 +27,7 @@ func _ready() -> void:
 	if a.size() > i + 1: out = a[i + 1]
 	if a.size() > i + 2 and a[i + 2] != "-": _shots = Array(a[i + 2].split(",")).map(func(s: String) -> float: return float(s))
 	if a.size() > i + 3: limit = float(a[i + 3])
-	Game.area_cleared.connect(func() -> void: _finish("GEWONNEN"))
+	Game.area_cleared.connect(_geraeumt)
 	if "--alle" in a:
 		for u: String in ["iven", "dorrin"]: State.aufnehmen(u); var g: Actor = m.party.members[-1]; g.global_position = m.party.leader().global_position + Vector3(-1.0, 0.1, 1.4 if u == "iven" else 0.4)
 	# Fertiger Aufbau zum Pruefen spaeter Stufen: --stufe 6 verteilt alle Punkte Richtung Endfaehigkeit eines Pfads.
@@ -42,6 +42,11 @@ func _ready() -> void:
 	Game.party_wiped.connect(func() -> void: _finish("VERLOREN"))
 	Game.damage_shown.connect(func(_p: Vector3, n: int, k: String) -> void: if k == "gruppe": _taken += n)
 	_last = Time.get_ticks_usec()
+
+## Haken fuer den Geschichtenbot
+func _davor(_p: Party, _l: Actor) -> bool: return false
+func _gegner(l: Actor) -> Array: return l.foes()
+func _geraeumt() -> void: _finish("GEWONNEN")
 
 func _press(a: String, on: bool) -> void:
 	if on: Input.action_press(a)
@@ -62,11 +67,11 @@ func _process(d: float) -> void:
 	var p: Party = m.party; var l := p.leader()
 	if l.is_dead(): return
 	for a: String in ["move_left", "move_right", "move_up", "move_down", "attack", "core", "skill1", "skill2", "skill3", "ult", "dodge"]: _press(a, false)
-	if t < 1.2: return
+	if t < 1.2 or _davor(p, l): return
 	if p.in_fight() and not _paused and t > 5.0:
 		_paused = true; _tactic(p); return
 	if Game.tactical: return
-	var es := l.foes(); if es.is_empty(): return
+	var es := _gegner(l); if es.is_empty(): return
 	es.sort_custom(func(x: Actor, y: Actor) -> bool: return x.global_position.distance_to(l.global_position) < y.global_position.distance_to(l.global_position))
 	var e: Actor = es[0]
 	var to := e.global_position - l.global_position; to.y = 0.0

@@ -1,0 +1,9 @@
+# Nach der Unterschrift
+@start
+{klasse:klingenwacht} pell: Klingenwacht. Die Damen und Herren kommen oft als Erste an und als Letzte zurück.
+{klasse:schattengaenger} pell: Schattengänger. Ich schreibe „Kundschafter“. Das klingt nach Wetter.
+{klasse:glutweber} pell: Glutweber. Bitte halten Sie Abstand von den Akten.
+pell: Ihre Marke. Verlieren Sie sie nicht. Ohne Marke sind Sie nach dem sechsten Schlag kein Bürger mehr, sondern Strandgut.
+pell: Und suchen Sie sich jemanden, der mitgeht. Allein darf niemand hinunter. Das ist die einzige Vorschrift, die ich gern durchsetze.
+! flag marke; quest abstieg 2; xp 15
+-> ende

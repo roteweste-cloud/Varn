@@ -4,6 +4,7 @@ render_mode cull_back, diffuse_burley, specular_schlick_ggx;
 uniform sampler2D stone_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D stone_nrm : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D stone_arm : filter_linear_mipmap, repeat_enable;
+uniform float schlick = 0.0; // negativ = trockener, positiv = mehr Schlamm
 uniform sampler2D noise_tex : filter_linear_mipmap, repeat_enable;
 varying vec3 wpos;
 void vertex() { wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
@@ -15,7 +16,7 @@ void fragment() {
 	float lum = dot(st, vec3(0.333));
 	vec3 col = st * mix(vec3(0.72), st2 * 2.2, 0.35) * vec3(0.50, 0.52, 0.52);
 	// Schlick: fuellt zuerst die dunklen Fugen
-	float cover = smoothstep(0.40, 0.72, big * 0.65 + mid * 0.35 - wpos.y * 0.9);
+	float cover = clamp(smoothstep(0.40, 0.72, big * 0.65 + mid * 0.35 - wpos.y * 0.9) + schlick, 0.0, 1.0);
 	float silt = smoothstep(0.0, 0.16, cover * 0.62 - lum * 0.95 + 0.06);
 	vec3 mud = mix(vec3(0.050, 0.052, 0.044), vec3(0.095, 0.088, 0.068), fine);
 	col = mix(col, mud, silt * 0.92);

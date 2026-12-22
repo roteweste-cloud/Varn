@@ -38,7 +38,8 @@ static func zeile(p: String) -> String:
 	if d.is_empty(): return n + "  ·  leer"
 	var h: Dictionary = d.helden.held; var s := 1
 	for i in Hero.SCHWELLEN.size(): if int(h.xp) >= Hero.SCHWELLEN[i]: s = i + 1
-	return "%s  ·  %s, Stufe %d  ·  %d:%02d h  ·  %s" % [n, SkillTree.quelle(h.klasse).name, s, int(d.zeit) / 3600, int(d.zeit) / 60 % 60, str(d.wann).substr(0, 16)]
+	var ort: String = Gebiete.D.get(d.get("gebiet", "markt"), {"name": "?"}).name
+	return "%s  ·  %s, %s %d  ·  %s  ·  %d:%02d h  ·  %s" % [n, h.name, SkillTree.quelle(h.klasse).name, s, ort, int(d.zeit) / 3600, int(d.zeit) / 60 % 60, str(d.wann).substr(0, 16)]
 
 static func neuester() -> String:
 	var best := ""; var wann := ""

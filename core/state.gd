@@ -5,7 +5,8 @@ signal quest_neu(id: String)
 signal ereignis(name: String)
 signal beitritt(unit: String)
 signal abschied(unit: String)
-const VERSION := 1
+signal held_neu
+const VERSION := 2
 const GRAD := ["Erzählung", "Abenteuer", "Tiefsee"]
 const GRAD_F := [0.72, 1.0, 1.35]
 const BEUTEL_MAX := 60
@@ -19,15 +20,37 @@ var quests := {}
 var zustimmung := {}
 var grad := 1
 var zeit := 0.0
-var platz := {}            # Position der Gruppe beim Speichern
+var platz := {}            # Position der Gruppe beim Speichern, nach einer Reise stattdessen {"tor": Eingang}
+var gebiet := "markt"
+var waren := {}            # Haendler -> Gegenstaende im Angebot
 var rng := RandomNumberGenerator.new()
 
+## Fertiger Dreiertrupp am Markt, fuer Tests und Messlaeufe.
 func neues_spiel(klasse: String, schwierigkeit := 1, vorschlag := false) -> void:
-	helden = {}; gruppe = []; gold = 15; beutel = []; traenke = 3; flags = {}; quests = {}; zustimmung = {}; grad = schwierigkeit; zeit = 0.0; platz = {}
-	rng.randomize()
+	_leer(schwierigkeit); gebiet = "markt"
 	aufnehmen("held", klasse)
 	if vorschlag: helden.held.starte_mit_vorschlag()
 	aufnehmen("hedda"); aufnehmen("sefka")
+
+## Echter Anfang: allein am Kai. Klasse, Name und Gestalt vergibt das Lizenzamt.
+func neuer_anfang(schwierigkeit := 1) -> void:
+	_leer(schwierigkeit); gebiet = "kai"; aufnehmen("held", "klingenwacht")
+
+func _leer(schwierigkeit: int) -> void:
+	helden = {}; gruppe = []; gold = 15; beutel = []; traenke = 3; flags = {}; quests = {}; zustimmung = {}; grad = schwierigkeit; zeit = 0.0; platz = {}; waren = {}
+	rng.randomize()
+
+## Neigung aus den Antworten im Lizenzamt. Gleichstand entscheidet die Reihenfolge der Klassen.
+func neigung() -> String:
+	var b := "klingenwacht"
+	for k: String in Abilities.KLASSEN: if int(flags.get("neigung_" + k, 0)) > int(flags.get("neigung_" + b, 0)): b = k
+	return b
+
+## Klasse festlegen: Name, Gestalt und Erfahrung bleiben, Attribute aus den Antworten kommen dazu.
+func setze_klasse(k: String) -> void:
+	var alt: Hero = helden.held; var h := Hero.neu("held", k); h.name = alt.name; h.gestalt = alt.gestalt; h.gib_xp(alt.xp)
+	for a: String in SkillTree.ATTR: h.attr[a] += int(flags.get("plus_" + a, 0))
+	helden.held = h; held_neu.emit(); geaendert.emit()
 
 func aufnehmen(u: String, klasse := "") -> void:
 	if not helden.has(u):
@@ -103,7 +126,7 @@ func stimme(u: String, n: int) -> void:
 func to_dict() -> Dictionary:
 	var h := {}
 	for u: String in helden: h[u] = helden[u].to_dict()
-	return {"version": VERSION, "helden": h, "gruppe": gruppe, "gold": gold, "beutel": beutel, "traenke": traenke, "flags": flags, "quests": quests, "zustimmung": zustimmung, "grad": grad, "zeit": zeit, "platz": platz, "wann": Time.get_datetime_string_from_system(false, true)}
+	return {"version": VERSION, "helden": h, "gruppe": gruppe, "gold": gold, "beutel": beutel, "traenke": traenke, "flags": flags, "quests": quests, "zustimmung": zustimmung, "grad": grad, "zeit": zeit, "platz": platz, "gebiet": gebiet, "waren": waren, "wann": Time.get_datetime_string_from_system(false, true)}
 
 func from_dict(d: Dictionary) -> bool:
 	if int(d.get("version", 0)) > VERSION or not d.has("helden") or not d.helden.has("held"): return false
@@ -112,5 +135,13 @@ func from_dict(d: Dictionary) -> bool:
 	gruppe = d.gruppe; gold = int(d.gold); beutel = d.beutel; traenke = int(d.traenke); flags = d.flags; zustimmung = {}; quests = {}
 	for k: String in d.quests: quests[k] = int(d.quests[k])
 	for k: String in d.zustimmung: zustimmung[k] = int(d.zustimmung[k])
-	grad = int(d.grad); zeit = d.zeit; platz = d.platz; rng.randomize()
+	grad = int(d.grad); zeit = d.zeit; platz = d.platz; gebiet = d.get("gebiet", "markt"); waren = d.get("waren", {}); rng.randomize()
+	if not Gebiete.D.has(gebiet): return false
+	if int(d.version) < 2: _von_version_1()
 	return true
+
+## Staende aus 0.2.0 kannten nur den kleineren Markt: seine Gegner stehen wieder, alles andere bleibt.
+func _von_version_1() -> void:
+	for k: String in flags.keys(): if k.begins_with("tot"): flags.erase(k)
+	if int(quests.get("markt", 0)) > 1: quests.markt = 1
+	platz = {}

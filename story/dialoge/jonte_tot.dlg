@@ -1,0 +1,19 @@
+# Der Laternenwaerter, wenn die Kailaterne dunkel blieb
+@start
+erzaehler: Ein Mann sitzt an das Wrack gelehnt, die Laterne zwischen den Knien. Sie ist noch warm. Er nicht mehr.
+erzaehler: Um ihn herum führen Spuren im Kreis. Es sind immer dieselben.
+{quest:vater>=1} erzaehler: Auf dem Ärmel steht mit Garn gestickt: Jonte. Die Stiche sind groß und schief, wie von einem Kind.
+{mit:sefka} sefka: Jemand sitzt jetzt oben und wartet.
+{mit:hedda} hedda: Er war zweihundert Schritte vom Kai entfernt. Man hätte es sehen können. Mit Licht.
+> Die Laterne mitnehmen, für später. -> nimm ! gold 12; trank 1; zust hedda -3
+> Ihm die Laterne lassen und sie anzünden. -> lass ! zust sefka 5; zust hedda 2
+@nimm
+erzaehler: Sie ist schwerer, als sie aussieht.
+! flag jonte_tot
+{quest:vater>=1} ! quest vater 2
+-> ende
+@lass
+erzaehler: Das Licht reicht nicht weit. Aber er sitzt nicht mehr im Dunkeln.
+! flag jonte_tot
+{quest:vater>=1} ! quest vater 2
+-> ende

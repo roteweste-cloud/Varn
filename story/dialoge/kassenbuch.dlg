@@ -1,0 +1,20 @@
+# Pells zweiter Tisch
+@start
+erzaehler: Das Kassenbuch des Lizenzamts. Pell sitzt zwei Schritte weiter und addiert.
+{geist>=3} > [Geist 3] Im Vorbeigehen die richtige Spalte lesen. -> lesen
+{gewandt>=4} > [Gewandtheit 4] Die Seite heraustrennen, bevor er aufblickt. -> seite ! flag seite; zust sefka 2
+> Mutter Harm ein Zeichen geben. -> harm
+> Liegen lassen. -> ende
+@harm
+harm: Herr Pell! Meine Knie. Wissen Sie, was die See mit Knien macht? Setzen Sie sich. Ach, Sie sitzen schon.
+erzaehler: Es dauert neun Minuten. Du bräuchtest nur zwei.
+-> lesen
+@seite
+erzaehler: Das Papier löst sich mit einem Geräusch wie ein Seufzer. Niemand sieht her.
+-> lesen
+@lesen
+erzaehler: Spalte um Spalte Lizenzen, die nie zurückkamen. Hinter jeder ein Name am Kai, der weiterzahlt.
+erzaehler: Vier Einträge stehen untereinander, alle vom selben Tag. Zahlerin: H. Rauk.
+{mit:hedda} hedda: Ich weiß, was da steht. Ich wusste nur nicht, dass man es so klein schreiben kann.
+! quest sechs 2
+-> ende

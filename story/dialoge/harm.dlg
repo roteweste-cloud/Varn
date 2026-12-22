@@ -1,0 +1,22 @@
+# Mutter Harm in der Schlange vor dem Amt
+@start
+{quest:sechs>=3 & flag:tote_frei} harm: Alle, sagen sie. Alle gestrichen. Da kann mein Junge ja endlich in Ruhe tot sein.
+{quest:sechs>=3 & flag:harm_frei} harm: Meinen hat er gestrichen. Nur meinen. Ich habe mich bedankt und mich dabei geschämt.
+{quest:sechs>=3 & !flag:tote_frei & !flag:harm_frei} harm: Du hast mit ihm geredet, und ich stehe immer noch in der Schlange. So ist das wohl.
+{quest:sechs>=3} -> ende
+{quest:sechs>=1} harm: Das Kassenbuch liegt auf dem zweiten Tisch. Wenn du willst, frage ich Pell etwas Umständliches. Darin bin ich gut.
+{quest:sechs>=1} -> ende
+harm: Stellst du dich an? Ich stehe hier nur zum Bezahlen. Jeden Monat vier Gold, für die Lizenz von meinem Jungen.
+> Ist er heute Nacht dabei? -> tot
+> Viel Glück. -> ende
+@tot
+harm: Er war beim letzten Mal dabei. Er ist noch unten.
+harm: Die Marke wurde nicht zurückgegeben, sagt Pell. Also läuft sie weiter. Ich glaube, ich bin nicht die Einzige in dieser Schlange. Man redet nur nicht darüber.
+> Ich sehe mir Pells Bücher an. -> ja ! quest sechs 1
+> Das ist bitter. Aber nicht meine Sache. -> nein
+@ja
+harm: Zweiter Tisch, das dicke mit dem Lederriemen. Ich halte ihn auf, wenn es sein muss. Ich erzähle ihm von meinen Knien.
+-> ende
+@nein
+harm: Nein. Es ist nie jemandes Sache.
+-> ende

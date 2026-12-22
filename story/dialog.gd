@@ -6,7 +6,11 @@ extends RefCounted
 ##   > Antwort -> marke         Auswahl, optional {bedingung} davor und ! wirkung; wirkung dahinter
 ##   ! wirkung; wirkung         sofortige Wirkung
 ##   -> marke | -> ende         Sprung
-const SPRECHER := {"held": "", "hedda": "Hedda", "sefka": "Sefka", "iven": "Iven", "dorrin": "Dorrin", "grete": "Grete Molk", "erzaehler": ""}
+const SPRECHER := {"held": "", "hedda": "Hedda", "sefka": "Sefka", "iven": "Iven", "dorrin": "Dorrin", "grete": "Grete Molk", "pell": "Pell, Lizenzamt", "ollo": "Ollo Brandt", "nele": "Nele", "harm": "Mutter Harm", "jonte": "Jonte", "bente": "Bente Karsk", "zoellner": "Der Zöllner", "wache": "Treppenwache", "erzaehler": ""}
+## Alles, was ein Gespraech ausserhalb ausloesen darf. handel_x oeffnet den Laden von x.
+const EREIGNISSE := ["iven_lichter", "lizenz", "treppe", "leuchtfeuer", "bente_kampf", "bente_weg", "bente_tot", "steg_auf", "tor_auf", "schleuse", "zoellner_kampf", "handel_ollo", "handel_bente", "zum_kai", "zum_watt", "zum_markt", "archiv"]
+## Text mit %name% fuer den Namen der Hauptfigur
+static func fuelle(t: String) -> String: return t.replace("%name%", State.held().name)
 const ORDNER := "res://story/dialoge/"
 var id := ""
 var teile := {}
@@ -43,7 +47,7 @@ func lies(text: String) -> void:
 
 static func _liste(s: String) -> Array: return Array(s.split(";", false)).map(func(q: String) -> String: return q.strip_edges())
 
-const TESTE := "^(!?)(flag|mit|klasse|quest|zust|gold|kraft|gewandt|geist|zaeh|gespuer)(?::([a-z0-9_]+))?(?:(>=|<=|=)(-?\\d+))?$"
+const TESTE := "^(!?)(flag|mit|klasse|quest|zust|gold|gruppe|kraft|gewandt|geist|zaeh|gespuer)(?::([a-z0-9_]+))?(?:(>=|<=|=)(-?\\d+))?$"
 static var _re: RegEx
 static func zerlege(b: String) -> Dictionary:
 	if _re == null: _re = RegEx.create_from_string(TESTE)
@@ -61,12 +65,13 @@ static func gilt(wenn: String) -> bool:
 			"quest": v = int(State.quests.get(q.was, 0))
 			"zust": v = int(State.zustimmung.get(q.was, 0))
 			"gold": v = State.gold
+			"gruppe": v = State.gruppe.size()
 			_: v = State.held().attribut(q.art)
 		var ok: bool = v > 0 if q.op == "" else (v >= q.zahl if q.op == ">=" else (v <= q.zahl if q.op == "<=" else v == q.zahl))
 		if ok == q.nicht: return false
 	return true
 
-const TUN := {"flag": 1, "zust": 2, "quest": 2, "gold": 1, "xp": 1, "item": 1, "punkt": 1, "beitritt": 1, "abschied": 1, "trank": 1, "ereignis": 1}
+const TUN := {"flag": 1, "zust": 2, "quest": 2, "gold": 1, "xp": 1, "item": 1, "punkt": 1, "beitritt": 1, "abschied": 1, "trank": 1, "ereignis": 1, "neigung": 1, "plus": 1, "name": 1, "gestalt": 1}
 static func tue(w: String) -> void:
 	var t := w.split(" ", false)
 	match t[0]:
@@ -81,6 +86,10 @@ static func tue(w: String) -> void:
 		"abschied": State.entlassen(t[1])
 		"trank": State.traenke += int(t[1])
 		"ereignis": State.ereignis.emit(t[1])
+		"neigung": State.flags["neigung_" + t[1]] = int(State.flags.get("neigung_" + t[1], 0)) + 1
+		"plus": State.flags["plus_" + t[1]] = int(State.flags.get("plus_" + t[1], 0)) + 1
+		"name": State.held().name = t[1]; State.geaendert.emit()
+		"gestalt": State.held().gestalt = "w" if t[1] == "w" else ""; State.held_neu.emit()
 
 ## Findet Sackgassen, tote Marken und Verweise auf Unbekanntes. gesetzt/gelesen sammeln Flags ueber alle Gespraeche.
 func pruefe(gesetzt: Dictionary, gelesen: Dictionary) -> PackedStringArray:
@@ -105,6 +114,9 @@ func pruefe(gesetzt: Dictionary, gelesen: Dictionary) -> PackedStringArray:
 				if t[0] == "flag": gesetzt[t[1]] = true
 				if t[0] == "quest" and (not Quests.D.has(t[1]) or int(t[2]) > Quests.D[t[1]].stufen.size()): f.append(ort + "Auftrag unbekannt: " + w)
 				if t[0] == "item" and not Items.EINZEL.has(t[1]): f.append(ort + "Gegenstand unbekannt: " + w)
+				if t[0] == "ereignis" and not t[1] in EREIGNISSE: f.append(ort + "Ereignis unbekannt: " + w)
+				if t[0] == "neigung" and not Abilities.KLASSEN.has(t[1]): f.append(ort + "Klasse unbekannt: " + w)
+				if t[0] == "plus" and not t[1] in SkillTree.ATTR: f.append(ort + "Attribut unbekannt: " + w)
 				if t[0] in ["zust", "beitritt", "abschied"] and not Abilities.GEFAEHRTEN.has(t[1]): f.append(ort + "Figur unbekannt: " + w)
 			if x.has("ziel"):
 				if x.ziel != "ende" and not teile.has(x.ziel): f.append(ort + "Ziel fehlt: " + x.ziel)

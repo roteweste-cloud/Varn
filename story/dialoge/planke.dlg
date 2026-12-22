@@ -1,0 +1,17 @@
+# Alter Mast ueber dem Priel: Umweg um die Engstelle
+@start
+erzaehler: Ein gebrochener Mast liegt am Rand des Priels. Quer darüber gelegt, käme man auf die andere Seite, vorbei an der Engstelle zwischen den Schiffshälften.
+{kraft>=4} > [Kraft 4] Den Mast hinüberwuchten. -> liegt
+{mit:hedda} > Hedda, hilfst du mir? -> hedda
+{gewandt>=4 & mit:sefka} > [Gewandtheit 4] Mit Sefkas Leine hinüberbalancieren und ziehen. -> sefka
+> Liegen lassen. -> ende
+@hedda
+hedda: Auf drei. Und mit den Beinen, nicht mit dem Stolz.
+-> liegt
+@sefka
+sefka: Wenn du hineinfällst, ziehe ich dich raus. Ich lache aber zuerst.
+-> liegt
+@liegt
+erzaehler: Der Mast kippt, schlägt auf und bleibt liegen. Er hat dreihundert Jahre lang nichts anderes gelernt.
+! ereignis schleuse; xp 8
+-> ende

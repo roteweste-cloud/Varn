@@ -1,0 +1,13 @@
+# Dorrin will gehen (Zustimmung zu niedrig)
+@start
+dorrin: Ich habe nachgerechnet. Mit dir komme ich mit neun von zehn Wegen nicht zum Archiv. Ohne dich mit acht.
+> Bleib. Ich habe Fehler gemacht. -> bleibt ! zust dorrin 12; flag bleibt_dorrin
+{gespuer>=4} > [Gespür 4] Du gehst nicht, weil du willst, sondern weil du dich sorgst. -> bleibt ! zust dorrin 20; flag bleibt_dorrin
+> Dann geh. -> geht
+@bleibt
+dorrin: Einer von zehn. Gut. Ich habe schon auf Schlechteres gesetzt.
+-> ende
+@geht
+dorrin: Falls du doch hinkommst: Fass nichts an, was läutet.
+! flag weg_dorrin; abschied dorrin
+-> ende

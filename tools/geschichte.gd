@@ -1,0 +1,136 @@
+extends "res://tools/bot.gd"
+## Spielt die Geschichte von selbst: -- --geschichte --bot <ordner> - <sekunden> --ziele <spielart 0..2> [--ab watt]
+## Spielart 0 = freundlich, 1 = hart, 2 = zufaellig. Prueft, dass jedes Gebiet ohne Fenster bis zum Ende durchgeht.
+const ZIELE := {
+	"kai": ["Am Lizenzamt vorsprechen", "Mit der alten Frau sprechen", "Mit der Bergungsmeisterin sprechen", "Mit dem Kind sprechen", "Mit dem Händler sprechen", "Kailaterne", "Mit dem Kind sprechen", "Kassenbuch", "Am Lizenzamt vorsprechen", "Mit der alten Frau sprechen", "Mit der Frau am Steg sprechen", "Mit Bente Karsk sprechen", "Die Ebbtreppe"],
+	"watt": ["Mit Sefka sprechen", "Seekiste", "Dem Mann aufhelfen", "Reglose Gestalt", "Gebrochener Mast", "Rasten", "Stadttor von Tiefvarn"],
+	"markt": ["Mit dem Mönch sprechen", "Mit dem Händler sprechen", "Mit Bente Karsk sprechen", "Den Fremden ansprechen", "Versiegelte Kiste", "Mit der Bergerin sprechen", "Laterne anzünden", "Laterne anzünden", "Laterne anzünden", "Rasten", "!schlickfresser", "Mit der Bergerin sprechen", "Rasten", "Vernagelter Durchgang", "@20:16.4", "@23:11", "Vernagelter Durchgang", "Zolltor", "@26:4", "Rasten", "!zoellner", "Tor zum Gezeitenarchiv", "Glocke läuten: Gegnerwelle"]}
+const HART := ["Diese Seite gehört", "Ist er heute Nacht dabei", "Ich sehe mir Pells", "Ich habe die Lizenz", "keine Zeit", "Hol sie dir", "hier begraben", "wert", "Aufbrechen", "behalten", "Sechzig Gold", "Es sind nur Laternen", "Dann bleibt er", "Wir zahlen nicht", "Ich habe keine Zeit", "Die Laterne mitnehmen"]
+const WUNSCH := ["Gespür", "Vier davon", "Alle Toten", "Streichen Sie", "Ist er heute Nacht dabei", "Ich sehe mir Pells", "Ich kümmere mich", "Öl für", "Es ist für Neles", "zehn Gold", "Oben drehen", "Im Vorbeigehen", "Mutter Harm ein Zeichen", "vorn steht", "den Weg kennt", "Einverstanden", "Komm mit", "Dann eben mit uns", "Hinunter", "Wunden", "Willkommen", "Dann kommt er mit", "bringen", "Du hilfst uns", "Hedda", "Kraft", "Gewandtheit", "Geist", "Schlüssel", "Riegel", "Fünfzig Gold", "Was kostet", "Mein Name", "Hindurch", "Nimm sie", "Dann hilft es", "Nur ausruhen", "Ich brauche nichts", "Nichts weiter"]
+static var art := 0
+static var ges := 0.0
+static var tode := 0
+static var antworten := 0
+static var bericht: Array = []
+var _i := 0
+var _z := 0.0
+var _hat := {}
+var _zug := 0
+var _lz := Vector3.ZERO
+var _fest := 0.0
+var _ruf := 0.0
+var _gezaehlt := {}
+var _nochmal := 0
+var _kampf := {}
+## Haelt je Kampf fest, wie knapp er war.
+func _miss(p: Party, d: float) -> void:
+	if p.in_fight():
+		if _kampf.is_empty(): _kampf = {"t": 0.0, "vor": _taken, "wer": {}, "min": 1.0, "tot": {}}
+		if _kampf.t < 90.0 and _kampf.t + d >= 90.0:
+			print("LANGER KAMPF in %s, Spielfigur bei %s" % [m.id, p.leader().global_position.snapped(Vector3.ONE * 0.1)])
+			for e: Actor in p.leader().foes(): if e.alert: print("LANG   %s bei %s, Kraft %d/%d, Zustand %d, Hirn %s" % [e.unit, e.global_position.snapped(Vector3.ONE * 0.1), e.hp, e.max_hp, e.state, e.brain.get("stand")])
+		_kampf.t += d; for e: Actor in p.leader().foes(): if e.alert: _kampf.wer[e.get_instance_id()] = e.unit
+		for x in p.members: _kampf.min = minf(_kampf.min, x.hp / x.max_hp); if x.is_dead(): _kampf.tot[x.unit] = 1
+	elif not _kampf.is_empty():
+		var z := {}; for u: String in _kampf.wer.values(): z[u] = z.get(u, 0) + 1
+		if _kampf.t > 1.0: bericht.append("Kampf %.0f s in %s gegen %s: Schaden %d, Tiefststand %d %%, gefallen %s, Stufe %d" % [_kampf.t, m.id, z, _taken - _kampf.vor, _kampf.min * 100.0, _kampf.tot.keys(), State.held().stufe()])
+		_kampf = {}
+func _ready() -> void:
+	super(); var a := OS.get_cmdline_user_args(); art = int(a[a.find("--ziele") + 1]); seed(7 + art); _paused = true
+	if "--boss" in a and m.id == "markt":   # gleich zum Zoellner, fuer Bilder und Messungen
+		_i = ZIELE.markt.find("!zoellner"); State.gib_xp(560); var n := 0
+		for f: Actor in m.party.members: f.global_position = Vector3(23.0 + n % 3, 0.4, 2.0 + n / 3); n += 1
+		m.party._cam_at = m.party.leader().global_position
+	bericht.append("%s ab %.0f s, Stufe %d, Gruppe %d, Gold %d" % [m.id, ges, State.held().stufe(), State.gruppe.size(), State.gold])
+func _geraeumt() -> void: pass
+func _gegner(l: Actor) -> Array: return l.foes().filter(func(e: Actor) -> bool: return e.alert and e.invuln < 100.0)
+func _klasse() -> String: var a := OS.get_cmdline_user_args(); var i := a.find("--klasse"); return a[i + 1] if i >= 0 else ["klingenwacht", "schattengaenger", "glutweber"][art]
+func _process(d: float) -> void:
+	if _done: return
+	if int(ges / 30.0) != int((ges + d) / 30.0): print("PULS %d s, echt %d s, %s Ziel %d, Figur %s, Kampf %s, redet %s, Bild %.1f ms, Physik %.1f ms, Knoten %d" % [ges, Time.get_ticks_msec() / 1000, m.id, _i, m.party.leader().global_position.snapped(Vector3.ONE * 0.1), m.party.in_fight(), Game.talking, Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0, Performance.get_monitor(Performance.OBJECT_NODE_COUNT)])
+	ges += d; _miss(m.party, d); super(d)
+	if ges > limit and not _done: _aus("ZEIT UM bei %s" % str(ZIELE[m.id][mini(_i, ZIELE[m.id].size() - 1)]))
+	if m.hud.banner != "" and not _done:
+		tode += 1; m.hud.banner = ""; bericht.append("GEFALLEN in %s bei %s nach %.0f s" % [m.id, ZIELE[m.id][mini(_i, ZIELE[m.id].size() - 1)], ges])
+		if tode > 4: _aus("ZU OFT GEFALLEN"); return
+		_done = true; Save.laden("auto"); Gebiete.lade()
+func _finish(r: String) -> void: if r != "VERLOREN": _aus(r)
+func _aus(r: String) -> void:
+	if _done: return
+	_done = true; for a: String in Game.ACTIONS: _press(a, false)
+	print("GESCHICHTE Art %d, %s: %s nach %.0f s Spielzeit, %d mal gefallen, Stufe %d (%d XP), Gold %d, Gruppe %s" % [art, State.held().klasse, r, ges, tode, State.held().stufe(), State.held().xp, State.gold, State.gruppe])
+	for b: String in bericht: print("   ", b)
+	var f := Array(_frames); f.sort(); if f.size() > 50: print("LEISTUNG %s Median %.1f ms | 95 %% %.1f ms | 99 %% %.1f ms | max. Zeichenaufrufe %d | %s" % [m.id, f[f.size() / 2], f[int(f.size() * 0.95)], f[int(f.size() * 0.99)], _draws, _teiltext()])
+	print("   Auftraege ", State.quests, " Zustimmung ", State.zustimmung); print("   Flags ", State.flags.keys().filter(func(k: String) -> bool: return not "_tot" in k and not k.begins_with("lehre")))
+	print("   Leben ", m.party.members.map(func(x: Actor) -> String: return "%s %d/%d" % [x.unit, x.hp, x.max_hp]))
+	var fl := FileAccess.open("user://leistung.txt", FileAccess.WRITE)
+	if fl and f.size() > 50: fl.store_string("Varn %s | %s | %s\n%s: Median %.1f ms, 95 %% %.1f ms, 99 %% %.1f ms, Zeichenaufrufe %d, %s nach %.0f s\n%s\n" % [ProjectSettings.get_setting("application/config/version"), OS.get_name(), RenderingServer.get_video_adapter_name(), m.id, f[f.size() / 2], f[int(f.size() * 0.95)], f[int(f.size() * 0.99)], _draws, r, ges, _teiltext()])
+	Save.probe_weg(); get_tree().quit(0 if r == "GESCHAFFT" else 1)
+
+func _davor(p: Party, l: Actor) -> bool:
+	if m._over: return true
+	if Game.tactical: Game.tactical = false; return true
+	if m.hud.lizenz.offen: m.hud.lizenz._nimm(_klasse()); return true
+	if m.hud.handel.offen: m.hud.handel.schliesse(); return true
+	if m.hud.menu.offen: m.hud.menu.schliesse(); return true
+	if Game.talking: _antworte(); return true
+	if p.in_fight():
+		_z = 0.0; for x in p.members: if x.hp < x.max_hp * 0.35 and not x.is_dead() and _ruf <= 0.0 and State.traenke > 0: p.trinke(x); _ruf = 4.0
+		_ruf -= get_process_delta_time(); return false
+	_pflege(); _ziel(l); return true
+
+func _antworte() -> void:
+	var b: DialogBox = m.hud.dialog; if b.d == null: return
+	_zug += 1; if _zug % 3: return
+	if b._wahl.is_empty(): b._weiter(); return
+	var k := -1
+	if art == 1: k = _suche(b._wahl, HART)
+	if k < 0 and (art != 2 or b.d.id in ["steg", "steg_innen", "zolltor", "watt_tor", "treppe"]): k = _suche(b._wahl, WUNSCH)
+	# Schon Gefragtes nicht endlos wiederholen
+	if k < 0 or _gezaehlt.get(b._wahl[k].text, 0) > 2: k = randi() % b._wahl.size()
+	var tx: String = b._wahl[k].text; _gezaehlt[tx] = _gezaehlt.get(tx, 0) + 1; antworten += 1; b.waehle(k)
+func _suche(w: Array, li: Array) -> int:
+	for s: String in li: for k in w.size(): if s in w[k].text and _gezaehlt.get(w[k].text, 0) < 2: return k
+	return -1
+
+## Punkte verteilen und bessere Ausruestung anlegen, wie es ein Spieler nebenbei tut
+func _pflege() -> void:
+	for h: Hero in State.mitglieder():
+		if h.punkte_frei() > 0 and (h.unit != "held" or State.flags.has("marke") or m.id != "kai"):
+			for z: String in ["a%d_s2" % (art % h.tree().pfade.size()), "a%d_s3" % (art % h.tree().pfade.size())]:
+				var w := h.tree().weg(h.baum, z)
+				for id: String in w: if h.punkte_frei() > 0 and not id in h.baum: h.nimm(id)
+			State.geaendert.emit()
+			if h.punkte_frei() > 0 and not _hat.has(h.unit + "x"): _hat[h.unit + "x"] = 1
+	for i in range(State.beutel.size() - 1, -1, -1):
+		var it: Dictionary = State.beutel[i]
+		for h: Hero in State.mitglieder():
+			if it.slot == "waffe" and it.get("typ", "") != h.waffentyp(): continue
+			if not h.ausr.has(it.slot) or int(h.ausr[it.slot].wert) < int(it.wert): State.anlegen(h, i); break
+
+func _ziel(l: Actor) -> void:
+	var li: Array = ZIELE[m.id]; _z += get_process_delta_time()
+	if _i >= li.size() and _z < 3.0: return
+	if _i >= li.size() and m.id != "markt" and _nochmal < 6: _nochmal += 1; _i = li.size() - 1; _z = 0.0; return
+	if _i >= li.size(): _aus("GESCHAFFT" if m.id == "markt" and State.erledigt("markt") else "KEINE ZIELE MEHR in " + str(m.id)); return
+	var z: String = li[_i]; var wo := Vector3.INF; var it: Interact
+	if z.begins_with("!"):
+		for e: Actor in l.foes(): if e.unit == z.substr(1): wo = e.global_position
+	elif z.begins_with("@"): var q := z.substr(1).split(":"); wo = Vector3(float(q[0]), 0, float(q[1]))
+	else:
+		for x: Interact in get_tree().get_nodes_in_group("benutzbar"):
+			if x.text == z and x.bereit() and (wo == Vector3.INF or l.flach(x.global_position) < l.flach(wo)): wo = x.global_position; it = x
+	if wo == Vector3.INF: if _z > 0.4: _naechstes(""); return
+	else: return
+	if z.begins_with("@") and l.flach(wo) < 1.6: _naechstes(""); return
+	if it and m.party.nah == it:
+		_naechstes(""); it.tun.call(); return
+	if l._nav.target_position.distance_to(wo) > 0.5: l._nav.target_position = wo
+	var n := l._nav.get_next_path_position() - l.global_position; n.y = 0.0
+	if n.length() < 0.15: n = wo - l.global_position; n.y = 0.0
+	if _fest > 1.5 and fmod(_fest, 1.6) < 0.8: n = n.rotated(Vector3.UP, 1.7 if fmod(_fest, 3.2) < 1.6 else -1.7)   # festgelaufen: seitlich ausweichen wie ein Mensch
+	_steer(n)
+	if l.global_position.distance_to(_lz) > 0.8: _lz = l.global_position; _fest = 0.0
+	else: _fest += get_process_delta_time()
+	if _fest > 6.0 or _z > 60.0: _naechstes("UNERREICHT %s in %s, stehe bei %s, Ziel %s" % [z, m.id, l.global_position.snapped(Vector3.ONE * 0.1), wo.snapped(Vector3.ONE * 0.1)])
+func _naechstes(f: String) -> void: _i += 1; _z = 0.0; _fest = 0.0; if f != "": bericht.append(f)

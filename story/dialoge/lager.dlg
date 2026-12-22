@@ -3,13 +3,15 @@
 {quest:lichter=2 & mit:iven} erzaehler: Iven sitzt schon da und tut, als hätte er nicht gewartet.
 {quest:lichter=2 & mit:iven} ! ereignis iven_lichter
 {quest:lichter=2 & mit:iven} -> ende
-> Hedda, wem schuldest du eigentlich etwas? -> hedda
-> Sefka, erzähl mir von deiner Mutter. -> sefka
+{mit:hedda} > Hedda, wem schuldest du eigentlich etwas? -> hedda
+{mit:sefka} > Sefka, erzähl mir von deiner Mutter. -> sefka
 {mit:iven} > Iven, seit wann glaubst du nicht mehr? -> iven
 {mit:dorrin} > Dorrin, was weißt du über die siebte Glocke? -> dorrin
 {mit:hedda & mit:dorrin & flag:kiste_hedda & !flag:streit} > Dorrin, du starrst Hedda an. -> streit ! flag streit
 > Nur ausruhen. -> ende
 @hedda
+{flag:hedda_frei} hedda: Seit heute niemandem mehr. Ich warte darauf, dass sich das leicht anfühlt. Bisher fühlt es sich an wie eine leere Tasche.
+{flag:hedda_frei} -> start
 {flag:rede_hedda} hedda: Wir hatten das Thema. Die Antwort hat Zinsen bekommen.
 {flag:rede_hedda} -> start
 hedda: Dem Kai. Dem Lizenzamt. Einem Mann namens Pell, der sehr höflich ist, und das ist das Schlimme an ihm.
@@ -27,7 +29,7 @@ hedda: Nein. Klug war das nicht.
 {flag:rede_sefka} -> start
 sefka: Ich war vier. Ich erinnere mich an ihre Hände und an ein Lied ohne Text. Alle sagen, die See habe sie geholt.
 sefka: Die See holt niemanden. Menschen lassen Menschen los.
-> Wir suchen sie. Heute Nacht. -> sefka2 ! zust sefka 8; flag rede_sefka
+> Wir suchen sie. Heute Nacht. -> sefka2 ! zust sefka 8; flag rede_sefka; flag sefka_versprochen
 > Dreiunddreißig Jahre, Sefka. -> sefka3 ! flag rede_sefka
 @sefka2
 sefka: Sag das nicht, wenn du es nicht meinst.

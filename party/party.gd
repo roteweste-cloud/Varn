@@ -29,6 +29,12 @@ func add(a: Actor) -> void:
 	a.died.connect(_on_died)
 	if cam: _brains(); auffrischen()
 
+## Dieselbe Figur mit neuer Klasse: gleicher Platz in der Gruppe.
+func tausche(i: int, a: Actor) -> void:
+	var alt := members[i]; members[i] = a; a.died.connect(_on_died); alt.queue_free(); alt.remove_from_group("team0")
+	if redet_mit == alt: redet_mit = null
+	_brains(); auffrischen()
+
 func entferne(u: String) -> void:
 	for m in members:
 		if m.unit != u: continue
@@ -96,9 +102,15 @@ func _process(delta: float) -> void:
 		if _slow_revive > 2.5:
 			for m in members:
 				if m.is_dead(): m.revive(0.35)
+				elif m != leader() and m.flach(leader().global_position) > 17.0: _hole_nach(m)
 				else: m.hp = minf(m.hp + m.max_hp * delta * 0.06, m.max_hp)
 	else: _slow_revive = 0.0
 	_camera(delta)
+
+## Wer irgendwo haengen bleibt, taucht ausserhalb des Bildes ab und schliesst auf.
+func _hole_nach(m: Actor) -> void:
+	var l := leader(); var p := NavigationServer3D.map_get_closest_point(l.get_world_3d().navigation_map, l.global_position - l.forward() * 1.6)
+	if l.flach(p) < 3.0: m.global_position = Vector3(p.x, l.global_position.y + 0.2, p.z); m.velocity = Vector3.ZERO
 
 ## Naechstes Ding zum Benutzen suchen. Im Kampf ist nichts benutzbar.
 func _benutzen() -> void:
@@ -164,7 +176,7 @@ func _push(a: Actor, c: Dictionary) -> bool:
 func _camera(delta: float) -> void:
 	var l := leader()
 	var goal := l.global_position + Vector3(l.velocity.x, 0, l.velocity.z) * 0.16
-	if Game.talking and is_instance_valid(redet_mit): goal = l.global_position.lerp(redet_mit.global_position, 0.5) + Vector3(0.9, 0, 0.9)
+	if Game.talking and is_instance_valid(redet_mit): goal = l.global_position.lerp(redet_mit.global_position, 0.5) + Vector3(0.35, 0, 0.35)
 	elif Game.tactical: goal = l.global_position.lerp(cursor, 0.45)
 	elif in_fight():
 		var near := l.foes().filter(func(e: Actor) -> bool: return e.alert and e.global_position.distance_to(l.global_position) < 9.0)

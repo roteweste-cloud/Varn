@@ -1,0 +1,14 @@
+# Das Stadttor von Tiefvarn
+@start
+{flag:tiefvarn} -> wahl
+erzaehler: Das Stadttor von Tiefvarn. Die Flügel stehen offen, als wäre gerade noch jemand hindurchgegangen.
+erzaehler: Über dem Bogen steht etwas, das der Tang fast verdeckt: „Alles wird gezählt.“
+{mit:hedda} hedda: Weiter als bis hier sind wir damals nicht gekommen.
+{mit:sefka} sefka: Sie schon.
+-> wahl
+@wahl
+> Hindurchgehen. -> ja ! flag tiefvarn
+> Noch nicht. -> ende
+@ja
+! ereignis zum_markt
+-> ende

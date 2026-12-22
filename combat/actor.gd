@@ -35,6 +35,7 @@ var absorb := 0.0                 # Schild, der Schaden schluckt
 var icd := {}                     # innere Abklingzeiten der Ausloeser
 var aura := {}                    # Boni aus der Gruppe
 var staerke_f := 1.0              # Gegnerstaerke
+var boden := 0.0                  # Lebensanteil, unter den ein Treffer nicht fuehrt (Phasen, Aufgeben)
 var _abil := {}
 var _dot := 0.5
 var _netz_ruhe := 0.0
@@ -144,7 +145,7 @@ func leide(v: float, by: Actor, art: String) -> void:
 	if is_dead() or v < 0.5: return
 	alert = true
 	if absorb > 0.0: var ab := minf(absorb, v); absorb -= ab; v -= ab
-	hp = maxf(hp - v, 0.0); Game.damage_shown.emit(global_position + Vector3.UP * 1.7, roundi(v), art)
+	hp = maxf(hp - v, max_hp * boden); Game.damage_shown.emit(global_position + Vector3.UP * 1.7, roundi(v), art)
 	if hp <= 0.0: _gestorben(by, Vector3.ZERO)
 
 func _gestorben(by: Actor, dir: Vector3) -> void:
@@ -160,6 +161,7 @@ func _zustaende(delta: float) -> void:
 	_dot -= delta; var tick := _dot <= 0.0
 	if tick: _dot = 0.5
 	for n: String in zust.keys():
+		if not zust.has(n): continue   # ein Todesfall raeumt mitten im Durchgang auf
 		var z: Dictionary = zust[n]; z.t -= delta
 		if tick and z.has("dps") and not is_dead():
 			var by: Actor = z.by if is_instance_valid(z.by) else null
@@ -176,7 +178,7 @@ func _ready() -> void:
 	var cs := CollisionShape3D.new(); var cap := CapsuleShape3D.new()
 	cap.radius = d.get("radius", 0.36); cap.height = 1.7; cs.shape = cap; cs.position.y = 0.87
 	add_child(cs)
-	_nav = NavigationAgent3D.new(); _nav.path_desired_distance = 0.5; _nav.target_desired_distance = 0.3; _nav.radius = 0.5
+	_nav = NavigationAgent3D.new(); _nav.path_desired_distance = 0.6; _nav.path_height_offset = 0.35; _nav.target_desired_distance = 0.3; _nav.radius = 0.5
 	add_child(_nav)
 	model = CharacterBuilder.build(d.look); add_child(model)
 	for m: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false): _meshes.append(m)
@@ -281,7 +283,9 @@ func use(slot: String, target: Node3D = null, point := Vector3.INF) -> bool:
 	play(_step.clip, float(_step.speed) * _rate, _t, 0.06 if team == 0 else 0.12)
 	if a.kind == "blink": Fx.dust(get_parent(), global_position); Fx.beam(get_parent(), global_position + Vector3.UP * 0.9, global_position + forward() * dist + Vector3.UP * 0.9, 0.35, _step.get("color", Color.WHITE)); Sfx.play("rolle", global_position)
 	if hero and not a.get("grund", false): Effects.fire(self, "einsatz", a.tags)
-	if _step.get("warn", false): Fx.zone(get_parent(), global_position, a.reach, _step.color, dur, true)
+	if _step.get("warn", false):
+		if a.kind == "linie": Fx.streifen(get_parent(), global_position, facing, a.reach, a.breite, _step.color, dur)
+		else: Fx.zone(get_parent(), global_position, a.reach, _step.color, dur, true)
 	if team == 0 or _step.get("heavy", false): Sfx.play("schwung_schwer" if _step.get("heavy", false) else "schwung", global_position)
 	return true
 
@@ -467,7 +471,7 @@ func take_hit(by: Actor, a: Dictionary, step: Dictionary) -> bool:
 		else: zust.erase(cb)
 	var rest := float(dmg)
 	if absorb > 0.0: var ab := minf(absorb, rest); absorb -= ab; rest -= ab
-	hp = maxf(hp - rest, 0.0); _flash = 0.9
+	hp = maxf(hp - rest, max_hp * boden); _flash = 0.9
 	if a.has("status"): setze(a.status[0], a.status[1], by)
 	if by.hero and dmg > 0:
 		var lr := by.mod("lebensraub"); if lr > 0.0: by.heile(dmg * lr / 100.0, null)
@@ -496,6 +500,11 @@ func take_hit(by: Actor, a: Dictionary, step: Dictionary) -> bool:
 			(_bt.get_node("hit_a") as AnimationNodeAnimation).animation = "Hit_Head" if forward().dot(dir) < -0.3 and step.get("heavy", false) else "Hit_Chest"
 			_tree.set("parameters/hit/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
 	return true
+
+## Haltung sofort brechen (Siegel des Zoellners)
+func brich() -> void:
+	if is_dead(): return
+	state = S.STAGGER; _t = 3.4; poise = 0.0; play("Idle_Shield_Break", 0.5, 0.0, 0.06); Game.damage_shown.emit(global_position + Vector3.UP * 2.3, 0, "gebrochen"); Sfx.play("bruch", global_position)
 
 func _die(dir: Vector3) -> void:
 	if state == S.DEAD: return

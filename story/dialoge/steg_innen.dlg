@@ -1,0 +1,8 @@
+# Dieselben Bretter von der Wasserseite
+@start
+erzaehler: Von dieser Seite hält nur ein Riegel. Dahinter liegt der Lagerplatz, keine zehn Schritte entfernt.
+> Den Riegel zurückziehen. -> auf
+> So lassen. -> ende
+@auf
+! ereignis steg_auf
+-> ende

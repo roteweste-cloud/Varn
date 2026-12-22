@@ -1,0 +1,23 @@
+# Die Ebbtreppe mit Wache
+@start
+{flag:unten} -> wieder
+{!flag:marke} wache: Ohne Marke keine Treppe. Der Tisch steht unter dem Banner.
+{!flag:marke} -> ende
+{gruppe<=1} wache: Allein? Nein. Vorschrift. Und wenn es keine gäbe, würde ich eine erfinden.
+{gruppe<=1} -> ende
+wache: Marke sehe ich. Leute sehe ich. Sechs Schläge habt ihr. Beim sechsten steht ihr wieder hier, oder ihr steht nirgends mehr.
+{quest:kerze=1} wache: Die Kailaterne ist übrigens noch dunkel. Von unten findet da niemand zurück. Ich sage es nur.
+{mit:hedda} hedda: Noch kannst du umkehren. Das sage ich jedem. Es hat nie jemand getan.
+> Hinunter. -> los
+> Noch nicht. -> ende
+@los
+erzaehler: Unter euch zieht sich das Meer zurück, leise, wie jemand, der ein Zimmer verlässt, in dem geschlafen wird. Dann schlägt die Glocke zum ersten Mal.
+! flag unten; quest abstieg 4; ereignis zum_watt
+-> ende
+@wieder
+wache: Ihr könnt rauf und runter, solange die Marke gilt. Zählt die Schläge.
+> Hinunter ins Watt. -> runter
+> Noch nicht. -> ende
+@runter
+! ereignis zum_watt
+-> ende

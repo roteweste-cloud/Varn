@@ -18,6 +18,12 @@ static func zone(p: Node, at: Vector3, r: float, c: Color, time: float, warn: bo
 	var z := _flat(p, at, r, 2, c, time)
 	(z.material_override as ShaderMaterial).set_shader_parameter("strength", 1.5 if warn else (0.9 if time < 1.0 else 0.38))
 
+## Warnstreifen vor einem Linienangriff
+static func streifen(p: Node, at: Vector3, yaw: float, l: float, breit: float, c: Color, time: float) -> void:
+	var mi := MeshInstance3D.new(); var q := PlaneMesh.new(); q.size = Vector2(breit * 2.0, l); mi.mesh = q; var m := _glow(c, 0.9); m.albedo_color.a = 0.0; mi.material_override = m; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	p.add_child(mi); mi.rotation.y = yaw; mi.global_position = at + Vector3(sin(yaw), 0, cos(yaw)) * l * 0.5 + Vector3.UP * 0.08
+	var tw := mi.create_tween(); tw.tween_property(m, "albedo_color:a", 0.42, time * 0.8); tw.tween_property(m, "albedo_color:a", 0.0, time * 0.2 + 0.1); tw.tween_callback(mi.queue_free)
+
 static func slash(p: Node, a: Actor, r: float, arc: float, side: int, c: Color) -> void:
 	var s := _flat(p, a.global_position, r, 1, c, 0.24)
 	s.global_position = a.global_position + Vector3.UP * 1.05 + a.forward() * 0.2

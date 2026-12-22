@@ -12,11 +12,16 @@ var menu: Menu
 var dialog: DialogBox
 var _leer := {}
 var hint := ""
+var handel: Handel
+var lizenz: Lizenz
+var titel := ""            # Gebietsname auf dunklem Bild
+var untertitel := ""
+var lehre := ""            # Einfuehrung: Tasten stehen als {aktion} im Text
 
 func _ready() -> void:
 	super(); _font = schrift
-	menu = Menu.new(); dialog = DialogBox.new()
-	(func() -> void: get_parent().add_child(dialog); get_parent().add_child(menu)).call_deferred()
+	menu = Menu.new(); dialog = DialogBox.new(); handel = Handel.new(); lizenz = Lizenz.new()
+	(func() -> void: for u: Ui in [dialog, handel, lizenz, menu]: get_parent().add_child(u)).call_deferred()
 	Game.leer.connect(func(x: String) -> void: _leer[x] = 0.5)
 	Game.damage_shown.connect(func(p: Vector3, n: int, k: String) -> void:
 		# Gleiche Texthinweise dicht beieinander nur einmal zeigen.
@@ -34,7 +39,7 @@ func _process(delta: float) -> void:
 	for m: Dictionary in _msgs.slice(0, 4): m.a -= delta * (1.0 if _msgs.size() <= 4 else 2.2)
 	_msgs = _msgs.filter(func(m: Dictionary) -> bool: return m.a > 0.0)
 	for k: String in _leer: _leer[k] = maxf(_leer[k] - delta, 0.0)
-	if not menu.offen and not Game.talking and banner == "" and Engine.get_process_frames() > menu._zu:
+	if not Game.menu_open and not Game.talking and banner == "" and Engine.get_process_frames() > menu._zu:
 		if Input.is_action_just_pressed("menu"): menu.oeffne(5)
 		elif Input.is_action_just_pressed("gruppe"): menu.oeffne(mini(menu.reiter, 4), menu.am_lager, party.active)
 	if Input.is_action_just_pressed("stats"): Game.zeige_leistung = not Game.zeige_leistung
@@ -53,15 +58,17 @@ func _bar(r: Rect2, v: float, c: Color, ghost := -1.0) -> void:
 
 func _draw() -> void:
 	if party == null or party.cam == null: return
-	if menu.offen: return
+	if Game.menu_open: return
 	_paint()
-	if fade > 0.0: draw_rect(Rect2(Vector2.ZERO, size), Color(0.008, 0.016, 0.02, fade))
+	if fade > 0.0:
+		draw_rect(Rect2(Vector2.ZERO, size), Color(0.008, 0.016, 0.02, fade))
+		text(Vector2(0, size.y * 0.48), titel, 52, Color(GOLD, fade), size.x); text(Vector2(0, size.y * 0.48 + 40), untertitel, 22, Color(BONE, fade * 0.85), size.x)
 
 func _paint() -> void:
 	var sz := size
 	if Game.talking: _messages(sz); return
 	if Game.tactical: _tactics(sz)
-	_beute(); _enemies(); _numbers(); _portraits(sz); _skills(sz); _messages(sz); _hinweis(sz)
+	_beute(); _enemies(); _numbers(); _portraits(sz); _skills(sz); _messages(sz); _hinweis(sz); _ziele(sz); _lehre(sz)
 	if Game.zeige_leistung:
 		_text(Vector2(sz.x - 330, 34), "%d Bilder/s   %.1f ms   %d Zeichenaufrufe" % [Engine.get_frames_per_second(), 1000.0 / maxf(Engine.get_frames_per_second(), 1.0), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)], 16, BONE)
 	if banner != "":
@@ -120,6 +127,21 @@ func _hinweis(sz: Vector2) -> void:
 	if frei + l.attr_frei > 0:
 		var t := "%d Baumpunkte frei" % frei if frei > 0 else "%d Attributpunkte frei" % l.attr_frei; if frei == 1: t = "1 Baumpunkt frei"
 		_text(Vector2(sz.x - 330, sz.y - 40), t, 20, GOLD, HORIZONTAL_ALIGNMENT_RIGHT, 270); _taste(Vector2(sz.x - 36, sz.y - 58), glyph("gruppe"))
+
+## Laufende Auftraege oben rechts, der wichtigste zuerst. Im Kampf bleibt das Bild frei.
+func _ziele(sz: Vector2) -> void:
+	if party.in_fight() or Game.tactical or Game.zeige_leistung: return
+	var y := 34.0; var n := 0
+	for id: String in Quests.D:
+		var st := int(State.quests.get(id, 0)); if st < 1 or st > Quests.D[id].kurz.size() or n >= 3: continue
+		n += 1; _text(Vector2(sz.x - 424, y), Quests.D[id].name, 18, GOLD, HORIZONTAL_ALIGNMENT_RIGHT, 400); _text(Vector2(sz.x - 624, y + 21), Quests.D[id].kurz[st - 1], 17, BONE, HORIZONTAL_ALIGNMENT_RIGHT, 600); y += 50.0
+
+## Einfuehrung in Kaesten oben links, Tasten je nach Eingabegeraet
+func _lehre(_sz: Vector2) -> void:
+	if lehre == "": return
+	var s := lehre; for a: String in Ui.PAD: s = s.replace("{" + a + "}", "[" + glyph(a) + "]")
+	var h := _font.get_multiline_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, 372, 20).y; var r := Rect2(24, 24, 404, h + 26)
+	draw_rect(r, INK); draw_rect(Rect2(r.position, Vector2(4, r.size.y)), GOLD); draw_multiline_string(_font, r.position + Vector2(18, 32), s, HORIZONTAL_ALIGNMENT_LEFT, 372, 20, -1, BONE)
 
 func _beute() -> void:
 	for l: Loot in get_tree().get_nodes_in_group("beute"):

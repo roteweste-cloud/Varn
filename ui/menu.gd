@@ -227,6 +227,6 @@ func _system() -> void:
 			if leer: tun.call()
 			else: frage("Diesen Spielstand überschreiben?", tun))
 		if not leer: _knopf("la" + p, Rect2(740, y + 50, 200, 42), "Laden", func() -> void: frage("Diesen Spielstand laden? Nicht gespeicherter Fortschritt geht verloren.", func() -> void:
-			if Save.laden(p): schliesse(); Game.tactical = false; get_tree().change_scene_to_file("res://world/market.tscn")
+			if Save.laden(p): schliesse(); Game.tactical = false; Gebiete.lade()
 			else: melde("Dieser Spielstand ist nicht lesbar")))
 var _zeilen := {}

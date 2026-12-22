@@ -1,0 +1,8 @@
+# Die ersten Schritte im Watt
+@start
+erzaehler: Der Boden ist kalt und gibt nach. Wo gestern Schiffe fuhren, stehen Pfützen mit Sternen darin.
+{flag:kailicht} erzaehler: Hinter euch brennt die Kailaterne. Ihr Licht legt einen hellen Streifen über den Nebel, und der Weg darunter ist gut zu erkennen.
+{!flag:kailicht} erzaehler: Hinter euch ist der Kai dunkel. Der Nebel steht so dicht, dass man die eigenen Spuren verliert.
+{mit:sefka} sefka: Es riecht wie damals.
+{mit:hedda} hedda: Der Schlick lebt. Wenn sich etwas bewegt, das nicht wir sind: erst schlagen, dann grüßen.
+-> ende

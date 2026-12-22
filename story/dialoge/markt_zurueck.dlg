@@ -1,0 +1,7 @@
+@start
+erzaehler: Durch das Stadttor geht es zurück ins Watt und weiter zum Laternenkai.
+> Zurück ins Watt. -> ja
+> Hier bleiben. -> ende
+@ja
+! ereignis zum_watt
+-> ende

@@ -1,0 +1,39 @@
+# Hedda Rauk bei den Kisten am Kai
+@start
+{!flag:marke} hedda: Nein.
+{!flag:marke} hedda: Du wolltest fragen, ob ich dich mitnehme. Ohne Marke kommst du keine drei Stufen weit. Der Tisch steht da drüben, unter dem Banner.
+{!flag:marke} -> ende
+{flag:hedda_ab} hedda: Du schon wieder. Hat sich an den Zahlen etwas geändert?
+{flag:hedda_ab} -> wahl
+hedda: Frische Tinte. Pell hat dich also durchgelassen. Lass mich raten: Er hat gesagt, ich sei frei.
+hedda: Hedda Rauk. Bergungsmeisterin. Beim letzten Mal bin ich mit sechs Leuten runter, in eine Springtide, die niemand Ebbe nennen wollte. Zwei kamen hoch. Ich war eine davon.
+-> wahl
+@wahl
+> Warum willst du trotzdem wieder hinunter? -> warum
+{geist>=3} > [Geist 3] Du zählst die Leute am Kai, nicht die Kisten. -> zaehlt ! zust hedda 5
+> Ich brauche jemanden, der den Weg kennt. -> ja ! zust hedda 3
+> Ich brauche jemanden, der vorn steht. -> ja
+> Ich überlege es mir. -> ab
+@warum
+hedda: Weil ich dem Amt mehr schulde, als ich über Wasser verdienen kann. Und weil da unten vier Leute liegen, die mir gefolgt sind.
+hedda: Such dir aus, welcher Grund dir besser gefällt. Beide stimmen.
+-> wahl
+@zaehlt
+hedda: Siebenunddreißig. Bei der letzten Ebbe waren es über hundert.
+hedda: Du siehst hin. Das ist mehr, als ich heute erwartet habe.
+-> wahl
+@ja
+hedda: Regeln. Ich gehe vor. Wenn ich „runter“ sage, fragst du nicht, warum. Und niemand bleibt unten, auch nicht aus Versehen.
+> Einverstanden. -> dabei
+> Ich habe die Lizenz. Ich gebe die Befehle. -> befehl ! zust hedda -3
+@befehl
+hedda: Du kannst alles befehlen. Ich sage dir dann, was davon wir überleben.
+-> dabei
+@dabei
+{!mit:sefka} hedda: Am Steg sitzt übrigens ein Mädchen mit einer Harpune und wartet darauf, dass jemand fragt. Sie heißt Sefka. Sie ist kein Mädchen. Sag das nicht.
+! beitritt hedda
+-> ende
+@ab
+hedda: Überleg schnell. Das Meer tut es auch.
+! flag hedda_ab
+-> ende

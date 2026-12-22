@@ -1,7 +1,7 @@
 extends "res://tests/pruefer.gd"
 ## Baum, Fortschritt, Beute, Speichern, Gespraeche. Ohne Szene.
 func _ready() -> void:
-	await get_tree().process_frame; Save.probe_ordner(); baeume(); held(); beute(); speichern(); gespraeche(); Save.probe_weg(); fertig("SYSTEME")
+	await get_tree().process_frame; Save.probe_ordner(); baeume(); held(); beute(); speichern(); anfang(); gespraeche(); dabei(); Save.probe_weg(); fertig("SYSTEME")
 
 func baeume() -> void:
 	for k: String in PathsHero.D.keys() + PathsParty.D.keys():
@@ -64,12 +64,44 @@ func speichern() -> void:
 	var hd := State.held().to_dict().duplicate(true); hd.baum = ["mitte", "a3_s3"]; var hh := Hero.from_dict(hd); ok(hh.baum.size() == 1 and hh.punkte_frei() > 0, "ungueltiger Baum gibt Punkte zurueck")
 	ok(FileAccess.get_file_as_string(Save.pfad("1")) != "" and not Save.zeile("1").ends_with("leer"), "Anzeigezeile")
 
+## Neubeginn, Lizenz, Auftraege, alte Spielstaende
+func anfang() -> void:
+	State.neuer_anfang(1); ok(State.gebiet == "kai" and State.gruppe == ["held"] and State.quests.is_empty(), "Neubeginn allein am Kai")
+	State.flags["plus_kraft"] = 1; State.flags["plus_zaeh"] = 1; State.setze_klasse("glutweber"); var kl: Dictionary = Abilities.KLASSEN.glutweber.attr
+	ok(State.held().klasse == "glutweber" and int(State.held().attr.kraft) == int(kl.kraft) + 1 and int(State.held().attr.zaeh) == int(kl.zaeh) + 1, "Antworten werden Attribute"); ok(State.held().punkte_frei() == Hero.START_PUNKTE and State.held().ausr.keys().size() >= 0, "Punkte frei")
+	var d := State.to_dict().duplicate(true); d.gebiet = "watt"; d.platz = {"x": 3.0, "z": 1.0}; ok(State.from_dict(JSON.parse_string(JSON.stringify(d))) and State.gebiet == "watt" and State.held().klasse == "glutweber", "Gebiet wird geladen")
+	State.neues_spiel("klingenwacht", 1, true); d = State.to_dict().duplicate(true); d.version = 1; d.erase("gebiet"); d.erase("waren"); d.quests = {"markt": 2}; d.flags = {"tot0": 1, "tot9": 1, "licht1": 1}; ok(State.from_dict(JSON.parse_string(JSON.stringify(d))), "Stand aus 0.2.0 laedt")
+	ok(State.gebiet == "markt" and not State.flags.has("tot0") and State.flags.has("licht1") and State.quests.get("markt", 0) == 1, "Stand aus 0.2.0 landet im neuen Markt")
+	for q: String in Quests.D: var x: Dictionary = Quests.D[q]; ok(x.kurz.size() == x.stufen.size() - 1, q + ": Kurztext je offener Stufe"); ok(not x.lohn.has("item") or Items.EINZEL.has(x.lohn.item), q + ": Lohn gibt es")
+	for g: String in Gebiete.D: ok(ResourceLoader.exists(Gebiete.D[g].szene), g + ": Szene")
+
+## Gefaehrten sprechen nur, wenn sie dabei sind. Ausnahme: ihr eigenes Kennenlernen.
+func dabei() -> void:
+	var eigen := {"hedda": ["hedda"], "sefka": ["sefka", "sefka_watt"], "iven": ["iven", "iven_lichter"], "dorrin": ["dorrin"]}
+	for f: String in DirAccess.get_files_at(Dialog.ORDNER):
+		if not f.ends_with(".dlg"): continue
+		var id := f.trim_suffix(".dlg"); var fehlt := {}
+		for i in 60:
+			State.neues_spiel("klingenwacht"); for u: String in ["hedda", "sefka"]: State.entlassen(u)
+			for u: String in ["hedda", "sefka", "iven", "dorrin"]: if randf() < 0.4: State.aufnehmen(u)
+			for x: String in ["marke", "kailicht", "oel", "hedda_frei", "bente_tot", "bente_verschont", "kiste_hedda", "zoll_name"]: if randf() < 0.5: State.flags[x] = 1
+			for q: String in Quests.D: State.quests[q] = randi() % (Quests.D[q].stufen.size() + 1)
+			State.gold = randi() % 100; var da := State.gruppe.duplicate(); var bx := DialogBox.new(); add_child(bx)
+			bx.gesagt.connect(func(wer: String) -> void: if eigen.has(wer) and not wer in da and not wer in State.gruppe and not id in eigen[wer] and id != "gehen_" + wer: fehlt[wer] = 1)
+			bx.starte(id); var s := 0
+			while bx.d != null and s < 200: s += 1; if bx._wahl.is_empty(): bx._weiter()
+			else: bx.waehle(randi() % bx._wahl.size())
+			bx.free()
+		ok(fehlt.is_empty(), "%s: %s spricht, ohne dabei zu sein" % [id, fehlt.keys()])
+	Game.talking = false
+
 func gespraeche() -> void:
 	var g := {}; var l := {}; var n := 0
 	for f: String in DirAccess.get_files_at(Dialog.ORDNER):
 		if not f.ends_with(".dlg"): continue
 		n += 1; var d := Dialog.lade(f.trim_suffix(".dlg")); var p := d.pruefe(g, l); ok(p.is_empty(), "\n   ".join(p))
-	ok(n >= 6, "Gespraeche gefunden"); for x: String in l: ok(g.has(x), "%sFlag %s wird gelesen, aber nie gesetzt" % [l[x], x])
+	for x: String in ["torschluessel", "marke_da", "tor_offen", "steg_offen", "bente_fertig"]: g[x] = true   # setzt das Gebiet selbst
+	ok(n >= 40, "Gespraeche gefunden"); for x: String in l: ok(g.has(x), "%sFlag %s wird gelesen, aber nie gesetzt" % [l[x], x])
 	var k := Dialog.new(); k.id = "falsch"; k.lies("@start\nheld: Hallo\n@tot\nheld: x\n-> weg"); var fe := k.pruefe({}, {}); ok(fe.size() >= 2, "Pruefer erkennt Sackgasse und tote Marke")
 	State.neues_spiel("klingenwacht"); ok(Dialog.gilt("kraft>=4"), "Attribut"); ok(not Dialog.gilt("kraft>=9"), "Attribut zu klein"); ok(Dialog.gilt("mit:hedda & !mit:iven"), "Verknuepfung"); ok(Dialog.gilt("!flag:nix"), "Verneinung"); ok(Dialog.gilt("quest:markt=0"), "Auftrag"); ok(not Dialog.gilt("unsinn"), "Unbekanntes gilt nie")
 	# Jedes Gespraech mit vielen Zufallswegen durchspielen: endet immer

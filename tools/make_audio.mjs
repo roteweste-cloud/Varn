@@ -39,4 +39,17 @@ make("ambiente", 16, (a, n) => {
   for (const [f, g] of [[55, .05], [82.5, .03], [110.0625, .018]]) for (let i = 0; i < n; i++) a[i] += Math.sin(2 * Math.PI * Math.round(f * 16) / 16 * i / SR) * g * (0.7 + 0.3 * Math.sin(2 * Math.PI * i / n));
   for (let k = 0; k < 14; k++) { const t = 0.5 + k * 1.05 + rnd() * 0.3, f = 900 + Math.abs(rnd()) * 1300; tone(a, t, 0.12, f, f * 1.5, 7, 0.07); tone(a, t + 0.17, 0.1, f * 1.2, f * 1.7, 8, 0.03); }
 }, 0.6);
+// Hafenabend: Brandung in langen Zuegen, knarrendes Holz, ferne Boje
+const naht = (a, n, w) => { for (let i = 0; i < n; i++) { const k = Math.min(1, i / (SR * 2)); a[i] += w[i] * k + (i < SR * 2 ? w[n + i] * (1 - k) : 0); } };
+make("ambiente_kai", 20, (a, n) => {
+  const w = new Float64Array(n + SR * 2); noise(w, 0, 22, 420, 460, 0.16, t => 0.25 + 0.75 * Math.sin(t * 22 * Math.PI / 5) ** 4, 0.2); noise(w, 0, 22, 160, 170, 0.2, t => 0.6 + 0.4 * Math.sin(t * 22 * Math.PI / 10), 0.12); naht(a, n, w);
+  for (const [t, f] of [[2.4, 92], [7.9, 78], [13.1, 101], [17.2, 84]]) { noise(a, t, 0.5, f * 6, f * 9, 0.12, bell, 0.05); tone(a, t, 0.4, f, f * 1.25, 3, 0.02); }
+  for (const t of [4.5, 14.5]) for (const [f, g] of [[587, .03], [1174, .012], [1570, .008]]) tone(a, t, 3.2, f, f * 0.999, 4, g);
+}, 0.6);
+// Watt: Wind in Wellen, glucksender Schlick, weit weg das Meer
+make("ambiente_watt", 20, (a, n) => {
+  const w = new Float64Array(n + SR * 2); noise(w, 0, 22, 520, 560, 0.09, t => 0.35 + 0.65 * Math.sin(t * 22 * Math.PI / 7) ** 2, 0.13); noise(w, 0, 22, 1150, 1200, 0.05, t => Math.sin(t * 22 * Math.PI / 10 + 1) ** 6, 0.05); noise(w, 0, 22, 110, 115, 0.2, t => 0.8, 0.12); naht(a, n, w);
+  for (const [f, g] of [[49, .05], [73.5, .025]]) for (let i = 0; i < n; i++) a[i] += Math.sin(2 * Math.PI * Math.round(f * 20) / 20 * i / SR) * g;
+  for (let k = 0; k < 9; k++) { const t = 0.9 + k * 2.05 + rnd() * 0.5, f = 170 + Math.abs(rnd()) * 150; tone(a, t, 0.13, f, f * 2.1, 5, 0.07); tone(a, t + 0.1, 0.09, f * 1.4, f * 2.6, 6, 0.04); }
+}, 0.6);
 console.log("Klaenge fertig");

@@ -1,0 +1,13 @@
+# Vernagelter Zugang zum Salzsteg, vom Markt aus
+@start
+erzaehler: Bretter, kreuz und quer über den Durchgang genagelt. Dahinter hört man Wasser gegen Holz schlagen.
+{kraft>=5} > [Kraft 5] Die Bretter abreißen. -> auf ! zust hedda 2
+{mit:hedda} > Hedda, das ist Bergungsarbeit. -> hedda
+{geist>=5} > [Geist 5] Die Nägel sind verrostet. Ein wenig Hitze genügt. -> auf
+> Später. -> ende
+@hedda
+hedda: Endlich etwas, das nicht zurückschlägt.
+-> auf
+@auf
+! ereignis steg_auf; xp 8
+-> ende

@@ -1,0 +1,13 @@
+# Iven will gehen (Zustimmung zu niedrig)
+@start
+iven: Ich habe lange überlegt, wie man das freundlich sagt. Ich glaube nicht mehr, dass ich euch helfe. Ich glaube, ich flicke euch nur für das Nächste.
+> Bleib. Ich habe Fehler gemacht. -> bleibt ! zust iven 12; flag bleibt_iven
+{gespuer>=4} > [Gespür 4] Du gehst nicht, weil du willst, sondern weil du dich sorgst. -> bleibt ! zust iven 20; flag bleibt_iven
+> Dann geh. -> geht
+@bleibt
+iven: Dann bleibe ich. Aus Gewohnheit. Das ist mehr, als es klingt.
+-> ende
+@geht
+iven: Ich lasse euch eine Kerze da. Man weiß ja nie.
+! flag weg_iven; abschied iven
+-> ende

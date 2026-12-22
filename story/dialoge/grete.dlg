@@ -5,6 +5,8 @@
 {quest:marke=1} grete: Und? Noch nichts? Ich gehe ja nicht weg. Haha.
 {quest:marke=1} -> ende
 grete: Halt! Trupp Molk, lizenziert! Also. Lizenziert gewesen.
+{flag:bente_tot} grete: Ihr seid die, die Karsk ... Schon gut. Ich habe nichts gesehen. Ich sehe überhaupt sehr schlecht.
+{flag:bente_verschont} grete: Karsk kam vorhin hier durch, ohne Säbel. Sie hat gesagt, ihr seid in Ordnung. Das hat sie noch nie über jemanden gesagt.
 grete: Das große Vieh hat meine Marke gefressen. Mitsamt dem Mantel. Ohne Marke lassen die mich am Kai nicht mehr hoch.
 > Wo ist der Rest deines Trupps? -> trupp
 > Wenn wir das Vieh erlegen, bringen wir dir die Marke. -> ja ! quest marke 1; flag grete_nett
@@ -20,7 +22,7 @@ grete: Oben. Schon seit dem zweiten Schlag. Sie haben sehr schnell festgestellt,
 grete: Vierzig Gold. Mehr ist es nicht. Weniger war es heute Morgen.
 > Abgemacht. -> ja ! quest marke 1; flag grete_preis
 @ja
-grete: Es frisst links von hier. Man hört es kauen.
+grete: Es frisst links von hier. Man hört es kauen. Und es hat noch etwas verschluckt, etwas Großes aus Bronze. Seitdem klimpert es beim Gehen.
 -> ende
 @rueckgabe
 grete: Ist das ... sie ist ganz schleimig. Sie ist wunderschön.
@@ -36,7 +38,7 @@ grete: Einfach so? Dann nehmt wenigstens die Stiefel hier. Die gehörten jemande
 -> schluss
 @behalten
 grete: Das ist nicht ... Das könnt ihr nicht.
-sefka: Doch. Offenbar können wir das.
+{mit:sefka} sefka: Doch. Offenbar können wir das.
 -> schluss
 @schluss
 ! quest marke 3

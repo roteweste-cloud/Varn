@@ -1,0 +1,24 @@
+# Hinterhalt zwischen den Schiffshaelften
+@start
+bente: Stehen bleiben. Da ist ja mein Gepäck.
+erzaehler: Zwischen den Rippen des Wracks treten Gestalten hervor. Karsks Leute. Eines der Netze hängt über dem Weg.
+bente: So geht das: Ihr legt eure Marke hin und geht zurück zur Treppe. Wir gehen für euch weiter. Alle leben, und ich spare mir die Arbeit.
+{mit:sefka} sefka: Der da hinten hat ein Loch im Hut.
+{kraft>=4} > [Kraft 4] Das Netz mit einer Hand herunterreißen. -> kraft ! flag karsk_klein; zust hedda 4
+{flag:bente_durchschaut} > Die Werfer stehen links oben. Ich habe den ganzen Weg mit euch gerechnet. -> gewusst ! flag karsk_klein; zust hedda 4
+{gold>=40} > Vierzig Gold, und ihr habt uns nie gesehen. -> gold ! gold -40; zust hedda -5; flag bente_bezahlt
+> Hol sie dir. -> kampf ! zust sefka 3
+@kraft
+erzaehler: Das Netz kommt herunter und nimmt einen halben Mast mit. Zwei von Karsks Leuten stellen fest, dass sie eigentlich nur bis hierher mitkommen wollten.
+-> kampf
+@gewusst
+erzaehler: Die Werfer sehen einander an. Einer von ihnen geht. Dann noch einer.
+bente: Feiglinge. Nun gut. Weniger Teiler.
+-> kampf
+@gold
+bente: Siehst du. Vernünftig. Ich habe immer gesagt, Pells Leute sind zu teuer zum Umbringen.
+! ereignis bente_weg
+-> ende
+@kampf
+! ereignis bente_kampf
+-> ende

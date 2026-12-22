@@ -1,0 +1,7 @@
+# Erster Moment am Laternenkai
+@start
+erzaehler: Varn, am Abend vor der Langen Ebbe. Heute Nacht geht das Meer, und sechs Glockenschläge lang liegt die alte Stadt offen.
+erzaehler: Das letzte Mal ist dreiunddreißig Jahre her. Damals fand man auf der Ebbtreppe ein Bündel mit einem Säugling darin. Das warst du.
+erzaehler: Wer hinuntergehörte, stand auf keinem Zettel. Unter dem großen Banner werden heute Zettel ausgestellt.
+! quest abstieg 1
+-> ende

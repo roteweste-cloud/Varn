@@ -1,0 +1,39 @@
+# Nele, Tochter des Laternenwaerters
+@start
+{quest:kerze>=3 & flag:jonte_da} nele: Papa schläft. Er hat gesagt, er wollte nur kurz die Augen zumachen. Er schnarcht wie ein Schiff.
+{quest:kerze>=3} nele: Ich passe auf, dass sie nicht ausgeht. Das ist jetzt mein Amt.
+{quest:kerze>=3} -> ende
+{quest:kerze=2} -> fertig
+{quest:kerze=1} nele: Sie ist immer noch aus. Ollo hat Öl. Ollo hat immer alles.
+{quest:kerze=1} -> ende
+erzaehler: Ein Kind sitzt an der Ebbtreppe und hält beide Hände um eine Kerze.
+nele: Die hat mir ein Mönch gegeben. Er hat gesagt, ich soll sie brennen lassen, bis jemand kommt. Aber sie ist so klein.
+> Auf wen wartest du? -> papa
+> Geh nach Hause, es wird kalt. -> haus
+@haus
+nele: Zu Hause ist niemand. Deswegen sitze ich ja hier.
+-> papa
+@papa
+nele: Papa ist Laternenwärter. Er ist mittags runter, die Wegzeichen prüfen, und er kommt zurück, wenn die große Laterne brennt. Aber die zündet sonst er an.
+> Ich kümmere mich um die Laterne. -> ja ! quest kerze 1; quest vater 1
+{mit:hedda} > Hedda, könnte er noch leben? -> hedda
+> Ich habe keine Zeit. -> nein ! zust sefka -3
+@hedda
+hedda: Mit Licht am Kai: ja. Ohne läuft man im Nebel im Kreis, bis man es nicht mehr tut.
+> Dann zünden wir sie an. -> ja ! quest kerze 1; quest vater 1; zust hedda 3
+> Wir müssen weiter. -> nein ! zust sefka -3
+@ja
+nele: Du musst Öl von Ollo holen. Und ganz oben drehen, nicht unten. Unten geht sie aus.
+{mit:sefka} sefka: Wir machen das jetzt sofort.
+-> ende
+@nein
+nele: Das sagen alle. Dann haben ja alle keine Zeit.
+-> ende
+@fertig
+nele: Man kann sie sehen. Man kann sie von überall sehen, oder?
+> Von ganz unten auch. -> lohn ! zust iven 2; zust sefka 4
+> Ich hoffe es. -> lohn
+@lohn
+nele: Dann kriegst du das hier. Das hat Papa im Watt gefunden. Er hat gesagt, es bringt Glück, aber er hat es nie mitgenommen.
+! item ebbstiefel; quest kerze 3
+-> ende

@@ -1,0 +1,15 @@
+# Seekiste im Wrack
+@start
+erzaehler: Eine Seekiste, halb im Schlick versunken. Der Deckel ist verkeilt.
+{kraft>=3} > [Kraft 3] Den Deckel aufreißen. -> auf ! flag truhe_watt
+{gewandt>=3} > [Gewandtheit 3] Den Keil lösen. -> auf ! flag truhe_watt
+{geist>=3} > [Geist 3] Das Scharnier ist aus Bronze. Hitze genügt. -> auf ! flag truhe_watt
+{mit:hedda} > Hedda und ihre Axt fragen. -> axt ! flag truhe_watt
+> In Ruhe lassen. -> ende
+@axt
+hedda: Bergungsmeisterin. Ich habe das gelernt.
+-> auf
+@auf
+erzaehler: Verquollene Seekarten, ein Beutel mit Münzen, zwei heile Fläschchen. Jemand hatte es eilig und kam trotzdem nicht weit.
+! gold 25; trank 1; xp 8
+-> ende
