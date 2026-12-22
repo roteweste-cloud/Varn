@@ -24,28 +24,41 @@ func think(delta: float) -> void:
 	else:
 		me.aim = to.normalized()
 		if me.d.range > 5.0 and dist < 4.0: me.wish = -to.normalized() * 0.8   # Fernkaempfer halten Abstand
-		if me.ready_for("core"): me.use("core", _target)
-		else: me.use("attack", _target)
+		if not _kern(dist): me.use("attack", _target)
 
 func _skills(dist: float) -> bool:
-	var near := 0
-	for e: Actor in me.foes():
-		if e.alert and e.global_position.distance_to(_target.global_position) < 3.2: near += 1
-	match me.unit:
-		"hedda":
-			if me.ready_for("skill2") and _threats() >= 2: return me.use("skill2")
-			if me.ready_for("skill1") and dist > 3.0 and dist < 6.5: return me.use("skill1", _target)
-		"sefka":
-			if me.ready_for("skill1") and dist < 10.0 and (near >= 2 or _target.d.get("boss", false)): return me.use("skill1", _target, _target.global_position)
-			if me.ready_for("skill2") and dist < 9.0 and near >= 3: return me.use("skill2", _target, _target.global_position)
-		"held":
-			var netted := me.foes().filter(func(e: Actor) -> bool: return e.netted > 0.0 and e.global_position.distance_to(me.global_position) < 4.0).size()
-			if me.ready_for("skill2") and (netted >= 1 or (near >= 3 and dist < 3.0)): return me.use("skill2", _target)
-			if me.ready_for("skill1") and dist > 3.0 and dist < 7.0: return me.use("skill1", _target)
+	if me.hero:
+		for r: Dictionary in me.hero.regeln:
+			if not Tactics.gilt(r.wenn, me, _target, party): continue
+			match r.dann:
+				"trank": if me.hp < me.max_hp * 0.7 and party.trinke(me): return true
+				"rueckzug":
+					var weg := me.global_position - _target.global_position; weg.y = 0.0
+					if dist < 6.0: me.wish = weg.normalized(); return true
+				_: if _setze_ein(r.dann, dist, true): return true
+	for s: String in ["ult", "skill1", "skill2", "skill3"]:
+		if me.hero and s in me.hero.nur_befehl: continue
+		if _setze_ein(s, dist, false): return true
 	return false
 
-func _threats() -> int:
-	return me.foes().filter(func(e: Actor) -> bool: return e.alert and e.global_position.distance_to(me.global_position) < 8.0).size()
+func _setze_ein(s: String, dist: float, regel: bool) -> bool:
+	if not me.ready_for(s): return false
+	var a := me.ability(s)
+	if regel:
+		if not a.kind in ["buff", "taunt", "heil"] and dist > maxf(a.reach, a.get("far", 0.0)) + _target.radius(): return false
+	elif not Tactics.lohnt(a, me, _target, dist): return false
+	if a.kind == "heil": return me.use(s, Tactics.schwaechster(me) if a.get("wen", "") == "einer" else null)
+	if a.kind in ["buff", "taunt"]: return me.use(s)
+	if a.kind == "zone":
+		var hilf: bool = a.has("heil") and a.get("ki", "") == "heil"
+		var p := Tactics.schwaechster(me).global_position if hilf else _target.global_position
+		return me.use(s, null if hilf else _target, p)
+	return me.use(s, _target)
+
+## Kernfaehigkeit nur, wenn sie sich lohnt; sonst Kraft sparen.
+func _kern(dist: float) -> bool:
+	if me.hero and "core" in me.hero.nur_befehl: return false
+	return me.ready_for("core") and (Tactics.lohnt(me.ability("core"), me, _target, dist) or me.power > 95.0) and _setze_ein("core", dist, true)
 
 func _choose() -> Actor:
 	var lead := party.leader()
@@ -87,10 +100,13 @@ static func run_queue(a: Actor) -> bool:
 		if a.go_to(c.point, 0.45): a.queue.done()
 		return true
 	var ab := a.ability(c.slot)
-	if not Rules.can_use(ab, a.power, a.cd_left(c.slot)): a.queue.done(); return true
+	if ab.is_empty() or not a.ready_for(c.slot): a.queue.done(); return true
 	var p: Vector3 = c.target.global_position if c.has("target") else c.point
-	var self_cast: bool = ab.kind in ["taunt", "burst"]
+	var self_cast: bool = ab.kind in ["taunt", "burst", "buff", "heil"]
 	var reach: float = maxf(ab.get("far", 0.0), ab.reach * (0.85 if ab.kind != "melee" else 0.8)) + (0.4 if c.has("target") else 0.0)
+	if ab.kind in ["buff", "heil"]:
+		if a.use(c.slot, c.get("freund")): a.queue.done()
+		return true
 	if a.global_position.distance_to(p) > reach and not (self_cast and not c.has("target")): a.go_to(p, reach * 0.95); return true
 	if a.use(c.slot, c.get("target"), Vector3.INF if c.has("target") and ab.kind != "zone" else p): a.queue.done()
 	return true

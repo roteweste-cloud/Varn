@@ -1,10 +1,4 @@
-extends Node
-var _bad := 0
-var _n := 0
-func ok(c: bool, t: String) -> void:
-	_n += 1
-	if not c: _bad += 1; print("FEHLER  ", t)
-
+extends "res://tests/pruefer.gd"
 func _ready() -> void:
 	var seen := {}
 	# Schaden
@@ -56,4 +50,4 @@ func _ready() -> void:
 					var mn := mi.mesh.surface_get_material(k).resource_name
 					if not seen.has(mn): seen[mn] = true; ok(Materials.make(mn).get_shader_parameter("albedo_tex") != null, "Material ohne Textur: " + mn)
 			s.free()
-	print("TESTS %d, Fehler %d" % [_n, _bad]); get_tree().quit(1 if _bad else 0)
+	fertig("REGELN")

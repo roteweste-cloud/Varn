@@ -20,10 +20,12 @@ func think(_delta: float) -> void:
 	if ax.length() > 0.3: me.aim = (yaw * Vector3(ax.x, 0, ax.y)).normalized()
 	elif not Game.using_pad: point = party.mouse_point()
 	if Input.is_action_just_pressed("dodge"): me.dodge(me.wish.normalized()); return
-	for s: String in ["skill1", "skill2", "core", "attack"]:
+	for s: String in ["ult", "skill1", "skill2", "skill3", "core", "attack"]:
 		if Input.is_action_just_pressed(s) or (s == "attack" and Input.is_action_pressed(s)):
 			var t := assist(s, point)
 			var ab := me.ability(s)
+			if ab.is_empty(): Game.leer.emit(s); continue
+			if s != "attack" and not me.ready_for(s) and me.cd_left(s) > 0.4: Sfx.ui("nein")
 			if ab.kind == "zone": me.use(s, t, t.global_position if t else (point if point != Vector3.INF else me.global_position + me.forward() * 5.0))
 			else:
 				if t == null and point != Vector3.INF:
@@ -34,7 +36,7 @@ func think(_delta: float) -> void:
 ## Zielhilfe: waehlt den Gegner, der am besten zu Richtung und Entfernung passt.
 func assist(slot: String, point: Vector3) -> Actor:
 	var ab := me.ability(slot)
-	if ab.kind in ["taunt", "burst"]: return null
+	if ab.is_empty() or ab.kind in ["taunt", "burst", "buff", "heil"]: return null
 	var reach := maxf(ab.reach, ab.get("far", 0.0)) + 1.6
 	var dir := me.aim if me.aim.length() > 0.1 else (me.wish.normalized() if me.wish.length() > 0.2 else me.forward())
 	var best: Actor = null; var score := INF

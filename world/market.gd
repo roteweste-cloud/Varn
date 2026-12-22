@@ -1,5 +1,5 @@
 extends Node3D
-## Qualitaetsprobe: eine Ecke des Ertrunkenen Markts. Drei Begegnungen, danach frei begehbar.
+## Ertrunkener Markt: Begegnungen, Gefaehrten, Auftraege, Lager und Uebungsglocke. Alle Fortschritte stehen in State.flags.
 const P := "res://art/models/"
 var party: Party
 var hud: Hud
@@ -22,13 +22,17 @@ func _ready() -> void:
 	var nm := NavigationMesh.new(); nm.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
 	nm.agent_radius = 0.5; nm.agent_height = 1.75; nm.agent_max_climb = 0.25; nm.cell_size = 0.25; nm.cell_height = 0.25
 	_nav.navigation_mesh = nm; _nav.bake_navigation_mesh(false)
-	_party(); _foes()
+	_party(); _dinge(); _foes()
 	var amb := AudioStreamPlayer.new(); var st: AudioStreamWAV = load("res://audio/ambiente.wav")
 	st.loop_mode = AudioStreamWAV.LOOP_FORWARD; st.loop_end = int(st.get_length() * st.mix_rate)
 	amb.stream = st; amb.volume_db = -14.0; amb.process_mode = Node.PROCESS_MODE_ALWAYS; add_child(amb); amb.play()
-	Game.party_wiped.connect(func() -> void: _end("Die Flut nimmt euch", "Neu beginnen: "))
+	Game.party_wiped.connect(func() -> void: _end("Die Flut nimmt euch", "Letzten Stand laden: "))
+	Game.vor_speichern = _merke
+	State.beitritt.connect(_kommt); State.ereignis.connect(_ereignis)
 	Game.message.emit("Ertrunkener Markt", Hud.GOLD)
 	_warm_up()
+	if State.zeit < 1.0: State.quest("markt", 1)
+	if "--bilder" in OS.get_cmdline_user_args(): add_child((load("res://tools/bilder.gd") as GDScript).new())
 	if "--bot" in OS.get_cmdline_user_args(): add_child((load("res://tools/bot.gd") as GDScript).new())
 
 ## Jeden Effekt einmal hinter der Aufblende zeichnen, damit im Kampf nichts nachladen muss.
@@ -180,31 +184,154 @@ func _lights() -> void:
 		bulb.position = l.position; add_child(bulb)
 		var tw := l.create_tween().set_loops(); for k in 5: tw.tween_property(l, "light_energy", randf_range(3.5, 4.6), randf_range(0.12, 0.4))
 
+func _exit_tree() -> void: Game.vor_speichern = Callable(); Game.talking = false
+
 func _party() -> void:
 	party = Party.new(); add_child(party)
-	var spots := [Vector3(-9.0, 0.3, 8.6), Vector3(-10.4, 0.3, 9.4), Vector3(-9.6, 0.3, 10.4)]
-	var i := 0
-	for u: String in ["held", "hedda", "sefka"]:
-		var a := Actor.create(u); a.add_to_group("team0"); a.position = spots[i]; a.facing = deg_to_rad(135.0); i += 1
-		add_child(a); party.add(a)
+	var mitte := Vector3(State.platz.get("x", -9.0), 0.3, State.platz.get("z", 8.6)); var i := 0
+	for u: String in State.gruppe: _stelle(u, mitte + (Rules.formation(0, i - 1).rotated(Vector3.UP, deg_to_rad(135.0)) if i > 0 else Vector3.ZERO)); i += 1
 	var cam := Camera3D.new(); cam.fov = 38.0; cam.near = 0.5; cam.far = 80.0; add_child(cam); cam.make_current()
 	party.start(cam)
 	var layer := CanvasLayer.new(); layer.process_mode = Node.PROCESS_MODE_ALWAYS; add_child(layer)
 	_lamp = _omni(Vector3.ZERO, Color(1.0, 0.80, 0.58), 2.3, 8.0, false); _lamp.light_specular = 0.15
 	hud = Hud.new(); hud.party = party; layer.add_child(hud)
 
+## Neue Figuren landen immer auf begehbarem Boden.
+func _stelle(u: String, at: Vector3) -> void:
+	var a := Actor.aus_held(State.helden[u]); a.add_to_group("team0"); a.facing = deg_to_rad(135.0)
+	# Kurz nach einem Szenenwechsel ist die Wegkarte leer und liefert den Nullpunkt: dann gilt der gewuenschte Ort.
+	var q := NavigationServer3D.map_get_closest_point(get_world_3d().navigation_map, at) if NavigationServer3D.map_get_iteration_id(get_world_3d().navigation_map) > 0 else at
+	if q.distance_to(at) > 3.0: q = at
+	a.position = Vector3(clampf(q.x, -13.2, 15.2), 0.4, clampf(q.z, -11.0, 12.4)); add_child(a); a.hp = maxf(a.max_hp * State.helden[u].hp_anteil, 1.0); party.add(a)
+
+func _merke() -> void:
+	var p := party.leader().global_position; State.platz = {"x": p.x, "z": p.z}
+	for m in party.members: m.hero.hp_anteil = clampf(m.hp / m.max_hp, 0.2, 1.0)
+
+var _npcs := {}
+const LATERNEN := [Vector3(-5.6, 0, -0.8), Vector3(3.6, 0, 4.4), Vector3(10.6, 0, -1.2)]
+const LAGER := Vector3(-8.2, 0, 11.4)
+func _dinge() -> void:
+	if not "iven" in State.gruppe: _npc("iven", "iven", Vector3(-5.6, 0, 10.2), 200, "iven", "Mit dem Mönch sprechen", "Idle")
+	if not "dorrin" in State.gruppe: _npc("dorrin", "dorrin", Vector3(0.0, 0, -10.6), 10, "dorrin", "Den Fremden ansprechen", "Idle_FoldArms")
+	if not State.flags.has("grete_gerettet") or State.flags.has("grete_verraten"): _npc("grete", "bergerin", Vector3(14.2, 0, -8.6), 250, "grete", "Mit der Bergerin sprechen", "Crouch_Idle")
+	# Lager
+	_feuer(LAGER); add_child(Interact.neu(LAGER, "Rasten", _rasten, Callable(), 0.8))
+	for q: Array in [[Vector3(-1.3, 0, 0.3), 30.0], [Vector3(1.0, 0, 0.9), 120.0]]: put("props/Bench", LAGER + q[0], q[1], 0.9, Vector3.ZERO, false)
+	# Totenlaternen
+	for i in 3:
+		put("props/CandleStick_Stand", LATERNEN[i], 0, 1.25, Vector3.ZERO, false); var f := "licht%d" % (i + 1)
+		if State.flags.has(f): _flamme(LATERNEN[i])
+		else: add_child(Interact.neu(LATERNEN[i], "Laterne anzünden", _anzuenden.bind(i), func() -> bool: return State.quests.get("lichter", 0) >= 1 and not State.flags.has(f)))
+	# Zollkiste
+	var k := put("props/Chest_Wood", Vector3(5.4, 0, -10.4), 0, 1.15, Vector3.ZERO, true, {"tint": Color(0.7, 0.62, 0.5)}); k.name = "Kiste"
+	add_child(Interact.neu(Vector3(5.4, 0, -9.6), "Versiegelte Kiste", _rede.bind("kiste", null), func() -> bool: return not State.erledigt("zollkiste")))
+	# Uebungsglocke: beliebig viele, staerker werdende Wellen
+	_glocke(Vector3(1.4, 0, 11.6)); add_child(Interact.neu(Vector3(1.4, 0, 11.0), "Glocke läuten: Gegnerwelle", _laeuten, func() -> bool: return State.erledigt("markt")))
+
+func _npc(id: String, look: String, at: Vector3, yaw: float, d: String, t: String, ruhe: String) -> void:
+	var n := Npc.neu(look, at, yaw, ruhe); add_child(n); var i := Interact.neu(at, t, _rede.bind(d, n)); add_child(i); _npcs[id] = [n, i]
+
+func _rede(d: String, n: Npc) -> void:
+	party.redet_mit = n; if n: n.rede(true, party.leader())
+	var l := party.leader(); if n: var q := n.global_position - l.global_position; l.facing = atan2(q.x, q.z)
+	hud.dialog.starte(d); await hud.dialog.zu_ende
+	if n and is_instance_valid(n): n.rede(false)
+	party.redet_mit = null; _sichern()
+
+## Gefaehrte schliesst sich an: Standfigur verschwindet, Kampffigur steht an derselben Stelle.
+func _kommt(u: String) -> void:
+	var at := party.leader().global_position + Vector3(1.2, 0, 1.2)
+	if _npcs.has(u): at = _npcs[u][0].global_position; for q: Node in _npcs[u]: q.queue_free()
+	_npcs.erase(u); _stelle(u, at); _nachziehen(); Game.message.emit("%s schließt sich der Gruppe an" % State.helden[u].name, Hud.GOLD); Sfx.ui("befehl")
+
+func _ereignis(n: String) -> void:
+	if n == "iven_lichter": await get_tree().process_frame; _rede("iven_lichter", null)
+
+func _anzuenden(i: int) -> void:
+	State.flags["licht%d" % (i + 1)] = 1; _flamme(LATERNEN[i]); Sfx.play("glocke", LATERNEN[i]); State.gib_xp(10)
+	if range(1, 4).all(func(k: int) -> bool: return State.flags.has("licht%d" % k)): State.quest("lichter", 2)
+	_sichern()
+
+func _flamme(at: Vector3) -> void:
+	var o := Fx.orb(Color(1.0, 0.72, 0.36), 0.07); o.position = at + Vector3.UP * 1.95; add_child(o); _omni(at + Vector3.UP * 2.0, Color(1.0, 0.72, 0.4), 2.2, 6.0, false)
+
+func _feuer(at: Vector3) -> void:
+	for i in 6: put("props/Candle_%d" % (1 + i % 2), at + Vector3(cos(i * 1.05) * 0.75, 0, sin(i * 1.05) * 0.75), i * 40, 1.6, Vector3.ZERO, false, {"tint": Color(0.95, 0.9, 0.8), "wetness": 0.2, "salt": 0.1})
+	put("props/Cauldron", at, 20, 0.8, Vector3.ZERO, false, {"wetness": 0.3, "salt": 0.2})
+	for i in 6: var o := Fx.orb(Color(1.0, 0.68, 0.3), 0.03); o.position = at + Vector3(cos(i * 1.05) * 0.75, 0.42, sin(i * 1.05) * 0.75); add_child(o)
+	var l := _omni(at + Vector3.UP * 0.9, Color(1.0, 0.68, 0.36), 2.8, 6.5, false); var tw := l.create_tween().set_loops(); for k in 4: tw.tween_property(l, "light_energy", randf_range(2.3, 3.1), randf_range(0.15, 0.4))
+
+func _glocke(at: Vector3) -> void:
+	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); var pr := [Vector2(0.0, 0.95), Vector2(0.20, 0.92), Vector2(0.28, 0.80), Vector2(0.31, 0.50), Vector2(0.38, 0.22), Vector2(0.52, 0.0), Vector2(0.44, 0.0), Vector2(0.28, 0.45)]; var n := 20
+	for i in n: for j in pr.size() - 1:
+		var pk := func(k: int, m: int) -> Vector3: return Vector3(cos(TAU * k / n) * pr[m].x, pr[m].y, sin(TAU * k / n) * pr[m].x)
+		for q: Array in [[i, j], [i, j + 1], [i + 1, j], [i + 1, j], [i, j + 1], [i + 1, j + 1]]: st.set_uv(Vector2(float(q[0]) / n * 3.0, float(q[1]) * 0.3)); st.add_vertex(pk.call(q[0], q[1]))
+	st.index(); st.generate_normals(); st.generate_tangents(); var mi := MeshInstance3D.new(); mi.mesh = st.commit(); mi.position = at + Vector3.UP * 0.95; mi.material_override = Materials.make("MI_Trim_Metal", {"wetness": 0.7, "salt": 0.5, "tint": Color(0.85, 0.66, 0.42)}); add_child(mi)
+	for q: Array in [[Vector3(-0.8, 1.1, 0), Vector3(0.14, 2.2, 0.14)], [Vector3(0.8, 1.1, 0), Vector3(0.14, 2.2, 0.14)], [Vector3(0, 2.1, 0), Vector3(1.9, 0.16, 0.18)]]:
+		var bm := BoxMesh.new(); bm.size = q[1]; var b := MeshInstance3D.new(); b.mesh = bm; b.position = at + q[0]; b.material_override = Materials.make("MI_WoodTrim", {"wetness": 0.6, "salt": 0.5}); add_child(b)
+	_solid(at + Vector3.UP, Vector3(1.8, 2.0, 0.7))
+
+## Rast: heilt, fuellt Traenke, erlaubt kostenloses Umlernen, speichert.
+func _rasten() -> void:
+	for m in party.members:
+		if m.is_dead(): m.revive(1.0)
+		m.hp = m.max_hp; m.power = maxf(m.power, 50.0); m.zust.clear(); for k: String in m.cds: m.cds[k] = 0.0
+	State.traenke = maxi(State.traenke, 3); _sichern(); Game.message.emit("Ausgeruht. Umlernen kostet hier nichts.", Hud.TEAL)
+	await _rede("lager", null)
+	if not Game.talking: hud.menu.oeffne(0, true, party.active)
+
+func _sichern() -> void:
+	if not party.in_fight() and not _over: Game.speichere("auto")
+
+func _laeuten() -> void:
+	var w := int(State.flags.get("welle", 0)) + 1; State.flags["welle"] = w; Sfx.play("glocke", party.leader().global_position); Game.message.emit("Welle %d" % w, Hud.GOLD)
+	var li := []; for i in mini(3 + w, 9): li.append("ertrunkener" if i % 3 == 0 else ("salzling" if i % 3 == 1 or w < 3 else "ertrunkener"))
+	if w % 3 == 0: li.append("schlickfresser")
+	for i in li.size():
+		var a := TAU * i / li.size(); var p := NavigationServer3D.map_get_closest_point(get_world_3d().navigation_map, Vector3(0.5 + cos(a) * 5.5, 0, 3.0 + sin(a) * 4.5)); _spawn(li[i], Vector3(p.x, 0.3, p.z), true, -1, 1.0 + 0.22 * w)
+
 func _foes() -> void:
+	_staerke_alt = _staerke()
+	var i := 0
 	for g: Array in [
-		["ertrunkener", Vector3(-3.4, 0.3, 3.4)], ["ertrunkener", Vector3(-1.6, 0.3, 4.8)], ["ertrunkener", Vector3(-3.0, 0.3, 6.6)],
+		["ertrunkener", Vector3(-2.2, 0.3, 3.0)], ["ertrunkener", Vector3(-0.4, 0.3, 4.2)], ["ertrunkener", Vector3(-1.6, 0.3, 5.2)],
 		["salzling", Vector3(-8.6, 0.3, -4.4)], ["salzling", Vector3(-6.4, 0.3, -5.8)], ["salzling", Vector3(-9.8, 0.3, -6.0)], ["ertrunkener", Vector3(-7.4, 0.3, -3.0)],
 		["schlickfresser", Vector3(6.4, 0.3, -3.2)], ["salzling", Vector3(8.2, 0.3, -5.0)], ["salzling", Vector3(4.6, 0.3, -5.4)]]:
-		_spawn(g[0], g[1], false)
+		if not State.flags.has("tot%d" % i): _spawn(g[0], g[1], false, i)
+		i += 1
 
-func _spawn(u: String, at: Vector3, rise: bool) -> void:
-	var a := Actor.create(u); a.add_to_group("team1"); a.position = at; a.facing = randf() * TAU; a.spawn_rise = rise
+## Groessere Gruppen treffen auf zaehere Gegner. Gilt auch fuer Gegner, die beim Beitritt schon dastehen.
+func _staerke() -> float: return float(State.GRAD_F[State.grad]) * (1.0 + 0.55 * maxi(State.gruppe.size() - 3, 0))
+var _staerke_alt := 1.0
+func _nachziehen() -> void:
+	var q := _staerke() / _staerke_alt; _staerke_alt = _staerke()
+	for e: Actor in get_tree().get_nodes_in_group("team1"): if not e.is_dead(): e.setze_staerke(e.staerke_f * q)
+
+func _spawn(u: String, at: Vector3, rise: bool, nr := -1, f := 1.0) -> void:
+	var a := Actor.gegner(u, f * _staerke()); a.add_to_group("team1"); a.position = at; a.facing = randf() * TAU; a.spawn_rise = rise
+	if nr in [0, 1, 2]: a.sicht = 5.5   # Am Anfang bleibt Zeit fuer Iven, das Lager und den Baum.
 	add_child(a); a.brain = EnemyBrain.new().setup(a); a.add_child(a.brain)
 	a.died.connect(func(_x: Actor) -> void:
-		if get_tree().get_nodes_in_group("team1").all(func(e: Actor) -> bool: return e.is_dead()): Game.area_cleared.emit(); _end("Der Markt schweigt", "Noch einmal spielen: "))
+		if nr >= 0: State.flags["tot%d" % nr] = 1
+		_beute(a, f); State.gib_xp(roundi(float(a.d.xp) * f))
+		if u == "schlickfresser" and nr >= 0:
+			State.quest("markt", 2); if State.quests.get("marke", 0) == 1: State.quest("marke", 2)
+			else: State.flags["marke_da"] = 1
+		if get_tree().get_nodes_in_group("team1").all(func(e: Actor) -> bool: return e.is_dead()):
+			Game.area_cleared.emit(); if nr >= 0 or State.erledigt("markt"): Game.message.emit("Der Markt schweigt", Hud.GOLD)
+		_nach_kampf())
+
+func _nach_kampf() -> void:
+	await get_tree().create_timer(1.2).timeout
+	_sichern()
+
+func _beute(a: Actor, f: float) -> void:
+	var stark: bool = a.d.get("boss", false); var am := a.global_position; am.y = 0.05; var fund := 0.0
+	for m in party.members: fund += m.hero.mod("fund")
+	for i in (3 if stark else (1 if State.rng.randf() < 0.32 * (1.0 + fund / 100.0) else 0)):
+		var w := TAU * i / 3.0 + 0.5; add_child.call_deferred(Loot.neu(am + Vector3(cos(w), 0, sin(w)) * (0.9 if stark else 0.2), party, Items.wuerfle(State.rng, State.held().stufe(), State.waffentypen(), fund, stark, State.einzelstuecke())))
+	if stark or State.rng.randf() < 0.4: add_child.call_deferred(Loot.neu(am + Vector3(0.4, 0, -0.4), party, {}, roundi(State.rng.randf_range(3, 8) * f * (5.0 if stark else 1.0))))
 
 func _end(title: String, h: String) -> void:
 	if _over: return
@@ -213,12 +340,16 @@ func _end(title: String, h: String) -> void:
 	Sfx.play("glocke", party.leader().global_position)
 	hud.banner = title; hud.hint = h + hud.glyph("interact")
 
-func _process(_d: float) -> void:
+func _process(d: float) -> void:
 	if party: _lamp.position = party.leader().global_position + Vector3(0.9, 2.3, 0.9)
+	if not get_tree().paused: State.zeit += d
+	if State.flags.has("marke_da") and State.quests.get("marke", 0) == 1: State.quest("marke", 2)
 	if not _wave:
 		for e: Actor in get_tree().get_nodes_in_group("team1"):
-			if e.d.get("boss", false) and e.hp < e.max_hp * 0.55:
+			if e.d.get("boss", false) and e.hp < e.max_hp * 0.55 and not State.erledigt("markt"):
 				_wave = true; Game.message.emit("Aus dem Wasser steigen Ertrunkene!", Color(0.5, 0.9, 0.85)); Sfx.play("glocke", e.global_position)
 				for q: Vector3 in [Vector3(5.6, 0.2, 5.4), Vector3(6.6, 0.2, 2.2), Vector3(9.4, 0.2, 1.8), Vector3(3.6, 0.2, 5.0)]: _spawn("ertrunkener", q, true)
 				break
-	if hud and hud.banner != "" and Input.is_action_just_pressed("interact"): get_tree().reload_current_scene()
+	if hud and hud.banner != "" and Input.is_action_just_pressed("interact"):
+		if Save.laden("auto"): get_tree().reload_current_scene()
+		else: State.neues_spiel(State.held().klasse, State.grad); get_tree().reload_current_scene()

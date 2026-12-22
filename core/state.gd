@@ -1,0 +1,116 @@
+extends Node
+## Spielstand: Gruppe, Beutel, Entscheidungen, Auftraege. Alles hier landet in der Speicherdatei.
+signal geaendert
+signal quest_neu(id: String)
+signal ereignis(name: String)
+signal beitritt(unit: String)
+signal abschied(unit: String)
+const VERSION := 1
+const GRAD := ["Erzählung", "Abenteuer", "Tiefsee"]
+const GRAD_F := [0.72, 1.0, 1.35]
+const BEUTEL_MAX := 60
+var helden := {}
+var gruppe: Array = []
+var gold := 0
+var beutel: Array = []
+var traenke := 3
+var flags := {}
+var quests := {}
+var zustimmung := {}
+var grad := 1
+var zeit := 0.0
+var platz := {}            # Position der Gruppe beim Speichern
+var rng := RandomNumberGenerator.new()
+
+func neues_spiel(klasse: String, schwierigkeit := 1, vorschlag := false) -> void:
+	helden = {}; gruppe = []; gold = 15; beutel = []; traenke = 3; flags = {}; quests = {}; zustimmung = {}; grad = schwierigkeit; zeit = 0.0; platz = {}
+	rng.randomize()
+	aufnehmen("held", klasse)
+	if vorschlag: helden.held.starte_mit_vorschlag()
+	aufnehmen("hedda"); aufnehmen("sefka")
+
+func aufnehmen(u: String, klasse := "") -> void:
+	if not helden.has(u):
+		var h := Hero.neu(u, klasse); helden[u] = h
+		if helden.has("held") and u != "held": h.xp = helden.held.xp; h.attr_frei = h.stufe() - 1
+		if u != "held": h.starte_mit_vorschlag(); zustimmung[u] = zustimmung.get(u, 0)
+	if not u in gruppe and gruppe.size() < Party.MAX_SIZE: gruppe.append(u); beitritt.emit(u)
+	geaendert.emit()
+
+func entlassen(u: String) -> void:
+	if u == "held" or not u in gruppe: return
+	gruppe.erase(u); abschied.emit(u); geaendert.emit()
+
+func held() -> Hero: return helden.held
+func mitglieder() -> Array: return gruppe.map(func(u: String) -> Hero: return helden[u])
+func waffentypen() -> Array: return mitglieder().map(func(h: Hero) -> String: return h.waffentyp())
+
+func gib_xp(n: int) -> void:
+	var melden := {"stufen": 0, "punkte": 0}
+	for u: String in helden:
+		var r: Dictionary = helden[u].gib_xp(n)
+		if u == "held": melden = r
+	if melden.stufen > 0: Game.message.emit("Stufe %d erreicht" % held().stufe(), Color(0.96, 0.78, 0.4)); Sfx.ui("befehl")
+	if melden.punkte > 0: Game.message.emit("%s im Fähigkeitenbaum" % ("Ein Punkt" if melden.punkte == 1 else "%d Punkte" % melden.punkte), Color(0.42, 0.82, 0.78))
+	if melden.stufen > 0 or melden.punkte > 0: geaendert.emit()
+
+func gib_punkt(n: int) -> void:
+	for u: String in helden: helden[u].bonus_punkte += n
+	geaendert.emit()
+
+func gib_item(it: Dictionary) -> bool:
+	if beutel.size() >= BEUTEL_MAX: gold += int(it.wert); Game.message.emit("Beutel voll: %s wird zu %d Gold" % [it.name, it.wert], Color(0.8, 0.8, 0.74)); return false
+	beutel.append(it); Game.message.emit(it.name, Items.RAR_FARBE[int(it.rar)]); return true
+
+func einzelstuecke() -> Array:
+	var o := []
+	for it: Dictionary in beutel: if it.has("einzel"): o.append(it.einzel)
+	for h: Hero in helden.values(): for s: String in h.ausr: if h.ausr[s].has("einzel"): o.append(h.ausr[s].einzel)
+	return o
+
+func anlegen(h: Hero, i: int) -> bool:
+	var it: Dictionary = beutel[i]
+	if not Items.passt(it, h): return false
+	var alt: Dictionary = h.ausr.get(it.slot, {})
+	beutel.remove_at(i); h.ausr[it.slot] = it
+	if not alt.is_empty(): beutel.insert(i, alt)
+	h.geaendert(); geaendert.emit(); return true
+
+func ablegen(h: Hero, slot: String) -> bool:
+	if not h.ausr.has(slot) or beutel.size() >= BEUTEL_MAX: return false
+	beutel.append(h.ausr[slot]); h.ausr.erase(slot); h.geaendert(); geaendert.emit(); return true
+
+func zerlegen(i: int) -> void: gold += int(beutel[i].wert); beutel.remove_at(i); geaendert.emit()
+
+func quest(id: String, stufe: int) -> void:
+	if stufe <= int(quests.get(id, 0)): return
+	quests[id] = stufe; quest_neu.emit(id)
+	var q: Dictionary = Quests.D[id]
+	Game.message.emit(("Auftrag erfüllt: " if stufe >= q.stufen.size() else ("Neuer Auftrag: " if stufe == 1 else "Auftrag: ")) + str(q.name), Color(0.96, 0.78, 0.4))
+	if stufe >= q.stufen.size():
+		var l: Dictionary = q.lohn
+		if l.has("xp"): gib_xp(l.xp)
+		if l.has("punkt"): gib_punkt(l.punkt); Game.message.emit("Ein zusätzlicher Baumpunkt für alle", Color(0.42, 0.82, 0.78))
+		if l.has("gold"): gold += int(l.gold)
+		if l.has("item") and not l.item in einzelstuecke(): gib_item(Items.einzel(l.item))
+func erledigt(id: String) -> bool: return int(quests.get(id, 0)) >= Quests.D[id].stufen.size()
+
+func stimme(u: String, n: int) -> void:
+	zustimmung[u] = clampi(int(zustimmung.get(u, 0)) + n, -50, 50)
+	if u in gruppe: Game.message.emit("%s %s" % [helden[u].name, ("stimmt zu" if n > 0 else "missbilligt das")], Color(0.6, 0.85, 0.75) if n > 0 else Color(0.9, 0.5, 0.4))
+
+# --- Speichern ---
+func to_dict() -> Dictionary:
+	var h := {}
+	for u: String in helden: h[u] = helden[u].to_dict()
+	return {"version": VERSION, "helden": h, "gruppe": gruppe, "gold": gold, "beutel": beutel, "traenke": traenke, "flags": flags, "quests": quests, "zustimmung": zustimmung, "grad": grad, "zeit": zeit, "platz": platz, "wann": Time.get_datetime_string_from_system(false, true)}
+
+func from_dict(d: Dictionary) -> bool:
+	if int(d.get("version", 0)) > VERSION or not d.has("helden") or not d.helden.has("held"): return false
+	helden = {}
+	for u: String in d.helden: helden[u] = Hero.from_dict(d.helden[u])
+	gruppe = d.gruppe; gold = int(d.gold); beutel = d.beutel; traenke = int(d.traenke); flags = d.flags; zustimmung = {}; quests = {}
+	for k: String in d.quests: quests[k] = int(d.quests[k])
+	for k: String in d.zustimmung: zustimmung[k] = int(d.zustimmung[k])
+	grad = int(d.grad); zeit = d.zeit; platz = d.platz; rng.randomize()
+	return true

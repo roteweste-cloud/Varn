@@ -1,0 +1,47 @@
+# Dorrin Asch in der Gasse
+@start
+{flag:dorrin_ab} dorrin: Zweiter Versuch? Gut. Meine Berechnung hatte ihn vorgesehen.
+{flag:dorrin_ab} -> angebot
+dorrin: Nicht erschrecken. Ich bin der mit dem Puls.
+dorrin: Vierzehn Minuten zu spät, das Wasser. Oder zu früh, je nachdem, von welcher Glocke man zählt.
+{mit:hedda} hedda: Asch. Dich haben sie doch aus dem Kollegium geworfen.
+{mit:hedda} dorrin: Hinausgebeten. Mit Nachdruck und einem Fenster.
+-> fragen
+@fragen
+> Von welcher Glocke redest du? -> glocke
+{gespuer>=3} > [Gespür 3] Du hast auf uns gewartet. Nicht auf irgendwen. -> ertappt ! zust dorrin 5
+> Kannst du kämpfen? -> angebot
+> Wir haben keine Zeit für Rätsel. -> ab
+@glocke
+dorrin: Sechs Schläge hat die Nacht. Ich habe vorhin sieben gezählt. Ich zähle sehr gut.
+{!flag:sieben} ! flag sieben
+> Eine siebte Glocke gibt es nicht. -> gibtnicht
+> Ich habe sie auch gehört. -> gehoert ! zust dorrin 5
+@gibtnicht
+dorrin: Das stand auch in meiner Entlassung. Fast wörtlich.
+-> fragen
+@gehoert
+dorrin: Ach.
+dorrin: Dann sollten wir wirklich zusammenbleiben. Du mehr als die anderen.
+-> angebot
+@ertappt
+dorrin: Auf eine Person mit einem bestimmten Namen, ja. Ich erkläre es, sobald ich sicher bin. Ich bin selten sicher.
+-> angebot
+@angebot
+dorrin: Ich sage dem Wasser, wohin es soll. Meistens hört es. Im Gegenzug bringt ihr mich zum Archiv.
+> Willkommen. -> ja ! zust dorrin 3
+{mit:hedda} > Hedda, was meinst du? -> hedda
+> Nein. Wer etwas verschweigt, bleibt hier. -> ab ! zust hedda 3
+@hedda
+hedda: Er lügt nicht. Er lässt weg. Das ist hier unten schlimmer.
+hedda: Aber er lebt noch, allein, mitten im Markt. Das kann nicht jeder.
+> Dann kommt er mit. -> ja ! zust hedda -2
+> Dann bleibt er hier. -> ab ! zust hedda 5
+@ja
+dorrin: Hervorragend. Haltet euch von allem fern, was nass ist. Das war ein Scherz.
+! beitritt dorrin
+-> ende
+@ab
+dorrin: Verständlich. Falls ihr es euch überlegt: Ich gehe nirgendwohin, wo Wasser ist. Also nirgendwohin.
+! flag dorrin_ab
+-> ende

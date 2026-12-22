@@ -1,0 +1,22 @@
+# Iven, nachdem alle Laternen brennen (im Lager)
+@start
+iven: Drei Stück. Man sieht sie von der Treppe aus.
+iven: Ich hatte mir vorgenommen, nichts zu fühlen. Es ist mir nicht ganz gelungen.
+> Dann hilft es also doch jemandem. -> mir ! zust iven 8
+> Es sind nur Laternen, Iven. -> nur ! zust iven -3; zust hedda 3
+{mit:sefka} > Sefka, willst du etwas sagen? -> sefka ! zust sefka 6
+@mir
+iven: Mir, meinst du. Ja. Vielleicht reicht das für heute.
+-> lohn
+@nur
+hedda: Endlich sagt es jemand.
+iven: Nur Laternen. Sicher. Und eine Glocke ist nur Metall.
+-> lohn
+@sefka
+sefka: Meine Mutter ist bei der letzten Ebbe hiergeblieben. Eine davon ist jetzt für sie.
+iven: Dann war es die richtige Zahl.
+-> lohn
+@lohn
+iven: Nimm das hier. Ich hebe sonst nur Dinge auf, die ausgehen.
+! quest lichter 3
+-> ende

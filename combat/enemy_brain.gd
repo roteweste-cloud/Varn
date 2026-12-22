@@ -19,7 +19,7 @@ func think(delta: float) -> void:
 	var to := target.global_position - me.global_position; to.y = 0.0
 	var dist := to.length()
 	if not me.alert:
-		if dist < 8.0:
+		if dist < me.sicht:
 			for o: Actor in get_tree().get_nodes_in_group("team1"):
 				if o.global_position.distance_to(me.global_position) < 7.0: o.alert = true
 		else: return

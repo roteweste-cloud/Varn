@@ -1,0 +1,50 @@
+# Rast am Lagerfeuer, wechselnde Gespraeche
+@start
+{quest:lichter=2 & mit:iven} erzaehler: Iven sitzt schon da und tut, als hätte er nicht gewartet.
+{quest:lichter=2 & mit:iven} ! ereignis iven_lichter
+{quest:lichter=2 & mit:iven} -> ende
+> Hedda, wem schuldest du eigentlich etwas? -> hedda
+> Sefka, erzähl mir von deiner Mutter. -> sefka
+{mit:iven} > Iven, seit wann glaubst du nicht mehr? -> iven
+{mit:dorrin} > Dorrin, was weißt du über die siebte Glocke? -> dorrin
+{mit:hedda & mit:dorrin & flag:kiste_hedda & !flag:streit} > Dorrin, du starrst Hedda an. -> streit ! flag streit
+> Nur ausruhen. -> ende
+@hedda
+{flag:rede_hedda} hedda: Wir hatten das Thema. Die Antwort hat Zinsen bekommen.
+{flag:rede_hedda} -> start
+hedda: Dem Kai. Dem Lizenzamt. Einem Mann namens Pell, der sehr höflich ist, und das ist das Schlimme an ihm.
+hedda: Ich hatte einen Trupp. Sechs Leute. Ich habe ihre Lizenzen bezahlt. Hoch kamen zwei.
+> Und du zahlst immer noch für alle sechs. -> hedda2 ! zust hedda 6; flag rede_hedda
+> Das war nicht klug gerechnet. -> hedda3 ! zust hedda -4; flag rede_hedda
+@hedda2
+hedda: Einer muss ja wissen, wie viele es waren.
+-> start
+@hedda3
+hedda: Nein. Klug war das nicht.
+-> start
+@sefka
+{flag:rede_sefka} sefka: Ich sage es dir, wenn ich sie gefunden habe. Dann stimmt wenigstens das Ende.
+{flag:rede_sefka} -> start
+sefka: Ich war vier. Ich erinnere mich an ihre Hände und an ein Lied ohne Text. Alle sagen, die See habe sie geholt.
+sefka: Die See holt niemanden. Menschen lassen Menschen los.
+> Wir suchen sie. Heute Nacht. -> sefka2 ! zust sefka 8; flag rede_sefka
+> Dreiunddreißig Jahre, Sefka. -> sefka3 ! flag rede_sefka
+@sefka2
+sefka: Sag das nicht, wenn du es nicht meinst.
+-> start
+@sefka3
+sefka: Rechnen kann ich selbst.
+-> start
+@iven
+iven: Es gab keinen Tag. Eines Morgens habe ich das Gebet gesprochen, und es war nur noch Atem.
+-> start
+@dorrin
+{zust:dorrin>=8} dorrin: Sie ruft niemanden. Sie antwortet. Die Frage ist, wer zuerst gerufen hat. Und im Taufbuch steht ein Name.
+{zust:dorrin<=7} dorrin: Dass sie läutet. Den Rest sage ich, wenn du mir glaubst, dass ich dir damit keinen Gefallen tue.
+-> start
+@streit
+dorrin: Ich starre nicht. Ich zähle. Eine Kiste weniger, und er wird es merken.
+hedda: Er ist seit dreihundert Jahren tot, dein Zöllner.
+dorrin: Das hat ihn bisher nicht gehindert.
+> Hedda hat recht. Erledigt ist erledigt. -> start ! zust hedda 4; zust dorrin -4
+> Dorrin hat recht. Wir sollten vorbereitet sein. -> start ! zust dorrin 4; zust hedda -4; flag gewarnt

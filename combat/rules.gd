@@ -4,11 +4,11 @@ const BROKEN_BONUS := 1.35
 const COMBO_BONUS := 1.5
 const CRIT_MULT := 1.6
 
-static func damage(base: float, mult: float, armor: float, broken: bool, combo: bool, crit: bool) -> int:
-	var d := base * mult * (100.0 / (100.0 + maxf(armor, 0.0)))
+static func damage(base: float, mult: float, armor: float, broken: bool, combo: bool, crit: bool, faktor := 1.0, kritplus := 0.0) -> int:
+	var d := base * mult * faktor * (100.0 / (100.0 + maxf(armor, 0.0)))
 	if broken: d *= BROKEN_BONUS
 	if combo: d *= COMBO_BONUS
-	if crit: d *= CRIT_MULT
+	if crit: d *= CRIT_MULT + kritplus
 	return maxi(1, roundi(d))
 
 ## Haltung sinkt durch Treffer. Rueckgabe: [neuer Wert, gebrochen]

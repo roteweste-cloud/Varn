@@ -1,0 +1,85 @@
+extends "res://tests/pruefer.gd"
+## Baum, Fortschritt, Beute, Speichern, Gespraeche. Ohne Szene.
+func _ready() -> void:
+	await get_tree().process_frame; Save.probe_ordner(); baeume(); held(); beute(); speichern(); gespraeche(); Save.probe_weg(); fertig("SYSTEME")
+
+func baeume() -> void:
+	for k: String in PathsHero.D.keys() + PathsParty.D.keys():
+		var t := SkillTree.fuer(k); var q := SkillTree.quelle(k); var n: int = q.pfade.size()
+		ok(q.syn.size() == n, k + ": je Nachbarpaar eine Synergie"); ok(t.verbunden(t.nodes.keys()), k + ": alle Knoten erreichbar")
+		ok(t.nodes.size() > (300 if n == 6 else 150), k + ": Baum gross genug")
+		for i in n:
+			var w := t.weg([SkillTree.MITTE], "a%d_s3" % i).size(); ok(w >= 18 and w <= 22, "%s Pfad %d: Endfaehigkeit kostet %d" % [k, i, w])
+			ok(t.weg([SkillTree.MITTE], "a%d_s1" % i).size() == 3, k + ": erste Faehigkeit nach 3 Punkten")
+		var orte := {}
+		for id: String in t.nodes:
+			var nd: Dictionary = t.nodes[id]; Texts.knoten(nd); ok(Texts.knotenname(nd) != "", id + ": Name")
+			for b: String in t.nodes: if b > id: if t.nodes[b].pos.distance_to(nd.pos) < 30.0: ok(false, "%s: %s und %s ueberlappen" % [k, id, b])
+			for m: String in nd.mods: ok(m in SkillTree.ATTR or Texts.MOD.has(m) or (m.begins_with("s_") and Texts.TAG.has(m.substr(2))), "%s %s: Wert %s bekannt" % [k, id, m])
+			for x: Dictionary in nd.extra.get("bei", []):
+				ok(Texts.BEI.has(x.bei), id + ": Ausloeser " + x.bei); ok(not x.has("tag") or Texts.TAG.has(x.tag), id + ": Schule"); ok(x.keys().any(func(y: String) -> bool: return y in ["status", "kraft", "heil", "schild", "cd", "buff", "welle"]), id + ": Ausloeser ohne Wirkung")
+		# Jede Schule, die ein Baum verstaerkt, kommt in seinen Faehigkeiten auch vor.
+		var tags := {}
+		for p: Dictionary in q.pfade: for s: Array in p.skills: for tg: String in Abilities.D[s[0]].tags: tags[tg] = true
+		for s: String in (Abilities.KLASSEN[k].slots.values() if Abilities.KLASSEN.has(k) else []): for tg: String in Abilities.D[s].tags: tags[tg] = true
+		for p: Dictionary in q.pfade: for m: Array in p.klein: if str(m[0]).begins_with("s_"): ok(tags.has(str(m[0]).substr(2)), "%s: %s wirkt auf nichts" % [k, m[0]])
+
+func held() -> void:
+	var h := Hero.neu("held", "klingenwacht"); var t := h.tree()
+	ok(h.punkte_frei() == 6, "6 Startpunkte"); ok(h.nimm("a0_s1"), "Weg zur ersten Faehigkeit"); ok(h.punkte_frei() == 3, "3 Punkte verbraucht"); ok(h.belegung.get("skill1", "") == "kielwasser", "neue Faehigkeit wird belegt")
+	ok(not h.nimm("a0_s3"), "zu weit ohne Punkte"); ok(h.punkte_frei() == 3, "Fehlversuch kostet nichts")
+	ok(not h.vergiss("a0_1"), "Stamm haengt an anderem"); ok(h.vergiss("a0_s1"), "Ende laesst sich vergessen"); ok(not h.belegung.has("skill1"), "vergessene Faehigkeit verlaesst den Platz")
+	var r := h.gib_xp(Hero.SCHWELLEN[1] / 5 + 1); ok(r.punkte == 1 and r.stufen == 0, "Punkt schon vor dem Aufstieg")
+	h.gib_xp(99999); ok(h.stufe() == 6, "Hoechststufe"); ok(h.attr_frei == 5, "Attributpunkte"); var ges := h.punkte_gesamt(); ok(ges == 31, "31 Punkte im Prolog, sind %d" % ges)
+	# Wunsch des Nutzers: ein Endskill ODER eine tiefe Kombination, nie alles
+	for k: String in Abilities.KLASSEN:
+		var a := Hero.neu("held", k); a.gib_xp(99999); a.bonus_punkte = 2; var n: int = a.tree().pfade.size()
+		for i in n: a.vergiss_alles(); ok(a.nimm("a%d_s3" % i), "%s: Endfaehigkeit %d erreichbar" % [k, i]); ok(not a.nimm("a%d_s3" % ((i + 1) % n)), "%s: keine zwei Endfaehigkeiten" % k)
+		for i in n:
+			a.vergiss_alles(); var j := (i + 1) % n; ok(a.nimm("a%d_s2" % i) and a.nimm("a%d_s2" % j), "%s: beide mittleren Faehigkeiten %d+%d" % [k, i, j]); ok(a.nimm("syn%d" % i), "%s: Synergie %d dazu" % [k, i]); ok(not a.nimm("a%d_s3" % i), "%s: Kombination kostet die Endfaehigkeit" % k); ok(a.tree().gueltig(a.baum), k + ": Kombination gueltig")
+	var s := Hero.neu("held", "glutweber"); s.gib_xp(99999); ok(s.nimm("a0_s2"), "Pfad 1"); ok(not s.nimm("syn0"), "Synergie braucht beide Pfade")
+	# Werte kommen an
+	var b := Hero.neu("held", "klingenwacht"); var vor := b.wirksam("gezeitenschnitt"); b.gib_xp(99999); b.nimm("a0_l7"); b.nimm("a0_r7"); var nach := b.wirksam("gezeitenschnitt")
+	ok(nach.chain[0].dmg > vor.chain[0].dmg, "Klingenbonus wirkt"); ok(nach.cost < vor.cost, "guenstiger"); ok(nach.reach > vor.reach, "weiter"); ok(Abilities.D.gezeitenschnitt.chain[0].dmg == 2.4, "Vorlage bleibt unberuehrt")
+	var lp: float = b.blatt().hp; b.ausr["ruestung"] = Items.einzel("taufkleid"); b.geaendert(); ok(b.blatt().hp > lp, "Ruestung erhoeht Leben"); ok(b.extra().bei.any(func(x: Dictionary) -> bool: return x.bei == "getroffen"), "Einzelstueck bringt Ausloeser")
+	for id: String in Abilities.D: if Abilities.D[id].tags.size() > 0: ok(Texts.faehigkeit(b.wirksam(id), 13.0).size() > 0, id + ": Text")
+
+func beute() -> void:
+	var rng := RandomNumberGenerator.new(); rng.seed = 7; var z := [0, 0, 0, 0]; var n := 4000
+	for i in n:
+		var it := Items.wuerfle(rng, 1 + i % 6, ["klinge", "axt", "harpune"]); z[int(it.rar)] += 1
+		if i < 400: ok(it.slot in Items.SLOTS and it.name != "", "Gegenstand vollstaendig"); ok(it.slot != "waffe" or it.typ in ["klinge", "axt", "harpune"], "Waffe passt zur Gruppe: " + it.name); ok(Items.text(it).size() > 0, "Gegenstand hat Werte")
+	ok(z[0] > z[1] and z[1] > z[2] and z[2] > z[3] and z[3] > 0, "Seltenheiten gestaffelt %s" % [z]); print("BEUTE Verteilung in Prozent: ", z.map(func(q: int) -> float: return snappedf(q * 100.0 / n, 0.1)))
+	ok(Items.EINZEL.size() == 12, "12 Einzelstuecke")
+	for e: String in Items.EINZEL: var it := Items.einzel(e); ok(Items.text(it).size() > 0 and it.slot in Items.SLOTS, e); for k: String in it.mods: Texts.mod(k, it.mods[k])
+	for i in 30: ok(Items.wuerfle(rng, 3, ["klinge"], 9000.0, true, Items.EINZEL.keys()).rar == 2, "vorhandene Einzelstuecke fallen nicht doppelt")
+
+func speichern() -> void:
+	State.neues_spiel("schattengaenger", 2, true); State.aufnehmen("iven"); State.gib_xp(300); State.gold = 77; State.flags["x"] = 1; State.quest("markt", 1); State.zustimmung.hedda = 12
+	State.beutel = []; State.gib_item(Items.einzel("schuldschein")); State.gib_item(Items.wuerfle(State.rng, 3, ["dolch"])); ok(State.anlegen(State.held(), 0), "anlegen"); State.helden.sefka.regeln = [{"wenn": "ziel_3", "dann": "skill1"}]; State.helden.sefka.nur_befehl = ["ult"]; State.platz = {"x": 1.5, "z": -2.0}
+	var vorher := JSON.stringify(State.to_dict(), "", true); var bl := str(State.held().blatt()); ok(Save.schreiben("1"), "schreiben"); State.neues_spiel("glutweber"); ok(Save.laden("1"), "laden")
+	var a: Dictionary = JSON.parse_string(vorher); var b: Dictionary = JSON.parse_string(JSON.stringify(State.to_dict(), "", true)); a.erase("wann"); b.erase("wann"); ok(a == b, "Spielstand identisch nach Laden"); ok(str(State.held().blatt()) == bl, "Kampfwerte identisch"); ok(State.held().tree().gueltig(State.held().baum), "Baum gueltig"); ok(Save.neuester() == "1", "neuester Stand")
+	ok(Save.schreiben("1"), "zweites Schreiben"); var f := FileAccess.open(Save.pfad("1"), FileAccess.WRITE); f.store_string("{kaputt"); f.close(); ok(Save.laden("1"), "beschaedigte Datei: voriger Stand springt ein"); ok(not Save.laden("3"), "leerer Platz laedt nicht")
+	var d := State.to_dict().duplicate(true); d.version = 99; ok(not State.from_dict(d), "Stand einer neueren Version wird abgelehnt")
+	var hd := State.held().to_dict().duplicate(true); hd.baum = ["mitte", "a3_s3"]; var hh := Hero.from_dict(hd); ok(hh.baum.size() == 1 and hh.punkte_frei() > 0, "ungueltiger Baum gibt Punkte zurueck")
+	ok(FileAccess.get_file_as_string(Save.pfad("1")) != "" and not Save.zeile("1").ends_with("leer"), "Anzeigezeile")
+
+func gespraeche() -> void:
+	var g := {}; var l := {}; var n := 0
+	for f: String in DirAccess.get_files_at(Dialog.ORDNER):
+		if not f.ends_with(".dlg"): continue
+		n += 1; var d := Dialog.lade(f.trim_suffix(".dlg")); var p := d.pruefe(g, l); ok(p.is_empty(), "\n   ".join(p))
+	ok(n >= 6, "Gespraeche gefunden"); for x: String in l: ok(g.has(x), "%sFlag %s wird gelesen, aber nie gesetzt" % [l[x], x])
+	var k := Dialog.new(); k.id = "falsch"; k.lies("@start\nheld: Hallo\n@tot\nheld: x\n-> weg"); var fe := k.pruefe({}, {}); ok(fe.size() >= 2, "Pruefer erkennt Sackgasse und tote Marke")
+	State.neues_spiel("klingenwacht"); ok(Dialog.gilt("kraft>=4"), "Attribut"); ok(not Dialog.gilt("kraft>=9"), "Attribut zu klein"); ok(Dialog.gilt("mit:hedda & !mit:iven"), "Verknuepfung"); ok(Dialog.gilt("!flag:nix"), "Verneinung"); ok(Dialog.gilt("quest:markt=0"), "Auftrag"); ok(not Dialog.gilt("unsinn"), "Unbekanntes gilt nie")
+	# Jedes Gespraech mit vielen Zufallswegen durchspielen: endet immer
+	for f: String in DirAccess.get_files_at(Dialog.ORDNER):
+		if not f.ends_with(".dlg"): continue
+		for i in 40:
+			State.neues_spiel(["klingenwacht", "schattengaenger", "glutweber"][i % 3]); if i % 2: State.aufnehmen("iven"); State.aufnehmen("dorrin")
+			var bx := DialogBox.new(); add_child(bx); bx.starte(f.trim_suffix(".dlg")); var s := 0
+			while bx.d != null and s < 300: s += 1; if bx._wahl.is_empty(): bx._weiter() 
+			else: bx.waehle(randi() % bx._wahl.size())
+			if s >= 300: ok(false, f + ": Gespraech endet nicht")
+			bx.free()
+	Game.talking = false

@@ -1,0 +1,25 @@
+# Die versiegelte Zollkiste
+@start
+erzaehler: Ein Kasten aus Bronze und Mooreiche. Das Siegel des alten Zolls ist unversehrt. Von innen klopft nichts. Das ist beruhigend.
+! quest zollkiste 1
+{mit:hedda} hedda: Ein Siegel. Weißt du, was das am Kai bringt? Die Hälfte dessen, was ich schulde. Die größere Hälfte.
+{mit:dorrin} dorrin: Der Zöllner von Tiefvarn hat jede Kiste gezählt. Ich vermute, er zählt noch.
+> Aufbrechen. Hedda, das ist deins. -> hedda ! zust hedda 12; flag kiste_hedda
+{gewandt>=4} > [Gewandtheit 4] Das Schloss öffnen, ohne das Siegel zu brechen. -> leise ! zust dorrin 6; zust hedda 6; flag kiste_leise
+> Sie bleibt zu. -> zu ! zust dorrin 8; zust hedda -8; flag kiste_zu
+@hedda
+hedda: Du überraschst mich. Das passiert mir selten.
+erzaehler: Gold, Siegelwachs und ein Beil, das Hedda sehr lange ansieht.
+hedda: Das ist meins. Das war schon immer meins.
+! gold 35; item witwenmacher
+-> fertig
+@leise
+erzaehler: Der Deckel hebt sich, das Siegel hält. Wer nachzählt, wird eine Kiste zählen.
+! gold 20; item ring_33
+-> fertig
+@zu
+hedda: Schön. Dann tragen wir eben Anstand nach oben. Mal sehen, was der wiegt.
+-> fertig
+@fertig
+! quest zollkiste 2
+-> ende

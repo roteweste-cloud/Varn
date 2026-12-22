@@ -1,0 +1,116 @@
+class_name Dialog
+extends RefCounted
+## Gespraeche in einfachem Textformat (.dlg):
+##   @marke                     Sprungziel, @start ist Pflicht
+##   figur: Text                gesprochene Zeile, davor optional {bedingung}
+##   > Antwort -> marke         Auswahl, optional {bedingung} davor und ! wirkung; wirkung dahinter
+##   ! wirkung; wirkung         sofortige Wirkung
+##   -> marke | -> ende         Sprung
+const SPRECHER := {"held": "", "hedda": "Hedda", "sefka": "Sefka", "iven": "Iven", "dorrin": "Dorrin", "grete": "Grete Molk", "erzaehler": ""}
+const ORDNER := "res://story/dialoge/"
+var id := ""
+var teile := {}
+var reihenfolge: Array = []
+var fehler := PackedStringArray()
+
+static func lade(n: String) -> Dialog:
+	var d := Dialog.new(); d.id = n; d.lies(FileAccess.get_file_as_string(ORDNER + n + ".dlg")); return d
+
+func lies(text: String) -> void:
+	var jetzt := ""; var nr := 0
+	for roh: String in text.split("\n"):
+		nr += 1
+		var z := roh.strip_edges()
+		if z == "" or z.begins_with("#"): continue
+		if z.begins_with("@"): jetzt = z.substr(1); if teile.has(jetzt): fehler.append("%s:%d Marke doppelt: %s" % [id, nr, jetzt])
+		if z.begins_with("@"): teile[jetzt] = []; reihenfolge.append(jetzt); continue
+		if jetzt == "": fehler.append("%s:%d Zeile vor der ersten Marke" % [id, nr]); continue
+		var x := {"nr": nr}
+		if z.begins_with("{"):
+			var e := z.find("}"); if e < 0: fehler.append("%s:%d Klammer offen" % [id, nr]); continue
+			x["wenn"] = z.substr(1, e - 1).strip_edges(); z = z.substr(e + 1).strip_edges()
+		if z.begins_with("->"): x["art"] = "sprung"; x["ziel"] = z.substr(2).strip_edges()
+		elif z.begins_with("!"): x["art"] = "wirkung"; x["tun"] = _liste(z.substr(1))
+		elif z.begins_with(">"):
+			var p := z.find("->"); if p < 0: fehler.append("%s:%d Antwort ohne Ziel" % [id, nr]); continue
+			var rest := z.substr(p + 2); var w := rest.find("!")
+			x["art"] = "antwort"; x["text"] = z.substr(1, p - 1).strip_edges(); x["ziel"] = (rest if w < 0 else rest.substr(0, w)).strip_edges(); x["tun"] = [] if w < 0 else _liste(rest.substr(w + 1))
+		else:
+			var c := z.find(":"); if c < 0: fehler.append("%s:%d Unklare Zeile" % [id, nr]); continue
+			x["art"] = "zeile"; x["wer"] = z.substr(0, c).strip_edges(); x["text"] = z.substr(c + 1).strip_edges()
+			if not SPRECHER.has(x.wer): fehler.append("%s:%d Sprecher unbekannt: %s" % [id, nr, x.wer])
+		teile[jetzt].append(x)
+
+static func _liste(s: String) -> Array: return Array(s.split(";", false)).map(func(q: String) -> String: return q.strip_edges())
+
+const TESTE := "^(!?)(flag|mit|klasse|quest|zust|gold|kraft|gewandt|geist|zaeh|gespuer)(?::([a-z0-9_]+))?(?:(>=|<=|=)(-?\\d+))?$"
+static var _re: RegEx
+static func zerlege(b: String) -> Dictionary:
+	if _re == null: _re = RegEx.create_from_string(TESTE)
+	var m := _re.search(b)
+	return {} if m == null else {"nicht": m.get_string(1) == "!", "art": m.get_string(2), "was": m.get_string(3), "op": m.get_string(4), "zahl": m.get_string(5).to_int()}
+
+static func gilt(wenn: String) -> bool:
+	for teil: String in wenn.split("&", false):
+		var q := zerlege(teil.strip_edges()); if q.is_empty(): return false
+		var v := 0
+		match q.art:
+			"flag": v = int(State.flags.get(q.was, 0))
+			"mit": v = int(q.was in State.gruppe)
+			"klasse": v = int(State.held().klasse == q.was)
+			"quest": v = int(State.quests.get(q.was, 0))
+			"zust": v = int(State.zustimmung.get(q.was, 0))
+			"gold": v = State.gold
+			_: v = State.held().attribut(q.art)
+		var ok: bool = v > 0 if q.op == "" else (v >= q.zahl if q.op == ">=" else (v <= q.zahl if q.op == "<=" else v == q.zahl))
+		if ok == q.nicht: return false
+	return true
+
+const TUN := {"flag": 1, "zust": 2, "quest": 2, "gold": 1, "xp": 1, "item": 1, "punkt": 1, "beitritt": 1, "abschied": 1, "trank": 1, "ereignis": 1}
+static func tue(w: String) -> void:
+	var t := w.split(" ", false)
+	match t[0]:
+		"flag": State.flags[t[1]] = 1
+		"zust": State.stimme(t[1], int(t[2]))
+		"quest": State.quest(t[1], int(t[2]))
+		"gold": State.gold = maxi(State.gold + int(t[1]), 0)
+		"xp": State.gib_xp(int(t[1]))
+		"item": State.gib_item(Items.einzel(t[1]))
+		"punkt": State.gib_punkt(int(t[1]))
+		"beitritt": State.aufnehmen(t[1])
+		"abschied": State.entlassen(t[1])
+		"trank": State.traenke += int(t[1])
+		"ereignis": State.ereignis.emit(t[1])
+
+## Findet Sackgassen, tote Marken und Verweise auf Unbekanntes. gesetzt/gelesen sammeln Flags ueber alle Gespraeche.
+func pruefe(gesetzt: Dictionary, gelesen: Dictionary) -> PackedStringArray:
+	var f := fehler.duplicate()
+	if not teile.has("start"): f.append(id + ": @start fehlt"); return f
+	var da := {"start": true}; var rand := ["start"]
+	while not rand.is_empty():
+		var m: String = rand.pop_back(); var fertig := false; var offen := false
+		for x: Dictionary in teile[m]:
+			var ort := "%s:%d " % [id, x.nr]
+			if fertig: f.append(ort + "nicht erreichbar"); break
+			for b: String in (str(x.wenn).split("&", false) if x.has("wenn") else PackedStringArray()):
+				var q := zerlege(b.strip_edges())
+				if q.is_empty(): f.append(ort + "Bedingung unlesbar: " + b); continue
+				if q.art == "flag": gelesen[q.was] = ort
+				if q.art == "quest" and not Quests.D.has(q.was): f.append(ort + "Auftrag unbekannt: " + q.was)
+				if q.art in ["mit", "zust"] and not Abilities.GEFAEHRTEN.has(q.was): f.append(ort + "Figur unbekannt: " + q.was)
+				if q.art == "klasse" and not Abilities.KLASSEN.has(q.was): f.append(ort + "Klasse unbekannt: " + q.was)
+			for w: String in x.get("tun", []):
+				var t := w.split(" ", false)
+				if not TUN.has(t[0]) or t.size() != TUN[t[0]] + 1: f.append(ort + "Wirkung unlesbar: " + w); continue
+				if t[0] == "flag": gesetzt[t[1]] = true
+				if t[0] == "quest" and (not Quests.D.has(t[1]) or int(t[2]) > Quests.D[t[1]].stufen.size()): f.append(ort + "Auftrag unbekannt: " + w)
+				if t[0] == "item" and not Items.EINZEL.has(t[1]): f.append(ort + "Gegenstand unbekannt: " + w)
+				if t[0] in ["zust", "beitritt", "abschied"] and not Abilities.GEFAEHRTEN.has(t[1]): f.append(ort + "Figur unbekannt: " + w)
+			if x.has("ziel"):
+				if x.ziel != "ende" and not teile.has(x.ziel): f.append(ort + "Ziel fehlt: " + x.ziel)
+				elif x.ziel != "ende" and not da.has(x.ziel): da[x.ziel] = true; rand.append(x.ziel)
+			if x.art == "sprung" and not x.has("wenn"): fertig = true
+			if x.art == "antwort" and not x.has("wenn"): offen = true
+		if not fertig and not offen: f.append("%s @%s: Sackgasse, weder Sprung noch immer verfügbare Antwort" % [id, m])
+	for m: String in reihenfolge: if not da.has(m): f.append("%s @%s: wird nie erreicht" % [id, m])
+	return f

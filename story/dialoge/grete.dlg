@@ -1,0 +1,47 @@
+# Grete Molk, fremder Bergungstrupp
+@start
+{quest:marke>=3} -> danach
+{quest:marke=2} -> rueckgabe
+{quest:marke=1} grete: Und? Noch nichts? Ich gehe ja nicht weg. Haha.
+{quest:marke=1} -> ende
+grete: Halt! Trupp Molk, lizenziert! Also. Lizenziert gewesen.
+grete: Das große Vieh hat meine Marke gefressen. Mitsamt dem Mantel. Ohne Marke lassen die mich am Kai nicht mehr hoch.
+> Wo ist der Rest deines Trupps? -> trupp
+> Wenn wir das Vieh erlegen, bringen wir dir die Marke. -> ja ! quest marke 1; flag grete_nett
+> Was ist dir die Marke wert? -> preis
+@trupp
+grete: Oben. Schon seit dem zweiten Schlag. Sie haben sehr schnell festgestellt, dass ich nachkommen kann.
+{mit:sefka} sefka: Man lässt niemanden unten.
+-> wahl
+@wahl
+> Wir bringen dir die Marke. -> ja ! quest marke 1; zust sefka 3
+> Was ist sie dir wert? -> preis
+@preis
+grete: Vierzig Gold. Mehr ist es nicht. Weniger war es heute Morgen.
+> Abgemacht. -> ja ! quest marke 1; flag grete_preis
+@ja
+grete: Es frisst links von hier. Man hört es kauen.
+-> ende
+@rueckgabe
+grete: Ist das ... sie ist ganz schleimig. Sie ist wunderschön.
+{flag:grete_preis} > Vierzig Gold, wie besprochen. -> gold ! gold 40; zust hedda 4; zust iven -2; flag grete_gerettet
+> Nimm sie. Geh nach Hause. -> schenken ! zust iven 5; zust sefka 5; flag grete_gerettet
+{mit:hedda} > Eine Lizenz ist hier unten viel wert. Wir behalten sie. -> behalten ! zust hedda 4; zust iven -8; zust sefka -8; flag grete_verraten
+@gold
+grete: Ein Wort ist ein Wort. Danke.
+-> schluss
+@schenken
+grete: Einfach so? Dann nehmt wenigstens die Stiefel hier. Die gehörten jemandem, der schneller war als ich.
+! item ebbstiefel
+-> schluss
+@behalten
+grete: Das ist nicht ... Das könnt ihr nicht.
+sefka: Doch. Offenbar können wir das.
+-> schluss
+@schluss
+! quest marke 3
+-> ende
+@danach
+{flag:grete_verraten} grete: Geht weg.
+{flag:grete_gerettet} grete: Sobald meine Beine wieder wollen, bin ich die Treppe hoch. Ich erzähle oben von euch. Nur Gutes. Fast nur.
+-> ende

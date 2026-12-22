@@ -1,0 +1,182 @@
+class_name Hero
+extends RefCounted
+## Fortschritt einer Figur: Stufe, Attribute, Baum, Ausruestung, Belegung, KI. Rechnet daraus die Kampfwerte.
+const SCHWELLEN := [0, 110, 290, 560, 930, 1420]
+const START_PUNKTE := 6
+const JE_STUFE := 5
+const SLOTS := ["attack", "core", "skill1", "skill2", "skill3", "ult"]
+var unit := ""
+var klasse := ""
+var name := ""
+var xp := 0
+var bonus_punkte := 0
+var attr := {}
+var attr_frei := 0
+var baum: Array = [SkillTree.MITTE]
+var belegung := {}
+var ausr := {}
+var verhalten := "aggressiv"
+var regeln: Array = []
+var nur_befehl: Array = []         # Plaetze, die der Gefaehrte nie von sich aus nutzt
+var hp_anteil := 1.0
+var _m := {}
+var _extra := {"bei": [], "gegen": [], "regel": {}}
+var _alt := true
+
+static func neu(u: String, k := "") -> Hero:
+	var h := Hero.new(); h.unit = u
+	var g: Dictionary = Abilities.GEFAEHRTEN.get(u, {})
+	h.klasse = k if k != "" else g.klasse
+	h.name = Abilities.UNITS[u].name
+	h.attr = (g.attr if not g.is_empty() else Abilities.KLASSEN[h.klasse].attr).duplicate()
+	h.verhalten = Abilities.UNITS[u].ai
+	var s := h.start_slots(); h.belegung = {"attack": s.attack, "core": s.core}
+	return h
+
+func grund() -> Dictionary: return Abilities.KLASSEN.get(klasse, Abilities.UNITS[unit])
+func start_slots() -> Dictionary: return grund().slots
+func waffentyp() -> String: return Abilities.KLASSEN[klasse].waffe if Abilities.KLASSEN.has(klasse) else Abilities.GEFAEHRTEN[unit].waffe
+func vorschlag() -> Array: return Abilities.KLASSEN[klasse].vorschlag if Abilities.KLASSEN.has(klasse) else Abilities.GEFAEHRTEN[unit].vorschlag
+func tree() -> SkillTree: return SkillTree.fuer(klasse)
+
+## Verteilt die Startpunkte nach Vorschlag
+func starte_mit_vorschlag() -> void:
+	for s: String in vorschlag(): nimm(tree().knoten_mit(s))
+
+func stufe() -> int:
+	var s := 1
+	for i in SCHWELLEN.size(): if xp >= SCHWELLEN[i]: s = i + 1
+	return s
+func fortschritt() -> float:
+	var s := stufe(); if s >= SCHWELLEN.size(): return 1.0
+	return float(xp - SCHWELLEN[s - 1]) / (SCHWELLEN[s] - SCHWELLEN[s - 1])
+## Jedes Fuenftel einer Stufe bringt sofort einen Baumpunkt.
+func punkte_gesamt() -> int:
+	var s := stufe()
+	return START_PUNKTE + (s - 1) * JE_STUFE + (0 if s >= SCHWELLEN.size() else floori(fortschritt() * JE_STUFE + 0.0001)) + bonus_punkte
+func punkte_frei() -> int: return punkte_gesamt() - (baum.size() - 1)
+
+func gib_xp(n: int) -> Dictionary:
+	var s := stufe(); var p := punkte_gesamt()
+	xp = mini(xp + n, SCHWELLEN[-1]); attr_frei += stufe() - s; _alt = true
+	return {"stufen": stufe() - s, "punkte": punkte_gesamt() - p}
+
+func nimm(id: String) -> bool:
+	var t := tree(); var w := t.weg(baum, id)
+	if w.is_empty() or w.size() > punkte_frei(): return false
+	var probe := baum + w
+	if not t.erfuellt(probe, id): return false
+	baum = probe; _alt = true
+	for k: String in w: if t.nodes[k].skill != "": _einordnen(t.nodes[k].skill)
+	return true
+
+func vergiss(id: String) -> bool:
+	if not tree().darf_vergessen(baum, id): return false
+	baum.erase(id); _alt = true; _aufraeumen(); return true
+
+func vergiss_alles() -> void: baum = [SkillTree.MITTE]; _alt = true; _aufraeumen()
+
+func _einordnen(s: String) -> void:
+	var p: Array = {"kern": ["core"], "fertig": ["skill1", "skill2", "skill3"], "ult": ["ult"]}[Abilities.typ(Abilities.D[s])]
+	for k: String in p: if not belegung.has(k): belegung[k] = s; return
+
+func bekannt() -> Array:
+	var o: Array = start_slots().values()
+	for id: String in baum: if tree().nodes[id].skill != "": o.append(tree().nodes[id].skill)
+	return o
+
+func passt(slot: String, s: String) -> bool:
+	return s in bekannt() and Abilities.typ(Abilities.D[s]) == {"attack": "grund", "core": "kern", "ult": "ult"}.get(slot, "fertig")
+
+func belege(slot: String, s: String) -> bool:
+	if not passt(slot, s): return false
+	for k: String in belegung.keys(): if belegung[k] == s and k != slot:
+		if belegung.has(slot): belegung[k] = belegung[slot]
+		else: belegung.erase(k)
+	belegung[slot] = s; _alt = true; return true
+
+func _aufraeumen() -> void:
+	var b := bekannt()
+	for k: String in belegung.keys(): if not belegung[k] in b: belegung.erase(k)
+	for k: String in ["attack", "core"]: if not belegung.has(k): belegung[k] = start_slots()[k]
+
+func geaendert() -> void: _alt = true
+
+func _rechne() -> void:
+	if not _alt: return
+	_alt = false; _m = {}; _extra = {"bei": [], "gegen": [], "regel": {}}
+	var t := tree()
+	for id: String in baum:
+		var k: Dictionary = t.nodes[id]; _dazu(k.mods); _mehr(k.extra)
+	for s: String in ausr:
+		var it: Dictionary = ausr[s]
+		if not it.is_empty(): _dazu(it.mods); _mehr(Items.extra(it))
+	var a := {}
+	for k: String in attr: a[k] = attr[k] + _m.get(k, 0)
+	var kr: float = a.kraft * 3.0; var ge: float = a.geist * 3.0
+	_dazu({"s_klinge": kr, "s_wucht": kr, "s_wurf": kr, "s_sturm": kr, "krit": a.gewandt, "tempo": a.gewandt, "leben_p": a.zaeh * 4.0, "abkling": a.gespuer * 2.0, "gewinn": a.gespuer * 3.0, "heilung": ge})
+	for z: String in ["feuer", "blitz", "licht", "wasser", "frost", "fluch", "zeit"]: _dazu({"s_" + z: ge})
+	for z: String in ["schatten", "gift", "falle", "blut"]: _dazu({"s_" + z: maxf(kr, a.gewandt * 3.0)})
+
+func _dazu(m: Dictionary) -> void: for k: String in m: _m[k] = _m.get(k, 0.0) + float(m[k])
+func _mehr(x: Dictionary) -> void:
+	_extra.bei.append_array(x.get("bei", [])); _extra.gegen.append_array(x.get("gegen", []))
+	if x.has("regel"): _extra.regel[x.regel] = true
+
+func mod(k: String) -> float: _rechne(); return _m.get(k, 0.0)
+func mods() -> Dictionary: _rechne(); return _m
+func extra() -> Dictionary: _rechne(); return _extra
+func attribut(k: String) -> int: return int(attr[k]) + int(mod(k))
+
+## Datenblatt fuer den Actor
+func blatt() -> Dictionary:
+	_rechne()
+	var g := grund(); var d: Dictionary = (Abilities.UNITS[unit] as Dictionary).duplicate(true); d.merge(g, true)
+	var s := stufe() - 1
+	d.name = name; d.ai = verhalten
+	var wa: Dictionary = ausr.get("waffe", {})
+	d.base = (float(g.base) + float(wa.get("wucht", 0.0))) * (1.0 + 0.07 * s)
+	d.hp = maxf(roundf((float(g.hp) + mod("leben")) * (1.0 + 0.08 * s) * maxf(1.0 + mod("leben_p") / 100.0, 0.2)), 10.0)
+	d.armor = maxf(float(g.armor) + mod("ruestung"), 0.0)
+	d.poise = float(g.poise) * maxf(1.0 + mod("haltung_p") / 100.0, 0.3)
+	d.speed = float(g.speed) * clampf(1.0 + mod("tempo") / 100.0, 0.5, 1.5)
+	d.slots = belegung.duplicate()
+	return d
+
+## Faehigkeit mit allen festen Boni der Figur eingerechnet
+func wirksam(id: String) -> Dictionary:
+	_rechne()
+	var a: Dictionary = Abilities.D[id].duplicate(true)
+	var fl := maxf(1.0 + mod("flaeche") / 100.0, 0.4); var sch := mod("schaden")
+	for t: String in a.tags: sch += mod("s_" + t)
+	var f := maxf(1.0 + sch / 100.0, 0.1) * maxf(1.0 + mod("mehr") / 100.0, 0.1); var at := clampf(1.0 + mod("angriff_tempo") / 100.0, 0.5, 2.0)
+	for st: Dictionary in a.chain:
+		st.dmg *= f; st.poise *= 1.0 + mod("haltungsschaden") / 100.0; st.speed *= at
+	if a.has("cost"): a.cost = maxf(a.cost * (1.0 - mod("kosten") / 100.0), 5.0)
+	if a.has("cd"): a.cd = a.cd / maxf(1.0 + mod("abkling") / 100.0, 0.4)
+	if a.has("gain"): a.gain *= maxf(1.0 + mod("gewinn") / 100.0, 0.1)
+	if a.has("radius"): a.radius *= fl
+	elif a.kind in ["burst", "melee"]: a.reach *= sqrt(fl)
+	if a.has("breite"): a.breite *= fl
+	if a.has("platzt"): a.platzt *= fl
+	if a.has("status"): a.status[1] *= maxf(1.0 + mod("dauer") / 100.0, 0.2)
+	if a.has("buff"): a.buff.t *= maxf(1.0 + mod("dauer") / 100.0, 0.2)
+	if a.has("heil"): a.heil *= maxf(1.0 + mod("heilung") / 100.0, 0.0)
+	if a.has("schild"): a.schild *= maxf(1.0 + mod("heilung") / 200.0, 0.2)
+	if a.kind == "shot" and mod("geschosse") > 0.0: a.n = a.get("n", 1) + int(mod("geschosse")); a.streu = maxf(a.get("streu", 0.0), 9.0 * (a.n - 1))
+	if a.kind == "shot" and mod("durchschlag") > 0.0: a.pierce = true
+	if a.has("spruenge"): a.spruenge += int(mod("spruenge"))
+	return a
+
+func to_dict() -> Dictionary:
+	return {"unit": unit, "klasse": klasse, "name": name, "xp": xp, "bonus": bonus_punkte, "attr": attr, "attr_frei": attr_frei, "baum": baum, "belegung": belegung, "ausr": ausr, "verhalten": verhalten, "regeln": regeln, "nur_befehl": nur_befehl, "hp": hp_anteil}
+
+static func from_dict(d: Dictionary) -> Hero:
+	var h := Hero.neu(d.unit, d.klasse)
+	h.name = d.name; h.xp = int(d.xp); h.bonus_punkte = int(d.bonus); h.attr_frei = int(d.attr_frei); h.verhalten = d.verhalten; h.regeln = d.regeln; h.nur_befehl = d.nur_befehl; h.hp_anteil = d.hp; h.ausr = d.ausr
+	for k: String in d.attr: h.attr[k] = int(d.attr[k])
+	# Hat sich der Baum seit dem Speichern geaendert, gibt es alle Punkte zurueck statt eines kaputten Baums.
+	var b: Array = d.baum
+	if h.tree().gueltig(b) and b.size() - 1 <= h.punkte_gesamt(): h.baum = b
+	h.belegung = d.belegung; h._alt = true; h._aufraeumen()
+	return h

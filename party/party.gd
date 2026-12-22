@@ -12,19 +12,41 @@ var hover: Actor
 var cam: Camera3D
 var zoom := 10.8
 var _cam_at := Vector3.ZERO
+var _zoom := 1.0
 var _slow_revive := 0.0
+var freund: Actor                 # Mitstreiter unter dem Zeiger in der Pause
+var nah: Interact                 # naechstes Ding zum Benutzen
+var redet_mit: Node3D             # Kamera rueckt im Gespraech heran
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	State.geaendert.connect(auffrischen)
 	Game.tactical_changed.connect(func(on: bool) -> void: if on: cursor = leader().global_position + leader().forward() * 3.0)
 
 func add(a: Actor) -> void:
 	if members.size() >= MAX_SIZE: return
 	members.append(a)
 	a.died.connect(_on_died)
+	if cam: _brains(); auffrischen()
+
+func entferne(u: String) -> void:
+	for m in members:
+		if m.unit != u: continue
+		var l := leader(); members.erase(m); m.queue_free(); active = maxi(members.find(l), 0); _brains(); auffrischen(); return
+
+## Werte aller Figuren neu rechnen, danach Gruppenboni verteilen.
+func auffrischen() -> void:
+	var a := {"schaden": 0.0, "schutz": 0.0}
+	for m in members:
+		m.auffrischen(); a.schaden += m.hero.mod("aura_schaden"); a.schutz += m.hero.mod("aura_schutz")
+	for m in members: m.aura = a
+
+func trinke(a: Actor) -> bool:
+	if State.traenke <= 0 or a.is_dead() or a.hp >= a.max_hp * 0.98 or a.buffs.has("trank"): Sfx.ui("nein"); return false
+	State.traenke -= 1; a.heile(a.max_hp * 0.35, null); a.staerke("trank", {"regen": 5.0}, 4.0); Fx.ring(a.get_parent(), a.global_position, 1.3, Color(1.0, 0.45, 0.35)); Sfx.play("sog", a.global_position); return true
 
 func start(camera: Camera3D) -> void:
-	cam = camera; _cam_at = leader().global_position; _brains(); _camera(1.0)
+	cam = camera; _cam_at = leader().global_position; _brains(); auffrischen(); _camera(1.0)
 
 func leader() -> Actor: return members[active]
 func follow_index(a: Actor) -> int:
@@ -52,9 +74,17 @@ func _on_died(a: Actor) -> void:
 func _process(delta: float) -> void:
 	if members.is_empty() or cam == null or Game.menu_open: return
 	if focus and (not is_instance_valid(focus) or focus.is_dead()): focus = null
+	if Game.talking: _camera(delta); return
 	if not Game.menu_open:
 		if Input.is_action_just_pressed("tactical"): Game.tactical = not Game.tactical; Sfx.ui("pause")
-		for i in 3: if Input.is_action_just_pressed("member%d" % (i + 1)): select(i)
+		for i in MAX_SIZE: if Input.is_action_just_pressed("member%d" % (i + 1)): select(i)
+		for r: Array in [["member_prev", -1], ["member_next", 1]]:
+			if Input.is_action_just_pressed(r[0]):
+				for k in range(1, members.size()):
+					var j := posmod(active + int(r[1]) * k, members.size())
+					if not members[j].is_dead(): select(j); break
+		if Input.is_action_just_pressed("trank"): trinke(leader())
+		_benutzen()
 		if Input.is_action_just_pressed("formation"):
 			formation = (formation + 1) % 4
 			Game.message.emit("Formation: " + ["Keil", "Kette", "Linie", "Vorhut"][formation], Color(0.8, 0.85, 0.8))
@@ -69,6 +99,17 @@ func _process(delta: float) -> void:
 				else: m.hp = minf(m.hp + m.max_hp * delta * 0.06, m.max_hp)
 	else: _slow_revive = 0.0
 	_camera(delta)
+
+## Naechstes Ding zum Benutzen suchen. Im Kampf ist nichts benutzbar.
+func _benutzen() -> void:
+	nah = null
+	if in_fight() or Game.tactical: return
+	var bd := 2.4
+	for i: Interact in get_tree().get_nodes_in_group("benutzbar"):
+		if not i.bereit(): continue
+		var ds := leader().flach(i.global_position)
+		if ds < bd + i.weite: bd = ds; nah = i
+	if nah and Input.is_action_just_pressed("interact"): nah.tun.call()
 
 func in_fight() -> bool:
 	return get_tree().get_nodes_in_group("team1").any(func(e: Actor) -> bool: return e.alert and not e.is_dead())
@@ -99,7 +140,9 @@ func _tactics(delta: float) -> void:
 	for e: Actor in leader().foes():
 		var ds := e.global_position.distance_to(cursor)
 		if ds < best: best = ds; hover = e
-	for s: String in ["attack", "core", "skill1", "skill2"]:
+	freund = null; best = 1.3
+	for f: Actor in leader().friends(): if hover == null and f.flach(cursor) < best: best = f.flach(cursor); freund = f
+	for s: String in ["attack", "core", "skill1", "skill2", "skill3", "ult"]:
 		if Input.is_action_just_pressed(s): order(leader(), s, hover, cursor)
 	if Input.is_action_just_pressed("interact"): _push(leader(), {"kind": "move", "point": cursor})
 	if Input.is_action_just_pressed("dodge"): leader().queue.undo(); Sfx.ui("zurueck")
@@ -109,7 +152,8 @@ func order(a: Actor, slot: String, t: Actor, p: Vector3) -> bool:
 	if ab.is_empty() or a.cd_left(slot) > 0.0: Sfx.ui("nein"); return false
 	var c := {"kind": "use", "slot": slot, "point": p}
 	if t: c["target"] = t
-	elif ab.kind in ["melee", "shot"]: Sfx.ui("nein"); return false
+	elif ab.kind == "heil" and freund: c["freund"] = freund
+	elif ab.kind in ["melee", "shot", "blink", "kette"]: Sfx.ui("nein"); return false
 	return _push(a, c)
 
 func _push(a: Actor, c: Dictionary) -> bool:
@@ -120,14 +164,16 @@ func _push(a: Actor, c: Dictionary) -> bool:
 func _camera(delta: float) -> void:
 	var l := leader()
 	var goal := l.global_position + Vector3(l.velocity.x, 0, l.velocity.z) * 0.16
-	if Game.tactical: goal = l.global_position.lerp(cursor, 0.45)
+	if Game.talking and is_instance_valid(redet_mit): goal = l.global_position.lerp(redet_mit.global_position, 0.5) + Vector3(0.9, 0, 0.9)
+	elif Game.tactical: goal = l.global_position.lerp(cursor, 0.45)
 	elif in_fight():
 		var near := l.foes().filter(func(e: Actor) -> bool: return e.alert and e.global_position.distance_to(l.global_position) < 9.0)
 		var c := Vector3.ZERO
 		for e: Actor in near: c += e.global_position
 		if near.size() > 0: goal = goal.lerp(c / near.size(), 0.25)
 	_cam_at = _cam_at.lerp(goal, 1.0 - exp(-5.5 * delta))
-	var z := zoom * (1.18 if Game.tactical else 1.0)
+	_zoom = lerpf(_zoom, 0.62 if Game.talking else (1.18 if Game.tactical else 1.0), 1.0 - exp(-5.0 * delta))
+	var z := zoom * _zoom
 	cam.size = z
 	var rot := Basis.from_euler(Vector3(deg_to_rad(-50.0), deg_to_rad(45.0), 0))
 	var tgt := _cam_at + Vector3.UP * 0.9 + rot * Vector3(0, 0, z)
