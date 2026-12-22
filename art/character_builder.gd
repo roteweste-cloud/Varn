@@ -1,0 +1,154 @@
+class_name CharacterBuilder
+## Setzt Figuren aus Einzelteilen auf einem gemeinsamen Skelett zusammen.
+const DIR := "res://art/models/"
+static var _lib: AnimationLibrary
+
+const LOOKS := {
+	"held": {"body": "Superhero_Male_FullBody", "head_only": true, "parts": ["Male_Ranger_Arms", "Male_Ranger_Arms_Bracer", "Male_Ranger_Body", "Male_Ranger_Body_Belts", "Male_Ranger_Feet_Boots", "Male_Ranger_Legs", "Male_Ranger_Acc_Pauldron", "Hair_SimpleParted"], "skin": "T_Ranger_2_BaseColor", "tint": Color(0.80, 0.88, 0.95), "right": "Sword_Bronze"},
+	"hedda": {"body": "Superhero_Female_FullBody", "head_only": true, "parts": ["Female_Ranger_Arms", "Female_Ranger_Arms_Bracer", "Female_Ranger_Body", "Female_Ranger_Body_Belts", "Female_Ranger_Feet_Boots", "Female_Ranger_Feet_Kneepads", "Female_Ranger_Legs", "Female_Ranger_Acc_Pauldrons", "Hair_Buns"], "skin": "T_Ranger_3_BaseColor", "tint": Color(1.0, 0.86, 0.74), "right": "Axe_Bronze", "left": "Shield_Wooden", "scale": 1.04},
+	"sefka": {"body": "Superhero_Female_FullBody", "head_only": true, "parts": ["Female_Peasant_Arms", "Female_Peasant_Body", "Female_Peasant_Legs", "Female_Ranger_Feet_Boots", "Female_Ranger_Arms_Bracer", "Female_Ranger_Head_Hood"], "skin": "T_Peasant_2_BaseColor", "tint": Color(0.72, 0.92, 0.88), "right": "harpoon", "scale": 0.97},
+	"ertrunkener": {"body": "Superhero_Male_FullBody", "head_only": true, "parts": ["Male_Peasant_Arms", "Male_Peasant_Body", "Male_Peasant_Legs", "Male_Peasant_Feet", "Hair_Beard"], "skin": "T_Peasant_3_BaseColor", "tint": Color(0.46, 0.66, 0.64), "drowned": true, "hands": true},
+	"salzling": {"scene": "monsters/Imp.glb", "skin": "T_Imp_BaseColor_2", "saturation": 0.3, "tint": Color(0.62, 0.86, 0.9), "drowned": true, "scale": 0.86},
+	"schlickfresser": {"scene": "monsters/Puglin.glb", "skin": "T_Puglin_BaseColor_3", "saturation": 0.45, "tint": Color(0.42, 0.52, 0.46), "drowned": true, "scale": 1.35},
+}
+
+static func library() -> AnimationLibrary:
+	if _lib: return _lib
+	_lib = AnimationLibrary.new()
+	for f: String in ["UAL1_Standard", "UAL2_Standard"]:
+		var s: Node = (load(DIR + "anim/%s.glb" % f) as PackedScene).instantiate()
+		var ap: AnimationPlayer = s.find_children("*", "AnimationPlayer", true, false)[0]
+		for n in ap.get_animation_list():
+			if _lib.has_animation(n): continue
+			var a: Animation = ap.get_animation(n).duplicate(true)
+			for t in a.get_track_count():
+				a.track_set_path(t, NodePath("Skeleton3D:" + str(a.track_get_path(t).get_concatenated_subnames())))
+			# "_Loop" entfernt der Import selbst und setzt dabei die Schleife.
+			if n == "Sword_Idle": a.loop_mode = Animation.LOOP_LINEAR
+			_lib.add_animation(n, a)
+		s.free()
+	return _lib
+
+static func build(look: String) -> Node3D:
+	var d: Dictionary = LOOKS[look]
+	var root := Node3D.new()
+	root.name = "Figur"
+	var drowned: bool = d.get("drowned", false)
+	var opts := {"character": true, "tint": d.tint, "rim": 0.55 if not drowned else 0.8, "wetness": 0.25 if not drowned else 0.8, "salt": 0.0 if not drowned else 0.4, "glow": 0.0 if not drowned else 2.2, "saturation": d.get("saturation", 0.82)}
+	var base: Node = (load(DIR + d.get("scene", "chars/%s.gltf" % d.get("body", ""))) as PackedScene).instantiate()
+	var skel: Skeleton3D = base.find_children("*", "Skeleton3D", true, false)[0]
+	skel.get_parent().remove_child(skel); skel.owner = null
+	base.free()
+	skel.name = "Skeleton3D"; skel.transform = Transform3D.IDENTITY
+	root.add_child(skel)
+	for mi: MeshInstance3D in skel.find_children("*", "MeshInstance3D", true, false):
+		var o := opts.duplicate()
+		if d.has("scene"): o.skin = d.skin
+		else: o.tint = Color(0.62, 0.78, 0.76) if drowned else Color.WHITE
+		if d.get("head_only", false) and "superhero" in mi.name.to_lower(): mi.mesh = _head_only(mi.mesh, mi.skin, skel, d.get("hands", false))
+		_dress(mi, o)
+	for p: String in d.get("parts", []):
+		var s: Node = (load(DIR + "chars/%s.gltf" % p) as PackedScene).instantiate()
+		for mi: MeshInstance3D in s.find_children("*", "MeshInstance3D", true, false):
+			mi.get_parent().remove_child(mi); mi.owner = null
+			skel.add_child(mi); mi.transform = Transform3D.IDENTITY; mi.skeleton = NodePath("..")
+			var o := opts.duplicate()
+			if p.begins_with("Hair"): o.tint = Color(0.5, 0.42, 0.36) if not drowned else Color(0.3, 0.42, 0.4)
+			else: o.skin = d.skin if ("Peasant" in p) == ("Peasant" in d.skin) else ("T_Ranger_2_BaseColor" if "Ranger" in p else "T_Peasant_2_BaseColor")
+			_dress(mi, o)
+		s.free()
+	if d.has("right"): _hold(skel, "hand_r", d.right)
+	if d.has("left"): _hold(skel, "hand_l", d.left)
+	root.scale = Vector3.ONE * d.get("scale", 1.0)
+	var ap := AnimationPlayer.new()
+	ap.name = "Anim"; root.add_child(ap); ap.root_node = NodePath("..")
+	ap.add_animation_library("", library())
+	return root
+
+static func _dress(mi: MeshInstance3D, o: Dictionary) -> void:
+	for i in mi.mesh.get_surface_count():
+		var src := mi.mesh.surface_get_material(i)
+		var n := src.resource_name if src else ""
+		var oo := o.duplicate()
+		if n == "MI_Eyes" or n.begins_with("MI_Hair"): oo.erase("skin")
+		mi.set_surface_override_material(i, Materials.make(n, oo))
+
+const HAND := ["lowerarm_", "hand_", "index_", "middle_", "ring_", "pinky_", "thumb_"]
+static var _heads := {}
+## Unter der Kleidung liegender Koerper wuerde durchstechen: nur Kopf und Hals behalten.
+static func _head_only(mesh: Mesh, skin: Skin, skel: Skeleton3D, hands := false) -> Mesh:
+	var key := [mesh, hands]
+	if _heads.has(key): return _heads[key]
+	var keep := {}
+	for i in skin.get_bind_count():
+		var bn := skin.get_bind_name(i)
+		if bn == &"": bn = skel.get_bone_name(skin.get_bind_bone(i))
+		if bn in [&"Head", &"neck_01"] or (hands and HAND.any(func(h: String) -> bool: return str(bn).begins_with(h))): keep[i] = true
+	var out := ArrayMesh.new()
+	for s in mesh.get_surface_count():
+		var arr := mesh.surface_get_arrays(s)
+		for c: int in [Mesh.ARRAY_CUSTOM0, Mesh.ARRAY_CUSTOM1, Mesh.ARRAY_CUSTOM2, Mesh.ARRAY_CUSTOM3, Mesh.ARRAY_TEX_UV2]: arr[c] = null
+		var bones: PackedInt32Array = arr[Mesh.ARRAY_BONES]
+		var weights: PackedFloat32Array = arr[Mesh.ARRAY_WEIGHTS]
+		var verts: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+		var per := bones.size() / verts.size()
+		var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+		var ok := PackedByteArray(); ok.resize(verts.size())
+		for v in verts.size():
+			var w := 0.0
+			for k in per: if keep.has(bones[v * per + k]): w += weights[v * per + k]
+			ok[v] = 1 if w > 0.45 else 0
+		var ni := PackedInt32Array()
+		for t in range(0, idx.size(), 3):
+			if ok[idx[t]] and ok[idx[t + 1]] and ok[idx[t + 2]]: ni.append_array([idx[t], idx[t + 1], idx[t + 2]])
+		if ni.is_empty(): continue
+		arr[Mesh.ARRAY_INDEX] = ni
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS if per == 8 else 0)
+		out.surface_set_material(out.get_surface_count() - 1, mesh.surface_get_material(s))
+	_heads[key] = out
+	return out
+
+static func _hold(skel: Skeleton3D, bone: String, item: String) -> void:
+	var at := BoneAttachment3D.new()
+	at.name = "Halt_" + bone
+	skel.add_child(at); at.bone_name = bone
+	var node: Node3D
+	if item == "harpoon": node = harpoon()
+	else:
+		node = (load(DIR + "props/%s.gltf" % item) as PackedScene).instantiate()
+		Materials.apply(node, {"character": true, "wetness": 0.5, "rim": 0.4})
+	node.name = "Waffe"
+	at.add_child(node)
+	node.transform = _grip(skel, bone.right(2), item)
+
+## Handachsen aus der Ruhepose: Fingerrichtung, Daumenseite, Handruecken.
+static func _grip(skel: Skeleton3D, side: String, item: String) -> Transform3D:
+	var hand := skel.get_bone_global_rest(skel.find_bone("hand" + side)).affine_inverse()
+	var at := func(b: String) -> Vector3: return hand * skel.get_bone_global_rest(skel.find_bone(b + side)).origin
+	var mid: Vector3 = at.call("middle_01")
+	var fingers := mid.normalized()
+	var thumb: Vector3 = (at.call("index_01") - at.call("pinky_01")).normalized()
+	thumb = (thumb - fingers * thumb.dot(fingers)).normalized()
+	var palm := fingers.cross(thumb)
+	if palm.dot(at.call("middle_03") - mid) + palm.dot(at.call("thumb_02") - mid * 0.3) < 0.0: palm = -palm
+	var center := mid * 0.92 + palm * 0.035
+	match item:
+		"Axe_Bronze":
+			# Stiel laeuft im Modell entlang X, der Kopf sitzt bei -X.
+			return Transform3D(Basis(-thumb, -fingers, thumb.cross(fingers)), center + thumb * 0.08)
+		"Shield_Wooden":
+			var back := -palm
+			return Transform3D(Basis(thumb, back.cross(thumb), back), mid * 0.1 + back * 0.05)
+	return Transform3D(Basis(fingers, thumb, fingers.cross(thumb)), center)
+
+static func harpoon() -> Node3D:
+	var n := Node3D.new()
+	var parts := [[0.016, 0.016, 1.5, 0.0, "MI_Trim_Furniture"], [0.0, 0.035, 0.24, 0.87, "MI_Trim_Metal"], [0.04, 0.0, 0.10, 0.70, "MI_Trim_Metal"]]
+	for p: Array in parts:
+		var c := CylinderMesh.new()
+		c.top_radius = p[0]; c.bottom_radius = p[1]; c.height = p[2]; c.radial_segments = 8; c.rings = 1
+		var mi := MeshInstance3D.new()
+		mi.mesh = c; mi.position.y = p[3]
+		mi.material_override = Materials.make(p[4], {"character": true, "wetness": 0.4, "rim": 0.4})
+		n.add_child(mi)
+	return n

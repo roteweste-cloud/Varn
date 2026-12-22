@@ -1,0 +1,5 @@
+.godot/
+art_raw/*
+!art_raw/.gdignore
+build/
+*.tmp

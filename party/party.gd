@@ -1,0 +1,138 @@
+class_name Party
+extends Node
+## Gruppe: Fuehrungswechsel, Formation, taktische Pause mit Befehlen, Zielauswahl, Kamera.
+const MAX_SIZE := 6
+signal leader_changed(a: Actor)
+var members: Array[Actor] = []
+var active := 0
+var formation := 0
+var focus: Actor
+var cursor := Vector3.ZERO
+var hover: Actor
+var cam: Camera3D
+var zoom := 10.8
+var _cam_at := Vector3.ZERO
+var _slow_revive := 0.0
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	Game.tactical_changed.connect(func(on: bool) -> void: if on: cursor = leader().global_position + leader().forward() * 3.0)
+
+func add(a: Actor) -> void:
+	if members.size() >= MAX_SIZE: return
+	members.append(a)
+	a.died.connect(_on_died)
+
+func start(camera: Camera3D) -> void:
+	cam = camera; _cam_at = leader().global_position; _brains(); _camera(1.0)
+
+func leader() -> Actor: return members[active]
+func follow_index(a: Actor) -> int:
+	var i := members.find(a)
+	return i - 1 if i > active else i
+
+func _brains() -> void:
+	for i in members.size():
+		var m := members[i]
+		if m.brain: m.brain.queue_free()
+		m.brain = PlayerBrain.new().setup(m, self) if i == active else CompanionBrain.new().setup(m, self)
+		m.add_child(m.brain)
+
+func select(i: int) -> void:
+	if i >= members.size() or i == active or members[i].is_dead(): return
+	active = i; _brains(); leader_changed.emit(leader()); Sfx.ui("wahl")
+
+func _on_died(a: Actor) -> void:
+	if members.all(func(m: Actor) -> bool: return m.is_dead()): Game.party_wiped.emit(); return
+	Game.message.emit("%s ist gefallen" % a.d.name, Color(0.95, 0.4, 0.3))
+	if a == leader():
+		for i in members.size():
+			if not members[i].is_dead(): active = -1; select(i); break
+
+func _process(delta: float) -> void:
+	if members.is_empty() or cam == null or Game.menu_open: return
+	if focus and (not is_instance_valid(focus) or focus.is_dead()): focus = null
+	if not Game.menu_open:
+		if Input.is_action_just_pressed("tactical"): Game.tactical = not Game.tactical; Sfx.ui("pause")
+		for i in 3: if Input.is_action_just_pressed("member%d" % (i + 1)): select(i)
+		if Input.is_action_just_pressed("formation"):
+			formation = (formation + 1) % 4
+			Game.message.emit("Formation: " + ["Keil", "Kette", "Linie", "Vorhut"][formation], Color(0.8, 0.85, 0.8))
+		if Input.is_action_just_pressed("target_next"): _next_focus()
+		if Game.tactical: _tactics(delta)
+	# Gefallene stehen nach dem Kampf wieder auf.
+	if not Game.tactical and not in_fight():
+		_slow_revive += delta
+		if _slow_revive > 2.5:
+			for m in members:
+				if m.is_dead(): m.revive(0.35)
+				else: m.hp = minf(m.hp + m.max_hp * delta * 0.06, m.max_hp)
+	else: _slow_revive = 0.0
+	_camera(delta)
+
+func in_fight() -> bool:
+	return get_tree().get_nodes_in_group("team1").any(func(e: Actor) -> bool: return e.alert and not e.is_dead())
+
+func _next_focus() -> void:
+	var l := leader()
+	var es: Array = l.foes().filter(func(e: Actor) -> bool: return e.global_position.distance_to(l.global_position) < 16.0)
+	if es.is_empty(): focus = null; return
+	es.sort_custom(func(a: Actor, b: Actor) -> bool: return a.global_position.distance_to(l.global_position) < b.global_position.distance_to(l.global_position))
+	focus = es[(es.find(focus) + 1) % es.size()]
+	if Game.tactical: cursor = focus.global_position
+
+func mouse_point() -> Vector3:
+	if cam == null: return Vector3.INF
+	var m := get_viewport().get_mouse_position()
+	var hit: Variant = Plane(Vector3.UP, leader().global_position.y).intersects_ray(cam.project_ray_origin(m), cam.project_ray_normal(m))
+	return hit if hit != null else Vector3.INF
+
+func _tactics(delta: float) -> void:
+	var yaw := Basis(Vector3.UP, cam.global_rotation.y)
+	var v := Input.get_vector("move_left", "move_right", "move_up", "move_down", 0.18) + Input.get_vector("aim_left", "aim_right", "aim_up", "aim_down", 0.18)
+	if v.length() > 0.05: cursor += yaw * Vector3(v.x, 0, v.y) * delta * 11.0
+	elif not Game.using_pad: var p := mouse_point(); if p != Vector3.INF: cursor = p
+	var off := cursor - leader().global_position
+	if off.length() > 16.0: cursor = leader().global_position + off.normalized() * 16.0
+	hover = null
+	var best := 1.5
+	for e: Actor in leader().foes():
+		var ds := e.global_position.distance_to(cursor)
+		if ds < best: best = ds; hover = e
+	for s: String in ["attack", "core", "skill1", "skill2"]:
+		if Input.is_action_just_pressed(s): order(leader(), s, hover, cursor)
+	if Input.is_action_just_pressed("interact"): _push(leader(), {"kind": "move", "point": cursor})
+	if Input.is_action_just_pressed("dodge"): leader().queue.undo(); Sfx.ui("zurueck")
+
+func order(a: Actor, slot: String, t: Actor, p: Vector3) -> bool:
+	var ab := a.ability(slot)
+	if ab.is_empty() or a.cd_left(slot) > 0.0: Sfx.ui("nein"); return false
+	var c := {"kind": "use", "slot": slot, "point": p}
+	if t: c["target"] = t
+	elif ab.kind in ["melee", "shot"]: Sfx.ui("nein"); return false
+	return _push(a, c)
+
+func _push(a: Actor, c: Dictionary) -> bool:
+	var ok := a.queue.add(c)
+	Sfx.ui("befehl" if ok else "nein")
+	return ok
+
+func _camera(delta: float) -> void:
+	var l := leader()
+	var goal := l.global_position + Vector3(l.velocity.x, 0, l.velocity.z) * 0.16
+	if Game.tactical: goal = l.global_position.lerp(cursor, 0.45)
+	elif in_fight():
+		var near := l.foes().filter(func(e: Actor) -> bool: return e.alert and e.global_position.distance_to(l.global_position) < 9.0)
+		var c := Vector3.ZERO
+		for e: Actor in near: c += e.global_position
+		if near.size() > 0: goal = goal.lerp(c / near.size(), 0.25)
+	_cam_at = _cam_at.lerp(goal, 1.0 - exp(-5.5 * delta))
+	var z := zoom * (1.18 if Game.tactical else 1.0)
+	cam.size = z
+	var rot := Basis.from_euler(Vector3(deg_to_rad(-50.0), deg_to_rad(45.0), 0))
+	var tgt := _cam_at + Vector3.UP * 0.9 + rot * Vector3(0, 0, z)
+	cam.global_transform = Transform3D(rot, tgt if delta >= 1.0 else cam.global_position.lerp(tgt, 1.0 - exp(-18.0 * delta)))
+	if Game.shake > 0.0 and not Game.tactical:
+		var s := Game.shake * Game.shake * 0.35
+		cam.h_offset = randf_range(-s, s); cam.v_offset = randf_range(-s, s)
+	else: cam.h_offset = 0.0; cam.v_offset = 0.0

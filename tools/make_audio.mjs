@@ -1,0 +1,42 @@
+// Erzeugt alle Klaenge der Qualitaetsprobe rechnerisch (eigene Synthese, keine Fremdquellen).
+import { writeFileSync } from "node:fs"; import { join } from "node:path";
+const SR = 32000, OUT = join(import.meta.dirname, "..", "audio");
+let seed = 7; const rnd = () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x3fffffff) - 1;
+const make = (name, dur, fn, gain = 0.8) => {
+  const n = Math.floor(dur * SR), a = new Float64Array(n); fn(a, n);
+  let m = 0; for (const v of a) m = Math.max(m, Math.abs(v)); const b = Buffer.alloc(44 + n * 2);
+  b.write("RIFF", 0); b.writeUInt32LE(36 + n * 2, 4); b.write("WAVEfmt ", 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22);
+  b.writeUInt32LE(SR, 24); b.writeUInt32LE(SR * 2, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write("data", 36); b.writeUInt32LE(n * 2, 40);
+  for (let i = 0; i < n; i++) b.writeInt16LE(Math.round(a[i] / (m || 1) * gain * 32767), 44 + i * 2);
+  writeFileSync(join(OUT, name + ".wav"), b);
+};
+// Bandpass-Rauschen mit gleitender Frequenz
+const noise = (a, t0, dur, f0, f1, q, env, g = 1) => { let l = 0, b = 0; const s = Math.floor(t0 * SR), n = Math.floor(dur * SR); for (let i = 0; i < n && s + i < a.length; i++) { const t = i / n, f = 2 * Math.sin(Math.PI * (f0 * (f1 / f0) ** t) / SR); const h = rnd() - l - q * b; b += f * h; l += f * b; a[s + i] += b * env(t) * g; } };
+const tone = (a, t0, dur, f0, f1, dec, g = 1) => { let p = 0; const s = Math.floor(t0 * SR), n = Math.floor(dur * SR); for (let i = 0; i < n && s + i < a.length; i++) { const t = i / n; p += 2 * Math.PI * f0 * (f1 / f0) ** t / SR; a[s + i] += Math.sin(p) * Math.exp(-dec * t) * Math.min(1, i / 60) * g; } };
+const bell = t => Math.sin(Math.PI * t) ** 2, hit = k => t => Math.exp(-k * t);
+make("schwung", 0.22, a => noise(a, 0, 0.22, 700, 2600, 0.5, bell), 0.5);
+make("schwung_schwer", 0.34, a => { noise(a, 0, 0.34, 300, 1500, 0.4, bell); tone(a, 0, 0.3, 120, 70, 3, 0.15); }, 0.6);
+make("treffer", 0.24, a => { tone(a, 0, 0.18, 190, 60, 7); noise(a, 0, 0.12, 2400, 700, 0.7, hit(9), 0.8); });
+make("treffer_schwer", 0.42, a => { tone(a, 0, 0.36, 140, 38, 5, 1.4); noise(a, 0, 0.2, 1800, 300, 0.6, hit(7), 1); noise(a, 0.03, 0.3, 400, 120, 0.4, hit(5), 0.5); }, 0.95);
+make("wucht", 0.8, a => { tone(a, 0, 0.7, 85, 28, 4, 1.6); noise(a, 0, 0.6, 700, 90, 0.4, hit(5)); }, 0.95);
+make("bruch", 0.6, a => { for (const [f, g] of [[1900, 1], [2870, .6], [4130, .4]]) tone(a, 0, 0.55, f, f * 0.985, 9, g * 0.5); noise(a, 0, 0.15, 5000, 1500, 0.5, hit(8)); }, 0.7);
+make("schild", 0.7, a => { for (const [f, g] of [[310, 1], [742, .7], [1210, .5], [1893, .3]]) tone(a, 0, 0.65, f, f * 0.99, 6, g); }, 0.7);
+make("glocke", 2.6, a => { for (const [f, g, d] of [[98, 1, 3], [196, .8, 4], [233, .7, 4.5], [294, .5, 5], [392, .5, 6], [523, .25, 8]]) tone(a, 0, 2.5, f, f * 0.998, d, g); noise(a, 0, 0.3, 900, 100, 0.4, hit(8), 0.8); }, 0.9);
+make("netz", 0.5, a => { noise(a, 0, 0.3, 1500, 3800, 0.4, bell); noise(a, 0.25, 0.22, 900, 300, 0.5, hit(6)); }, 0.6);
+make("sog", 2.8, a => { noise(a, 0, 2.8, 220, 520, 0.18, t => bell(t) * (0.7 + 0.3 * Math.sin(t * 40))); tone(a, 0, 2.8, 62, 80, 0.5, 0.2); }, 0.6);
+make("rolle", 0.4, a => { noise(a, 0, 0.35, 380, 900, 0.6, bell); }, 0.45);
+make("schritt", 0.14, a => { tone(a, 0, 0.07, 120, 60, 6, 0.7); noise(a, 0.0, 0.13, 900, 2200, 0.6, hit(7), 0.6); }, 0.5);
+make("zerfall", 1.3, a => { noise(a, 0, 1.3, 2600, 500, 0.3, t => bell(t) * (0.5 + 0.5 * Math.abs(rnd()))); tone(a, 0, 1.0, 260, 90, 3, 0.15); }, 0.5);
+make("ui_wahl", 0.16, a => { tone(a, 0, 0.14, 620, 620, 5); tone(a, 0.04, 0.12, 930, 930, 5, 0.6); }, 0.4);
+make("ui_befehl", 0.18, a => { tone(a, 0, 0.16, 440, 660, 5); }, 0.4);
+make("ui_zurueck", 0.16, a => tone(a, 0, 0.15, 500, 330, 5), 0.35);
+make("ui_nein", 0.2, a => { tone(a, 0, 0.18, 170, 150, 4); tone(a, 0, 0.18, 181, 160, 4, 0.7); }, 0.4);
+make("ui_pause", 0.9, a => { tone(a, 0, 0.85, 196, 195, 4); tone(a, 0, 0.85, 294, 293, 5, 0.5); }, 0.45);
+// Nahtlose Atmosphaere: Tropfen, fernes Wasser, tiefer Unterton
+make("ambiente", 16, (a, n) => {
+  const w = new Float64Array(n + SR * 2); noise(w, 0, 18, 260, 300, 0.12, t => 0.55 + 0.45 * Math.sin(t * 18 * 0.7), 0.16);
+  for (let i = 0; i < n; i++) { const k = Math.min(1, i / (SR * 2)); a[i] = w[i] * k + (i < SR * 2 ? w[n + i] * (1 - k) : 0); }
+  for (const [f, g] of [[55, .05], [82.5, .03], [110.0625, .018]]) for (let i = 0; i < n; i++) a[i] += Math.sin(2 * Math.PI * Math.round(f * 16) / 16 * i / SR) * g * (0.7 + 0.3 * Math.sin(2 * Math.PI * i / n));
+  for (let k = 0; k < 14; k++) { const t = 0.5 + k * 1.05 + rnd() * 0.3, f = 900 + Math.abs(rnd()) * 1300; tone(a, t, 0.12, f, f * 1.5, 7, 0.07); tone(a, t + 0.17, 0.1, f * 1.2, f * 1.7, 8, 0.03); }
+}, 0.6);
+console.log("Klaenge fertig");
