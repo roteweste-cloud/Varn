@@ -57,8 +57,9 @@ static func library() -> AnimationLibrary:
 		s.free()
 	return _lib
 
-static func build(look: String) -> Node3D:
-	var d: Dictionary = LOOKS[look]
+## teile: angelegte Ausruestung, siehe Tracht
+static func build(look: String, teile := {}) -> Node3D:
+	var d: Dictionary = Tracht.aussehen(look, teile)
 	var root := Node3D.new()
 	root.name = "Figur"
 	var drowned: bool = d.get("drowned", false)
@@ -68,32 +69,52 @@ static func build(look: String) -> Node3D:
 	skel.get_parent().remove_child(skel); skel.owner = null
 	base.free()
 	skel.name = "Skeleton3D"; skel.transform = Transform3D.IDENTITY
-	root.add_child(skel)
+	root.add_child(skel); var netze: Array[MeshInstance3D] = []; var kopf := AABB()
 	for mi: MeshInstance3D in skel.find_children("*", "MeshInstance3D", true, false):
 		var o := opts.duplicate()
 		if d.has("scene"): o.skin = d.skin
 		else: o.tint = Color(0.62, 0.78, 0.76) if drowned else Color.WHITE
 		if "brow" in mi.name.to_lower(): o.tint = Color(0.20, 0.30, 0.29) if drowned else Color(0.30, 0.24, 0.20)
-		if d.get("head_only", false) and "superhero" in mi.name.to_lower(): mi.mesh = _head_only(mi.mesh, mi.skin, skel, d.get("hands", false), d.get("parts", []).any(func(p: String) -> bool: return "Hood" in p))
+		if d.get("head_only", false) and "superhero" in mi.name.to_lower(): mi.mesh = _head_only(mi.mesh, mi.skin, skel, d.get("hands", false), d.get("parts", []).any(func(p: String) -> bool: return "Hood" in p)); netze.append(mi); kopf = _schaedel(mi.mesh)
 		_dress(mi, o)
 	for p: String in d.get("parts", []):
 		var s: Node = (load(DIR + "chars/%s.gltf" % p) as PackedScene).instantiate()
 		for mi: MeshInstance3D in s.find_children("*", "MeshInstance3D", true, false):
 			mi.get_parent().remove_child(mi); mi.owner = null
 			skel.add_child(mi); mi.transform = Transform3D.IDENTITY; mi.skeleton = NodePath("..")
-			var o := opts.duplicate()
+			netze.append(mi); if d.has("hut") and p.begins_with("Hair") and not "Beard" in p: mi.mesh = Tracht.gestutzt(mi.mesh, kopf.end.y - 0.075)
+			var o := opts.duplicate(); for q: String in d.get("faerben", {}): if q in p: o.tint = d.faerben[q]
 			if p.begins_with("Hair"): o.tint = Color(0.5, 0.42, 0.36) if not drowned else Color(0.3, 0.42, 0.4)
 			else: o.skin = d.skin if ("Peasant" in p) == ("Peasant" in d.skin) else ("T_Ranger_2_BaseColor" if "Ranger" in p else "T_Peasant_2_BaseColor")
 			_dress(mi, o)
 		s.free()
-	if d.has("right"): _hold(skel, "hand_r", d.right)
-	if d.has("left"): _hold(skel, "hand_l", d.left)
+	for q: Array in d.get("schalen", []):
+		for mi in netze:
+			if mi.mesh.get_surface_count() == 0 or mi.skin == null: continue
+			var h := Tracht.schale(mi.mesh, mi.skin, skel, q[4], q[5]); if h.get_surface_count() == 0: continue
+			var n := MeshInstance3D.new(); n.mesh = h; n.skin = mi.skin; n.material_override = Schmiede.stoff(q[1], q[2], q[3], q[0]); skel.add_child(n); n.skeleton = NodePath("..")
+	if d.has("hut"):
+		var at := BoneAttachment3D.new(); at.name = "Hut"; skel.add_child(at); at.bone_name = "Head"; var hu := Schmiede.hut(d.hut[0], d.hut[1], kopf.size.x * 0.5, kopf.size.z * 0.5, d.hut[2] if d.hut[2] != null else Color(0, 0, 0, 0)); at.add_child(hu)
+		hu.transform = skel.get_bone_global_rest(skel.find_bone("Head")).affine_inverse() * Transform3D(Basis.IDENTITY, Vector3(kopf.get_center().x, kopf.end.y, kopf.get_center().z))
+	if d.has("right"): _hold(skel, "hand_r", d.right, d.get("stabart", ""))
+	if d.has("left"): _hold(skel, "hand_l", d.left, d.get("stabart", ""))
+	if d.get("zweihand", false):
+		var b := Beidhand.new(); b.name = "Beidhand"; b.griff = _grip(skel, "_r", ""); b.links = _grip(skel, "_l", ""); b.ort = {"grossklinge": -0.17, "grossaxt": -0.30, "stab": -0.34, "harpune": -0.36}[d.right[0]]; b.ruhe = d.right[0] in ["grossklinge", "grossaxt"]; skel.add_child(b)
 	root.scale = Vector3.ONE * d.get("scale", 1.0)
 	if d.has("schein"): var li := OmniLight3D.new(); li.light_color = d.schein; li.light_energy = 1.3; li.omni_range = 4.0; li.position.y = 1.2; root.add_child(li)
 	var ap := AnimationPlayer.new()
 	ap.name = "Anim"; root.add_child(ap); ap.root_node = NodePath("..")
 	ap.add_animation_library("", library())
 	return root
+
+## Oberer Teil des Kopfes in Ruhehaltung: Breite und Laenge fuer Huete
+static func _schaedel(mesh: Mesh) -> AABB:
+	var o := mesh.get_aabb().end.y; var b := AABB(); var da := false
+	for s in mesh.get_surface_count(): for v: Vector3 in mesh.surface_get_arrays(s)[Mesh.ARRAY_VERTEX]:
+		if v.y < o - 0.11 or v.y > o + 0.001: continue
+		if not da: b = AABB(v, Vector3.ZERO); da = true
+		b = b.expand(v)
+	return b
 
 static func _dress(mi: MeshInstance3D, o: Dictionary) -> void:
 	for i in mi.mesh.get_surface_count():
@@ -140,12 +161,13 @@ static func _head_only(mesh: Mesh, skin: Skin, skel: Skeleton3D, hands := false,
 	_heads[key] = out
 	return out
 
-static func _hold(skel: Skeleton3D, bone: String, item: String) -> void:
+static func _hold(skel: Skeleton3D, bone: String, was: Variant, art := "") -> void:
 	var at := BoneAttachment3D.new()
 	at.name = "Halt_" + bone
 	skel.add_child(at); at.bone_name = bone
-	var node: Node3D
-	if item == "harpoon": node = harpoon()
+	var node: Node3D; var item: String = was if was is String else ""
+	if was is Array: node = Tracht.ding(was, art); item = "Shield_Wooden" if was[0] == "schild" else ""
+	elif item == "harpoon": node = harpoon()
 	elif item == "dolch": node = knife()
 	elif item == "hammer": node = hammer()
 	elif item == "gabel": node = gabel()
