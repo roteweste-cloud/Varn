@@ -1,7 +1,9 @@
 # Oben auf der Ebbtreppe
 @start
 erzaehler: Die letzte Stufe ist trocken. Unter euch schlägt das Wasser an die Kaimauer, einmal, zweimal, und bleibt dann, wo es seit jeher war.
-{mit:hedda} hedda: Alle da? Zählen. Laut.
+{mit:hedda & !flag:ausgang=2} hedda: Alle da? Zählen. Laut.
+{mit:hedda & flag:ausgang=2} hedda: Zählen. Laut. Ich weiß, dass jemand fehlt. Zählt trotzdem.
+{flag:ausgang=2} erzaehler: Weit draußen, unter dem Wasser, läutet es. Sechs Schläge. Dann, sehr leise, noch einer.
 {mit:iven} iven: Das wird hell. Seht ihr das? Es ist einfach ein Morgen.
 {mit:sefka} erzaehler: Sefka und Maren sitzen auf dem Steg. Es ist nicht viel Platz. Sie rücken nicht auseinander.
 {!mit:sefka} erzaehler: Maren setzt sich auf den Steg und sieht aufs Wasser, als müsste sie nachsehen, ob es stimmt.

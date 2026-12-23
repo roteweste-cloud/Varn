@@ -16,6 +16,8 @@ const HART := ["Diese Seite gehört", "Ist er heute Nacht dabei", "Ich sehe mir 
 const WUNSCH := ["Hinunter ins Archiv", "Aufschließen", "Ihr vertraut mir", "Klärt das oben", "Aldis. Ich bin wach", "Marken", "Hinauf.", "nicht vor zu sterben", "Gespür", "Vier davon", "Alle Toten", "Streichen Sie", "Ist er heute Nacht dabei", "Ich sehe mir Pells", "Ich kümmere mich", "Öl für", "Es ist für Neles", "zehn Gold", "Oben drehen", "Im Vorbeigehen", "Mutter Harm ein Zeichen", "vorn steht", "den Weg kennt", "Einverstanden", "Komm mit", "Dann eben mit uns", "Hinunter", "Wunden", "Willkommen", "Dann kommt er mit", "bringen", "Du hilfst uns", "Hedda", "Kraft", "Gewandtheit", "Geist", "Schlüssel", "Riegel", "Fünfzig Gold", "Was kostet", "Mein Name", "Hindurch", "Nimm sie", "Dann hilft es", "Nur ausruhen", "Ich brauche nichts", "Nichts weiter"]
 static var art := 0
 static var ges := 0.0
+static var _versatz := 0
+static var _summe := 0.0
 static var tode := 0
 static var antworten := 0
 static var bericht: Array = []
@@ -43,7 +45,7 @@ func _miss(p: Party, d: float) -> void:
 		if _kampf.t > 1.0: bericht.append("Kampf %.0f s in %s gegen %s: Schaden %d, Tiefststand %d %%, gefallen %s, Stufe %d" % [_kampf.t, m.id, z, _taken - _kampf.vor, _kampf.min * 100.0, _kampf.tot.keys(), State.held().stufe()])
 		_kampf = {}
 func _ready() -> void:
-	super(); var a := OS.get_cmdline_user_args(); art = int(a[a.find("--ziele") + 1]); seed(7 + art); _paused = true
+	super(); var a := OS.get_cmdline_user_args(); art = (int(a[a.find("--ziele") + 1]) + _versatz) % 3; seed(7 + art); _paused = true
 	if "--boss" in a and m.id == "markt":   # gleich zum Zoellner, fuer Bilder und Messungen
 		_i = ZIELE.markt.find("!zoellner"); State.gib_xp(560); var n := 0
 		for f: Actor in m.party.members: f.global_position = Vector3(23.0 + n % 3, 0.4, 2.0 + n / 3); n += 1
@@ -72,6 +74,10 @@ func _aus(r: String) -> void:
 	print("   Leben ", m.party.members.map(func(x: Actor) -> String: return "%s %d/%d" % [x.unit, x.hp, x.max_hp]))
 	var fl := FileAccess.open("user://leistung.txt", FileAccess.WRITE)
 	if fl and f.size() > 50: fl.store_string("Varn %s | %s | %s\n%s: Median %.1f ms, 95 %% %.1f ms, 99 %% %.1f ms, Zeichenaufrufe %d, %s nach %.0f s\n%s\n" % [ProjectSettings.get_setting("application/config/version"), OS.get_name(), RenderingServer.get_video_adapter_name(), m.id, f[f.size() / 2], f[int(f.size() * 0.95)], f[int(f.size() * 0.99)], _draws, r, ges, _teiltext()])
+	print("SPEICHER %.0f MB, Grafik %.0f MB, Objekte %d, Knoten %d, verwaist %d" % [OS.get_static_memory_usage() / 1048576.0, Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0, Performance.get_monitor(Performance.OBJECT_COUNT), Performance.get_monitor(Performance.OBJECT_NODE_COUNT), Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)])
+	# Dauerlauf: --dauer <Sekunden> beginnt nach jedem Ende mit der naechsten Klasse von vorn
+	var ar := OS.get_cmdline_user_args(); _summe += ges
+	if "--dauer" in ar and _summe < float(ar[ar.find("--dauer") + 1]): _versatz += 1; ges = 0.0; tode = 0; antworten = 0; bericht = []; State.neuer_anfang(1); Gebiete.lade(); return
 	Save.probe_weg(); get_tree().quit(0 if r.begins_with("GESCHAFFT") else 1)
 
 func _davor(p: Party, l: Actor) -> bool:
@@ -108,7 +114,7 @@ func _antworte() -> void:
 		k = _suche(b._wahl, AUSGANG[n - 1]); if k >= 0: b.waehle(k); return
 	if b.d.id == "konflikt" and art == 2: k = _suche(b._wahl, ["Dorrin wollte uns"])
 	if art == 1: k = _suche(b._wahl, HART)
-	if k < 0 and (art != 2 or b.d.id in ["steg", "steg_innen", "zolltor", "watt_tor", "treppe"]): k = _suche(b._wahl, WUNSCH)
+	if k < 0 and (art != 2 or b.d.id in ["steg", "steg_innen", "zolltor", "watt_tor", "treppe", "archiv", "magazintor", "turmtreppe"]): k = _suche(b._wahl, WUNSCH)
 	# Schon Gefragtes nicht endlos wiederholen
 	if k < 0 or _gezaehlt.get(b._wahl[k].text, 0) > 2: k = randi() % b._wahl.size()
 	var tx: String = b._wahl[k].text; _gezaehlt[tx] = _gezaehlt.get(tx, 0) + 1; antworten += 1; b.waehle(k)
@@ -134,8 +140,8 @@ func _pflege() -> void:
 func _ziel(l: Actor) -> void:
 	var li: Array = ZIELE[m.id]; _z += get_process_delta_time()
 	if _i >= li.size() and _z < 3.0: return
-	if _i >= li.size() and m.id != "markt" and _nochmal < 2: _nochmal += 1; _i = li.size() - 1; _z = 0.0; return
 	var ar := OS.get_cmdline_user_args(); if m.id == "markt" and State.erledigt("markt") and "--bis" in ar and not m.party.in_fight(): _aus("GESCHAFFT"); return
+	if _i >= li.size() and _nochmal < 2: _nochmal += 1; _i = li.size() - 1; _z = 0.0; return
 	if _i >= li.size(): _aus("KEINE ZIELE MEHR in " + str(m.id)); return
 	var z: String = li[_i]; var wo := Vector3.INF; var it: Interact
 	if z.begins_with("~"):
@@ -162,4 +168,6 @@ func _ziel(l: Actor) -> void:
 	if l.global_position.distance_to(_lz) > 0.8: _lz = l.global_position; _fest = 0.0
 	else: _fest += get_process_delta_time()
 	if _fest > 6.0 or _z > 60.0: _naechstes("UNERREICHT %s in %s, stehe bei %s, Ziel %s" % [z, m.id, l.global_position.snapped(Vector3.ONE * 0.1), wo.snapped(Vector3.ONE * 0.1)])
-func _naechstes(f: String) -> void: _i += 1; _z = 0.0; _fest = 0.0; if f != "": bericht.append(f)
+func _naechstes(f: String) -> void:
+	if "--spur" in OS.get_cmdline_user_args(): print("SPUR %.0f %s %d %s" % [ges, m.id, _i, f])
+	_i += 1; _z = 0.0; _fest = 0.0; if f != "": bericht.append(f)

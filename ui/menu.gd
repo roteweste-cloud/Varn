@@ -215,13 +215,6 @@ func _auftraege() -> void:
 		var br := size.x - x - 64; draw_rect(Rect2(x + 20, yy + 28, br, 6), Color(0.09, 0.13, 0.14)); var m := x + 20 + br * 0.5; var l := br * 0.5 * z / 50.0; draw_rect(Rect2(minf(m, m + l), yy + 28, absf(l), 6), TEAL if z >= 0 else RED); draw_line(Vector2(m, yy + 25), Vector2(m, yy + 37), MATT, 1.0); yy += 58
 
 # --- System ---
-## Lautstaerke: Bestaetigen macht lauter, X leiser, nach 10 folgt wieder 0
-func _regler(bus: String, name_: String, y: float) -> void:
-	var r := Rect2(40, y, 400, 44); var v: int = Game.laut[bus]
-	var an := feld("v" + bus, r, func() -> void: Game.stelle_laut(bus, (v + 1) % 11); Sfx.ui("wahl"), func() -> void: Game.stelle_laut(bus, posmod(v - 1, 11)); Sfx.ui("wahl"))
-	kasten(r, GOLD if an else Color(TEAL, 0.28), 2.0); text(r.position + Vector2(18, 30), name_, 21, GOLD if an else BONE)
-	for i in 10: draw_rect(Rect2(r.position + Vector2(150 + i * 23, 14), Vector2(17, 16)), (GOLD if an else TEAL) if i < v else Color(MATT, 0.22))
-
 const AKTION := {"attack": "Angriff", "core": "Kernfähigkeit", "skill1": "Fähigkeit 1", "skill2": "Fähigkeit 2", "skill3": "Fähigkeit 3", "ult": "Ultimative", "dodge": "Ausweichen, Zurück", "tactical": "Taktische Pause", "interact": "Ansprechen, Wählen", "target_next": "Ziel wechseln", "trank": "Trank", "formation": "Aufstellung", "gruppe": "Gruppenmenü", "menu": "System", "move_up": "Nach oben", "move_down": "Nach unten", "move_left": "Nach links", "move_right": "Nach rechts"}
 var _belegen := false
 var _warte := ""      # Aktion, die gerade eine neue Taste bekommt
@@ -249,7 +242,7 @@ func _system() -> void:
 	var li := [["Weiterspielen", schliesse], ["Bilder pro Sekunde: " + ("40, spart Akku" if Engine.max_fps == 40 else "60"), func() -> void: Game.einstellen(Game.grafik, 0 if Engine.max_fps == 40 else 40, Game.zeige_leistung)], ["Grafik: " + Game.GRAFIK[Game.grafik], func() -> void: Game.einstellen((Game.grafik + 1) % 3, Engine.max_fps, Game.zeige_leistung)], ["Leistungsanzeige: " + ("an" if Game.zeige_leistung else "aus"), func() -> void: Game.einstellen(Game.grafik, Engine.max_fps, not Game.zeige_leistung)], ["Schwierigkeit: " + State.GRAD[State.grad], func() -> void: State.grad = (State.grad + 1) % 3; melde("Gilt für neu erscheinende Gegner")],
 		["Zum Titelbild", func() -> void: frage("Zum Titelbild? Nicht gespeicherter Fortschritt geht verloren.", func() -> void: schliesse(); Game.tactical = false; get_tree().change_scene_to_file("res://ui/title.tscn"))], ["Spiel beenden", func() -> void: frage("Spiel beenden? Nicht gespeicherter Fortschritt geht verloren.", func() -> void: get_tree().quit())]]
 	for i in li.size(): _knopf("y%d" % i, Rect2(40, 84 + i * 52, 400, 44), li[i][0], li[i][1])
-	_regler("Musik", "Musik", 84 + 7 * 52); _regler("Klang", "Klänge", 84 + 8 * 52); _knopf("tasten", Rect2(40, 84 + 9 * 52, 400, 44), "Tasten belegen", func() -> void: _belegen = true; fokus = "b" + Game.BELEGBAR[0]; Sfx.ui("befehl"))
+	regler("Musik", "Musik", Rect2(40, 84 + 7 * 52, 400, 44)); regler("Klang", "Klänge", Rect2(40, 84 + 8 * 52, 400, 44)); _knopf("tasten", Rect2(40, 84 + 9 * 52, 400, 44), "Tasten belegen", func() -> void: _belegen = true; fokus = "b" + Game.BELEGBAR[0]; Sfx.ui("befehl"))
 	text(Vector2(500, 112), "Spielstände", 24, GOLD); text(Vector2(500, 634), {"y2": "Automatisch senkt nur bei Bedarf erst die Schärfe, dann Schatten.", "y1": "40 Bilder schonen den Akku deutlich."}.get(fokus, ""), 17, MATT); var geht: bool = not darf_speichern.is_valid() or darf_speichern.call()
 	if not geht: text(Vector2(660, 112), "Im Kampf lässt sich nicht speichern.", 17, RED)
 	for i in Save.PLAETZE.size():

@@ -41,7 +41,7 @@ func _ready() -> void:
 	for g: Array in SEITEN:
 		var z := PackedStringArray(); for q: Array in g: if Dialog.gilt(q[0]): z.append(q[1])
 		if not z.is_empty(): _s.append("\n\n".join(z))
-	Musik.spiele("abspann"); merke(int(State.flags.get("ausgang", 1)))
+	Musik.spiele("abspann"); merke(int(State.flags.get("ausgang", 1))); Save.kopiere("wende", "auto")
 
 const DATEI := "ausgaenge.cfg"
 static func gesehen() -> Array:

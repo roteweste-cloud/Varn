@@ -168,9 +168,10 @@ func _enemies() -> void:
 		if e == foc: draw_polyline([p + Vector2(-9, -20), p + Vector2(0, -9), p + Vector2(9, -20)], GOLD, 4)
 
 func _numbers() -> void:
+	var tief := 0.0; for e: Actor in party.leader().foes(): if e.alert and e.d.get("boss", false): tief = 112.0   # Leiste des Bosses bleibt frei
 	for n in _nums:
 		if party.cam.is_position_behind(n.p): continue
-		var t: float = n.t; var p := party.cam.unproject_position(n.p) + Vector2(0, -46.0 * (1.0 - pow(1.0 - t, 3.0)))
+		var t: float = n.t; var p := party.cam.unproject_position(n.p) + Vector2(0, -46.0 * (1.0 - pow(1.0 - t, 3.0))); p.y = maxf(p.y, tief)
 		var a := clampf((0.95 - t) * 3.0, 0, 1); var s := 24; var c := BONE; var txt := str(n.n)
 		match n.k:
 			"krit": s = 36; c = GOLD

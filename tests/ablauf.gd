@@ -61,7 +61,7 @@ func _rede(wunsch: Array) -> int:
 func _lauf() -> void:
 	if "ende" in OS.get_cmdline_user_args(): State.neues_spiel("schattengaenger", 1); Gebiete.lade(); await _da("markt"); await _einstellungen(); await _finale(); Save.probe_weg(); fertig("ENDE"); return
 	get_tree().change_scene_to_file("res://ui/title.tscn"); await _w(10)
-	ok(szene() is Ui and szene().hots.size() == 2, "Titel ohne Spielstand: Neues Spiel, Beenden"); await _foto("titel")
+	ok(szene() is Ui and szene().hots.size() == 3, "Titel ohne Spielstand: Neues Spiel, Einstellungen, Beenden"); await _foto("titel")
 	await _knopf(JOY_BUTTON_A); await _foto("grad"); ok(szene()._stufe == 1 and szene().fokus == "g1", "Schwierigkeit offen, Mitte gewaehlt"); await _knopf(JOY_BUTTON_A)
 	ok(await _da("kai"), "Kai geladen"); ok(State.gruppe == ["held"] and State.held().name != "", "Start allein am Kai")
 	ok(await _bis(func() -> bool: return Game.talking, 400), "Ankunft beginnt von selbst"); await _foto("ankunft"); var n := await _rede([]); ok(n < 80 and State.quests.get("abstieg", 0) == 1, "Auftrag Lange Ebbe")
@@ -102,7 +102,7 @@ func _lauf() -> void:
 	ok(not Save.daten("1").is_empty(), "Platz 1 geschrieben"); await _knopf(JOY_BUTTON_A); ok(me._frage != "", "Ueberschreiben fragt nach"); await _foto("frage"); await _knopf(JOY_BUTTON_B); ok(me._frage == "" and me.offen, "B bricht die Frage ab")
 	var vor := State.to_dict(); var ort: Vector3 = szene().party.leader().global_position
 	await _w(3); ok(await _zu(me, "y5"), "Zum Titelbild waehlbar"); await _knopf(JOY_BUTTON_A); await _w(3); await _ja(me)
-	ok(await _bis(func() -> bool: return szene() is Ui, 300), "Zurueck am Titel"); await _w(10); ok(szene().hots.size() == 4, "Titel mit Fortsetzen und Laden"); await _foto("titel2")
+	ok(await _bis(func() -> bool: return szene() is Ui, 300), "Zurueck am Titel"); await _w(10); ok(szene().hots.size() == 5, "Titel mit Fortsetzen und Laden"); await _foto("titel2")
 	State.neues_spiel("glutweber"); ok(await _zu(szene(), "t2"), "Laden waehlbar"); await _knopf(JOY_BUTTON_A); await _w(5); await _foto("laden"); ok(await _zu(szene(), "l1"), "Platz 1 waehlbar"); await _knopf(JOY_BUTTON_A)
 	ok(await _da("markt"), "Markt aus Spielstand"); await _w(60)
 	var nach := State.to_dict(); for k: String in ["gruppe", "gold", "quests", "zustimmung", "grad"]: ok(JSON.stringify(vor[k]) == JSON.stringify(nach[k]), "Gleich nach dem Laden: %s" % k)
@@ -124,14 +124,15 @@ func _einstellungen() -> void:
 ## Von der Glocke ueber die Flucht in den Abspann und zurueck zur Entscheidung
 func _finale() -> void:
 	State.neues_spiel("klingenwacht", 1); State.gebiet = "turm"; for i in 21: State.flags["turm_tot%d" % i] = 1
-	for f: String in ["turm_begonnen", "maren_frei", "seite_name"]: State.flags[f] = 1
+	for f: String in ["turm_begonnen", "maren_frei", "seite_name", "aldis_ende"]: State.flags[f] = 1
 	State.aufnehmen("maren"); Gebiete.lade(); ok(await _da("turm"), "Turm geladen"); var l: Actor = szene().party.leader(); for a: Actor in szene().party.members: a.global_position = Vector3(-26, 7.4, -1) + Vector3(randf(), 0, randf())
 	await _w(20); ok(await _gehe("Vor die Glocke treten"), "Weg zur Glocke"); ok(l == szene().party.leader(), "Gleiche Figur"); Save.schreiben("wende"); await _knopf(JOY_BUTTON_A); await _foto("glocke"); var n := await _rede(["Beide Zeilen", "„"]); ok(n < 80, "Entscheidung endet")
-	ok(await _da("flut"), "Flucht geladen"); ok(State.flags.get("ausgang", 0) == 3 and State.held().name == "Ohne Namen", "Name ist fort"); ok(await _bis(func() -> bool: return Game.talking, 300), "Flucht beginnt"); await _rede([]); szene().welle = szene().party.leader().global_position.x + 5.0; await _foto("welle"); szene().welle = -204.0
+	ok(await _da("flut"), "Flucht geladen"); ok(State.flags.get("ausgang", 0) == 3 and State.held().name == "Ohne Namen", "Name ist fort"); ok(await _bis(func() -> bool: return Game.talking, 300), "Flucht beginnt"); await _rede([]); szene().welle = szene().party.leader().global_position.x + 5.0; await _foto("welle")
+	var hl: Actor = szene().party.leader(); szene().welle = hl.global_position.x - 1.5; await _w(20); ok(hl.hp < hl.max_hp and not hl.is_dead(), "Die Flut trifft, toetet aber nicht sofort"); szene().welle = -204.0
 	for a: Actor in szene().party.members: a.global_position = Vector3(-216, szene().hoehe(-216, 0) + 0.6, randf() * 2.0 - 1.0)
 	_stick(Vector2(-0.7, -0.7)); ok(await _bis(func() -> bool: return Game.talking, 900), "Oben angekommen"); _stick(Vector2.ZERO); ok(szene().party.members.all(func(a: Actor) -> bool: return a.global_position.y > 4.0), "Alle oben auf dem Kai"); await _foto("oben"); await _rede([])
 	ok(await _bis(func() -> bool: return szene() != null and szene().name == "Abspann", 600), "Abspann"); var ab: Control = szene(); await _w(30); var z := 0
 	while ab._i < ab._s.size() and z < 20: z += 1; await _w(30); await _foto("abspann%d" % z); await _knopf(JOY_BUTTON_A)
-	ok(z >= 5 and z < 20, "%d Seiten Abspann" % z); await _w(40); await _foto("abspann_ende"); ok(3 in ab.gesehen(), "Ausgang gemerkt"); ok(await _zu(ab, "wende"), "Neu entscheiden waehlbar"); await _knopf(JOY_BUTTON_A); ok(await _da("turm"), "Zurueck vor der Glocke"); ok(not State.flags.has("ausgang") and State.held().name != "Ohne Namen", "Entscheidung wieder offen")
+	ok(z >= 5 and z < 20, "%d Seiten Abspann" % z); await _w(40); await _foto("abspann_ende"); ok(3 in ab.gesehen(), "Ausgang gemerkt"); ok(Save.neuester() == "auto" and Save.daten("auto").gebiet == "turm", "Fortsetzen fuehrt vor die Glocke"); ok(await _zu(ab, "wende"), "Neu entscheiden waehlbar"); await _knopf(JOY_BUTTON_A); ok(await _da("turm"), "Zurueck vor der Glocke"); ok(not State.flags.has("ausgang") and State.held().name != "Ohne Namen", "Entscheidung wieder offen")
 func _da(g: String) -> bool: var r := await _bis(func() -> bool: return szene() is Gebiet and szene().id == g and szene().party != null and szene().hud.fade < 0.05, 900); await _w(20); return r
 func _ja(me: Menu) -> void: ok(await _zu(me, "f1"), "Ja waehlbar"); await _knopf(JOY_BUTTON_A)

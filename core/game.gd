@@ -31,6 +31,7 @@ var menu_open := false:
 ## Gespraech laeuft: Welt lebt weiter, niemand handelt.
 var talking := false
 var using_pad := false
+var _pad_zeit := -9999
 var shake := 0.0
 var _stop_until := 0
 
@@ -166,8 +167,8 @@ func _event(b: Variant) -> InputEvent:
 	return jb
 
 func _input(e: InputEvent) -> void:
-	if e is InputEventJoypadButton or (e is InputEventJoypadMotion and absf(e.axis_value) > 0.4): using_pad = true
-	elif e is InputEventKey or e is InputEventMouseButton or (e is InputEventMouseMotion and e.relative.length() > 3.0): using_pad = false
+	if e is InputEventJoypadButton or (e is InputEventJoypadMotion and absf(e.axis_value) > 0.4): using_pad = true; _pad_zeit = Time.get_ticks_msec()
+	elif e is InputEventKey or e is InputEventMouseButton or (e is InputEventMouseMotion and e.relative.length() > 3.0 and Time.get_ticks_msec() - _pad_zeit > 1200): using_pad = false   # Trackpad gilt als Maus, aber nicht beim blossen Streifen
 
 func hit_stop(ms: int, scale := 0.06) -> void:
 	if DisplayServer.get_name() == "headless": return

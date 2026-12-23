@@ -33,6 +33,7 @@ func _ready() -> void:
 	_vorbereitet = true
 	if "--alle" in a:
 		for u: String in ["iven", "dorrin"]: State.aufnehmen(u); var g: Actor = m.party.members[-1]; g.global_position = m.party.leader().global_position + Vector3(-1.0, 0.1, 1.4 if u == "iven" else 0.4)
+	if "--ohne" in a: for u: String in a[a.find("--ohne") + 1].split(","): State.entlassen(u)
 	# Fertiger Aufbau zum Pruefen spaeter Stufen: --stufe 6 verteilt alle Punkte Richtung Endfaehigkeit eines Pfads.
 	var si := a.find("--stufe")
 	if si >= 0:

@@ -3,6 +3,7 @@ extends Ui
 var _stufe := 0
 var _neu := ""
 var _t := 0.0
+var _ausg := []
 func _ready() -> void:
 	super(); mouse_filter = MOUSE_FILTER_IGNORE; Game.menu_open = false; Game.talking = false; get_tree().paused = false
 	var a := OS.get_cmdline_user_args(); var i := a.find("--klasse")
@@ -13,7 +14,7 @@ func _ready() -> void:
 		State.neues_spiel(a[i + 1] if i >= 0 else "klingenwacht", gr, true); var g := a.find("--gebiet"); if g >= 0: State.gebiet = a[g + 1]
 		if "--flag" in a: for f: String in a[a.find("--flag") + 1].split(","): State.flags[f.get_slice("=", 0)] = int(f.get_slice("=", 1)) if "=" in f else 1
 		_los.call_deferred()
-	_neu = Save.neuester(); Musik.spiele("titel")
+	_neu = Save.neuester(); Musik.spiele("titel"); _ausg = (load("res://ui/abspann.gd") as GDScript).gesehen()
 func _los() -> void: Gebiete.lade()
 func _process(delta: float) -> void:
 	_t += delta; size = get_viewport_rect().size
@@ -35,16 +36,25 @@ func _draw() -> void:
 		var li := []
 		if _neu != "": li.append(["Fortsetzen", func() -> void: if Save.laden(_neu): _los()])
 		li.append(["Neues Spiel", _zu.bind(1)]); if _neu != "": li.append(["Laden", _zu.bind(2)])
+		li.append(["Einstellungen", _zu.bind(3)])
 		li.append(["Beenden", func() -> void: get_tree().quit()])
 		for i in li.size(): _knopf("t%d" % i, Rect2(m - 170, y + i * 62, 340, 52), li[i][0], li[i][1])
 	elif _stufe == 1:
 		text(Vector2(0, size.y * 0.25), "Wie tief?", 38, GOLD, size.x); var tx := ["Die Geschichte zählt. Gegner sind schwächer.", "So ist Varn gedacht.", "Gegner halten mehr aus und schlagen härter."]
 		for i in 3: _knopf("g%d" % i, Rect2(m - 230, size.y * 0.34 + i * 108, 460, 54), State.GRAD[i], func() -> void: State.neuer_anfang(i); Sfx.ui("befehl"); _los()); text(Vector2(0, size.y * 0.34 + i * 108 + 78), tx[i], 18, MATT, size.x)
 		if fokus == "": fokus = "g1"
+	elif _stufe == 3:
+		text(Vector2(0, size.y * 0.25), "Einstellungen", 38, GOLD, size.x); var y := size.y * 0.34
+		regler("Musik", "Musik", Rect2(m - 230, y, 460, 52)); regler("Klang", "Klänge", Rect2(m - 230, y + 66, 460, 52))
+		_knopf("fps", Rect2(m - 230, y + 132, 460, 52), "Bilder pro Sekunde: " + ("40, spart Akku" if Engine.max_fps == 40 else "60"), func() -> void: Game.einstellen(Game.grafik, 0 if Engine.max_fps == 40 else 40, Game.zeige_leistung))
+		_knopf("grafik", Rect2(m - 230, y + 198, 460, 52), "Grafik: " + Game.GRAFIK[Game.grafik], func() -> void: Game.einstellen((Game.grafik + 1) % 3, Engine.max_fps, Game.zeige_leistung))
+		_knopf("zurueck", Rect2(m - 230, y + 264, 460, 52), "Zurück", _zu.bind(0))
 	else:
 		text(Vector2(0, size.y * 0.2), "Spielstände", 38, GOLD, size.x); var n := 0
 		for p: String in Save.PLAETZE:
 			var s: String = _zeile.get_or_add(p, Save.zeile(p)); if s.ends_with("leer"): continue
 			_knopf("l" + p, Rect2(m - 430, size.y * 0.28 + n * 66, 860, 56), s, func() -> void: if Save.laden(p): _los()); n += 1
-	hinweise(Vector2(24, size.y - 22), [["interact", "Wählen"]] + ([["dodge" if Game.using_pad else "menu", "Zurück"]] if _stufe > 0 else []))
+	if _stufe == 0:
+		var g: Array = _ausg; if not g.is_empty(): text(Vector2(0, size.y - 62), "Ausgänge gesehen: %d von 3" % g.size(), 18, MATT, size.x)
+	hinweise(Vector2(24, size.y - 22), [["interact", "Lauter"], ["m_x", "Leiser"]] + [["dodge" if Game.using_pad else "menu", "Zurück"]] if fokus in ["vMusik", "vKlang"] else [["interact", "Wählen"]] + ([["dodge" if Game.using_pad else "menu", "Zurück"]] if _stufe > 0 else []))
 var _zeile := {}

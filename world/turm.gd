@@ -118,6 +118,7 @@ func _feinde() -> void:
 		boss = _spawn("stimme", MITTE + Vector3(-3.0, 0.4, -3.0), false, -1, 1.0 if State.gruppe.size() > 3 else 1.3); boss.facing = PI * 0.25; boss.sicht = 0.0; boss.invuln = 9999.0; var h: StimmeBrain = boss.brain; h.phase.connect(_phase); h.schlag.connect(_schlag)
 
 func _tick(_d: float) -> void:
+	if State.flags.has(_tot(20)) and not State.flags.has("aldis_ende") and _npcs.has("stimme") and hud.fade < 0.05 and not Game.talking: State.flags["aldis_ende"] = 1; _rede("stimme_ende", null)   # Spiel mitten im Sieg beendet
 	if not State.flags.has("turm_begonnen") and hud.fade < 0.05 and not Game.talking: State.flags["turm_begonnen"] = 1; _rede("turm_start", null)
 	if boss and is_instance_valid(boss) and not boss.alert and not _angesprochen and not Game.talking and not _over and not party.in_fight() and party.leader().flach(MITTE) < 11.0:
 		_angesprochen = true; _rede("stimme", null); party.redet_mit = boss
@@ -168,7 +169,7 @@ func _besiegt() -> void:
 	await get_tree().create_timer(1.6).timeout
 	while Game.talking or party.in_fight(): await get_tree().process_frame
 	if _over: return
-	boss.queue_free(); boss = null; _nachher(); await _rede("stimme_ende", null); _sichern()
+	boss.queue_free(); boss = null; _nachher(); State.flags["aldis_ende"] = 1; await _rede("stimme_ende", null); _sichern()
 
 func _nachher() -> void:
 	State.quest("glocke", 3); var p := GLOCKE + Vector3(2.4, 0, 2.4); var n := Npc.neu("stimme", p, 45, "Sitting_Idle"); add_child(n); _npcs["stimme"] = [n]

@@ -54,6 +54,13 @@ func hinweise(p: Vector2, liste: Array) -> void:
 func feld(id: String, r: Rect2, tun := Callable(), x := Callable(), y := Callable()) -> bool:
 	hots.append({"id": id, "r": r, "tun": tun, "x": x, "y": y}); return fokus == id
 
+## Lautstaerke: Bestaetigen macht lauter, X leiser, nach 10 folgt wieder 0
+func regler(bus: String, name_: String, r: Rect2) -> void:
+	var v: int = Game.laut[bus]
+	var an := feld("v" + bus, r, func() -> void: Game.stelle_laut(bus, (v + 1) % 11); Sfx.ui("wahl"), func() -> void: Game.stelle_laut(bus, posmod(v - 1, 11)); Sfx.ui("wahl"))
+	kasten(r, GOLD if an else Color(TEAL, 0.28), 2.0); text(r.position + Vector2(18, r.size.y * 0.5 + 8), name_, 21, GOLD if an else BONE)
+	for i in 10: draw_rect(Rect2(r.position + Vector2(r.size.x - 250 + i * 23, r.size.y * 0.5 - 8), Vector2(17, 16)), (GOLD if an else TEAL) if i < v else Color(MATT, 0.22))
+
 func _gueltig() -> Dictionary:
 	for h in hots: if h.id == fokus: return h
 	return {}

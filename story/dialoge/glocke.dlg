@@ -59,7 +59,7 @@ maren: Dann trage ich diesmal eben die Großen hinauf. Los! Alle!
 ! ereignis ausgang2
 -> ende
 @drei
-erzaehler: Dorrins Mantel, Ivens Kerze, irgendwer reicht dir Tinte. Im Archiv unter euch schlägt das Taufbuch von allein auf.
+erzaehler: Irgendwer hält dir ein Licht, irgendwer reicht dir Tinte. Im Archiv unter euch schlägt das Taufbuch von allein auf.
 stimme: Sag ihn noch einmal. Ich möchte ihn einmal gehört haben, von jemandem, der wach ist.
 > „%name%.“ -> drei_ja
 > Warten. -> wahl

@@ -19,6 +19,12 @@ static func schreiben(p: String) -> bool:
 	if FileAccess.file_exists(ziel): DirAccess.rename_absolute(ziel, ziel + ".alt")
 	return DirAccess.rename_absolute(ziel + ".neu", ziel) == OK
 
+## Aus dem Abspann fuehrt "Fortsetzen" wieder vor die Glocke, nicht in die laufende Flucht.
+static func kopiere(von: String, nach: String) -> bool:
+	var d := daten(von); if d.is_empty(): return false
+	d.wann = Time.get_datetime_string_from_system(false, true); var f := FileAccess.open(pfad(nach) + ".neu", FileAccess.WRITE); if f == null: return false
+	var ok := f.store_string(JSON.stringify(d)); f.close(); return ok and DirAccess.rename_absolute(pfad(nach) + ".neu", pfad(nach)) == OK
+
 static func _lesen(datei: String) -> Dictionary:
 	if not FileAccess.file_exists(datei): return {}
 	var j := JSON.new()
