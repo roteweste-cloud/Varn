@@ -94,7 +94,7 @@ func _lauf() -> void:
 	me = szene().hud.menu; ok(await _gehe("Mit dem Mönch sprechen"), "Weg zu Iven"); ok(not szene().party.in_fight() and not State.flags.has("markt_tot0"), "Bis zu Iven bleibt es ruhig"); await _knopf(JOY_BUTTON_A); ok(Game.talking, "Gespraech laeuft"); await _foto("iven")
 	n = await _rede(["Wunden", "Einverstanden"]); await _w(20)
 	ok(n < 80 and not Game.talking, "Gespraech endet (%d Tastendruecke)" % n); ok("iven" in State.gruppe and szene().party.members.size() == 4, "Iven kaempft mit"); ok(State.quests.get("lichter", 0) == 1, "Auftrag Laternen")
-	ok(get_tree().get_nodes_in_group("team1").all(func(e: Actor) -> bool: return is_equal_approx(e.staerke_f, 1.55 * szene().stufe_f) and is_equal_approx(e.max_hp, roundf(Abilities.UNITS[e.unit].hp * e.staerke_f)) and e.hp == e.max_hp), "Gegner ziehen beim Beitritt nach")
+	ok(get_tree().get_nodes_in_group("team1").all(func(e: Actor) -> bool: return (is_equal_approx(e.staerke_f, 1.55 * szene().stufe_f) or is_equal_approx(e.staerke_f, 1.55 * szene().stufe_f * szene().rudel_f)) and is_equal_approx(e.max_hp, roundf(Abilities.UNITS[e.unit].hp * e.staerke_f)) and e.hp == e.max_hp), "Gegner ziehen beim Beitritt nach"); ok(get_tree().get_nodes_in_group("team1").filter(func(e: Actor) -> bool: return e.unit == "wattling").size() == 2, "Wattlinge kommen zu zweit")
 	ok(Save.neuester() == "auto", "Automatisch gespeichert")
 	# Rasten oeffnet das Lager
 	ok(await _gehe("Rasten"), "Weg zum Lager"); await _knopf(JOY_BUTTON_A); await _w(5); n = await _rede(["ausruhen"]); await _w(10); ok(n < 80 and me.offen and me.am_lager, "Nach der Rast geht das Lagermenue auf")

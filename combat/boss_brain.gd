@@ -1,10 +1,13 @@
 class_name BossBrain
 extends EnemyBrain
 ## Der Zoellner. Phase 1: Hammer und Kette. Bei 66 %: Siegel, das nur bricht, wenn seine Buettel fallen. Bei 33 %: steigende Flut unter den Fuessen.
+## Zieht sich der Kampf, kommen Saeumniszuschlaege: Er schlaegt mit jeder Mahnung haerter zu. Kleine Gruppen haben laenger Zeit, auf der leichtesten Stufe gibt es keine.
 signal phase(n: int)
 var stand := 1
 var buettel: Array = []
 var _flut := 2.0
+var _frist := 80.0
+var mahnung := 0
 func setup(a: Actor) -> EnemyBrain: me = a; a.boden = 0.66; return self
 
 func gesiegelt() -> bool: return stand == 2
@@ -14,7 +17,12 @@ func think(delta: float) -> void:
 	elif stand == 2 and buettel.all(func(b: Variant) -> bool: return not is_instance_valid(b) or (b as Actor).is_dead()): _siegel_bricht()
 	elif stand == 3 and me.hp <= me.max_hp * 0.34: stand = 4; me.boden = 0.0; me.staerke("zorn", {"angriff_tempo": 22, "tempo": 20}, 9999.0); phase.emit(4)
 	if stand == 4: _flut_steigt(delta)
+	if State.grad > 0: _saeumnis(delta)
 	super(delta)
+
+func _saeumnis(delta: float) -> void:
+	_frist -= delta * (1.0 if State.gruppe.size() > 3 else 0.6); if _frist > 0.0: return
+	_frist = 20.0; mahnung += 1; me.staerke("saeumnis", {"schaden": 16 * mahnung}, 9999.0); Game.message.emit("Säumniszuschlag: Der Zöllner schlägt härter zu" if mahnung == 1 else "%d. Mahnung" % mahnung, Color(1.0, 0.6, 0.3)); Sfx.play("glocke", me.global_position)
 
 func _phase2() -> void:
 	stand = 2; me.staerke("siegel", {"schutz": 75}, 9999.0); Fx.ring(me.get_parent(), me.global_position, 4.0, Color(1.0, 0.75, 0.35)); Sfx.play("glocke", me.global_position); phase.emit(2)

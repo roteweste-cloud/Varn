@@ -37,6 +37,7 @@ static func neu(u: String, k := "") -> Hero:
 	var s := h.start_slots(); h.belegung = {"attack": s.attack, "core": s.core}
 	return h
 
+func grund_attr() -> Dictionary: return Abilities.KLASSEN[klasse].attr if Abilities.KLASSEN.has(klasse) else Abilities.GEFAEHRTEN[unit].attr
 func grund() -> Dictionary: return Abilities.KLASSEN.get(klasse, Abilities.UNITS[unit])
 func start_slots() -> Dictionary: return grund().slots
 func waffentyp() -> String: return Abilities.KLASSEN[klasse].waffe if Abilities.KLASSEN.has(klasse) else Abilities.GEFAEHRTEN[unit].waffe

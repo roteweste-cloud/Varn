@@ -38,11 +38,13 @@ func _ready() -> void:
 	var si := a.find("--stufe")
 	if si >= 0:
 		State.gib_xp(Hero.SCHWELLEN[int(a[si + 1]) - 1])
-		for h: Hero in State.helden.values():
+		for h: Hero in State.helden.values() if not "--nackt" in a else []:
 			var pf := hash(h.unit) % h.tree().pfade.size() if not "--pfad" in a else int(a[a.find("--pfad") + 1]) % h.tree().pfade.size()
 			h.vergiss_alles(); h.nimm("a%d_s3" % pf)
 			for id: String in h.tree().nodes: if h.tree().nodes[id].art in ["gross", "skill"] and h.punkte_frei() > 0: h.nimm(id)
 		m.party.auffrischen()
+	# So viele Funde aus der erreichten Stufe liegen im Beutel, der Geschichtenbot legt davon das Beste an
+	if "--funde" in a: State.rng.seed = 11; for k in int(a[a.find("--funde") + 1]): State.beutel.append(Items.wuerfle(State.rng, State.held().stufe(), State.waffentypen()))
 	Game.party_wiped.connect(func() -> void: _finish("VERLOREN"))
 	Game.damage_shown.connect(func(_p: Vector3, n: int, k: String) -> void: if k == "gruppe": _taken += n)
 	_last = Time.get_ticks_usec()
@@ -83,7 +85,7 @@ func _process(d: float) -> void:
 		if x.state == Actor.S.ACT and x._hit_i == 0 and x.global_position.distance_to(l.global_position) < float(x._act.reach) and x._t > float(x._step.hits[0]) - 0.16 and l.dodges >= 1.0 and randf() < 0.5: _steer(-to); _press("dodge", true); return
 	l._nav.target_position = e.global_position
 	var n := l._nav.get_next_path_position() - l.global_position; n.y = 0.0
-	if to.length() > float(l.d.range) * 0.9: _steer(n if n.length() > 0.1 else to)
+	if to.length() > float(l.d.range) * 0.9 or (float(l.d.range) > 5.0 and to.length() > 2.0 and not l.sieht(e)): _steer(n if n.length() > 0.1 else to)
 	for s: String in ["ult", "skill1", "skill2", "skill3", "core"]:
 		if l.ready_for(s) and Tactics.lohnt(l.ability(s), l, e, to.length()): _press(s, true); return
 	if to.length() < float(l.d.range) + e.radius(): _press("attack", true)

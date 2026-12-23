@@ -12,7 +12,7 @@ var _gefragt := false
 var _pause_gezeigt := false
 
 func _einrichten() -> void:
-	id = "watt"; klang = "ambiente_watt"; blick = 100.0; stufe_f = 1.15; stille = "Das Watt ist still"
+	id = "watt"; klang = "ambiente_watt"; blick = 100.0; stufe_f = 1.45; rudel_f = 1.35; stille = "Das Watt ist still"
 	feld = Rect2(-32, -21, 72, 38); grenze = Rect2(-28, -11, 62, 23.6)
 	tore = {"": Vector3(-25.6, 0.3, 1.0), "treppe": Vector3(-25.6, 0.3, 1.0), "stadt": Vector3(28.0, 0.3, -8.6)}
 
@@ -95,7 +95,7 @@ func _inhalt() -> void:
 		["kern", "{core} setzt die Kraft für einen starken Schlag ein.", _kampf, func() -> bool: return party.leader().state == Actor.S.ACT and not party.leader()._act.get("grund", false)],
 		["rolle", "{dodge} weicht aus. Rote Kreise am Boden kündigen schwere Treffer an.", _kampf, func() -> bool: return party.leader().state == Actor.S.DODGE],
 		["pause", "Die Zeit steht. Zeiger mit dem Stick (oder der Maus) auf einen Gegner schieben, dann eine Fähigkeitstaste drücken: Das merkt einen Befehl vor.\n{member_next} wechselt die Figur, {tactical} lässt die Zeit weiterlaufen.", func() -> bool: return _pause_gezeigt, func() -> bool: return not Game.tactical],
-		["trank", "{trank} trinkt einen Heiltrank. Am Lagerfeuer werden alle wieder gesund.", func() -> bool: return party.leader().hp < party.leader().max_hp * 0.5, func() -> bool: return party.leader().hp > party.leader().max_hp * 0.6]]))
+		["trank", "{trank} trinkt einen Heiltrank. Am Lagerfeuer werden alle wieder gesund.", func() -> bool: return party.leader().hp < party.leader().max_hp * 0.5, func() -> bool: return party.leader().hp > party.leader().max_hp * 0.6]] + Lehre.warum(party)))
 
 func _kampf() -> bool: return party.in_fight()
 
@@ -105,7 +105,7 @@ func _feinde() -> void:
 	gruppe(6, [["irrlicht", 3.6, -5.6], ["wattling", 1.6, -7.4], ["wattling", 2.4, -3.8]], 8.0)
 	falle(16, Vector3(-18.8, 0, -6.0), 3.4, [["wattling", -16.8, -7.4], ["wattling", -21.4, -4.6]])
 	if not State.flags.has("bente_fertig"): _hinterhalt()
-	falle(20, Vector3(26.4, 0, -2.6), 5.0, [["wattling", 24.6, 0.6], ["wattling", 29.4, -0.4], ["irrlicht", 31.0, -5.0], ["ertrunkener", 26.8, 1.8]])
+	falle(20, Vector3(26.4, 0, -2.6), 5.0, [["wattling", 24.6, 0.6], ["wattling", 29.4, -0.4], ["irrlicht", 31.0, -5.0], ["ertrunkener", 26.8, 1.8]], 1.8)   # letzter Kampf vor der Stadt: ab hier zaehlen verteilte Punkte
 
 ## Karsks Leute stehen bereit, handeln aber erst nach dem Gespraech.
 func _hinterhalt() -> void:

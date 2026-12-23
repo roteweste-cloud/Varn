@@ -1,5 +1,5 @@
 extends Node
-## Bildschirmfotos aller Fenster. Aufruf: -- --klasse x --bilder <ordner> [--groesse 1920x1080] [--maus] [--weitere]: zweite Haelfte der Fenster, [--nur beutel]: nur Ausruestung und Laden, [--nur ausbau]: Ausbau der Faehigkeiten
+## Bildschirmfotos aller Fenster. Aufruf: -- --klasse x --bilder <ordner> [--groesse 1920x1080] [--maus] [--weitere]: zweite Haelfte der Fenster, [--gegner]: Zeichen und Hinweise im Kampf, [--nur beutel]: nur Ausruestung und Laden, [--nur ausbau]: Ausbau der Faehigkeiten
 var out := ""
 var m: Node3D
 var pad := true
@@ -11,6 +11,7 @@ func _baum(id: String) -> void:
 func _foto(n: String) -> void: Game.using_pad = pad; await _w(6); await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_jpg("%s/%s.jpg" % [out, n], 0.9)
 func _lauf() -> void:
 	await _w(90); for u: String in ["iven", "dorrin"]: State.aufnehmen(u)
+	if "--gegner" in OS.get_cmdline_user_args(): await _gegner(); Save.probe_weg(); get_tree().quit(); return
 	State.gib_xp(700); State.quest("lichter", 1); State.stimme("sefka", 12); State.stimme("hedda", -10)
 	await _w(400 if not "--weitere" in OS.get_cmdline_user_args() and not "--nur" in OS.get_cmdline_user_args() else 10)
 	for i in 17: State.gib_item(Items.wuerfle(State.rng, 1 + i % 5, State.waffentypen(), 60.0))
@@ -71,3 +72,19 @@ func _weitere() -> void:
 	name = "Bilder"; reparent(get_tree().root); State.flags["ausgang"] = 3; Save.schreiben("1"); get_tree().change_scene_to_file("res://ui/title.tscn"); await _w(30); var t: Node = get_tree().current_scene; await _foto("titel")
 	for i in [1, 3, 2]: t._stufe = i; t.fokus = ""; await _foto("titel%d" % i)
 	t._news.oeffne(); await _w(10); await _foto("neuigkeiten"); get_tree().change_scene_to_file("res://ui/abspann.tscn"); await _w(90); await _foto("abspann"); t = get_tree().current_scene; t._i = t._s.size(); t._t = 0.0; await _w(90); await _foto("abspann_ende")
+## Eigenschaften der Gegner am Balken, in der Pause und beim Boss, dazu Hinweise, Niederlage und Schwierigkeitswahl
+func _stelle(p: Vector3) -> void: var i := 0; for a: Actor in m.party.members: a.global_position = p + Vector3(-(i % 2) * 1.2, 0.2, (i / 2) * 1.1); i += 1; m.party._cam_at = p
+func _zeige(e: Actor, n: String) -> void: if is_instance_valid(e) and not e.is_dead(): m.party.cursor = e.global_position; await _w(25); await _foto(n)
+func _gegner() -> void:
+	State.gib_xp(560); var p: Party = m.party; _stelle(Vector3(21.4, 0.4, 2.4)); m._schar(["wattling", 22.6, 5.6], ["wattling", 23.4, 5.4], false, -1); await _w(70)
+	for k in 3: await _foto("kampf%d" % k); await _w(28)
+	Game.tactical = true; await _w(20); var da := {}; for e: Actor in p.leader().foes(): if e.alert: da[e.unit] = e
+	await _foto("pause_leer"); for u: String in da: await _zeige(da[u], "pause_" + u)
+	m.hud.lehre = ""; await _zeige(da.values()[0], "pause_ohne_hinweis"); Game.tactical = false
+	for e: Actor in p.leader().foes(): if e.unit != "zoellner": e.leide(99999.0, p.leader(), "zustand")
+	for a: Actor in p.members: a.revive(1.0)
+	var z: Actor = m.zoellner; _stelle(z.global_position + Vector3(-3.0, 0.2, 2.0)); m._angesprochen = true; await _w(60); z.invuln = 0.0; z.alert = true; z.setze("brand", 9.0, p.leader()); z.setze("nass", 9.0, p.leader()); await _w(80); await _foto("boss"); Game.tactical = true; await _zeige(z, "pause_boss"); Game.tactical = false
+	z.brich(); await _w(20); await _foto("boss_gebrochen"); m.hud.lehre = Lehre._punkte(); await _w(5); await _foto("hinweis_punkte"); m.hud.lehre = ""
+	m.hud.banner = "Die Flut nimmt euch"; m.hud.hint = "Letzten Stand laden: " + m.hud.glyph("interact"); m.hud.rat = Lehre.rat(); await _foto("niederlage"); m.hud.banner = ""
+	name = "Bilder"; reparent(get_tree().root); get_tree().change_scene_to_file("res://ui/title.tscn"); await _w(30); var t: Node = get_tree().current_scene
+	for i in 3: t._stufe = 1; t.fokus = "g%d" % i; await _foto("stufe%d" % i)

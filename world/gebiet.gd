@@ -11,6 +11,7 @@ var blick := 135.0
 var raster := 60.0 / 56.0                # Maschenweite des Bodens, feiner fuer scharfe Kanten
 var tiefste := 0.0                        # tiefer stehen Figuren und Beute nie
 var stufe_f := 1.0                        # Grundstaerke der Gegner im Gebiet
+var rudel_f := 1.0                        # Zuschlag fuer gewoehnliche Gegner aus Listen, damit ein Kampf lang genug zum Nachdenken dauert
 var klang := "ambiente"
 var stille := ""                          # Meldung, wenn kein Gegner mehr lebt
 var party: Party
@@ -46,13 +47,14 @@ func _ready() -> void:
 	var nm := NavigationMesh.new(); nm.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
 	nm.agent_radius = 0.5; nm.agent_height = 1.75; nm.agent_max_climb = 0.25; nm.cell_size = 0.25; nm.cell_height = 0.25
 	_nav.navigation_mesh = nm
-	_party(); _staerke_alt = _staerke(); _inhalt(); _nav.bake_navigation_mesh(false); _feinde()
+	_party(); _staerke_alt = _staerke(); _inhalt(); if id in ["markt", "archiv", "turm"]: add_child(Lehre.neu(hud, Lehre.warum(party)))
+	_nav.bake_navigation_mesh(false); _feinde()
 	karte = Karte.new(self); add_child(karte); hud.karte = karte
 	var amb := AudioStreamPlayer.new(); var st: AudioStreamWAV = load("res://audio/%s.wav" % klang)
 	st.loop_mode = AudioStreamWAV.LOOP_FORWARD; st.loop_end = int(st.get_length() * st.mix_rate)
 	amb.stream = st; amb.volume_db = -17.0; amb.bus = "Klang"; amb.process_mode = Node.PROCESS_MODE_ALWAYS; add_child(amb); amb.play()
 	Musik.spiele("flucht" if id == "flut" else id)
-	Game.party_wiped.connect(func() -> void: _end("Die Flut nimmt euch", "Letzten Stand laden: "))
+	Game.party_wiped.connect(func() -> void: _end("Die Flut nimmt euch", "Letzten Stand laden: "); hud.rat = Lehre.rat())
 	Game.vor_speichern = func() -> void: _merke(); karte.sichere()
 	State.beitritt.connect(_kommt); State.abschied.connect(_geht); State.ereignis.connect(_melde_ereignis); State.held_neu.connect(_held_neu)
 	Game.message.emit(Gebiete.D[id].name, Hud.GOLD)
@@ -440,23 +442,31 @@ func _tot(nr: int) -> String: return "%s_tot%d" % [id, nr]
 func gruppe(ab: int, liste: Array, sicht := 8.0) -> void:
 	for i in liste.size():
 		var g: Array = liste[i]; if State.flags.has(_tot(ab + i)): continue
-		_spawn(g[0], Vector3(g[1], _grund(g[1], g[2]) + 0.3, g[2]), false, ab + i).sicht = sicht
+		for a: Actor in _schar(g, liste[(i + 1) % liste.size()], false, ab + i): a.sicht = sicht
+
+## Ein Gegner einer Liste, bei Schwarmwesen gleich zwei: das zweite steht einen Schritt zum Nachbarn hin und zaehlt nicht fuer den Spielstand.
+func _schar(g: Array, nachbar: Array, rise: bool, nr: int, hart := rudel_f) -> Array:
+	if Abilities.UNITS[g[0]].get("boss", false): hart = 1.0
+	var at := Vector2(g[1], g[2]); var o := [_spawn(g[0], Vector3(at.x, (hoehe(at.x, at.y) + 0.2) if rise else (_grund(at.x, at.y) + 0.3), at.y), rise, nr, 1.0, hart)]
+	if Abilities.UNITS[g[0]].get("eigen", {}).has("schwarm"):
+		var p := at + ((Vector2(nachbar[1], nachbar[2]) - at).normalized() if nachbar != g else Vector2.RIGHT) * 0.95; o.append(_spawn(g[0], Vector3(p.x, (hoehe(p.x, p.y) + 0.2) if rise else (_grund(p.x, p.y) + 0.3), p.y), rise, -1, 1.0, hart))
+	return o
 
 var _fallen: Array = []
 ## Gegner, die erst aus dem Boden steigen, wenn jemand nahe kommt.
-func falle(ab: int, at: Vector3, r: float, liste: Array) -> void:
+func falle(ab: int, at: Vector3, r: float, liste: Array, hart := rudel_f) -> void:
 	var offen := []; for i in liste.size(): if not State.flags.has(_tot(ab + i)): offen.append([ab + i, liste[i]])
-	if not offen.is_empty(): _fallen.append([at, r, offen])
+	if not offen.is_empty(): _fallen.append([at, r, offen, hart])
 func _pruefe_fallen() -> void:
 	if Game.talking or _over: return
 	for f: Array in _fallen:
 		if party.leader().flach(f[0]) > float(f[1]): continue
 		_fallen.erase(f); Sfx.play("sog", f[0])
-		for q: Array in f[2]: _spawn(q[1][0], Vector3(q[1][1], hoehe(q[1][1], q[1][2]) + 0.2, q[1][2]), true, q[0])
+		for i in f[2].size(): var q: Array = f[2][i]; _schar(q[1], f[2][(i + 1) % f[2].size()][1], true, q[0], f[3])
 		return
 
-func _spawn(u: String, at: Vector3, rise: bool, nr := -1, f := 1.0) -> Actor:
-	var a := Actor.gegner(u, f * _staerke()); a.add_to_group("team1"); a.position = at; a.facing = randf() * TAU; a.spawn_rise = rise
+func _spawn(u: String, at: Vector3, rise: bool, nr := -1, f := 1.0, hart := 1.0) -> Actor:
+	var a := Actor.gegner(u, f * hart * _staerke()); a.add_to_group("team1"); a.position = at; a.facing = randf() * TAU; a.spawn_rise = rise
 	add_child(a); a.brain = _hirn(u).setup(a); a.add_child(a.brain)
 	a.died.connect(func(_x: Actor) -> void:
 		if nr >= 0: State.flags[_tot(nr)] = 1
@@ -471,10 +481,11 @@ func _nach_kampf() -> void: await get_tree().create_timer(1.2).timeout; _sichern
 
 func _beute(a: Actor, f: float) -> void:
 	var stark: bool = a.d.get("boss", false); var am := a.global_position; am.y = _grund(am.x, am.z) + 0.05; var fund := 0.0; var gf := 1.0
+	var viele := 0.5 if a.d.get("eigen", {}).has("schwarm") else 1.0
 	for m in party.members: fund += m.hero.mod("fund"); gf += m.hero.mod("gold") / 100.0
-	for i in (6 if stark else (1 if State.rng.randf() < 0.58 * (1.0 + fund / 100.0) else 0)):
+	for i in (6 if stark else (1 if State.rng.randf() < 0.58 * (1.0 + fund / 100.0) * viele else 0)):
 		var w := TAU * i / 6.0 + 0.5; add_child.call_deferred(Loot.neu(am + Vector3(cos(w), 0, sin(w)) * (1.3 if stark else 0.2), party, Items.wuerfle(State.rng, State.held().stufe(), State.waffentypen(), fund, stark, State.einzelstuecke())))
-	if stark or State.rng.randf() < 0.4: add_child.call_deferred(Loot.neu(am + Vector3(0.4, 0, -0.4), party, {}, roundi(State.rng.randf_range(3, 8) * f * gf * (5.0 if stark else 1.0))))
+	if stark or State.rng.randf() < 0.4 * viele: add_child.call_deferred(Loot.neu(am + Vector3(0.4, 0, -0.4), party, {}, roundi(State.rng.randf_range(3, 8) * f * gf * (5.0 if stark else 1.0))))
 
 func _end(title: String, h: String) -> void:
 	if _over: return

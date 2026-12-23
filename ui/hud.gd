@@ -12,12 +12,14 @@ var menu: Menu
 var dialog: DialogBox
 var _leer := {}
 var hint := ""
+var rat := ""              # nach einer Niederlage: was noch ungenutzt herumliegt
 var handel: Handel
 var lizenz: Lizenz
 var titel := ""            # Gebietsname auf dunklem Bild
 var untertitel := ""
 var karte: Karte
 var _lehre_h := 0.0
+var _worte: Array[Rect2] = []   # schon beschriftete Stellen ueber den Gegnern
 var _mini := Kartenansicht.new()
 var gemaelde := ""         # Bild hinter dem Gebietsnamen
 var lehre := ""            # Einfuehrung: Tasten stehen als {aktion} im Text
@@ -28,9 +30,11 @@ func _ready() -> void:
 	(func() -> void: for u: Ui in [dialog, handel, lizenz, menu]: get_parent().add_child(u)).call_deferred()
 	Game.leer.connect(func(x: String) -> void: _leer[x] = 0.5)
 	Game.damage_shown.connect(func(p: Vector3, n: int, k: String) -> void:
+		var wort := k.get_slice("+", 1) if "+" in k else ""; var stark := wort == "anfällig"; k = k.get_slice("+", 0)
+		if wort != "" and _nums.any(func(q: Dictionary) -> bool: return q.w == wort and q.t < 0.5 and (q.p as Vector3).distance_to(p) < 2.5): wort = " "   # Farbe ja, Wort nicht doppelt
 		# Gleiche Texthinweise dicht beieinander nur einmal zeigen.
 		if n == 0 and _nums.any(func(q: Dictionary) -> bool: return q.k == k and q.t < 0.6 and (q.p as Vector3).distance_to(p) < 4.0): return
-		_nums.append({"p": p + Vector3(randf_range(-0.3, 0.3), 0, 0), "n": n, "k": k, "t": 0.0}))
+		_nums.append({"p": p + Vector3(randf_range(-0.3, 0.3), 0, 0), "n": n, "k": k, "t": 0.0, "w": wort, "f": 0 if wort == "" else (1 if wort == "anfällig" or (wort == " " and stark) else -1)}))
 	Game.message.connect(func(t: String, c: Color) -> void: _melde(t, c))
 
 func glyph(a: String) -> String: return taste(a)
@@ -75,16 +79,21 @@ func _draw() -> void:
 		var h := size.y * 0.66; draw_polygon(PackedVector2Array([Vector2(0, h - 170), Vector2(size.x, h - 170), Vector2(size.x, h - 20), Vector2(0, h - 20)]), PackedColorArray([Color(0, 0, 0, 0), Color(0, 0, 0, 0), Color(0, 0, 0, 0.78 * fade), Color(0, 0, 0, 0.78 * fade)])); draw_rect(Rect2(0, h - 20, size.x, size.y - h + 20), Color(0, 0, 0, 0.78 * fade))
 		titel_(Vector2(0, h + 40), titel, 58, Color(GOLD, fade), size.x); trenner(Vector2(size.x * 0.5 - 240, h + 66), 480, fade); text(Vector2(0, h + 104), untertitel, 23, Color(BONE, fade * 0.9), size.x, kursiv); bildrahmen(fade)
 
+func _boss() -> bool: return party.leader().foes().any(func(e: Actor) -> bool: return e.alert and e.d.get("boss", false))
 func _paint() -> void:
 	var sz := size
 	if Game.talking: _messages(sz); return
 	if Game.tactical: _tactics(sz)
-	_beute(); _enemies(); _numbers(); _portraits(sz); _skills(sz); _messages(sz); _hinweis(sz); _ziele(sz); _lehre(sz)
+	_beute(); _enemies(); if not Game.tactical: _numbers()
+	_portraits(sz); _skills(sz); _messages(sz); _hinweis(sz); _ziele(sz)
+	var ziel: Actor = (party.hover if party.hover else party.focus) if Game.tactical else null; var boss := _boss(); var blatt := ziel != null and ziel.d.has("eigen")
+	if not (boss and blatt): _lehre(sz, boss)
+	if blatt: _gegnerblatt(ziel, 122.0 if boss else 18.0 + (_lehre_h + 14.0 if lehre != "" else 0.0))
 	if Game.zeige_leistung:
 		var bs := maxf(Engine.get_frames_per_second(), 1.0); _text(Vector2(112, sz.y - 36), "%d Bilder/s  %.1f ms" % [bs, 1000.0 / bs], 15, BONE); _text(Vector2(112, sz.y - 15), "%d Zeichenaufrufe" % RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), 15, BONE)
 	if banner != "":
 		draw_rect(Rect2(Vector2.ZERO, sz), Color(0.05, 0.0, 0.0, 0.45)); var r := Rect2(sz.x * 0.5 - 380, sz.y * 0.34, 760, 226); tafel(r); symbol("gefallen", Vector2(sz.x * 0.5, r.position.y + 14), 84)
-		titel_(r.position + Vector2(0, 104), banner, 38, GOLD, r.size.x); trenner(r.position + Vector2(140, 128), 480); text(r.position + Vector2(0, 168), hint, 21, BONE, r.size.x)
+		titel_(r.position + Vector2(0, 104), banner, 38, GOLD, r.size.x); trenner(r.position + Vector2(140, 128), 480); text(r.position + Vector2(0, 162), hint, 21, BONE, r.size.x); text(r.position + Vector2(0, 194), rat, 18, TEAL, r.size.x)
 
 const HOCH := 104.0
 ## Portraets links: Schaden faerbt das Bild von oben rot, darunter Leben und Kraft
@@ -100,7 +109,7 @@ func _portraits(sz: Vector2) -> void:
 		if m.absorb > 0.0: draw_rect(r.grow(-1), Color(0.80, 0.92, 1.0, 0.22)); symbol("st_schild", r.position + Vector2(8, 66), 24)
 		balken(Rect2(r.position + Vector2(2, 83), Vector2(58, 5)), v, Color(0.70, 0.17, 0.13) if v > 0.3 else Color(1.0, 0.36, 0.18), _shown[m]); balken(Rect2(r.position + Vector2(2, 93), Vector2(58, 3.4)), m.power / 100.0, Color(0.22, 0.66, 0.64))
 		var x := 106.0
-		if on: _text(Vector2(x, r.position.y + 17), m.d.name, 19, Color(1.0, 0.88, 0.62))
+		if on and not Game.tactical: _text(Vector2(x, r.position.y + 17), m.d.name, 19, Color(1.0, 0.88, 0.62))
 		if not Game.using_pad: _text(Vector2(x, r.position.y + (37 if on else 17)), "F%d" % (i + 1), 15, Color(BONE, 0.65))
 		elif on and n > 1: taste_(Vector2(x, r.position.y + 24), "▲▼", 20)
 		var sx := x + 9.0
@@ -155,11 +164,12 @@ func _ziele(sz: Vector2) -> void:
 		_text(Vector2(sz.x - 20 - b, y), Quests.D[id].name, 18, GOLD if haupt else STAHL); var g := Stil.px(16); var s: String = umbruch(Quests.D[id].kurz[st - 1], g, 320, _font); var o := Vector2(sz.x - 340, y + 21)
 		draw_multiline_string_outline(_font, o, s, HORIZONTAL_ALIGNMENT_RIGHT, 320, g, -1, 6, Color(0.01, 0.015, 0.02, 0.92)); draw_multiline_string(_font, o, s, HORIZONTAL_ALIGNMENT_RIGHT, 320, g, -1, BONE); y += 32.0 + absatzhoehe(s, 16, 320)
 
-## Einfuehrung oben links, Tasten je nach Eingabegeraet
-func _lehre(_sz: Vector2) -> void:
+## Einfuehrung oben links, Tasten je nach Eingabegeraet. Bei einem Boss rechts unter der Karte, in der Pause schmaler, damit die Ueberschrift frei bleibt
+func _lehre(sz: Vector2, boss: bool) -> void:
 	if lehre == "": return
 	var s := lehre; for a: String in Ui.PAD: s = s.replace("{" + a + "}", "[" + str({"☰": "Menü", "⧉": "Ansicht"}.get(glyph(a), glyph(a))) + "]")
-	var h := absatzhoehe(s, 19, 384); var r := Rect2(112, 18, 428, h + 38); _lehre_h = h + 38; kasten(r, GOLD); absatz(r.position + Vector2(24, 16), s, 19, BONE, 384)
+	var pause := Game.tactical; var w := 332.0 if pause else 384.0; var h := absatzhoehe(s, 19, w); _lehre_h = h + 38
+	var r := Rect2(136.0 if pause else (sz.x - 448.0 if boss else 112.0), (122.0 if pause else 276.0) if boss else 18.0, w + 44, h + 38); kasten(r, GOLD); absatz(r.position + Vector2(24, 16), s, 19, BONE, w)
 
 func _beute() -> void:
 	for l: Loot in get_tree().get_nodes_in_group("beute"):
@@ -167,8 +177,9 @@ func _beute() -> void:
 		var p := party.cam.unproject_position(l.global_position + Vector3.UP * 0.5); if int(l.it.rar) > 0 and not _unter_karte(p): _text(p - Vector2(150, 0), l.it.name, 17, Items.RAR_FARBE[int(l.it.rar)], HORIZONTAL_ALIGNMENT_CENTER, 300)
 
 func _enemies() -> void:
-	var foc := party.focus if party.focus else null
-	for e: Actor in party.leader().foes():
+	var foc := party.focus if party.focus else null; var l := party.leader(); var nah := {}; _worte.clear()
+	for e: Actor in l.foes(): if e.alert and (not nah.has(e.unit) or e.flach(l.global_position) < (nah[e.unit] as Actor).flach(l.global_position)): nah[e.unit] = e
+	for e: Actor in l.foes():
 		if not e.alert or party.cam.is_position_behind(e.global_position): continue
 		var p := party.cam.unproject_position(e.global_position + Vector3.UP * (2.15 if not e.d.get("boss", false) else 2.0))
 		if e.d.get("boss", false):
@@ -176,16 +187,41 @@ func _enemies() -> void:
 			_shown[e] = lerpf(_shown.get(e, 1.0), e.hp / e.max_hp, 0.05); draw_rect(r, Color(0.02, 0.016, 0.014, 0.9))
 			var t := Stil.bild("fuellung"); for q: Array in [[_shown[e], Color(1.0, 0.92, 0.72, 0.7)], [e.hp / e.max_hp, Color(1.12, 0.26, 0.20)]]: draw_texture_rect(t, Rect2(r.position, Vector2(w * clampf(q[0], 0, 1), 19)), false, q[1])
 			Stil.drei(self, "boss", Rect2(r.position.x - 53, r.position.y - 34, w + 107, 76), 240.0)
-			balken(Rect2(r.position + Vector2(40, 32), Vector2(w - 80, 5)), e.poise / e.d.poise if not e.is_broken() else 1.0, GOLD if not e.is_broken() else Color(1, 0.95, 0.8)); var bx := size.x * 0.5 - (e.zust.size() - 1) * 13.0
-			for z: String in e.zust: symbol("st_" + z, Vector2(bx, 104), 26); bx += 26.0
-		elif (e.hp < e.max_hp or e == foc) and not _unter_karte(p):
+			balken(Rect2(r.position + Vector2(40, 32), Vector2(w - 80, 5)), e.poise / e.d.poise if not e.is_broken() else 1.0, GOLD if not e.is_broken() else Color(1, 0.95, 0.8)); _eigen_reihe(e, Vector2(size.x * 0.5, 104), Texts.eigen(e.d.get("eigen", {})), true)
+			continue
+		if _unter_karte(p) or p.y > size.y - 20.0: continue
+		var ob := p.y - 13.0
+		if e.hp < e.max_hp or e == foc:
 			balken(Rect2(p - Vector2(32, 0), Vector2(64, 6)), e.hp / e.max_hp, RED); balken(Rect2(p + Vector2(-28, 11), Vector2(56, 2.6)), e.poise / e.d.poise, GOLD)
 			var zx := p.x - 26.0
 			for z: String in e.zust.keys() + (["netz"] if e.netted > 0.0 else []):
 				symbol("st_" + z, Vector2(zx, p.y - 13), 20)
 				if z == "gift" and e.zust[z].n > 1: _text(Vector2(zx + 3, p.y - 8), str(e.zust[z].n), 13, BONE)
 				zx += 20.0
-		if e == foc: draw_colored_polygon(PackedVector2Array([p + Vector2(-12, -35), p + Vector2(0, -20), p + Vector2(12, -35), p + Vector2(0, -30)]), Color(0.03, 0.03, 0.03)); draw_colored_polygon(PackedVector2Array([p + Vector2(-9, -33), p + Vector2(0, -22), p + Vector2(9, -33), p + Vector2(0, -29)]), GOLD)
+			if zx > p.x - 25.0: ob -= 21.0
+		# Das Kurzwort steht nur beim naechsten Gegner jeder Art, die Zeichen stehen bei allen. Das festgelegte Ziel zeigt alles
+		var ei: Array = Texts.eigen(e.d.get("eigen", {})).filter(func(q: Array) -> bool: return e == foc or not q[0] in ["anfaellig", "widersteht"])
+		if not ei.is_empty() or e.buffs.has("stuetze"): _eigen_reihe(e, Vector2(p.x, ob), ei, e == foc or (nah.get(e.unit) == e and not _worte.any(func(q: Rect2) -> bool: return q.has_point(Vector2(p.x, ob))))); _worte.append(Rect2(p.x - 130, ob - 20, 260, 40)); ob -= 22.0
+		if e == foc: _pfeil(Vector2(p.x, ob))
+
+func _pfeil(p: Vector2) -> void:
+	for q: Array in [[12, 15, 10, Color(0.03, 0.03, 0.03)], [9, 13, 9, GOLD]]: draw_colored_polygon(PackedVector2Array([p + Vector2(-q[0], 6 - q[1]), p + Vector2(0, 4 if q[0] == 12 else 2), p + Vector2(q[0], 6 - q[1]), p + Vector2(0, 5 - q[2])]), q[3])
+
+## Zeichen eines Gegners in einer Zeile, mittig um p: Eigenschaften, Staerkung durch andere, beim Boss auch die Zustaende
+func _eigen_reihe(e: Actor, p: Vector2, li: Array, wort: bool) -> void:
+	var gr := 24.0 if e.d.get("boss", false) else 20.0; var o := []   # [Symbole, Wort, Farbe]
+	for q: Array in li:
+		var c: Color = Texts.EIGEN_FARBE[q[0]]; if q[0] in ["gepanzert", "widersteht"] and e.is_broken(): c = Color(c, 0.35)   # gebrochen: gilt gerade nicht
+		o.append([[Texts.EIGEN[q[0]][0]] if q[0] in ["gepanzert", "schwarm", "stuetzer"] else e.d.eigen[q[0]].map(func(t: String) -> String: return "s_" + t), Texts.EIGEN[q[0]][1] if wort else "", c])
+	if e.buffs.has("stuetze"): o.append([["st_schild"], "", Color.WHITE])
+	if e.d.get("boss", false): for z: String in e.zust: o.append([["st_" + z], "", Color.WHITE])
+	var w := 0.0; for q: Array in o: w += q[0].size() * gr + (breite(q[1], 16) + 14.0 if q[1] != "" else 2.0)
+	p.x = clampf(p.x, w * 0.5 + 8.0, size.x - w * 0.5 - 8.0) - w * 0.5
+	for q: Array in o:
+		if q[1] != "" and q[0][0].begins_with("s_"): _text(p + Vector2(0, 6), q[1], 16, q[2]); p.x += breite(q[1], 16) + 4.0; for s: String in q[0]: symbol(s, p + Vector2(gr * 0.5, 0), gr, Color(1, 1, 1, q[2].a)); p.x += gr
+		else: for s: String in q[0]: symbol(s, p + Vector2(gr * 0.5, 0), gr, Color(1, 1, 1, q[2].a)); p.x += gr
+		if q[1] != "" and not q[0][0].begins_with("s_"): _text(p + Vector2(3, 6), q[1], 16, q[2]); p.x += breite(q[1], 16) + 4.0
+		p.x += 10.0 if q[1] != "" else 2.0
 
 func _numbers() -> void:
 	var tief := 0.0; for e: Actor in party.leader().foes(): if e.alert and e.d.get("boss", false): tief = 124.0   # Leiste des Bosses bleibt frei
@@ -204,8 +240,10 @@ func _numbers() -> void:
 			"ausgewichen": s = 20; c = TEAL; txt = "Ausgewichen"
 			"geblockt": s = 20; c = TEAL; txt = "Geblockt"
 		if n.n == 0 and not n.k in ["gebrochen", "ausgewichen", "geblockt"]: continue
+		if n.f != 0: s = int(s * (1.2 if n.f > 0 else 0.84)); c = Color(1.0, 0.70, 0.22) if n.f > 0 and n.k == "normal" else (c if n.f > 0 else c.lerp(Color(0.55, 0.60, 0.64), 0.75))
+		if n.f != 0 and n.w != " ": _text(p + Vector2(-120, 17), n.w, 15, Color(c, a), HORIZONTAL_ALIGNMENT_CENTER, 240)
 		s = int(s * (1.0 + maxf(0.0, 0.12 - t) * 4.0))
-		_text(p - Vector2(120, 0), txt, s, Color(c, a), HORIZONTAL_ALIGNMENT_CENTER, 240)
+		_text(p - Vector2(200, 0), txt, s, Color(c, a), HORIZONTAL_ALIGNMENT_CENTER, 400)
 
 ## Gleiche Meldungen zaehlen hoch, statt sich zu stapeln.
 func _melde(t: String, c: Color) -> void:
@@ -214,12 +252,12 @@ func _melde(t: String, c: Color) -> void:
 	_msgs.append({"t": t, "roh": t, "n": 1, "c": c, "a": 3.0})
 
 func _messages(sz: Vector2) -> void:
-	var y := 172.0 if Game.tactical else (144.0 if lehre == "" or Game.talking else maxf(144.0, _lehre_h + 48.0))
+	var y := (188.0 if _boss() else 172.0) if Game.tactical else (144.0 if lehre == "" or Game.talking or _boss() else maxf(144.0, _lehre_h + 48.0))
 	for m: Dictionary in _msgs.slice(0, 4): _text(Vector2(0, y), m.t, 24, Color(m.c, minf(m.a, 1.0)), HORIZONTAL_ALIGNMENT_CENTER, sz.x); y += 32
 
 func _tactics(sz: Vector2) -> void:
 	draw_rect(Rect2(Vector2.ZERO, sz), Color(0.02, 0.07, 0.09, 0.30))
-	Stil.leiste(self, Rect2(Vector2.ZERO, sz).grow(-2), Color(0.72, 1.0, 0.96)); titel_(Vector2(0, 134), "Taktische Pause", 28, Color(0.62, 0.94, 0.88), sz.x)
+	Stil.leiste(self, Rect2(Vector2.ZERO, sz).grow(-2), Color(0.72, 1.0, 0.96)); titel_(Vector2(0, 150 if _boss() else 134), "Taktische Pause", 28, Color(0.62, 0.94, 0.88), sz.x)
 	var ziele := {}
 	for m in party.members:
 		var from := party.cam.unproject_position(m.global_position + Vector3.UP * 0.1)
@@ -238,10 +276,27 @@ func _tactics(sz: Vector2) -> void:
 	draw_arc(cp, 17, 0, TAU, 24, GOLD if party.hover else BONE, 3)
 	for k in 4: draw_line(cp + Vector2.from_angle(k * PI * 0.5) * 20, cp + Vector2.from_angle(k * PI * 0.5) * 29, GOLD if party.hover else BONE, 3)
 	if party.freund: _text(cp + Vector2(34, -8), party.freund.d.name, 20, TEAL)
-	if party.hover: _text(cp + Vector2(34, -8), "%s  %d/%d" % [party.hover.d.name, party.hover.hp, party.hover.max_hp], 20, BONE)
+	if party.hover and not party.hover.d.get("boss", false): _text(cp + Vector2(-160, 50), "%s  %d/%d" % [party.hover.d.name, party.hover.hp, party.hover.max_hp], 20, BONE, HORIZONTAL_ALIGNMENT_CENTER, 320)
 	var l := party.leader(); var r := Rect2(sz.x - 384, sz.y - 486, 364, 368); kasten(r, GOLD); titel_(r.position + Vector2(22, 40), str(l.d.name), 21); trenner(r.position + Vector2(18, 56), 328)
 	var rows := []
 	for s: String in Hero.SLOTS: if not l.ability(s).is_empty(): rows.append([glyph(s), l.ability(s).name])
 	rows.append([glyph("interact"), "Dorthin gehen"]); rows.append([glyph("dodge"), "Letzten Befehl löschen"]); rows.append([glyph("tactical"), "Weiter"])
 	for i in rows.size():
 		taste_(r.position + Vector2(22, 68 + i * 31), rows[i][0], 25); text(r.position + Vector2(100, 87 + i * 31), rows[i][1], 19, BONE)
+
+## Taktische Pause: was den Gegner unter dem Zeiger ausmacht und was die Gruppe dagegen in der Hand hat. Links oben, unter der Einfuehrung
+func _gegnerblatt(e: Actor, oben: float) -> void:
+	if e == null or not is_instance_valid(e): return
+	var li := Texts.eigen(e.d.get("eigen", {})); if li.is_empty(): return
+	var an := []
+	for q: Array in Tactics.antworten(e, party.members).slice(0, 3): an.append("%s: %s" % [q[0].d.name, q[1].name])
+	var br := Tactics.brecher(party.members); var hilf := "Hilft jetzt: " + ", ".join(an) + "." if not an.is_empty() else ""
+	if e.d.eigen.has("gepanzert") or e.d.eigen.has("widersteht"): if not br.is_empty(): hilf += (" " if hilf != "" else "") + "Haltung bricht am schnellsten %s mit %s." % [br[0].d.name, br[1].name]
+	var w := 376.0; var iw := w - 86.0; var h := 60.0
+	for q: Array in li: h += absatzhoehe(q[2], 17, iw) + 12.0
+	var hh := absatzhoehe(hilf, 17, w - 48.0) if hilf != "" else 0.0; if hh > 0.0: h += hh + 16.0
+	var r := Rect2(136, oben, w, h + 6.0); kasten(r, GOLD); titel_(r.position + Vector2(24, 36), e.d.name, 20, GOLD); var y := r.position.y + 54.0
+	for q: Array in li:
+		var sy: String = Texts.EIGEN[q[0]][0]; if sy == "s_": sy += e.d.eigen[q[0]][0]
+		symbol(sy, Vector2(r.position.x + 40, y + 13), 32); y += absatz(Vector2(r.position.x + 62, y), q[2], 17, Texts.EIGEN_FARBE[q[0]].lerp(BONE, 0.6), iw) + 12.0
+	if hilf != "": trenner(Vector2(r.position.x + 40, y), w - 80.0); absatz(Vector2(r.position.x + 24, y + 9), hilf, 17, TEAL, w - 48.0)

@@ -11,6 +11,26 @@ static func damage(base: float, mult: float, armor: float, broken: bool, combo: 
 	if crit: d *= CRIT_MULT + kritplus
 	return maxi(1, roundi(d))
 
+# --- Eigenschaften der Gegner (Abilities.UNITS, Feld eigen) ---
+const ANFAELLIG := 1.35
+const WIDERSTEHT := 0.65
+const PANZER := 0.55
+const DURCHSCHLAG := ["wucht", "fluch"]      # Schulen, die durch Panzer gehen
+const STUETZE := {"schutz": 30, "schaden": 15}
+const STUETZE_WEIT := 11.0
+
+## Trifft eine Faehigkeit mehrere zugleich? Dann ist ein Schwarm dafuer anfaellig.
+static func flaechig(a: Dictionary) -> bool: return a.get("kind", "") in ["burst", "zone", "linie", "kette"] or a.has("platzt") or (a.get("kind", "") == "melee" and float(a.get("arc", 0)) >= 170.0)
+
+## Faktor auf den Schaden. Gebrochene Haltung hebt Panzer und Widerstand auf, Zustaende (Brand, Gift, Blutung) kriechen unter den Panzer.
+static func eigen(e: Dictionary, tags: Array, weit := false, gebrochen := false, zustand := false) -> float:
+	if e.is_empty(): return 1.0
+	var an: bool = (weit and e.has("schwarm")) or tags.any(func(t: String) -> bool: return t in e.get("anfaellig", []))
+	var ab: bool = not gebrochen and tags.any(func(t: String) -> bool: return t in e.get("widersteht", []))
+	if an: return 1.0 if ab else ANFAELLIG
+	if e.has("gepanzert") and not gebrochen and not zustand and not tags.any(func(t: String) -> bool: return t in DURCHSCHLAG): return PANZER
+	return WIDERSTEHT if ab else 1.0
+
 ## Haltung sinkt durch Treffer. Rueckgabe: [neuer Wert, gebrochen]
 static func poise_hit(poise: float, amount: float) -> Array:
 	var p := poise - amount

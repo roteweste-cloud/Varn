@@ -8,7 +8,7 @@ signal abschied(unit: String)
 signal held_neu
 const VERSION := 3
 const GRAD := ["Erzählung", "Abenteuer", "Tiefsee"]
-const GRAD_F := [0.72, 1.0, 1.35]
+const GRAD_F := [0.66, 1.0, 1.35]
 const BEUTEL_MAX := 120
 var helden := {}
 var gruppe: Array = []

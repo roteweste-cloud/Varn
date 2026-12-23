@@ -18,7 +18,7 @@ var _treibt: Array = []
 var _dreht := false
 
 func _einrichten() -> void:
-	id = "archiv"; klang = "ambiente_archiv"; stufe_f = 1.5; blick = 100.0; raster = 0.5; tiefste = -3.0
+	id = "archiv"; klang = "ambiente_archiv"; stufe_f = 2.1; rudel_f = 2.0; blick = 100.0; raster = 0.5; tiefste = -3.0
 	feld = Rect2(-20, -22, 53, 36); grenze = Rect2(-18, -20.5, 48, 31)
 	tore = {"": Vector3(-16.0, 0.3, 1.4), "turm": Vector3(13.6, 0.3, -17.6)}
 	if not State.flags.has("pegel"): State.flags["pegel"] = 1; State.flags["pegel_folge"] = 2

@@ -93,7 +93,7 @@ func _inhalt() -> void:
 	if not State.flags.has("marke"): add_child(Lehre.neu(hud, [
 		["gehen", "Linker Stick: gehen. Unter dem großen Banner im Norden steht der Tisch des Lizenzamts." if Game.using_pad else "WASD: gehen. Unter dem großen Banner im Norden steht der Tisch des Lizenzamts.", func() -> bool: return State.quests.has("abstieg"), func() -> bool: return party.leader().flach(AMT) < 4.5],
 		["reden", "{interact}: sprechen und benutzen. Der Hinweis erscheint, sobald du nah genug bist.", func() -> bool: return State.quests.has("abstieg"), func() -> bool: return State.flags.has("marke")],
-		["baum", "Du hast freie Punkte. {gruppe} öffnet das Gruppenmenü mit dem Fähigkeitenbaum.", func() -> bool: return State.flags.has("marke") and State.held().punkte_frei() > 0, func() -> bool: return State.held().punkte_frei() < 6]]))
+		["baum", "Du hast acht freie Punkte. Drei davon reichen für eine erste Fähigkeit, und jede Schule hilft unten gegen andere Gegner. {gruppe} öffnet den Fähigkeitenbaum.", func() -> bool: return State.flags.has("marke") and State.held().punkte_frei() > 0, func() -> bool: return State.held().punkte_frei() < 6]]))
 
 func _tick(_d: float) -> void:
 	if not _intro and hud.fade < 0.05: _intro = true; if not State.quests.has("abstieg"): _rede("ankunft", null)
