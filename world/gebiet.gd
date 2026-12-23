@@ -263,9 +263,9 @@ func _fenster(an: bool) -> StandardMaterial3D:
 func dach(art: String, at: Vector3, yaw := 0.0, heil := false) -> void:
 	put("village/Roof_RoundTiles_" + art, at, yaw, 1.0, Vector3.ZERO if heil else Vector3(randf_range(-2, 2), 0, randf_range(-3, 3)), false, {"salt": 0.1 if heil else 0.3, "tint": Color(0.72, 0.60, 0.56) if heil else Color(0.52, 0.60, 0.62)})
 
-## Haeuser haben Tiefe: dunkler Baukoerper hinter der Fassade
+## Haeuser haben Tiefe: gemauerter Baukoerper hinter der Fassade, seit die Kamera weiter heraus kann auch von der Seite zu sehen
 func baukoerper(at: Vector3, sz: Vector3) -> void:
-	var mi := quader(at, sz, Materials.make("MI_UnevenBrick", {"tint": Color(0.10, 0.13, 0.14), "wetness": 0.3})); mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	var mi := quader(at, sz, stoff(STEIN, Color(0.40, 0.44, 0.45))); mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 
 func truemmer(mitten: Array, n: int) -> void:
 	for i in n:
