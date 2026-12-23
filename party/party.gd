@@ -49,7 +49,10 @@ func auffrischen() -> void:
 
 func trinke(a: Actor) -> bool:
 	if State.traenke <= 0 or a.is_dead() or a.hp >= a.max_hp * 0.98 or a.buffs.has("trank"): Sfx.ui("nein"); return false
-	State.traenke -= 1; a.heile(a.max_hp * 0.35, null); a.staerke("trank", {"regen": 5.0}, 4.0); Fx.ring(a.get_parent(), a.global_position, 1.3, Color(1.0, 0.45, 0.35)); Sfx.play("sog", a.global_position); return true
+	State.traenke -= 1; var f := maxf(1.0 + a.mod("trank") / 100.0, 0.2)
+	for w: Actor in (a.friends() if a.hero and a.hero.extra().regel.has("trank_gruppe") else [a]):
+		var t := f if w == a else f * 0.5; w.heile(w.max_hp * 0.35 * t, null); w.staerke("trank", {"regen": 5.0 * t}, 4.0); Fx.ring(w.get_parent(), w.global_position, 1.3, Color(1.0, 0.45, 0.35))
+	Effects.fire(a, "trank"); Sfx.play("sog", a.global_position); return true
 
 func start(camera: Camera3D) -> void:
 	cam = camera; _cam_at = leader().global_position; _zoom = Game.kamera; _brains(); auffrischen(); _camera(1.0)

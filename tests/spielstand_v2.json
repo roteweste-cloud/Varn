@@ -1,0 +1,269 @@
+{
+ "version": 2,
+ "gruppe": [
+  "held",
+  "hedda",
+  "sefka"
+ ],
+ "gold": 77.0,
+ "traenke": 3.0,
+ "flags": {
+  "marke": 1.0
+ },
+ "quests": {
+  "markt": 1.0
+ },
+ "zustimmung": {
+  "hedda": 5.0,
+  "sefka": 0.0
+ },
+ "grad": 1.0,
+ "zeit": 1234.5,
+ "platz": {},
+ "gebiet": "markt",
+ "erkundet": {},
+ "wann": "2026-01-01 12:00:00",
+ "helden": {
+  "held": {
+   "unit": "held",
+   "klasse": "klingenwacht",
+   "name": "Probe",
+   "gestalt": "",
+   "xp": 300.0,
+   "bonus": 0.0,
+   "attr": {
+    "kraft": 4,
+    "gewandt": 2,
+    "geist": 1,
+    "zaeh": 3,
+    "gespuer": 2
+   },
+   "attr_frei": 2.0,
+   "baum": [
+    "mitte"
+   ],
+   "belegung": {
+    "attack": "hieb",
+    "core": "gezeitenschnitt"
+   },
+   "ausr": {
+    "waffe": {
+     "name": "Bergersäbel der Eile",
+     "slot": "waffe",
+     "typ": "klinge",
+     "wucht": 2.1,
+     "mods": {
+      "angriff_tempo": 8.0,
+      "schaden": 7.0
+     },
+     "rar": 1.0,
+     "wert": 17.0
+    },
+    "ring": {
+     "name": "Tauring der Stärke",
+     "slot": "ring",
+     "typ": "",
+     "wucht": 0.0,
+     "mods": {
+      "fund": 9.0,
+      "kraft": 1.0
+     },
+     "rar": 1.0,
+     "wert": 17.0
+    },
+    "talisman": {
+     "name": "Die vorletzte Kerze",
+     "slot": "talisman",
+     "typ": "",
+     "wucht": 0.0,
+     "mods": {
+      "heilung": 15.0,
+      "gewinn": 15.0
+     },
+     "rar": 3.0,
+     "wert": 60.0,
+     "einzel": "letzte_kerze"
+    },
+    "ruestung": {
+     "name": "Kettenwams der Seeigel",
+     "slot": "ruestung",
+     "typ": "",
+     "wucht": 0.0,
+     "mods": {
+      "ruestung": 19.0,
+      "dornen": 21.0,
+      "leben": 41.0
+     },
+     "rar": 2.0,
+     "wert": 28.0
+    },
+    "stiefel": {
+     "name": "Schlickläufer",
+     "slot": "stiefel",
+     "typ": "",
+     "wucht": 0.0,
+     "mods": {
+      "leben": 22.0
+     },
+     "rar": 0.0,
+     "wert": 8.0
+    }
+   },
+   "verhalten": "aggressiv",
+   "regeln": [],
+   "nur_befehl": [],
+   "hp": 1.0
+  },
+  "hedda": {
+   "unit": "hedda",
+   "klasse": "bergungsmeisterin",
+   "name": "Hedda",
+   "gestalt": "",
+   "xp": 300.0,
+   "bonus": 0.0,
+   "attr": {
+    "kraft": 3,
+    "gewandt": 1,
+    "geist": 1,
+    "zaeh": 5,
+    "gespuer": 2
+   },
+   "attr_frei": 2.0,
+   "baum": [
+    "mitte"
+   ],
+   "belegung": {
+    "attack": "axthieb",
+    "core": "schildstoss"
+   },
+   "ausr": {},
+   "verhalten": "defensiv",
+   "regeln": [],
+   "nur_befehl": [],
+   "hp": 1.0
+  },
+  "sefka": {
+   "unit": "sefka",
+   "klasse": "netzfaengerin",
+   "name": "Sefka",
+   "gestalt": "",
+   "xp": 300.0,
+   "bonus": 0.0,
+   "attr": {
+    "kraft": 2,
+    "gewandt": 4,
+    "geist": 1,
+    "zaeh": 2,
+    "gespuer": 3
+   },
+   "attr_frei": 2.0,
+   "baum": [
+    "mitte"
+   ],
+   "belegung": {
+    "attack": "harpune",
+    "core": "widerhaken"
+   },
+   "ausr": {
+    "waffe": {
+     "name": "Mutters Eisen",
+     "slot": "waffe",
+     "typ": "harpune",
+     "wucht": 3.0,
+     "mods": {
+      "s_wurf": 15.0,
+      "geschosse": 1.0
+     },
+     "rar": 3.0,
+     "wert": 60.0,
+     "einzel": "mutters_eisen"
+    }
+   },
+   "verhalten": "unterstützend",
+   "regeln": [],
+   "nur_befehl": [],
+   "hp": 1.0
+  }
+ },
+ "beutel": [
+  {
+   "name": "Taufmünze der Weite",
+   "slot": "talisman",
+   "typ": "",
+   "wucht": 0.0,
+   "mods": {
+    "dauer": 15.0,
+    "flaeche": 11.0,
+    "leben": 43.0
+   },
+   "rar": 2.0,
+   "wert": 28.0
+  },
+  {
+   "name": "Schmugglerdolche des scharfen Blicks",
+   "slot": "waffe",
+   "typ": "dolch",
+   "wucht": 1.9,
+   "mods": {
+    "krit": 5.0,
+    "lebensraub": 1.6
+   },
+   "rar": 1.0,
+   "wert": 19.0
+  },
+  {
+   "name": "Mastsplitter",
+   "slot": "waffe",
+   "typ": "stab",
+   "wucht": 1.1,
+   "mods": {
+    "haltungsschaden": 9.0
+   },
+   "rar": 0.0,
+   "wert": 8.0
+  },
+  {
+   "name": "Ebbstiefel",
+   "slot": "stiefel",
+   "typ": "",
+   "wucht": 0.0,
+   "mods": {
+    "tempo": 10.0,
+    "rollen": 1.0
+   },
+   "rar": 3.0,
+   "wert": 60.0,
+   "einzel": "ebbstiefel"
+  }
+ ],
+ "waren": {
+  "ollo": [
+   {
+    "name": "Siebenschlag",
+    "slot": "waffe",
+    "typ": "klinge",
+    "wucht": 4.0,
+    "mods": {
+     "s_wucht": 20.0,
+     "angriff_tempo": -8.0
+    },
+    "rar": 3.0,
+    "wert": 60.0,
+    "einzel": "siebenschlag"
+   },
+   {
+    "name": "Perlmuttring der Pflege",
+    "slot": "ring",
+    "typ": "",
+    "wucht": 0.0,
+    "mods": {
+     "heilung": 25.0,
+     "kraft": 1.0,
+     "krit": 5.0
+    },
+    "rar": 2.0,
+    "wert": 32.0
+   }
+  ]
+ }
+}

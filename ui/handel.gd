@@ -1,7 +1,7 @@
 class_name Handel
 extends Ui
 ## Laden: links das Angebot, rechts der eigene Beutel. Der Bestand steht im Spielstand.
-const LEUTE := {"ollo": ["Ollo Brandt", "Alles trocken. Fast alles ehrlich.", 7], "bente": ["Bente Karsk", "Gebraucht. Frag nicht, von wem.", 5]}
+const LEUTE := {"ollo": ["Ollo Brandt", "Alles trocken. Fast alles ehrlich.", 8], "bente": ["Bente Karsk", "Gebraucht. Frag nicht, von wem.", 8]}
 const TRANK := 12
 var offen := false
 var wer := ""
@@ -10,13 +10,14 @@ var _roll := 0
 var _ab := 0
 func _ready() -> void: super(); visible = false
 static func preis(it: Dictionary) -> int: return roundi(float(it.wert) * 2.2)
-static func ankauf(it: Dictionary) -> int: return maxi(roundi(float(it.wert) * 0.8), 1)
+static func ankauf(it: Dictionary) -> int: return maxi(roundi(float(it.wert) * 0.6), 1)
 
 func oeffne(w: String, p: Party) -> void:
 	wer = w; _p = p; offen = true; visible = true; Game.menu_open = true; fokus = ""; _roll = 0; _ab = Engine.get_process_frames() + 2; Sfx.ui("pause")
 	if State.waren.has(w): return
+	# Jede Art hoechstens einmal, nur Waffen auch mehrfach
 	var li := []; while li.size() < int(LEUTE[w][2]):
-		var it := Items.wuerfle(State.rng, State.held().stufe() + 1, State.waffentypen(), 40.0, false, State.einzelstuecke() + li.map(func(q: Dictionary) -> String: return q.get("einzel", "")))
+		var arten := li.map(func(q: Dictionary) -> String: return q.slot); var it := Items.wuerfle(State.rng, State.held().stufe() + 1, State.waffentypen(), 40.0, false, State.einzelstuecke() + li.map(func(q: Dictionary) -> String: return q.get("einzel", "")), arten.filter(func(s: String) -> bool: return s != "waffe" or arten.count(s) > 1))
 		if int(it.rar) > 0: li.append(it)
 	State.waren[w] = li
 func schliesse() -> void: offen = false; visible = false; Game.menu_open = false; Sfx.ui("zurueck"); _p = null
@@ -65,11 +66,11 @@ func _draw() -> void:
 	var x := 62 + br * 2.0; var ry := OBEN + 22.0; var w := br - 48.0; kasten(Rect2(x, OBEN, br, size.y - OBEN - 60)); x += 24
 	if fokus == "t": platz(Rect2(x, ry, 84, 84)); symbol("trank", Vector2(x + 42, ry + 42), 74); titel_(Vector2(x + 100, ry + 50), "Heiltrank", 22); ry += 100; absatz(Vector2(x, ry), "Heilt 35 % des Lebens, danach noch eine Weile etwas mehr. Drei gibt es bei jeder Rast umsonst.", 19, BONE, w)
 	if not wahl.is_empty():
-		ding(Rect2(x, ry, 84, 84), wahl); var hh := absatz(Vector2(x + 98, ry), wahl.name, 21, Items.RAR_FARBE[int(wahl.rar)], w - 98); hh += absatz(Vector2(x + 98, ry + hh), "%s, %s" % [Items.RAR[int(wahl.rar)], Items.SLOT_NAME[wahl.slot]], 16, MATT, w - 98); ry += maxf(hh, 84) + 10
-		for s: String in Items.text(wahl): ry += absatz(Vector2(x, ry), s, 18, BONE, w)
+		ding(Rect2(x, ry, 84, 84), wahl); var hh := absatz(Vector2(x + 98, ry), wahl.name, 21, Items.RAR_FARBE[int(wahl.rar)], w - 98); hh += absatz(Vector2(x + 98, ry + hh), Items.artname(wahl), 16, MATT, w - 98); ry += maxf(hh, 84) + 10
+		for z: Dictionary in Items.zeilen(wahl): ry += absatz(Vector2(x, ry), z.text, 18, {"spanne": GOLD, "eigen": MATT, "buerde": RED, "wirkung": TEAL}.get(z.art, BONE), w)
 		if Items.spruch(wahl) != "": ry += absatz(Vector2(x, ry + 6), "„" + Items.spruch(wahl) + "“", 17, Color(GOLD, 0.85), w, kursiv) + 6
 		trenner(Vector2(x, ry + 12), w); ry += 20; var traegt := State.mitglieder().filter(func(h: Hero) -> bool: return Items.passt(wahl, h)).map(func(h: Hero) -> String: return h.name); ry += absatz(Vector2(x, ry), "Passt zu: " + ", ".join(traegt) if not traegt.is_empty() else "Passt zu niemandem in der Gruppe", 17, TEAL if not traegt.is_empty() else RED, w)
-		for h: Hero in State.mitglieder(): if h.ausr.has(wahl.slot) and Items.passt(wahl, h): ry += absatz(Vector2(x, ry), "%s trägt: %s" % [h.name, h.ausr[wahl.slot].name], 16, MATT, w)
+		for h: Hero in State.mitglieder(): for p: String in Items.plaetze(wahl, h): if h.ausr.has(p): ry += absatz(Vector2(x, ry), "%s trägt: %s" % [h.name, h.ausr[p].name], 16, MATT, w)
 	hinweise(Vector2(24, size.y - 18), [["interact", "Kaufen" if not fokus.begins_with("v") else "Verkaufen"], ["dodge" if Game.using_pad else "menu", "Gehen"]])
 ## Unsichtbares Feld unter der Liste, damit die Auswahl weiterrollt
 func _reihe_mehr(br: float) -> void: var i := _roll + _zeilen(); var y := OBEN + 32 + _zeilen() * 58; feld("v%d" % i, Rect2(50 + br, y, br, 16)); text(Vector2(50 + br, y + 10), "▼", 16, GOLD, br)

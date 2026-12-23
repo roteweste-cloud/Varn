@@ -6,6 +6,7 @@ func _ready() -> void:
 	var teil := 0; var a := OS.get_cmdline_user_args(); if a.size() > 0: teil = int(a[0])
 	var kl: Array = PathsHero.D.keys() + PathsParty.D.keys()
 	for i in kl.size(): if i % 3 == teil: await _klasse(kl[i])
+	if teil == 0: await _dinge()
 	Save.probe_weg(); fertig("KAMPF %d" % teil)
 
 func _figur(kl: String) -> Hero:
@@ -55,3 +56,45 @@ func _klasse(kl: String) -> void:
 	ok(held.hp > 0.0 and is_finite(held.hp) and get_child_count() < 400, kl + ": voller Baum im Gefecht stabil"); ok(r[1].size() == 3, "Arena")
 	# Jeder Wesenszug veraendert etwas
 	for id: String in t.nodes: if t.nodes[id].art == "regel": h.vergiss_alles(); var v := str(h.mods()) + str(h.extra()); h.baum.append(id); h.geaendert(); ok(str(h.mods()) + str(h.extra()) != v, kl + ": Wesenszug " + t.nodes[id].name)
+
+## Ein Stueck mit genau diesen Werten anlegen und in die Arena stellen
+func _mit(mods: Dictionary, extra := {}, kl := "klingenwacht") -> Array:
+	var h := _figur(kl); h.starte_ausruestung(); var it := Items.schlicht("salzring"); it.eigen = mods; if not extra.is_empty(): it.werte = [{"k": "x", "v": 1.0, "min": 1.0, "max": 1.0, "stufe": 1, "art": "suffix", "extra": extra}]
+	h.lege_an(Items.rechne(it), "ring1"); return await _arena(h)
+func _schlaege(n: int) -> Dictionary:
+	var o := {"null": 0, "summe": 0.0, "block": 0}; var e: Actor = held.foes()[0]; var f := func(_p: Vector3, _n: int, k: String) -> void: if k == "geblockt": o.block += 1
+	Game.damage_shown.connect(f)
+	for i in n: held.hp = held.max_hp; held.invuln = 0.0; held.state = Actor.S.FREE; held.take_hit(e, {"kind": "melee", "tags": []}, {"dmg": 1.0, "poise": 0.0}); o.summe += held.max_hp - held.hp; if held.hp == held.max_hp: o["null"] += 1
+	Game.damage_shown.disconnect(f); return o
+## Was Ausruestung im Gefecht zusaetzlich kann
+func _dinge() -> void:
+	seed(5); await _mit({"leben": 1}); held.max_hp = 9999.0; var norm := _schlaege(200); ok(norm["null"] == 0 and norm.block == 0, "Ohne Werte trifft jeder Hieb")
+	await _mit({"entgehen": 30}); held.max_hp = 9999.0; var r := _schlaege(200); ok(r["null"] > 35 and r["null"] < 90, "Entgehen: %d von 200" % r["null"])
+	await _mit({"block": 40}); held.max_hp = 9999.0; r = _schlaege(200); ok(r.block > 55 and r.block < 105 and r.summe < norm.summe * 0.9, "Blocken: %d von 200, Schaden %d statt %d" % [r.block, r.summe, norm.summe])
+	var schnitt := {}
+	for g: int in [-1, 0, 1]:
+		await _mit({"glueck": g}); var m := 0.0; var lo := INF; var hi := 0.0
+		for i in 2000: var w := held.wurf(); m += w / 2000.0; lo = minf(lo, w); hi = maxf(hi, w)
+		schnitt[g] = m; ok(lo >= held.d.base_min - 0.001 and hi <= held.d.base_max + 0.001, "Wuerfe in der Spanne"); if g == 0: ok(absf(m - held.d.base) < 0.15, "Mittlerer Wurf %.2f, base %.2f" % [m, held.d.base])
+	ok(schnitt[-1] < schnitt[0] - 0.3 and schnitt[1] > schnitt[0] + 0.3, "Glueck und Pech %s" % schnitt)
+	await _mit({"kraftfluss": 5, "regen": 5, "abwehr": 50}); held.power = 10.0; held.hp = held.max_hp * 0.5; for i in 60: await get_tree().physics_frame
+	ok(held.power > 14.0 and held.power < 16.5, "Kraft fliesst: %.1f" % held.power); ok(held.hp > held.max_hp * 0.54, "Leben waechst nach"); held.setze("kaelte", 4.0, held.foes()[0]); ok(is_equal_approx(held.zust.kaelte.t, 2.0), "Zustaende halten kuerzer")
+	# Brandspur: das Ausweichen laesst Feuer liegen, das Gegnern schadet
+	var q := await _mit({}, {"bei": [{"bei": "rolle", "lache": {"t": 2.6, "r": 1.4, "tag": "feuer", "status": ["brand", 2.0], "dmg": 0.3}}]}); var e: Actor = q[1][1]; e.position = held.position + Vector3(0.0, 0.0, 0.8); var vor := e.hp; held.dodge(Vector3.BACK); for i in 40: await get_tree().physics_frame
+	ok(get_children().any(func(n: Node) -> bool: return n is Zone) and e.hp < vor and e.hat("brand"), "Rolle hinterlaesst Feuer")
+	# Letzter Rest Leben, aber nur einmal
+	await _mit({}, {"regel": "zaehes_leben"}); held.leide(99999.0, held.foes()[0], "zustand"); ok(not held.is_dead() and held.hp > 1.0, "Toedlicher Treffer laesst einen Rest"); held.leide(99999.0, held.foes()[0], "zustand"); ok(held.is_dead(), "Beim zweiten Mal nicht mehr")
+	# Trank fuer alle, staerker, mit Rausch
+	q = await _mit({"trank": 100}, {"regel": "trank_gruppe", "bei": [{"bei": "trank", "buff": {"t": 8.0, "mods": {"schaden": 20}}}]}); var f: Actor = q[0]; held.hp = 1.0; var fv := f.hp; var p := Party.new(); State.traenke = 2; ok(p.trinke(held), "Trank"); ok(held.hp > held.max_hp * 0.65 and f.hp > fv + f.max_hp * 0.3 and State.traenke == 1, "Trank wirkt doppelt und auf die Gruppe"); ok(held.mod("schaden") >= 20.0, "Rausch"); p.free()
+	# Jedes Einzelstueck und jede Vorlage einmal im Gefecht
+	for id: String in Items.EINZEL:
+		var it := Items.einzel(id); var h: Hero = null
+		for kl: String in PathsHero.D.keys() + PathsParty.D.keys(): if h == null: var y := _figur(kl); if Items.passt(it, y): h = y
+		h.starte_ausruestung(); h.lege_an(it, Items.platz_fuer(it, h)); q = await _arena(h); held.max_hp = 9999.0; held.hp = 9999.0; var summe := 0.0; for x: Actor in q[1]: summe += x.hp
+		for i in 90:
+			held.power = 100.0; for k: String in held.cds: held.cds[k] = 0.0
+			var z: Array = held.foes(); if z.is_empty(): break
+			held.use(["attack", "core"][i / 20 % 2], z[0], z[0].global_position); if i % 30 == 25: held.invuln = 0.0; held.take_hit(z[0], {"kind": "melee", "tags": []}, {"dmg": 0.2, "poise": 0.0}); held.dodge(Vector3.BACK)
+			await get_tree().physics_frame
+		var nach := 0.0; for x: Variant in q[1]: if is_instance_valid(x): nach += x.hp
+		ok(nach < summe and is_finite(held.hp) and get_child_count() < 200, id + ": Gefecht")

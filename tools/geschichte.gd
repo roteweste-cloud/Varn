@@ -139,8 +139,12 @@ func _pflege() -> void:
 	for i in range(State.beutel.size() - 1, -1, -1):
 		var it: Dictionary = State.beutel[i]
 		for h: Hero in State.mitglieder():
-			if it.slot == "waffe" and it.get("typ", "") != h.waffentyp(): continue
-			if not h.ausr.has(it.slot) or int(h.ausr[it.slot].wert) < int(it.wert): State.anlegen(h, i); break
+			var da := false; var zwei: bool = int(h.ausr.get("haupthand", {}).get("haende", 0)) == 2
+			for p: String in Items.plaetze(it, h):
+				# Der Kampfstil bleibt, sonst tauschten Schild und Zweihandwaffe endlos
+				if (p == "nebenhand" and zwei) or (p == "haupthand" and h.ausr.has(p) and (int(it.haende) == 2) != zwei): continue
+				if not h.ausr.has(p) or int(h.ausr[p].wert) < int(it.wert): da = State.anlegen(h, i, p); break
+			if da: break
 
 func _ziel(l: Actor) -> void:
 	var li: Array = ZIELE[m.id]; _z += get_process_delta_time()

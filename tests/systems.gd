@@ -1,7 +1,7 @@
 extends "res://tests/pruefer.gd"
 ## Baum, Fortschritt, Beute, Speichern, Gespraeche. Ohne Szene.
 func _ready() -> void:
-	await get_tree().process_frame; Save.probe_ordner(); baeume(); held(); beute(); speichern(); anfang(); gespraeche(); dabei(); tasten(); ausgaenge(); updates(); oberflaeche(); karte(); Save.probe_weg(); fertig("SYSTEME")
+	await get_tree().process_frame; Save.probe_ordner(); baeume(); held(); beute(); zusatzwerte(); anlegen(); umwandeln(); speichern(); anfang(); gespraeche(); dabei(); tasten(); ausgaenge(); updates(); oberflaeche(); karte(); Save.probe_weg(); fertig("SYSTEME")
 
 func baeume() -> void:
 	for k: String in PathsHero.D.keys() + PathsParty.D.keys():
@@ -45,18 +45,125 @@ func held() -> void:
 	for id: String in Abilities.D: if Abilities.D[id].tags.size() > 0: ok(Texts.faehigkeit(b.wirksam(id), 13.0).size() > 0, id + ": Text")
 
 func beute() -> void:
-	var rng := RandomNumberGenerator.new(); rng.seed = 7; var z := [0, 0, 0, 0]; var n := 4000
+	var rng := RandomNumberGenerator.new(); rng.seed = 7; var z := [0, 0, 0, 0]; var n := 6000; var arten := {}; var bu := 0
+	State.neues_spiel("klingenwacht"); var typen := State.waffentypen(); ok(typen.has("klinge") and typen.has("schild") and typen.has("netz"), "Typen der Gruppe")
 	for i in n:
-		var it := Items.wuerfle(rng, 1 + i % 6, ["klinge", "axt", "harpune"]); z[int(it.rar)] += 1
-		if i < 400: ok(it.slot in Items.SLOTS and it.name != "", "Gegenstand vollstaendig"); ok(it.slot != "waffe" or it.typ in ["klinge", "axt", "harpune"], "Waffe passt zur Gruppe: " + it.name); ok(Items.text(it).size() > 0, "Gegenstand hat Werte")
-	ok(z[0] > z[1] and z[1] > z[2] and z[2] > z[3] and z[3] > 0, "Seltenheiten gestaffelt %s" % [z]); print("BEUTE Verteilung in Prozent: ", z.map(func(q: int) -> float: return snappedf(q * 100.0 / n, 0.1)))
-	ok(Items.EINZEL.size() == 12, "12 Einzelstuecke")
-	for e: String in Items.EINZEL: var it := Items.einzel(e); ok(Items.text(it).size() > 0 and it.slot in Items.SLOTS, e); for k: String in it.mods: Texts.mod(k, it.mods[k])
+		var it := Items.wuerfle(rng, 1 + i % 6, typen); z[int(it.rar)] += 1; arten[it.slot] = arten.get(it.slot, 0) + 1; bu += int(it.werte.any(func(w: Dictionary) -> bool: return w.art == "buerde"))
+		if i < 1500: _ding(it); ok(State.mitglieder().any(func(h: Hero) -> bool: return Items.passt(it, h)), "Jemand kann tragen: " + it.name)
+	ok(z[0] > z[1] and z[1] > z[2] and z[2] > z[3] and z[3] > 0, "Seltenheiten gestaffelt %s" % [z]); print("BEUTE Verteilung in Prozent: ", z.map(func(q: int) -> float: return snappedf(q * 100.0 / n, 0.1)), ", Bürden ", snappedf(bu * 100.0 / n, 0.1))
+	var sum := 0; for s: String in Items.HAEUFIG: sum += int(Items.HAEUFIG[s])
+	for s: String in Items.HAEUFIG: ok(absf(arten.get(s, 0) / float(n) - Items.HAEUFIG[s] / float(sum)) < 0.025, "Anteil von %s in der Beute: %d" % [s, arten.get(s, 0)])
+	for t in [1, 6]:
+		var m := 0.0; for i in 400: m += Items.wuerfle(rng, t, typen).tier / 400.0
+		ok(m < 1.6 if t == 1 else m > 4.0, "Stufe der Beute bei Gruppenstufe %d: %.1f" % [t, m])
+	for i in 200: ok(not Items.wuerfle(rng, 3, ["dolch"]).slot == "nebenhand", "Ohne Traeger keine Nebenhand")
+	# Einzelstuecke
+	ok(Items.EINZEL.size() >= 24, "Einzelstuecke: %d" % Items.EINZEL.size()); var je := {}
+	for e: String in Items.EINZEL: var it := Items.einzel(e); _ding(it); je[it.slot] = 1; ok(Items.spruch(it) != "" and not "–" in Items.spruch(it), e + ": Spruch"); ok(Abilities.KLASSEN.keys().any(func(k: String) -> bool: return Items.passt(it, Hero.neu("held", k))) or Abilities.GEFAEHRTEN.keys().any(func(u: String) -> bool: return Items.passt(it, Hero.neu(u))), e + ": jemand traegt es")
+	for s: String in Items.SLOT_NAME: ok(je.has(s), "Einzelstueck fuer " + s)
 	for i in 30: ok(Items.wuerfle(rng, 3, ["klinge"], 9000.0, true, Items.EINZEL.keys()).rar == 2, "vorhandene Einzelstuecke fallen nicht doppelt")
+
+## Ein Gegenstand ist vollstaendig, jeder Wert liegt in seiner Spanne, und die Summe stimmt.
+func _ding(it: Dictionary) -> void:
+	for f: String in ["name", "slot", "typ", "basis", "haende", "tier", "rar", "wert", "spanne", "ruest", "eigen", "werte", "mods"]: ok(it.has(f), "%s: Feld %s" % [it.name, f])
+	ok(Items.SLOT_NAME.has(it.slot) and it.tier >= 1 and it.tier <= 5 and Items.zeilen(it).size() > 0 and Items.artname(it) != "", it.name + ": vollstaendig"); ok(it.slot != "waffe" or (it.spanne.size() == 2 and it.spanne[0] < it.spanne[1] and it.haende > 0), it.name + ": Schadensspanne")
+	var b: Dictionary = Items.Dinge.BASIS.get(it.basis, {}); ok(it.has("einzel") or not b.is_empty(), it.name + ": Grundtyp")
+	if b.has("spannen"): for i in 2: ok(it.spanne[i] >= b.spannen[i][0] and it.spanne[i] <= b.spannen[i][1], it.name + ": Schaden in der Spanne")
+	if b.has("ruest"): ok(it.ruest >= b.ruest[0] and it.ruest <= b.ruest[1], it.name + ": Ruestung in der Spanne")
+	var m := {"ruestung": float(it.ruest)}; var k := {}
+	for e: String in it.eigen: m[e] = m.get(e, 0.0) + it.eigen[e]
+	for w: Dictionary in it.werte:
+		ok(w.v >= w.min - 0.001 and w.v <= w.max + 0.001 and w.stufe >= 1 and w.stufe <= 5 and w.art in ["praefix", "suffix", "buerde"], "%s: %s = %s in %s bis %s" % [it.name, w.k, w.v, w.min, w.max]); ok(not k.has(w.k), it.name + ": Wert doppelt: " + w.k); k[w.k] = 1
+		if w.art == "buerde": ok(w.v < 0.0 and not w.has("extra"), "%s: Buerde %s ist kein Nachteil" % [it.name, w.k])
+		if not w.has("extra"): m[w.k] = m.get(w.k, 0.0) + w.v
+	for e: String in m: ok(absf(m[e] - it.mods.get(e, 0.0)) < 0.011, "%s: Summe %s" % [it.name, e])
+	for e: String in it.mods: ok(m.has(e) and Texts.mod(e, it.mods[e]) != "", "%s: Wert %s" % [it.name, e])
+	ok(ResourceLoader.exists(Stil.O + Stil.ding(it) + ".png") or ResourceLoader.exists(Stil.O + Stil.ding(it) + ".webp"), it.name + ": Bild oder Ersatz " + Stil.ding(it))
+
+## Alles, was eine Figur im Kampf ausmacht
+func _abdruck(h: Hero) -> String:
+	var s := str(h.blatt()) + str(h.extra()); for id: String in h.tree().nodes: if h.tree().nodes[id].skill != "": s += str(h.wirksam(h.tree().nodes[id].skill))
+	return s + str(h.wirksam(h.start_slots().attack)) + str(h.wirksam(h.start_slots().core))
+func zusatzwerte() -> void:
+	var D := Items.Dinge; var rng := RandomNumberGenerator.new(); rng.seed = 3; var figuren := []; for k: String in Abilities.KLASSEN: figuren.append(Hero.neu("held", k))
+	for u: String in Abilities.GEFAEHRTEN: figuren.append(Hero.neu(u))
+	# Werte, die erst im Gefecht zaehlen, muessen dort auch gelesen werden
+	var quell := ""; for f: String in ["combat/actor.gd", "combat/effects.gd", "party/party.gd", "world/gebiet.gd"]: quell += FileAccess.get_file_as_string("res://" + f)
+	print("GEGENSTÄNDE Grundtypen %d, Zusatzwerte %d, Bürden %d, Einzelstücke %d" % [D.BASIS.size(), D.AFFIX.size(), D.BUERDEN.size(), D.EINZEL.size()]); ok(D.AFFIX.size() >= 45, "genug Zusatzwerte")
+	for l: String in D.LINIEN:   # klarer Fortschritt je Linie
+		var vor := 0.0
+		for s: Array in D.LINIEN[l].dinge:
+			var b: Dictionary = D.BASIS[D.id_von(s[0])]; var w: float = (b.spannen[0][0] + b.spannen[0][1] + b.spannen[1][0] + b.spannen[1][1]) if b.has("spannen") else ((b.ruest[0] + b.ruest[1]) if b.has("ruest") else s[2]); ok(w > vor, s[0] + ": besser als die Stufe davor"); vor = w; ok(not b.eigen.is_empty(), s[0] + ": Eigenheit")
+			if b.has("spannen"): ok(b.spannen[0][1] < b.spannen[1][0], s[0] + ": Spannen getrennt")
+	for w: String in D.LINIEN: if D.LINIEN[w].slot in ["waffe", "nebenhand"]: ok(D.LINIEN[w].dinge.map(func(s: Array) -> int: return s[2]) == [1, 2, 3, 4, 5], w + ": fuenf Stufen")
+	for s: String in Items.SLOT_NAME: for t in 5: ok(D.BASIS.values().any(func(b: Dictionary) -> bool: return b.slot == s and b.tier == t + 1), "%s hat Stufe %d" % [s, t + 1])
+	for id: String in D.AFFIX:
+		var a: Array = D.AFFIX[id]; ok(a[0] in ["p", "s"] and a[2] != "" and a[4].size() == 5, id + ": vollstaendig"); for i in 4: ok(a[4][i][0] <= a[4][i][1] and a[4][i + 1][0] >= a[4][i][0] and a[4][i + 1][1] >= a[4][i][1], id + ": Stufen steigen")
+		_wirkt(figuren, quell, id, a[3], Items.eintrag(rng, a[1], "praefix", a[4][2], 3, a[5] if a.size() > 5 else {}), false)
+	for id: String in D.BUERDEN:
+		var q: Array = D.BUERDEN[id]; _wirkt(figuren, quell, id + " Vorteil", q[1], Items.eintrag(rng, q[2], "praefix", q[3][2], 3, Items._vorlage(q[2])), false); _wirkt(figuren, quell, id + " Nachteil", q[1], Items.eintrag(rng, q[4], "buerde", q[5][2], 3), true); ok(q[3].size() == 5 and q[5].size() == 5, id + ": fuenf Stufen")
+	for s: String in Items.STIL: for k: String in Items.STIL[s][1]: ok(Texts.MOD.has(k), "Stil %s: %s" % [s, k])
+## Legt ein Stueck mit genau einem Zusatzwert an und vergleicht mit demselben Stueck ohne ihn.
+func _wirkt(figuren: Array, quell: String, id: String, wo: Array, w: Dictionary, schlecht: bool) -> void:
+	var getragen := false; var wirkt := false
+	for h: Hero in figuren: for b: Dictionary in Items.Dinge.BASIS.values():
+		if b.tier != 3 or not (b.slot in wo or b.typ in wo): continue
+		var it := Items.schlicht(b.id); var p := Items.plaetze(it, h); if p.is_empty(): continue
+		getragen = true; h.ausr = {p[0]: it}; h.geaendert(); var vor := _abdruck(h); var alt := h.kopie(); it = it.duplicate(true); it.werte = [w]; Items.rechne(it); h.ausr = {p[0]: it}; h.geaendert()
+		if schlecht: ok(h.mod(w.k) < alt.mod(w.k) and h.blatt().hp <= alt.blatt().hp and h.blatt().armor <= alt.blatt().armor and h.blatt().poise <= alt.blatt().poise and h.blatt().speed <= alt.blatt().speed, id + ": wirklich nachteilig")
+		wirkt = wirkt or _abdruck(h) != vor or (h.mod(w.k) != alt.mod(w.k) and "mod(\"%s\")" % w.k in quell); h.ausr = {}; h.geaendert()
+		if wirkt: return
+	ok(getragen, id + ": kommt auf keinem tragbaren Stueck vor"); ok(wirkt, id + ": veraendert nichts")
+
+## Zwoelf Plaetze, Haende, Kampfstile, Vergleich
+func anlegen() -> void:
+	State.neues_spiel("klingenwacht"); var h := State.held(); ok(h.ausr.keys().size() == 3 and h.kampfstil() == "einhand" and State.helden.hedda.kampfstil() == "schild" and State.helden.sefka.kampfstil() == "zweihand", "Startausruestung")
+	for u: String in Abilities.GEFAEHRTEN: var g := Hero.neu(u); g.starte_ausruestung(); ok(g.ausr.has("haupthand") and g.ausr.has("ruestung") and g.ausr.has("stiefel"), u + ": Startausruestung")
+	State.beutel = [Items.schlicht("fassdeckel"), Items.schlicht("buhnenschwert"), Items.schlicht("bergersaebel"), Items.schlicht("treibholzstab"), Items.schlicht("salzring"), Items.schlicht("tauring")]
+	ok(not State.anlegen(h, 3), "Stab passt nicht zur Klingenwacht"); ok(not State.anlegen(h, 0, "haupthand"), "Schild nicht in die Haupthand"); ok(State.anlegen(h, 0) and h.kampfstil() == "schild", "Schild angelegt")
+	ok(State.anlegen(h, 0) and h.ausr.haupthand.basis == "buhnenschwert" and not h.ausr.has("nebenhand") and State.beutel.size() == 6 and h.kampfstil() == "zweihand", "Zweihandwaffe raeumt beide Haende")
+	var i := _im_beutel("fassdeckel"); ok(State.anlegen(h, i) and not h.ausr.has("haupthand") and h.ausr.nebenhand.basis == "fassdeckel" and _im_beutel("buhnenschwert") >= 0, "Schild raeumt die Zweihandwaffe")
+	ok(State.anlegen(h, _im_beutel("deichschwert")) and h.ausr.haupthand.basis == "deichschwert", "Einhandwaffe in die freie Haupthand"); ok(State.anlegen(h, _im_beutel("bergersaebel"), "nebenhand") and h.kampfstil() == "zwei_waffen" and h.blatt().wuerfe.size() == 2, "Zweite Klinge")
+	var bl := h.blatt(); ok(bl.base > bl.base_min and bl.base < bl.base_max, "Mittelwert zwischen den Grenzen"); ok(State.anlegen(h, _im_beutel("salzring")) and State.anlegen(h, _im_beutel("tauring")) and h.ausr.ring1.basis == "salzring" and h.ausr.ring2.basis == "tauring", "Zwei Ringe")
+	ok(State.ablegen(h, "ring1") and not h.ausr.has("ring1") and not State.ablegen(h, "ring1"), "Ablegen")
+	# Voller Beutel: eine Zweihandwaffe verdraengt zwei Stuecke
+	while State.beutel.size() < State.BEUTEL_MAX: State.beutel.append(Items.schlicht("salzring"))
+	var vor := JSON.stringify(h.ausr); ok(not State.anlegen(h, _im_beutel("buhnenschwert")) and JSON.stringify(h.ausr) == vor and State.beutel.size() == State.BEUTEL_MAX, "Voller Beutel lehnt ab"); ok(not State.ablegen(h, "stiefel"), "Voller Beutel: kein Ablegen")
+	State.beutel.pop_back(); ok(State.anlegen(h, _im_beutel("buhnenschwert")) and State.beutel.size() == State.BEUTEL_MAX, "Mit einem freien Fach geht es")
+	bl = h.blatt(); ok(is_equal_approx(bl.base, (bl.base_min + bl.base_max) * 0.5), "Eine Waffe: base ist die Mitte"); h.ausr = {}; h.geaendert(); ok(h.blatt().base > 5.0 and h.blatt().base < bl.base, "Mit blossen Haenden")
+	for q: Array in [["schattengaenger", ["muschelmesser", "kappmesser"], "zwei_waffen"], ["glutweber", ["kerzenhalter", "seeglas"], "fokus"], ["glutweber", ["kerzenhalter", "talglaterne"], "fokus"], ["sefka", ["aalstecher", "krabbennetz"], "netz"], ["hedda", ["zimmermannsaxt"], "zweihand"], ["maren", ["dreizack"], "zweihand"], ["iven", ["kerzenhalter"], "einhand"]]:
+		var g := Hero.neu("held", q[0]) if Abilities.KLASSEN.has(q[0]) else Hero.neu(q[0]); for id: String in q[1]: var it := Items.schlicht(id); ok(Items.passt(it, g), "%s traegt %s" % [q[0], id]); g.lege_an(it, Items.platz_fuer(it, g))
+		ok(g.kampfstil() == q[2], "%s mit %s: %s" % [q[0], q[1], g.kampfstil()]); for k: String in Items.STIL[q[2]][1]: ok(g.mod(k) >= Items.STIL[q[2]][1][k], "Stil wirkt: " + k)
+	# Vergleich
+	var a := Hero.neu("held", "klingenwacht"); a.starte_ausruestung(); var stand := JSON.stringify(a.to_dict()); var v := Items.vergleich(Items.einzel("panzer"), a.ausr.ruestung, a); ok(JSON.stringify(a.to_dict()) == stand, "Anprobe laesst die Figur unberuehrt")
+	var je := {}; for x: Dictionary in v: je[x.name] = x
+	for n: String in ["Leben", "Schaden", "Rüstung", "Haltung", "Kritische Treffer", "Tempo"]: ok(je.has(n), "Vergleich zeigt " + n)
+	ok(je["Rüstung"].besser and not je["Tempo"].besser and not je["Tempo"].gleich and je["Schaden"].gleich and je.has(Texts.modname("dornen")), "Vergleich stimmt"); v = Items.vergleich(Items.schlicht("fassdeckel"), {}, a); ok(v.any(func(x: Dictionary) -> bool: return x.name == Texts.modname("block") and x.besser), "Vergleich mit freiem Platz"); ok(Items.vergleich(Items.schlicht("treibholzstab"), {}, a).is_empty(), "Kein Vergleich fuer Unpassendes")
+	# Laden: acht verschiedene Angebote, mindestens solide
+	State.neues_spiel("glutweber")
+	for wer: String in Handel.LEUTE:
+		var ha := Handel.new(); add_child(ha); ha.oeffne(wer, null); var li: Array = State.waren[wer]; var arten := {}; for it: Dictionary in li: _ding(it); arten[it.slot] = 1; ok(int(it.rar) > 0 and State.gold >= 0 and Handel.preis(it) > Handel.ankauf(it), wer + ": Angebot")
+		ok(li.size() == Handel.LEUTE[wer][2] and arten.size() >= 6, "%s: %d Angebote, %d Arten" % [wer, li.size(), arten.size()]); ha.schliesse(); ha.free()
+func _im_beutel(id: String) -> int:
+	for i in State.beutel.size(): if State.beutel[i].basis == id: return i
+	return -1
+
+## Spielstand aus 1.2.0 mit fuenf Plaetzen und alten Gegenstaenden
+func umwandeln() -> void:
+	var alt: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/spielstand_v2.json")); var roh := JSON.stringify(alt); ok(State.from_dict(alt) and JSON.stringify(alt) == roh, "Alter Stand laedt und bleibt selbst unveraendert"); var h := State.held()
+	ok(h.ausr.keys().all(func(s: String) -> bool: return s in Items.PLAETZE) and h.ausr.haupthand.name == "Bergersäbel der Eile" and h.ausr.ring1.name == "Tauring der Stärke" and h.ausr.relikt.einzel == "letzte_kerze", "Plaetze umbenannt"); ok(State.beutel.size() == 4 and State.waren.ollo.size() == 2, "Nichts verloren")
+	for it: Dictionary in State.beutel + State.waren.ollo + h.ausr.values() + State.helden.sefka.ausr.values():
+		for f: String in ["basis", "haende", "tier", "spanne", "ruest", "eigen", "werte", "mods"]: ok(it.has(f), "%s: Feld %s ergaenzt" % [it.name, f])
+		ok(Items.zeilen(it).size() > 0 and it.werte.all(func(w: Dictionary) -> bool: return w.v >= w.min and w.v <= w.max and w.stufe >= 1), it.name + ": Zeilen und Spannen"); ok(Stil.ding(it).begins_with("ding/"), it.name + ": Bild bleibt")
+	for q: Array in [["held", "haupthand", "angriff_tempo", 8.0], ["held", "haupthand", "schaden", 7.0], ["held", "ruestung", "ruestung", 19.0], ["held", "ruestung", "dornen", 21.0], ["held", "ruestung", "leben", 41.0], ["held", "stiefel", "leben", 22.0], ["held", "ring1", "kraft", 1.0], ["held", "relikt", "gewinn", 15.0], ["sefka", "haupthand", "geschosse", 1.0]]: ok(is_equal_approx(State.helden[q[0]].ausr[q[1]].mods.get(q[2], 0.0), q[3]), "Wert erhalten: %s %s" % [q[1], q[2]])
+	var w: Array = h.ausr.haupthand.spanne; ok(absf((w[0] + w[1]) * 0.5 - Hero.WAFFENTEIL - 2.1) < 0.6, "Grundschaden erhalten: %s" % [w]); ok(State.helden.hedda.ausr.has("haupthand") and State.helden.hedda.ausr.has("nebenhand"), "Leere Haende bekommen schlichte Waffen")
+	ok(State.beutel[1].basis == "schmugglerdolch" and State.beutel[0].slot == "relikt" and State.beutel[3].einzel == "ebbstiefel", "Beutel umgewandelt"); var eins := JSON.stringify(State.to_dict(), "", true); var d: Dictionary = JSON.parse_string(eins); ok(int(d.version) == 3 and State.from_dict(JSON.parse_string(eins)), "Neuer Stand laedt"); var e: Dictionary = JSON.parse_string(JSON.stringify(State.to_dict(), "", true)); d.erase("wann"); e.erase("wann"); ok(d == e, "Zweimal laden aendert nichts mehr")
 
 func speichern() -> void:
 	State.neues_spiel("schattengaenger", 2, true); State.aufnehmen("iven"); State.gib_xp(300); State.gold = 77; State.flags["x"] = 1; State.quest("markt", 1); State.zustimmung.hedda = 12
-	State.beutel = []; State.gib_item(Items.einzel("schuldschein")); State.gib_item(Items.wuerfle(State.rng, 3, ["dolch"])); ok(State.anlegen(State.held(), 0), "anlegen"); State.helden.sefka.regeln = [{"wenn": "ziel_3", "dann": "skill1"}]; State.helden.sefka.nur_befehl = ["ult"]; State.platz = {"x": 1.5, "z": -2.0}
+	State.beutel = []; State.gib_item(Items.einzel("schuldschein")); for i in 40: State.gib_item(Items.wuerfle(State.rng, 1 + i % 6, State.waffentypen(), 200.0))
+	for g: Hero in State.mitglieder(): for p: String in Items.PLAETZE: for i in State.beutel.size(): if not g.ausr.has(p) and p in Items.plaetze(State.beutel[i], g): State.anlegen(g, i, p); break
+	ok(State.anlegen(State.held(), 0) and "schuldschein" in State.held().ausr.haupthand.get("einzel", ""), "anlegen"); State.helden.sefka.regeln = [{"wenn": "ziel_3", "dann": "skill1"}]; State.helden.sefka.nur_befehl = ["ult"]; State.platz = {"x": 1.5, "z": -2.0}
 	var vorher := JSON.stringify(State.to_dict(), "", true); var bl := str(State.held().blatt()); ok(Save.schreiben("1"), "schreiben"); State.neues_spiel("glutweber"); ok(Save.laden("1"), "laden")
 	var a: Dictionary = JSON.parse_string(vorher); var b: Dictionary = JSON.parse_string(JSON.stringify(State.to_dict(), "", true)); a.erase("wann"); b.erase("wann"); ok(a == b, "Spielstand identisch nach Laden"); ok(str(State.held().blatt()) == bl, "Kampfwerte identisch"); ok(State.held().tree().gueltig(State.held().baum), "Baum gueltig"); ok(Save.neuester() == "1", "neuester Stand")
 	ok(Save.schreiben("1"), "zweites Schreiben"); var f := FileAccess.open(Save.pfad("1"), FileAccess.WRITE); f.store_string("{kaputt"); f.close(); ok(Save.laden("1"), "beschaedigte Datei: voriger Stand springt ein"); ok(not Save.laden("3"), "leerer Platz laedt nicht")
@@ -175,10 +282,15 @@ func oberflaeche() -> void:
 	for a: String in f: ok(Stil.gibt("symbol/" + a), "Symbol fuer Faehigkeit " + a)
 	for a: String in Abilities.D: if Abilities.D[a].has("status"): ok(Stil.gibt("symbol/st_" + str(Abilities.D[a].status[0])), "Symbol fuer Zustand " + str(Abilities.D[a].status[0]))
 	var rng := RandomNumberGenerator.new(); rng.seed = 11
-	for i in 1500: var it := Items.wuerfle(rng, 1 + i % 6, Items.BASIS.waffe.keys(), 80.0); if not Stil.ding(it).begins_with("ding/"): ok(false, "Bild fuer " + it.name)
+	# Gemaelde oder Ersatzzeichen, und was noch fehlt, steht in der Liste fuer den Maler
+	var liste := FileAccess.get_file_as_string("res://tools/ui/fehlende_dinge.md"); var fehlt := {}
+	for b: Dictionary in Items.Dinge.BASIS.values(): if not Stil.gibt("ding/" + b.bild): fehlt[b.bild] = 1
+	for e: String in Items.EINZEL: if not Stil.gibt("ding/" + e): fehlt[e] = 1
+	for b: String in fehlt: ok("`%s`" % b in liste, "Fehlendes Bild %s steht in der Liste" % b)
+	ok(fehlt.size() <= 90, "Hoechstens 90 neue Bilder, sind %d" % fehlt.size())
+	for s: String in Items.PLAETZE + Items.SLOT_NAME.keys(): ok(ResourceLoader.exists(Stil.O + Stil.platzsymbol(s) + ".png"), "Zeichen fuer Platz " + s)
 	for a: String in f.keys() + ["leer", "gesperrt", "trank", "ausweichen"]: ok(Stil.gibt("kachel/" + a), "Gemaltes Bild " + a)
 	var bv := TreeView.new(); bv.zeige(State.held()); bv.ziel = "a5_l7"; bv.zeige(State.helden.hedda); ok(State.helden.hedda.tree().nodes.has(bv.ziel), "Baum: Auswahl passt nach dem Figurenwechsel"); bv.free()
-	for e: String in Items.EINZEL: ok(Stil.gibt("ding/" + e), "Bild fuer Einzelstueck " + e)
 	for w: String in Dialog.SPRECHER: if w != "held" and Dialog.SPRECHER[w] != "": ok(Stil.gibt("portraet/" + Stil.sprecher(w)), "Portraet von " + w)
 	for w: String in Handel.LEUTE: ok(Stil.gibt("portraet/" + Stil.sprecher(w)), "Portraet von " + w)
 	for k: String in Abilities.KLASSEN: for g: String in ["", "w"]: var h := Hero.neu("held", k); h.gestalt = g; ok(Stil.gibt("portraet/" + Stil.figur(h)) and Stil.gibt("figur/" + Stil.figur(h)), "Bilder fuer " + Stil.figur(h))

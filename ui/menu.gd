@@ -143,15 +143,14 @@ func _faehigkeiten() -> void:
 		for z: String in Texts.faehigkeit(a, q.blatt().base): y += absatz(Vector2(x, y), z, 18, TEAL, w) + 3
 
 # --- Ausruestung ---
-const ORT := {"waffe": Vector2(18, 138), "talisman": Vector2(18, 34), "ruestung": Vector2(320, 34), "ring": Vector2(320, 138), "stiefel": Vector2(320, 242)}
+const ORT := {"haupthand": 0, "helm": 1, "amulett": 2, "ruestung": 3, "handschuhe": 4, "ring1": 5, "nebenhand": 6, "umhang": 7, "relikt": 8, "guertel": 9, "stiefel": 10, "ring2": 11}
 func _ausruestung() -> void:
 	var q := h(); var b := q.blatt(); var zeig := {}; var alt := {}; var t := Rect2(24, 112, 410, 344); kasten(t)
 	Stil.fuellend(self, "gemaelde/" + State.gebiet, t.grow(-7), Color(0.42, 0.42, 0.46), 0.7); draw_circle(Vector2(t.get_center().x, t.end.y - 26), 74, Color(0, 0, 0, 0.0), true, -1.0, true); var fb := Stil.bild("figur/" + Stil.figur(q)); draw_texture_rect(fb, Rect2(t.get_center().x - 102, t.position.y + 9, 204, 326), false); Stil.leiste(self, t)
-	for s: String in Items.SLOTS:
-		var it: Dictionary = q.ausr.get(s, {}); var r := Rect2(t.position + ORT[s], Vector2(72, 72)); var an := feld("s" + s, r, func() -> void: if State.ablegen(h(), s): Sfx.ui("zurueck"))
-		if it.is_empty(): platz(r, -1, an); symbol("p_" + s, r.get_center(), 48, Color(0.55, 0.55, 0.55, 0.35))
+	for s: String in Items.PLAETZE:
+		var it: Dictionary = q.ausr.get(s, {}); var r := Rect2(t.position + Vector2(16 if ORT[s] < 6 else 342, 14 + int(ORT[s]) % 6 * 54), Vector2(50, 50)); var an := feld("s" + s, r, func() -> void: if State.ablegen(h(), s): Sfx.ui("zurueck"))
+		if it.is_empty(): platz(r, -1, an); draw_texture_rect(Stil.bild(Stil.platzsymbol(s)), r.grow(-9), false, Color(0.55, 0.55, 0.55, 0.35))
 		else: ding(r, it, an)
-		draw_string_outline(schrift, r.position + Vector2(-10, 89), Items.SLOT_NAME[s], HORIZONTAL_ALIGNMENT_CENTER, 92, 17, 5, Color(0, 0, 0, 0.9)); draw_string(schrift, r.position + Vector2(-10, 89), Items.SLOT_NAME[s], HORIZONTAL_ALIGNMENT_CENTER, 92, 17, GOLD if an else BONE)
 		if an: zeig = it if not it.is_empty() else {"leer": s}
 	var y := 466.0; var hz := (size.y - 60.0 - y - 28.0) / 5.0
 	for k: String in SkillTree.ATTR:
@@ -175,24 +174,24 @@ func _ausruestung() -> void:
 		var an := feld("i%d" % i, r, func() -> void: Sfx.ui("befehl" if State.anlegen(h(), i) else "nein"), func() -> void: State.zerlegen(i); Sfx.ui("zurueck"))
 		if ze < 0 or ze >= zeilen: continue
 		ding(r, it, an, not Items.passt(it, q))
-		if an: zeig = it; alt = q.ausr.get(it.slot, {})
+		if an: zeig = it; alt = q.ausr.get(Items.platz_fuer(it, q), {})
 	if n == 0: absatz(Vector2(456, 170), "Leer. Gegner lassen Beute fallen, die mit einer Lichtsäule markiert ist.", 18, MATT, 380)
 	var kx := 866.0; var k := Rect2(kx, 112, size.x - kx - 24, size.y - 178); kasten(k); var x := kx + 22; var w := k.size.x - 44; var yy := 130.0
-	if zeig.has("leer"): titel_(Vector2(x, yy + 24), Items.SLOT_NAME[zeig.leer], 22); yy += 42; yy += absatz(Vector2(x, yy), "Dieser Platz ist frei.", 18, MATT, w)
+	if zeig.has("leer"): titel_(Vector2(x, yy + 24), Items.PLATZ_NAME[zeig.leer], 22); yy += 42; yy += absatz(Vector2(x, yy), "Dieser Platz ist frei.", 18, MATT, w)
 	elif zeig.has("attr"): symbol(zeig.attr, Vector2(x + 26, yy + 24), 54); titel_(Vector2(x + 62, yy + 33), Texts.ATTR[zeig.attr], 24); yy += 62; yy += absatz(Vector2(x, yy), Texts.ATTR_TEXT[zeig.attr], 19, BONE, w) + 6; yy += absatz(Vector2(x, yy), "Attribute öffnen auch Antworten in Gesprächen.", 17, MATT, w, kursiv) + 14
 	elif not zeig.is_empty():
 		yy += _gegenstand(zeig, x, yy, w)
 		if not Items.passt(zeig, q): yy += absatz(Vector2(x, yy), "Trägt nur: " + ", ".join(State.mitglieder().filter(func(z: Hero) -> bool: return Items.passt(zeig, z)).map(func(z: Hero) -> String: return z.name)), 17, RED, w)
 		if not alt.is_empty(): trenner(Vector2(x, yy + 8), w); yy += 18; yy += absatz(Vector2(x, yy), "Zurzeit angelegt", 16, MATT, w, kursiv); yy += _gegenstand(alt, x, yy, w, 50.0)
-	var werte := [["Leben", b.hp, "leben"], ["Schaden", snappedf(b.base, 0.1), "schaden"], ["Rüstung", b.armor, "ruestung"], ["Haltung", b.poise, "haltung_p"], ["Kritisch", "%s %%" % Texts.zahl(8.0 + q.mod("krit")), "krit"], ["Tempo", Texts.zahl(b.speed), "tempo"]]
+	var werte := [["Leben", b.hp, "leben"], ["Schaden", "%d–%d" % [roundi(b.base_min), roundi(b.base_max)], "schaden"], ["Rüstung", b.armor, "ruestung"], ["Haltung", b.poise, "haltung_p"], ["Kritisch", "%s %%" % Texts.zahl(8.0 + q.mod("krit")), "krit"], ["Tempo", Texts.zahl(b.speed), "tempo"]]
 	var wy := k.end.y - 112
 	if yy < wy - 6:
 		trenner(Vector2(x, wy - 4), w)
 		for i in werte.size(): var pz := Vector2(x + (i % 2) * w * 0.52, wy + 28 + (i / 2) * 31); symbol(werte[i][2], pz + Vector2(11, -6), 26); text(pz + Vector2(30, 0), werte[i][0], 16, MATT); rechts(pz + Vector2(w * 0.46, 0), str(werte[i][1]) if werte[i][1] is String else Texts.zahl(werte[i][1]), 18, BONE)
 
 func _gegenstand(it: Dictionary, x: float, y: float, w: float, gr := 84.0) -> float:
-	var y0 := y; ding(Rect2(x, y, gr, gr), it); var h1 := absatz(Vector2(x + gr + 14, y), it.name, 21, Items.RAR_FARBE[int(it.rar)], w - gr - 14); h1 += absatz(Vector2(x + gr + 14, y + h1), "%s, %s" % [Items.RAR[int(it.rar)], Items.SLOT_NAME[it.slot]], 16, MATT, w - gr - 14); y += maxf(gr, h1) + 8
-	for z: String in Items.text(it): y += absatz(Vector2(x, y), z, 18, BONE, w) + 1
+	var y0 := y; ding(Rect2(x, y, gr, gr), it); var h1 := absatz(Vector2(x + gr + 14, y), it.name, 21, Items.RAR_FARBE[int(it.rar)], w - gr - 14); h1 += absatz(Vector2(x + gr + 14, y + h1), Items.artname(it), 16, MATT, w - gr - 14); y += maxf(gr, h1) + 8
+	for z: Dictionary in Items.zeilen(it): y += absatz(Vector2(x, y), z.text, 18, {"spanne": GOLD, "eigen": MATT, "buerde": RED, "wirkung": TEAL}.get(z.art, BONE), w) + 1
 	if Items.spruch(it) != "": y += 4 + absatz(Vector2(x, y + 4), "„" + Items.spruch(it) + "“", 17, Color(GOLD, 0.85), w, kursiv)
 	return y - y0 + 4
 

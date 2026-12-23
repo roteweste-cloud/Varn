@@ -202,7 +202,8 @@ func _numbers() -> void:
 			"gold": s = 20; c = GOLD; txt = "+%d Gold" % n.n
 			"gebrochen": s = 24; c = GOLD; txt = "Haltung gebrochen"
 			"ausgewichen": s = 20; c = TEAL; txt = "Ausgewichen"
-		if n.n == 0 and not n.k in ["gebrochen", "ausgewichen"]: continue
+			"geblockt": s = 20; c = TEAL; txt = "Geblockt"
+		if n.n == 0 and not n.k in ["gebrochen", "ausgewichen", "geblockt"]: continue
 		s = int(s * (1.0 + maxf(0.0, 0.12 - t) * 4.0))
 		_text(p - Vector2(120, 0), txt, s, Color(c, a), HORIZONTAL_ALIGNMENT_CENTER, 240)
 
