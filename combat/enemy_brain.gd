@@ -10,7 +10,7 @@ var _side := 1.0 if randf() < 0.5 else -1.0
 func setup(a: Actor) -> EnemyBrain: me = a; return self
 
 func think(delta: float) -> void:
-	_wait -= delta; _retarget -= delta
+	_wait -= delta; _retarget -= delta; if me.alert: _stuetzt(delta)
 	me.wish = Vector3.ZERO; me.aim = Vector3.ZERO
 	if me.taunted_by and not is_instance_valid(me.taunted_by): me.taunted_by = null
 	if me.taunted_by and (me.taunted_by.is_dead() or me.taunted_by.guard <= 0.0): me.taunted_by = null
@@ -39,6 +39,13 @@ func think(delta: float) -> void:
 		elif me.d.speed > 4.0: me.wish = to.normalized().cross(Vector3.UP) * _side * 0.35
 	else: me.go_to(target.global_position, reach * 0.8, 1.0)
 
+## Stuetzer: Wer in der Naehe kaempft, ist zaeher und schlaegt haerter. Endet kurz nach ihrem Tod oder solange ihre Haltung gebrochen ist.
+var _stuetze := 0.0
+func _stuetzt(delta: float) -> void:
+	_stuetze -= delta; if _stuetze > 0.0 or not me.d.get("eigen", {}).has("stuetzer"): return
+	_stuetze = 0.35
+	for o: Actor in me.friends(): if o != me and o.alert and not o.d.get("eigen", {}).has("stuetzer") and o.flach(me.global_position) < Rules.STUETZE_WEIT: o.staerke("stuetze", Rules.STUETZE, 0.8)
+
 ## Freie Sicht zum Ziel? Mauern und Bretter dazwischen zaehlen, Figuren nicht. Hoechstens fuenfmal je Sekunde geprueft.
 var _sicht := true
 var _sicht_ab := 0.0
@@ -56,12 +63,12 @@ func _verloren(delta: float, dist: float, reach: float) -> bool:
 	_ohne += delta; if _ohne < 9.0: return false
 	_ohne = 0.0; me.alert = false; me.sicht = minf(me.sicht, 4.0); return true
 
-## Hoechstens drei Gegner schlagen gleichzeitig zu, sonst wird der Kampf unlesbar.
+## Hoechstens drei Gegner schlagen gleichzeitig zu, sonst wird der Kampf unlesbar. Gegen grosse Gruppen vier.
 func _slots_free() -> bool:
 	var n := 0
 	for o: Actor in get_tree().get_nodes_in_group("team1"):
 		if o != me and o.state == Actor.S.ACT: n += 1
-	return n < 3
+	return n < (3 if me.foes().size() < 4 else 4)
 
 func _pick() -> void:
 	_retarget = randf_range(1.2, 2.2)

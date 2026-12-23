@@ -86,3 +86,24 @@ static func faehigkeit(a: Dictionary, base: float) -> PackedStringArray:
 	if a.has("opfer"): o.append("Kostet %d %% des eigenen Lebens" % a.opfer)
 	if a.has("wecken"): o.append("Weckt Gefallene mit %d %% Leben" % a.wecken)
 	return o
+
+# --- Eigenschaften der Gegner ---
+## Art -> [Symbol, Kurzwort, was es heisst, was hilft]. {p} = Prozentwert der Regel
+const EIGEN := {
+	"gepanzert": ["ruestung", "gepanzert", "Treffer richten {p} % weniger Schaden an.", "Wucht und Fluch gehen hindurch, auch Brand, Gift und Blutung. Mit gebrochener Haltung schützt der Panzer nicht."],
+	"schwarm": ["geschosse", "Schwarm", "Viele auf einmal, jeder mit wenig Leben.", "Was mehrere zugleich trifft, schadet ihnen {p} % mehr."],
+	"stuetzer": ["aura_schaden", "stärkt andere", "Alle ringsum nehmen {p} % weniger Schaden und schlagen {q} % härter zu.", "Zuerst ausschalten. Auch eine gebrochene Haltung unterbricht die Wirkung."],
+	"anfaellig": ["s_", "anfällig", "Nimmt {p} % mehr Schaden durch {t}.", ""],
+	"widersteht": ["s_", "widersteht", "Nimmt {p} % weniger Schaden durch {t}, außer mit gebrochener Haltung.", ""]}
+const EIGEN_FARBE := {"gepanzert": Color(0.80, 0.86, 0.92), "schwarm": Color(0.95, 0.82, 0.58), "stuetzer": Color(1.0, 0.56, 0.42), "anfaellig": Color(1.0, 0.78, 0.34), "widersteht": Color(0.62, 0.70, 0.76)}
+static func und(l: Array) -> String: return str(l[0]) if l.size() == 1 else ", ".join(l.slice(0, -1)) + " und " + str(l[-1])
+static func schulen(l: Array) -> String: return und(l.map(func(t: String) -> String: return TAG[t]))
+## Alles zu einem Gegner: je Eigenschaft [Art, Kurzwort, Erklaerung mit Hilfe]
+static func eigen(e: Dictionary) -> Array:
+	var o := []
+	for k: String in EIGEN:
+		if not e.has(k): continue
+		var p: float = {"gepanzert": 1.0 - Rules.PANZER, "stuetzer": Rules.STUETZE.schutz / 100.0, "widersteht": 1.0 - Rules.WIDERSTEHT}.get(k, Rules.ANFAELLIG - 1.0); var q: Array = EIGEN[k]; var li: bool = e[k] is Array
+		var s: String = (str(q[2]) + " " + str(q[3])).strip_edges().replace("{p}", str(roundi(p * 100.0))).replace("{q}", str(Rules.STUETZE.schaden)).replace("{t}", schulen(e[k]) if li else "")
+		o.append([k, "%s: %s" % [q[1], ", ".join(e[k].map(func(t: String) -> String: return TAG[t]))] if li else q[1], s])
+	return o

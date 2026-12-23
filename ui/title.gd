@@ -12,7 +12,7 @@ func _ready() -> void:
 	var gr := int(a[a.find("--grad") + 1]) if "--grad" in a else 1
 	if "--geschichte" in a: State.neuer_anfang(gr); _los.call_deferred()
 	elif "--bot" in a or i >= 0:
-		State.neues_spiel(a[i + 1] if i >= 0 else "klingenwacht", gr, true); var g := a.find("--gebiet"); if g >= 0: State.gebiet = a[g + 1]
+		State.neues_spiel(a[i + 1] if i >= 0 else "klingenwacht", gr, not "--nackt" in a); var g := a.find("--gebiet"); if g >= 0: State.gebiet = a[g + 1]
 		if "--flag" in a: for f: String in a[a.find("--flag") + 1].split(","): State.flags[f.get_slice("=", 0)] = int(f.get_slice("=", 1)) if "=" in f else 1
 		_los.call_deferred()
 	add_child(_news)
@@ -45,7 +45,7 @@ func _draw() -> void:
 		li.append(["Beenden", func() -> void: get_tree().quit()])
 		for i in li.size(): knopf("t%d" % i, Rect2(m - 170, y + i * 62, 340, 52), li[i][0], li[i][1])
 	elif _stufe == 1:
-		titel_(Vector2(0, size.y * 0.25), "Wie tief?", 42, GOLD, size.x); var tx := ["Die Geschichte zählt. Gegner sind schwächer.", "So ist Varn gedacht.", "Gegner halten mehr aus und schlagen härter."]
+		titel_(Vector2(0, size.y * 0.25), "Wie tief?", 42, GOLD, size.x); var tx := ["Die Geschichte zählt. Hier kommt man auch ohne viel Planung durch, nur zäher.", "So ist Varn gedacht. Verlangt verteilte Punkte, angelegte Ausrüstung und den Blick auf Schwächen.", "Für Kenner. Nur eine abgestimmte Gruppe, die jede Schwäche ausnutzt, kommt hier hinunter."]
 		for i in 3: knopf("g%d" % i, Rect2(m - 230, size.y * 0.34 + i * 108, 460, 54), State.GRAD[i], func() -> void: State.neuer_anfang(i); Sfx.ui("befehl"); _los()); text(Vector2(0, size.y * 0.34 + i * 108 + 78), tx[i], 19, BONE, size.x)
 		if fokus == "": fokus = "g1"
 	elif _stufe == 3:

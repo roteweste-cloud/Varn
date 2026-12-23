@@ -10,7 +10,7 @@ var _welle := false
 var _angesprochen := false
 
 func _einrichten() -> void:
-	id = "markt"; stille = "Der Markt schweigt"; stufe_f = 1.35
+	id = "markt"; stille = "Der Markt schweigt"; stufe_f = 1.9; rudel_f = 2.0
 	feld = Rect2(-15, -13, 60, 37); grenze = Rect2(-13.2, -11, 54.4, 29.0)
 	tore = {"": Vector3(-9.0, 0.3, 8.6), "archiv": Vector3(31.2, 0.3, -8.4)}
 

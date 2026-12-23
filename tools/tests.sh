@@ -8,4 +8,6 @@ g() { n=$1; shift; timeout 80 sh tools/godot.sh --headless --fixed-fps 60 --path
 g regeln res://tests/run.tscn & g systeme res://tests/systems.tscn &
 g ablauf res://tests/ablauf.tscn & g journal res://tests/journal.tscn &
 for i in 0 1 2; do g kampf$i res://tests/kampf.tscn -- $i & done
+# Der Geschichtenbot ohne Punkte und Ausruestung, eine halbe Minute Watt
+{ timeout 80 sh tools/godot.sh --headless --fixed-fps 60 --path . -- --bot "" - 45 --ziele 1 --klasse schattengaenger --gebiet watt --stufe 2 --nackt > "$T/nackt" 2>&1; grep -q "NACKT unver" "$T/nackt" && grep -q "Gruppe tief" "$T/nackt" || echo "FEHLER  --nackt laeuft nicht" >> "$T/nackt"; } &
 wait; cat "$T"/* | grep -E "$F" | sort | uniq -c | sort -rn | head -${1:-40}; grep -q "FEHLER\|SCRIPT ERROR" "$T"/*; r=$?; rm -rf "$T"; [ $r -ne 0 ]

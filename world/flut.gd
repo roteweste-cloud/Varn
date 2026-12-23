@@ -10,7 +10,7 @@ var _fertig := false
 var _lang := 0
 
 func _einrichten() -> void:
-	id = "flut"; klang = "ambiente_turm"; stufe_f = 1.1; blick = 270.0
+	id = "flut"; klang = "ambiente_turm"; stufe_f = 1.4; blick = 270.0
 	feld = Rect2(-252, -15, 284, 29); grenze = Rect2(-248, -5.6, 262, 11.2); tore = {"": Vector3(3.0, 0.3, 0.0)}
 func _umwelt(e: Environment, m: DirectionalLight3D) -> void:
 	e.background_color = Color(0.05, 0.075, 0.085); e.ambient_light_color = Color(0.30, 0.50, 0.56); e.ambient_light_energy = 0.62

@@ -6,7 +6,7 @@ func _ready() -> void:
 	var teil := 0; var a := OS.get_cmdline_user_args(); if a.size() > 0: teil = int(a[0])
 	var kl: Array = PathsHero.D.keys() + PathsParty.D.keys()
 	for i in kl.size(): if i % 3 == teil: await _klasse(kl[i])
-	if teil == 0: await _dinge()
+	if teil == 0: await _dinge(); await _gegner()
 	Save.probe_weg(); fertig("KAMPF %d" % teil)
 
 func _figur(kl: String) -> Hero:
@@ -100,3 +100,26 @@ func _dinge() -> void:
 			await get_tree().physics_frame
 		var nach := 0.0; for x: Variant in q[1]: if is_instance_valid(x): nach += x.hp
 		ok(nach < summe and is_finite(held.hp) and get_child_count() < 200, id + ": Gefecht")
+
+## Eigenschaften der Gegner im Gefecht. proc = ohne kritische Treffer, der Wurf ist fest
+func _treffer(e: Actor, tags: Array, art := "melee") -> float:
+	e.hp = e.max_hp; e.absorb = 0.0; held.d.wuerfe = [[20.0, 20.0]]; e.take_hit(held, {"kind": art, "arc": 90, "tags": tags, "proc": true}, {"dmg": 1.0, "poise": 0.0}); return e.max_hp - e.hp
+func _stelle(u: String, at: Vector3) -> Actor:
+	var e := Actor.gegner(u, 6.0); e.add_to_group("team1"); e.position = at; e.alert = true; add_child(e); e.brain = EnemyBrain.new().setup(e); e.add_child(e.brain); return e
+func _gegner() -> void:
+	var q := await _arena(_figur("klingenwacht")); for x: Actor in q[1]: x.free()
+	var worte := []; var f := func(_p: Vector3, _n: int, k: String) -> void: worte.append(k)
+	Game.damage_shown.connect(f)
+	var b := _stelle("buettel", Vector3(0, 0.1, 3.0)); await get_tree().physics_frame; var kl := _treffer(b, ["klinge"]); var wu := _treffer(b, ["wucht"]); var bl := _treffer(b, ["blitz"]); ok(absf(kl / wu - Rules.PANZER) < 0.08 and absf(bl / wu - Rules.ANFAELLIG) < 0.08, "Panzer: Klinge %d, Wucht %d, Blitz %d" % [kl, wu, bl])
+	ok("normal+gepanzert" in worte and "normal+anfällig" in worte and "normal" in worte, "Rueckmeldung %s" % [worte]); b.brich(); var br := _treffer(b, ["klinge"]); ok(absf(br / (wu * Rules.BROKEN_BONUS) - 1.0) < 0.08, "Gebrochen schuetzt der Panzer nicht: %d" % br)
+	var s := _stelle("salzling", Vector3(2, 0.1, 3.0)); await get_tree().physics_frame; kl = _treffer(s, ["klinge"]); var no := _treffer(s, ["wurf"]); wu = _treffer(s, ["wucht"]); ok(kl < no * 0.72 and wu > no * 1.25 and "normal+widersteht" in worte, "Salzling: Klinge %d, Wurf %d, Wucht %d" % [kl, no, wu])
+	var w := _stelle("wattling", Vector3(-2, 0.1, 3.0)); await get_tree().physics_frame; ok(_treffer(w, [], "zone") > _treffer(w, []) * 1.25, "Schwarm ist gegen Flaeche anfaellig")
+	Game.damage_shown.disconnect(f)
+	# Gefaehrten sparen sich, was abprallt, und erkennen Stuetzer
+	ok(Tactics.wirkt(Abilities.D.gezeitenschnitt, s) < 1.0 and Tactics.wirkt(Abilities.D.glockenschlag, s) > 1.0 and Tactics.wirkt(Abilities.D.zu_mir, s) == 1.0, "Wirkung laesst sich abschaetzen"); ok(Tactics.antworten(s, [held]).all(func(x: Array) -> bool: return x[2] > 1.0) and not Tactics.brecher([held]).is_empty(), "Antworten der Gruppe")
+	for x: Actor in [b, s, w]: x.free()
+	var e := _stelle("ertrunkener", Vector3(5, 0.1, 5.0)); await get_tree().physics_frame; no = _treffer(e, ["klinge"]); var i := _stelle("irrlicht", Vector3(6, 0.1, 6.0)); var j := _stelle("irrlicht", Vector3(7, 0.1, 5.0)); for k in 40: await get_tree().physics_frame
+	var ge := _treffer(e, ["klinge"]); ok(e.buffs.has("stuetze") and absf(ge / no - 0.7) < 0.08, "Stuetzer schuetzt: %d statt %d" % [ge, no]); ok(not i.buffs.has("stuetze"), "Stuetzer stuetzen einander nicht"); ok(Tactics.gilt("ziel_stuetzer", held, i, null) and not Tactics.gilt("ziel_panzer", held, i, null), "Regeln der Gefaehrten")
+	for x: Actor in [i, j]: x.leide(99999.0, held, "zustand")
+	for k in 60: await get_tree().physics_frame
+	ok(not e.buffs.has("stuetze") and absf(_treffer(e, ["klinge"]) - no) < 1.5, "Faellt der Stuetzer, endet die Wirkung")

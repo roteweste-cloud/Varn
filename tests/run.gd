@@ -40,6 +40,7 @@ func _ready() -> void:
 			ok(lib.has_animation(s.clip), a + ": Clip " + s.clip)
 			ok(s.end <= lib.get_animation(s.clip).length + 0.01, a + ": Ende innerhalb des Clips"); ok(s.hits[-1] < s.end, a + ": Treffer vor Ende")
 			if s.has("rec"): ok(lib.has_animation(s.rec), a + ": Ausklang")
+	_eigenschaften()
 	# Jedes Material der Modelle findet eine Farbtextur
 	for dir: String in ["props", "village", "chars", "monsters"]:
 		for fn in ResourceLoader.list_directory("res://art/models/" + dir):
@@ -51,3 +52,32 @@ func _ready() -> void:
 					if not seen.has(mn): seen[mn] = true; ok(Materials.make(mn).get_shader_parameter("albedo_tex") != null, "Material ohne Textur: " + mn)
 			s.free()
 	fertig("REGELN")
+
+## Doppelte Kennungen ueberschreiben sich still, deshalb zaehlt hier jede Quelle einzeln
+func _eigenschaften() -> void:
+	var je := {}; for k: String in Abilities.BASE: je[k] = 1
+	for src: Dictionary in [PathsHero.D, PathsParty.D]: for kl: String in src: for p: Dictionary in src[kl].pfade: for q: Array in p.skills:
+		if q.size() > 1: ok(not je.has(q[0]), "Kennung %s gibt es doppelt" % q[0]); je[q[0]] = 1
+		else: ok(Abilities.BASE.has(q[0]), "Kennung %s fehlt im Grundstock" % q[0])
+	ok(Abilities.D.size() == je.size(), "Alle Faehigkeiten uebernommen")
+	# Rechenregeln
+	var p := {"gepanzert": true, "anfaellig": ["blitz"]}; var w := {"widersteht": ["klinge"], "anfaellig": ["wucht"]}; var s := {"schwarm": true}
+	ok(Rules.eigen({}, ["klinge"]) == 1.0, "Ohne Eigenschaft bleibt alles gleich"); ok(Rules.eigen(p, ["klinge"]) == Rules.PANZER and Rules.eigen(p, []) == Rules.PANZER, "Panzer daempft"); ok(Rules.eigen(p, ["klinge"], false, true) == 1.0, "Bruch hebt den Panzer auf")
+	for t: String in ["wucht", "fluch"]: ok(Rules.eigen(p, [t, "klinge"]) == 1.0, t + " geht durch Panzer")
+	ok(Rules.eigen(p, ["blitz"]) == Rules.ANFAELLIG, "Anfaellig schlaegt Panzer"); ok(Rules.eigen(p, ["gift"], false, false, true) == 1.0, "Zustaende kriechen unter den Panzer")
+	ok(Rules.eigen(w, ["klinge"]) == Rules.WIDERSTEHT and Rules.eigen(w, ["klinge"], false, true) == 1.0, "Widerstand, mit Bruch keiner"); ok(Rules.eigen(w, ["wucht"]) == Rules.ANFAELLIG and Rules.eigen(w, ["wucht", "klinge"]) == 1.0, "Anfaellig, beides hebt sich auf")
+	ok(Rules.eigen(s, ["klinge"]) == 1.0 and Rules.eigen(s, [], true) == Rules.ANFAELLIG, "Schwarm nur gegen Flaeche"); ok(Rules.flaechig(Abilities.D.glockenschlag) and Rules.flaechig(Abilities.D.gezeitenschnitt) and Rules.flaechig(Abilities.D.sog) and not Rules.flaechig(Abilities.D.hieb) and not Rules.flaechig(Abilities.D.harpune), "Was als Flaeche zaehlt")
+	# Jeder Gegner ist entschieden, sparsam und verstaendlich
+	for u: String in Abilities.UNITS:
+		var d: Dictionary = Abilities.UNITS[u]; if d.team == 0: ok(not d.has("eigen"), u + ": Mitstreiter ohne Eigenschaften"); continue
+		ok(d.has("eigen") and d.eigen.size() in [1, 2], u + ": eine oder zwei Eigenschaften"); var alle := []
+		for k: String in d.eigen:
+			ok(Texts.EIGEN.has(k), "%s: Eigenschaft %s" % [u, k]); if not d.eigen[k] is Array: ok(d.eigen[k] == true and Stil.gibt("symbol/" + Texts.EIGEN[k][0]), u + ": Zeichen " + k); continue
+			for t: String in d.eigen[k]: ok(Texts.TAG.has(t) and Stil.gibt("symbol/s_" + t) and not t in alle, "%s: Schule %s" % [u, t]); alle.append(t)
+			ok(d.eigen[k].size() in [1, 2], u + ": hoechstens zwei Schulen")
+		ok(d.hp > 0 and d.base > 0 and d.poise > 0 and d.xp >= 0 and d.speed > 0.0, u + ": gueltige Werte")
+		var tx := Texts.eigen(d.eigen); ok(tx.size() == d.eigen.size() and tx.all(func(q: Array) -> bool: return q[1] != "" and q[2].length() > 20 and not "{" in q[2] and q[2].ends_with(".")), u + ": Texte vollstaendig")
+		# Jede Klasse hat mindestens zwei Faehigkeiten, denen der Gegner nicht widersteht
+		for src: Dictionary in [PathsHero.D, PathsParty.D]: for kl: String in src:
+			var n := 0; for q: Dictionary in src[kl].pfade: for sk: Array in q.skills: var a: Dictionary = Abilities.D[sk[0]]; if a.chain[0].dmg > 0.0 and (Rules.eigen(d.eigen, a.tags, Rules.flaechig(a)) >= 1.0 or (a.has("status") and Actor.DOT.has(a.status[0])) or a.chain[0].poise >= 30): n += 1
+			ok(n >= 2, "%s hat gegen %s nur %d Antworten" % [kl, u, n])

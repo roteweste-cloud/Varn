@@ -47,8 +47,12 @@ func _skills(dist: float) -> bool:
 					var weg := me.global_position - _target.global_position; weg.y = 0.0
 					if dist < 6.0: me.wish = weg.normalized(); return true
 				_: if _setze_ein(r.dann, dist, true): return true
-	for s: String in ["ult", "skill1", "skill2", "skill3"]:
+	var li := ["ult", "skill1", "skill2", "skill3"].filter(func(s: String) -> bool: return me.ready_for(s))
+	li.sort_custom(func(x: String, y: String) -> bool: return Tactics.wirkt(me.ability(x), _target) > Tactics.wirkt(me.ability(y), _target))
+	for s: String in li:
 		if me.hero and s in me.hero.nur_befehl: continue
+		# Was am Ziel abprallt, kommt erst dran, wenn auch der Grundangriff nicht besser waere
+		if s != "ult" and Tactics.wirkt(me.ability(s), _target) < minf(Tactics.wirkt(me.ability("attack"), _target), 0.9): continue
 		if _setze_ein(s, dist, false): return true
 	return false
 
@@ -69,6 +73,7 @@ func _setze_ein(s: String, dist: float, regel: bool) -> bool:
 ## Kernfaehigkeit nur, wenn sie sich lohnt; sonst Kraft sparen.
 func _kern(dist: float) -> bool:
 	if me.hero and "core" in me.hero.nur_befehl: return false
+	if me.power < 95.0 and Tactics.wirkt(me.ability("core"), _target) < minf(Tactics.wirkt(me.ability("attack"), _target), 0.9): return false
 	return me.ready_for("core") and (Tactics.lohnt(me.ability("core"), me, _target, dist) or me.power > 95.0) and _setze_ein("core", dist, true)
 
 func _choose() -> Actor:
@@ -80,6 +85,9 @@ func _choose() -> Actor:
 		if me.d.ai == "unterstützend": s += e.hp * 0.03
 		if me.d.ai == "defensiv" and e.brain is EnemyBrain and e.brain.target and e.brain.target != me: s -= 4.0
 		if e == party.focus: s -= 5.0
+		# Stuetzer zuerst, und lieber Ziele, an denen der eigene Grundangriff etwas ausrichtet
+		if e.d.get("eigen", {}).has("stuetzer"): s -= 3.0
+		s += (1.0 - Tactics.wirkt(me.ability("attack"), e)) * 3.0
 		if s < score: score = s; best = e
 	return best
 

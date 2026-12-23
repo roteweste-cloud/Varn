@@ -187,7 +187,7 @@ func _zustaende(delta: float) -> void:
 		if tick and z.has("dps") and not is_dead():
 			var by: Actor = z.by if is_instance_valid(z.by) else null
 			Fx.burst(get_parent(), global_position + Vector3.UP * 1.0, Texts.STATUS_FARBE[n], 3)
-			leide(float(z.dps) * float(z.n) * 0.5 * (1.5 if n == "blutung" and velocity.length() > 1.0 else 1.0), by, "zustand")
+			leide(float(z.dps) * float(z.n) * 0.5 * (1.5 if n == "blutung" and velocity.length() > 1.0 else 1.0) * Rules.eigen(d.get("eigen", {}), [DOT[n][1]], false, is_broken(), true), by, "zustand")
 		if z.t <= 0.0: zust.erase(n)
 
 func _ready() -> void:
@@ -484,7 +484,7 @@ func take_hit(by: Actor, a: Dictionary, step: Dictionary) -> bool:
 	var cb: String = a.get("combo", ""); var proc: bool = a.get("proc", false); var tags: Array = a.get("tags", [])
 	var combo := cb != "" and hat(cb)
 	var crit := by.team == 0 and not proc and randf() * 100.0 < 8.0 + by.mod("krit") + float(a.get("kritplus", 0.0))
-	var dmg := 0
+	var dmg := 0; var eg := Rules.eigen(d.get("eigen", {}), tags, Rules.flaechig(a), is_broken())
 	if step.dmg > 0.0:
 		var f := maxf(1.0 + by.bmod("schaden") / 100.0, 0.1) * (0.75 if by.hat("schwach") else 1.0) * (1.2 if hat("mark") else 1.0) * clampf(1.0 - mod("schutz") / 100.0, 0.25, 1.5)
 		if hat("nass") and ("blitz" in tags or "frost" in tags): f *= 1.2
@@ -494,6 +494,7 @@ func take_hit(by: Actor, a: Dictionary, step: Dictionary) -> bool:
 			for q: Array in by.hero.extra().gegen: if (weit > 6.0 if q[0] == "fern" else (weit < 3.5 if q[0] == "nah" else hat(q[0]))): g += float(q[1])
 			f *= maxf(1.0 + g / 100.0, 0.1)
 		if block: f *= 0.4
+		f *= eg
 		dmg = Rules.damage(by.wurf(), step.dmg, float(d.armor) + (120.0 if guard > 0.0 else 0.0), is_broken(), combo, crit, f, by.mod("kritschaden") / 100.0)
 	if combo:
 		Fx.burst(get_parent(), global_position + Vector3.UP, Texts.STATUS_FARBE[cb], 26)
@@ -514,7 +515,7 @@ func take_hit(by: Actor, a: Dictionary, step: Dictionary) -> bool:
 	_push += dir * float(step.get("push", 3.2 if step.get("heavy", false) else 1.3)) * (0.25 if d.get("boss", false) else 1.0)
 	Fx.burst(get_parent(), global_position + Vector3.UP * 1.1 - dir * 0.3, Color(0.5, 0.85, 0.85) if team == 1 else Color(0.85, 0.3, 0.2), 14 if step.get("heavy", false) else 8, dir)
 	Sfx.play("treffer_schwer" if step.get("heavy", false) else "treffer", global_position)
-	Game.damage_shown.emit(global_position + Vector3.UP * 1.9, dmg, "kombo" if combo else ("krit" if crit else ("gruppe" if team == 0 else "normal")))
+	Game.damage_shown.emit(global_position + Vector3.UP * 1.9, dmg, "kombo" if combo else ("krit" if crit else ("gruppe" if team == 0 else "normal")) + ("" if eg == 1.0 else ("+anfällig" if eg > 1.0 else ("+gepanzert" if eg == Rules.PANZER else "+widersteht"))))
 	if hp <= 0.0: _gestorben(by, dir); return true
 	if hero:
 		Effects.fire(self, "getroffen", [], by)

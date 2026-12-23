@@ -1,5 +1,6 @@
 extends "res://tools/bot.gd"
 ## Spielt die Geschichte von selbst: -- --geschichte --bot <ordner> - <sekunden> --ziele <spielart 0..2> [--ab watt]
+## --nackt = keine Punkte verteilen, nichts anlegen. --tode <n> = so oft faellt die Gruppe, bevor der Lauf endet (sonst 5).
 ## Spielart 0 = freundlich, 1 = hart, 2 = zufaellig. Prueft, dass jedes Gebiet ohne Fenster bis zum Ende durchgeht.
 const ZIELE := {
 	"kai": ["Am Lizenzamt vorsprechen", "Mit der alten Frau sprechen", "Mit der Bergungsmeisterin sprechen", "Mit dem Kind sprechen", "Mit dem Händler sprechen", "Kailaterne", "Mit dem Kind sprechen", "Kassenbuch", "Am Lizenzamt vorsprechen", "Mit der alten Frau sprechen", "Mit der Frau am Steg sprechen", "Mit Bente Karsk sprechen", "Die Ebbtreppe"],
@@ -35,18 +36,20 @@ var _kampf := {}
 ## Haelt je Kampf fest, wie knapp er war.
 func _miss(p: Party, d: float) -> void:
 	if p.in_fight():
-		if _kampf.is_empty(): _kampf = {"t": 0.0, "vor": _taken, "wer": {}, "min": 1.0, "tot": {}}
+		if _kampf.is_empty(): _kampf = {"t": 0.0, "vor": _taken, "wer": {}, "min": 1.0, "summe": 1.0, "tot": {}}
 		if _kampf.t < 90.0 and _kampf.t + d >= 90.0:
 			print("LANGER KAMPF in %s, Spielfigur bei %s" % [m.id, p.leader().global_position.snapped(Vector3.ONE * 0.1)])
 			for e: Actor in p.leader().foes(): if e.alert: print("LANG   %s bei %s, Kraft %d/%d, Zustand %d, Hirn %s" % [e.unit, e.global_position.snapped(Vector3.ONE * 0.1), e.hp, e.max_hp, e.state, e.brain.get("stand")])
 		_kampf.t += d; for e: Actor in p.leader().foes(): if e.alert: _kampf.wer[e.get_instance_id()] = e.unit
-		for x in p.members: _kampf.min = minf(_kampf.min, x.hp / x.max_hp); if x.is_dead(): _kampf.tot[x.unit] = 1
+		var hat := 0.0; var voll := 0.0
+		for x in p.members: hat += x.hp; voll += x.max_hp; _kampf.min = minf(_kampf.min, x.hp / x.max_hp); if x.is_dead(): _kampf.tot[x.unit] = 1
+		_kampf.summe = minf(_kampf.summe, hat / voll)
 	elif not _kampf.is_empty():
 		var z := {}; for u: String in _kampf.wer.values(): z[u] = z.get(u, 0) + 1
-		if _kampf.t > 1.0: bericht.append("Kampf %.0f s in %s gegen %s: Schaden %d, Tiefststand %d %%, gefallen %s, Stufe %d" % [_kampf.t, m.id, z, _taken - _kampf.vor, _kampf.min * 100.0, _kampf.tot.keys(), State.held().stufe()])
+		if _kampf.t > 1.0: bericht.append("Kampf %.0f s in %s gegen %s: Schaden %d, Gruppe tief %d %%, Einzelne tief %d %%, gefallen %s, Stufe %d" % [_kampf.t, m.id, z, _taken - _kampf.vor, _kampf.summe * 100.0, _kampf.min * 100.0, _kampf.tot.keys(), State.held().stufe()])
 		_kampf = {}
 func _ready() -> void:
-	super(); var a := OS.get_cmdline_user_args(); art = (int(a[a.find("--ziele") + 1]) + _versatz) % 3; seed(7 + art); _paused = true
+	super(); var a := OS.get_cmdline_user_args(); art = (int(a[a.find("--ziele") + 1]) + _versatz) % 3; seed(7 + art); State.rng.seed = 7 + art; _paused = true
 	if "--boss" in a and m.id == "markt":   # gleich zum Zoellner, fuer Bilder und Messungen
 		_i = ZIELE.markt.find("!zoellner"); State.gib_xp(560); var n := 0
 		for f: Actor in m.party.members: f.global_position = Vector3(23.0 + n % 3, 0.4, 2.0 + n / 3); n += 1
@@ -56,6 +59,7 @@ func _ready() -> void:
 		for f: Actor in m.party.members: f.global_position = m.MITTE + Vector3(7.0 + n % 3, 0.4, 7.0 + n / 3); n += 1
 		m.party._cam_at = m.party.leader().global_position
 	bericht.append("%s ab %.0f s, Stufe %d, Gruppe %d, Gold %d" % [m.id, ges, State.held().stufe(), State.gruppe.size(), State.gold])
+func _wert(s: String, sonst: String) -> String: var a := OS.get_cmdline_user_args(); var i := a.find(s); return a[i + 1] if i >= 0 else sonst
 func _geraeumt() -> void: pass
 func _gegner(l: Actor) -> Array: return l.foes().filter(func(e: Actor) -> bool: return e.alert and e.invuln < 100.0)
 func _klasse() -> String: var a := OS.get_cmdline_user_args(); var i := a.find("--klasse"); return a[i + 1] if i >= 0 else ["klingenwacht", "schattengaenger", "glutweber"][art]
@@ -66,7 +70,7 @@ func _process(d: float) -> void:
 	if ges > limit and not _done: _aus("ZEIT UM bei %s" % str(ZIELE[m.id][mini(_i, ZIELE[m.id].size() - 1)]))
 	if m.hud.banner != "" and not _done:
 		tode += 1; m.hud.banner = ""; bericht.append("GEFALLEN in %s bei %s nach %.0f s" % [m.id, ZIELE[m.id][mini(_i, ZIELE[m.id].size() - 1)], ges])
-		if tode > 4: _aus("ZU OFT GEFALLEN"); return
+		if tode >= int(_wert("--tode", "5")): _aus("ZU OFT GEFALLEN"); return
 		_done = true; Save.laden("auto"); Gebiete.lade()
 func _finish(r: String) -> void: if r != "VERLOREN": _aus(r)
 func _aus(r: String) -> void:
@@ -74,6 +78,7 @@ func _aus(r: String) -> void:
 	_done = true; for a: String in Game.ACTIONS: _press(a, false)
 	print("GESCHICHTE Art %d, %s: %s nach %.0f s Spielzeit, %d mal gefallen, Stufe %d (%d XP), Gold %d, Gruppe %s" % [art, State.held().klasse, r, ges, tode, State.held().stufe(), State.held().xp, State.gold, State.gruppe])
 	for b: String in bericht: print("   ", b)
+	if "--nackt" in OS.get_cmdline_user_args(): print("NACKT unverändert" if _nackt() else "FEHLER  --nackt hat Punkte verteilt oder etwas angelegt")
 	var f := Array(_frames); f.sort(); if f.size() > 50: print("LEISTUNG %s Median %.1f ms | 95 %% %.1f ms | 99 %% %.1f ms | max. Zeichenaufrufe %d | %s" % [m.id, f[f.size() / 2], f[int(f.size() * 0.95)], f[int(f.size() * 0.99)], _draws, _teiltext()])
 	print("   Auftraege ", State.quests, " Zustimmung ", State.zustimmung); print("   Flags ", State.flags.keys().filter(func(k: String) -> bool: return not "_tot" in k and not k.begins_with("lehre")))
 	print("   Leben ", m.party.members.map(func(x: Actor) -> String: return "%s %d/%d" % [x.unit, x.hp, x.max_hp]))
@@ -127,15 +132,26 @@ func _suche(w: Array, li: Array) -> int:
 	for s: String in li: for k in w.size(): if s in w[k].text and _gezaehlt.get(w[k].text, 0) < 2: return k
 	return -1
 
-## Punkte verteilen und bessere Ausruestung anlegen, wie es ein Spieler nebenbei tut
+## Traegt jeder noch die Startausruestung und nur die Punkte, mit denen er dazukam?
+func _nackt() -> bool:
+	return State.mitglieder().all(func(h: Hero) -> bool:
+		var n := Hero.neu(h.unit, h.klasse if h.unit == "held" else ""); n.starte_ausruestung(); if h.unit != "held": n.starte_mit_vorschlag()
+		return JSON.stringify(h.ausr) == JSON.stringify(n.ausr) and h.baum.size() == n.baum.size() and h.attr_frei >= h.stufe() - 1)
+
+## Punkte verteilen und bessere Ausruestung anlegen, wie es ein Spieler nebenbei tut. Mit --nackt bleibt alles, wie es am Anfang war
 func _pflege() -> void:
+	if "--nackt" in OS.get_cmdline_user_args(): return
 	for h: Hero in State.mitglieder():
-		if h.punkte_frei() > 0 and (h.unit != "held" or State.flags.has("marke") or m.id != "kai"):
-			for z: String in ["a%d_s2" % (art % h.tree().pfade.size()), "a%d_s3" % (art % h.tree().pfade.size())]:
-				var w := h.tree().weg(h.baum, z)
-				for id: String in w: if h.punkte_frei() > 0 and not id in h.baum: h.nimm(id)
-			State.geaendert.emit()
-			if h.punkte_frei() > 0 and not _hat.has(h.unit + "x"): _hat[h.unit + "x"] = 1
+		if h.unit == "held" and m.id == "kai" and not State.flags.has("marke"): continue
+		if h.attr_frei > 0:   # abwechselnd der staerkste Wert der Figur und Zaehigkeit
+			var st := "kraft"; for k: String in h.grund_attr(): if h.grund_attr()[k] > h.grund_attr()[st]: st = k
+			while h.attr_frei > 0: h.attr[st if h.attr_frei % 2 == 0 or st == "zaeh" else "zaeh"] += 1; h.attr_frei -= 1
+			h.geaendert(); State.geaendert.emit()
+		if h.punkte_frei() > 0 and _hat.get(h.unit + "x", -1) != h.punkte_frei():
+			var pf := art % h.tree().pfade.size(); var li := ["a%d_s2" % pf, "a%d_s3" % pf]
+			for z: String in li: for id: String in h.tree().weg(h.baum, z): if h.punkte_frei() > 0 and not id in h.baum: h.nimm(id)
+			for z: String in h.tree().nodes: if h.punkte_frei() > 0 and h.tree().nodes[z].pfad == pf and h.tree().nodes[z].art in ["gross", "skill"]: h.nimm(z)
+			_hat[h.unit + "x"] = h.punkte_frei(); State.geaendert.emit()
 	for i in range(State.beutel.size() - 1, -1, -1):
 		var it: Dictionary = State.beutel[i]
 		for h: Hero in State.mitglieder():
