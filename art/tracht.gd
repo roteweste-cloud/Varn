@@ -90,3 +90,14 @@ static func gestutzt(mesh: Mesh, hoehe: float) -> Mesh:
 		if ni.is_empty(): continue
 		arr[Mesh.ARRAY_INDEX] = ni; out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS if (arr[Mesh.ARRAY_BONES] as PackedInt32Array).size() / ve.size() == 8 else 0); out.surface_set_material(out.get_surface_count() - 1, mesh.surface_get_material(s))
 	_sch[key] = out; return out
+
+## Angelegte Gegenstaende -> Modellteile. Einzelstuecke haben eigene Farben, der Rest folgt Linie und Stufe
+const EINZEL := {"zollhaken": ["klinge", 2, Color(0.60, 0.36, 0.30)], "siebenschlag": ["grossklinge", 5, null], "schuldschein": ["dolch", 4, Color(0.62, 0.46, 0.72)], "witwenmacher": ["axt", 4, null], "mutters_eisen": ["harpune", 3, null], "lotsenlicht": ["stab", 5, Color(1.0, 0.86, 0.46)], "senkblei": ["stab", 3, Color(0.42, 0.66, 1.0)], "seitenstich": ["kurzklinge", 4, Color(0.46, 0.74, 0.72)], "vorschlag": ["grossaxt", 4, Color(0.44, 0.42, 0.46)], "abschiedsgruss": ["wurfspeer", 4, Color(0.80, 0.56, 0.44)], "zeigestock": ["kurzstab", 2, Color(0.90, 0.62, 1.0)], "kirchentuer": ["schild", 3, Color(0.44, 0.26, 0.18)], "jontes_laterne": ["laterne", 2, Color(1.0, 0.80, 0.42)], "letztes_netz": ["netz", 1, null], "taucherglocke": ["taucherglocke", 3, null], "taufkleid": ["leder", 5, Color(1.25, 1.18, 1.02)], "panzer": ["panzer", 3, Color(0.40, 0.40, 0.30)], "langfinger": ["handschuhe", 4, Color(0.10, 0.10, 0.12)], "schankgurt": ["guertel", 2, null], "ebbstiefel": ["stiefel", 5, Color(0.34, 0.78, 0.76)]}
+static func teile(ausr: Dictionary) -> Dictionary:
+	var o := {}
+	for p: String in SICHTBAR:
+		var it: Dictionary = ausr.get(p, {}); if it.is_empty(): continue
+		if it.has("einzel") and EINZEL.has(it.einzel): o[p] = EINZEL[it.einzel]; continue
+		var l: String = Items.Dinge.BASIS.get(it.get("basis", ""), {}).get("linie", {"helm": "mutze", "ruestung": "leder"}.get(p, it.typ if it.typ != "" else p)); if int(it.haende) == 2: l = {"klinge": "grossklinge", "axt": "grossaxt"}.get(l, l)
+		o[p] = [l, clampi(int(it.tier), 1, 5), null]
+	return o

@@ -60,6 +60,8 @@ var _speed_blend := 0.0
 var _back := 1.0
 var _flash := 0.0
 var _meshes: Array[MeshInstance3D] = []
+var _tracht := ""
+var _zwei: Beidhand
 var _stride: StrideModifier
 var _nav: NavigationAgent3D
 var _step_sound := 0.0
@@ -93,6 +95,7 @@ func auffrischen() -> void:
 	_faehigkeiten(); _act = {} if state == S.FREE else _act
 	for k: String in cds.keys(): if not d.slots.has(k): cds.erase(k)
 	assert(look == d.look)
+	if is_inside_tree() and not is_dead(): _kleide()
 
 func mod(k: String) -> float:
 	var v: float = (hero.mod(k) if hero else 0.0) + bmod(k)
@@ -180,11 +183,16 @@ func _ready() -> void:
 	add_child(cs)
 	_nav = NavigationAgent3D.new(); _nav.path_desired_distance = 0.6; _nav.path_height_offset = 0.35; _nav.target_desired_distance = 0.3; _nav.radius = 0.5
 	add_child(_nav)
-	model = CharacterBuilder.build(d.look); add_child(model)
-	for m: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false): _meshes.append(m)
-	_build_tree()
-	_stride = StrideModifier.new(); model.get_node("Skeleton3D").add_child(_stride)
+	_kleide()
 	if spawn_rise: play("LayToIdle", 0.8, 0.0, 0.0); state = S.ACT; _act = {"kind": "none", "reach": 0.0}; _step = {"hits": [9.0], "end": 1.45, "speed": 0.8}; alert = true
+
+## Modell zur sichtbaren Ausruestung. Umgezogen wird nur, wenn sich etwas Sichtbares geaendert hat
+func _kleide() -> void:
+	var t: Dictionary = Tracht.teile(hero.ausr) if hero else {}; var k: String = d.look + str(t); if k == _tracht: return
+	_tracht = k; var alt := model; model = CharacterBuilder.build(d.look, t); add_child(model); _meshes.clear()
+	for m: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false): _meshes.append(m)
+	_zwei = model.get_node_or_null("Skeleton3D/Beidhand"); _build_tree(); _stride = StrideModifier.new(); var sk := model.get_node("Skeleton3D"); sk.add_child(_stride); if _zwei: sk.move_child(_zwei, -1)
+	if alt: model.rotation = alt.rotation; remove_child(alt); alt.queue_free()
 
 func _build_tree() -> void:
 	var ap: AnimationPlayer = model.get_node("Anim")
@@ -226,7 +234,7 @@ func _build_tree() -> void:
 	_tree.active = true
 
 func play(clip: String, speed := 1.0, from := 0.0, fade := 0.08) -> void:
-	_slot = 1 - _slot
+	_slot = 1 - _slot; if _zwei: _zwei.art = Beidhand.HIEB if clip.begins_with("Sword") or clip == "TreeChopping" else Beidhand.FREI
 	var s := "ab"[_slot]
 	(_bt.get_node(s) as AnimationNodeAnimation).animation = clip
 	(_bt.get_node("sel") as AnimationNodeTransition).xfade_time = fade
@@ -235,6 +243,7 @@ func play(clip: String, speed := 1.0, from := 0.0, fade := 0.08) -> void:
 	_tree.set("parameters/sel/transition_request", "state_%d" % (_slot + 1))
 
 func _to_loco(fade := 0.18) -> void:
+	if _zwei: _zwei.art = Beidhand.RUHE
 	(_bt.get_node("sel") as AnimationNodeTransition).xfade_time = fade
 	_tree.set("parameters/sel/transition_request", "state_0")
 
