@@ -243,6 +243,7 @@ func _system() -> void:
 		["Zum Titelbild", func() -> void: frage("Zum Titelbild? Nicht gespeicherter Fortschritt geht verloren.", func() -> void: schliesse(); Game.tactical = false; get_tree().change_scene_to_file("res://ui/title.tscn"))], ["Spiel beenden", func() -> void: frage("Spiel beenden? Nicht gespeicherter Fortschritt geht verloren.", func() -> void: get_tree().quit())]]
 	for i in li.size(): _knopf("y%d" % i, Rect2(40, 84 + i * 52, 400, 44), li[i][0], li[i][1])
 	regler("Musik", "Musik", Rect2(40, 84 + 7 * 52, 400, 44)); regler("Klang", "Klänge", Rect2(40, 84 + 8 * 52, 400, 44)); _knopf("tasten", Rect2(40, 84 + 9 * 52, 400, 44), "Tasten belegen", func() -> void: _belegen = true; fokus = "b" + Game.BELEGBAR[0]; Sfx.ui("befehl"))
+	if Game.fenster_waehlbar(): _knopf("vollbild", Rect2(40, 84 + 10 * 52, 400, 44), "Vollbild: " + ("an" if Game.vollbild else "aus"), func() -> void: Game.stelle_vollbild(not Game.vollbild))
 	text(Vector2(500, 112), "Spielstände", 24, GOLD); text(Vector2(500, 634), {"y2": "Automatisch senkt nur bei Bedarf erst die Schärfe, dann Schatten.", "y1": "40 Bilder schonen den Akku deutlich."}.get(fokus, ""), 17, MATT); var geht: bool = not darf_speichern.is_valid() or darf_speichern.call()
 	if not geht: text(Vector2(660, 112), "Im Kampf lässt sich nicht speichern.", 17, RED)
 	for i in Save.PLAETZE.size():

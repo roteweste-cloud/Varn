@@ -110,13 +110,26 @@ var gesenkt := false
 ## Zweite Sparstufe: ohne Umgebungsschatten, Lampenschatten und zweite Nebelschicht. Gebiete hoeren auf bild_geaendert.
 var schlank := false
 signal bild_geaendert
+## Vollbild ist nur unter Windows waehlbar, auf dem Deck gilt es immer. Umschalten auch mit F11 oder Alt+Eingabe.
+var vollbild := true
+static func fenster_waehlbar() -> bool: return OS.has_feature("windows")
+func stelle_vollbild(an: bool) -> void:
+	vollbild = an; _fenster_an(); sichere()
+func _fenster_an() -> void:
+	if not fenster_waehlbar() or DisplayServer.get_name() == "headless": return
+	var w := get_window(); w.min_size = Vector2i(960, 600)
+	if vollbild: w.mode = Window.MODE_FULLSCREEN; return
+	if w.mode != Window.MODE_FULLSCREEN: return
+	w.mode = Window.MODE_WINDOWED; var platz := DisplayServer.screen_get_usable_rect(w.current_screen)
+	w.size = Vector2i(Vector2(1280, 800) * minf(1.0, minf(platz.size.x * 0.95 / 1280.0, platz.size.y * 0.9 / 800.0))); w.position = platz.position + (platz.size - w.size) / 2
 var _gpu: Array[float] = []
 func _ready() -> void:
 	var c := ConfigFile.new()
 	if c.load("user://einstellungen.cfg") == OK and not "--bot" in OS.get_cmdline_user_args():
-		grafik = clampi(int(c.get_value("bild", "grafik", 0)), 0, 2); Engine.max_fps = 40 if int(c.get_value("bild", "fps", 0)) == 40 else 0; zeige_leistung = bool(c.get_value("bild", "anzeige", false))
+		grafik = clampi(int(c.get_value("bild", "grafik", 0)), 0, 2); Engine.max_fps = 40 if int(c.get_value("bild", "fps", 0)) == 40 else 0; zeige_leistung = bool(c.get_value("bild", "anzeige", false)); vollbild = bool(c.get_value("bild", "vollbild", true))
 		for b: String in laut: laut[b] = clampi(int(c.get_value("ton", b, laut[b])), 0, 10)
 	_laut_an.call_deferred()
+	if _echt() and OS.has_feature("template"): _fenster_an()
 	RenderingServer.viewport_set_measure_render_time(get_window().get_viewport_rid(), true)
 	get_window().size_changed.connect(bild_anpassen); bild_anpassen()
 
@@ -130,7 +143,7 @@ func einstellen(g: int, fps: int, anzeige: bool) -> void:
 	grafik = g; Engine.max_fps = fps; zeige_leistung = anzeige; gesenkt = false; schlank = false; _gpu.clear(); bild_anpassen(); sichere()
 func sichere() -> void:
 	if not _echt(): return   # Tests und Bot lassen die echten Einstellungen in Ruhe
-	var c := ConfigFile.new(); c.set_value("bild", "grafik", grafik); c.set_value("bild", "fps", Engine.max_fps); c.set_value("bild", "anzeige", zeige_leistung)
+	var c := ConfigFile.new(); c.set_value("bild", "grafik", grafik); c.set_value("bild", "fps", Engine.max_fps); c.set_value("bild", "anzeige", zeige_leistung); c.set_value("bild", "vollbild", vollbild)
 	for b: String in laut: c.set_value("ton", b, laut[b])
 	for a: String in eigene: c.set_value("tasten", a, eigene[a])
 	c.save("user://einstellungen.cfg")
@@ -167,6 +180,8 @@ func _event(b: Variant) -> InputEvent:
 	return jb
 
 func _input(e: InputEvent) -> void:
+	if fenster_waehlbar() and e is InputEventKey and e.pressed and not e.echo and (e.keycode == KEY_F11 or (e.keycode == KEY_ENTER and e.alt_pressed)):
+		stelle_vollbild(not vollbild); get_viewport().set_input_as_handled(); return
 	if e is InputEventJoypadButton or (e is InputEventJoypadMotion and absf(e.axis_value) > 0.4): using_pad = true; _pad_zeit = Time.get_ticks_msec()
 	elif e is InputEventKey or e is InputEventMouseButton or (e is InputEventMouseMotion and e.relative.length() > 3.0 and Time.get_ticks_msec() - _pad_zeit > 1200): using_pad = false   # Trackpad gilt als Maus, aber nicht beim blossen Streifen
 

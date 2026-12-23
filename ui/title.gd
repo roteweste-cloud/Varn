@@ -48,7 +48,9 @@ func _draw() -> void:
 		regler("Musik", "Musik", Rect2(m - 230, y, 460, 52)); regler("Klang", "Klänge", Rect2(m - 230, y + 66, 460, 52))
 		_knopf("fps", Rect2(m - 230, y + 132, 460, 52), "Bilder pro Sekunde: " + ("40, spart Akku" if Engine.max_fps == 40 else "60"), func() -> void: Game.einstellen(Game.grafik, 0 if Engine.max_fps == 40 else 40, Game.zeige_leistung))
 		_knopf("grafik", Rect2(m - 230, y + 198, 460, 52), "Grafik: " + Game.GRAFIK[Game.grafik], func() -> void: Game.einstellen((Game.grafik + 1) % 3, Engine.max_fps, Game.zeige_leistung))
-		_knopf("zurueck", Rect2(m - 230, y + 264, 460, 52), "Zurück", _zu.bind(0))
+		var fe := Game.fenster_waehlbar()
+		if fe: _knopf("vollbild", Rect2(m - 230, y + 264, 460, 52), "Vollbild: " + ("an" if Game.vollbild else "aus"), func() -> void: Game.stelle_vollbild(not Game.vollbild))
+		_knopf("zurueck", Rect2(m - 230, y + (330 if fe else 264), 460, 52), "Zurück", _zu.bind(0))
 	else:
 		text(Vector2(0, size.y * 0.2), "Spielstände", 38, GOLD, size.x); var n := 0
 		for p: String in Save.PLAETZE:

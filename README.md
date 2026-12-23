@@ -1,0 +1,33 @@
+# Varn – Die Lange Ebbe
+
+Ein Gruppen-Rollenspiel mit Echtzeitkampf und taktischer Pause, für Windows und das Steam Deck. Das Meer hat sich zurückgezogen und eine versunkene Stadt freigegeben. In einer einzigen Nacht steigst du mit deiner Bergungsgruppe hinab, bevor das Wasser wiederkommt.
+
+![Kampf im Ertrunkenen Markt](docs/markt.jpg)
+
+## Herunterladen
+Die fertigen Pakete liegen unter **[Releases](../../releases/latest)**:
+
+| Gerät | Paket |
+|---|---|
+| Windows mit Snapdragon (ARM64) | `Varn-Windows-ARM64.zip` |
+| Windows mit Intel oder AMD | `Varn-Windows-x64.zip` |
+| Steam Deck | `Varn-SteamDeck.tar.gz` |
+
+Entpacken, `Varn.exe` starten, fertig. Einzelheiten, Steuerung und Tipps stehen in der [Anleitung](ANLEITUNG.md).
+
+## Was drin ist
+- Der ganze Prolog mit fünf Gebieten, drei Bosskämpfen und drei Ausgängen
+- Drei Klassen mit je einem radialen Fähigkeitenbaum aus 337 Knoten
+- Vier Gefährten mit eigenen Bäumen, eigener Meinung und einstellbaren Taktiken
+- Controller, Maus und Tastatur, alle Tasten frei belegbar
+- Sprache: Deutsch
+
+| | |
+|---|---|
+| ![Die Stimmgeberin](docs/stimmgeberin.jpg) | ![Fähigkeitenbaum](docs/baum.jpg) |
+
+## Selbst bauen
+Varn ist mit Godot 4.8 in GDScript geschrieben. Projekt in Godot öffnen und starten genügt zum Spielen. `tools/export.sh` baut alle Pakete, `tools/tests.sh` prüft die Regeln. Die Pfade zu Godot in `tools/godot.sh` und zu den Exportvorlagen in `export_presets.cfg` müssen an den eigenen Rechner angepasst werden.
+
+## Lizenzen
+Modelle und Texturen stammen von Quaternius und Poly Haven (CC0). Näheres in [LIZENZEN.md](LIZENZEN.md).

@@ -2,6 +2,13 @@
 
 Der ganze Prolog am Stück: **Laternenkai**, **Das Watt**, **Ertrunkener Markt**, **Gezeitenarchiv** und **Glockenturm**. Drei Klassen, vier Gefährten und ein Gast, zwölf Aufträge, drei Bosskämpfe, drei Ausgänge.
 
+## Auf Windows starten
+1. Das passende Paket wählen: `Varn-Windows-ARM64.zip` für Rechner mit Snapdragon-Prozessor, `Varn-Windows-x64.zip` für Rechner mit Intel oder AMD. Welcher es ist, steht unter **Einstellungen → System → Info → Systemtyp**.
+2. Rechtsklick auf die ZIP-Datei → **Alle extrahieren**. Nicht direkt aus der ZIP-Datei starten: `Varn.exe` und `Varn.pck` müssen nebeneinander liegen.
+3. `Varn.exe` doppelklicken. Das Spiel ist nicht signiert, deshalb kann Windows beim ersten Mal warnen: **Weitere Informationen → Trotzdem ausführen**.
+
+Das Spiel startet im Vollbild. **F11** oder **Alt + Eingabe** schaltet auf ein Fenster um, ebenso **Einstellungen → Vollbild**. Maus und Tastatur oder ein Controller funktionieren beide, die Anzeige wechselt von selbst mit. Spielstände liegen unter `%APPDATA%\Godot\app_userdata\Varn`.
+
 ## Auf dem Steam Deck starten
 1. In den **Desktopmodus** wechseln und `Varn-SteamDeck.tar.gz` aufs Deck kopieren (USB-Stick oder Netzwerk).
 2. Den alten Ordner `Varn` löschen, dann Rechtsklick → **Hier entpacken**. Liegt der neue Ordner an derselben Stelle, bleibt der Eintrag in Steam gültig. Spielstände liegen woanders und bleiben erhalten.
@@ -56,7 +63,7 @@ Alle Tasten außer den Sticks lassen sich ändern: **Menü → System → Tasten
 - Unter **Menü → System** steht die Grafik auf „Automatisch“. Wird es zu langsam, rechnet das Spiel innen mit 85 % Auflösung, reicht das nicht, ohne weiche Schatten. „Scharf“ und „Flüssig“ legen es fest.
 - Nach dem Zöllner ruft die Glocke im Süden des Markts immer stärkere Wellen. Dort lassen sich Bäume ausprobieren.
 
-## Leistung messen
+## Leistung messen (Steam Deck)
 `Varn/Leistungslauf.sh` spielt den Kampf gegen den Zöllner mit fünf Figuren von selbst. Ergebnis: `~/.local/share/godot/app_userdata/Varn/leistung.txt`. Deine Spielstände bleiben unberührt.
 
 ## Bitte prüfen
