@@ -56,9 +56,12 @@ func kurz(p: Vector2, s: String, gr: int, c: Color, w: float) -> void:
 	text(p, s, gr, c)
 ## Absatz mit Umbruch, gibt die Hoehe zurueck
 func absatz(p: Vector2, s: String, gr: int, c: Color, w: float, f: Font = null) -> float:
-	var g := Stil.px(gr); var t := f if f else schrift
+	var g := Stil.px(gr); var t := f if f else schrift; s = fest(s)
 	draw_multiline_string(t, p + Vector2(0, g * 0.92), s, HORIZONTAL_ALIGNMENT_LEFT, w, g, -1, c); return absatzhoehe(s, gr, w, t)
-func absatzhoehe(s: String, gr: int, w: float, f: Font = null) -> float: return (f if f else schrift).get_multiline_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, w, Stil.px(gr)).y + 3.0
+func absatzhoehe(s: String, gr: int, w: float, f: Font = null) -> float: return (f if f else schrift).get_multiline_string_size(fest(s), HORIZONTAL_ALIGNMENT_LEFT, w, Stil.px(gr)).y + 3.0
+## Zahl und Einheit bleiben beim Umbruch zusammen
+static var _einheit := RegEx.create_from_string("(\\d) (s|%|m|I+V?|V)(?![a-zäöüß])")
+static func fest(s: String) -> String: return _einheit.sub(s, "$1\u00a0$2", true).replace("Stufe ", "Stufe\u00a0")
 
 # --- Baukasten ---
 func symbol(n: String, c: Vector2, gr: float, f := Color.WHITE) -> void: Stil.symbol(self, n, c, gr, f)
@@ -206,3 +209,64 @@ func nachbar(h: Dictionary, d: Vector2) -> String:
 		if laengs < -4.0: continue
 		if laengs + quer < bs: bs = laengs + quer; best = q.id
 	return best
+
+# --- Gegenstaende ---
+const WERTFARBE := {"spanne": GOLD, "eigen": MATT, "buerde": Color(0.95, 0.45, 0.36), "wirkung": TEAL}
+## Karte eines Gegenstands. mal = falsch misst nur. Gibt die noetige Hoehe zurueck
+func dingkarte(r: Rect2, it: Dictionary, kopf: String, mal := true) -> float:
+	var x := r.position.x + 18; var w := r.size.x - 36; var y := r.position.y + 14; var f: Color = Items.RAR_FARBE[int(it.rar)]
+	var ab := func(p: Vector2, s: String, gr: int, c: Color, b: float, sch: Font) -> float: return absatz(p, s, gr, c, b, sch) if mal else absatzhoehe(s, gr, b, sch)
+	if mal:
+		kasten(r, GOLD if int(it.rar) == 3 else Color(TEAL, 0.3)); var q := r.grow(-5); var o := Color(f, 0.20); var u := Color(f, 0.0); draw_polygon(PackedVector2Array([q.position, q.position + Vector2(q.size.x, 0), q.position + Vector2(q.size.x, 126), q.position + Vector2(0, 126)]), PackedColorArray([o, o, u, u]))
+		text(Vector2(x, y + 13), kopf, 16, MATT, 0.0, kursiv); ding(Rect2(x, y + 24, 60, 60), it)
+	y += 24; var ng := 19; while ng > 15 and Array(str(it.name).split(" ")).any(func(q: String) -> bool: return breite(q, ng, Stil.schrift("engfett")) > w - 72): ng -= 1
+	var h1: float = ab.call(Vector2(x + 72, y - 3), it.name, ng, f, w - 72, Stil.schrift("engfett")) - 3.0; h1 += ab.call(Vector2(x + 72, y + h1 - 2), Items.artname(it), 15, MATT, w - 72, Stil.schrift("eng")); y += maxf(h1, 60.0) + 12
+	var strich := false; var eng := Stil.schrift("eng")
+	for z: Dictionary in Items.zeilen(it):
+		var c: Color = WERTFARBE.get(z.art, BONE); var sp: String = z.spanne; var sb := breite(sp, 15) + 10.0 if sp != "" else 0.0
+		if z.art == "spanne":
+			if mal: text(Vector2(x, y + 20), z.text, 22, c, 0.0, Stil.schrift("fett")); if sp != "": rechts(Vector2(x + w, y + 20), sp, 15, Color(MATT, 0.8))
+			y += 29; continue
+		if z.art == "eigen": y += ab.call(Vector2(x, y), z.text, 17, c, w, eng); continue
+		if not strich:
+			strich = true; if mal: trenner(Vector2(x, y + 9), w)
+			y += 20
+		if z.art != "wirkung" and sb > 0.0 and absatzhoehe(z.text, 17, w - 26 - sb, eng) > 55.0:   # langer Text bekommt die volle Breite, die Spanne haengt hinten dran
+			if mal: text(Vector2(x, y + 17), Items.ROEMISCH[z.stufe], 14, Color(f, 0.75))
+			y += ab.call(Vector2(x + 26, y), "%s (%s)" % [z.text, sp], 17, c, w - 26, eng)
+		elif z.art != "wirkung":
+			if mal: text(Vector2(x, y + 17), Items.ROEMISCH[z.stufe], 14, Color(f, 0.75)); if sp != "": rechts(Vector2(x + w, y + 17), sp, 15, Color(MATT, 0.8))
+			y += ab.call(Vector2(x + 26, y), z.text, 17, c, w - 26 - sb, eng)
+		else: y += ab.call(Vector2(x, y), z.text, 17, c, w, eng)
+	if Items.spruch(it) != "": y += 5; y += ab.call(Vector2(x, y), "„" + Items.spruch(it) + "“", 16, Color(GOLD, 0.8), w, kursiv)
+	return y - r.position.y + 12
+## Roemische Stufe in der Ecke eines Gegenstands
+func stufenzeichen(r: Rect2, it: Dictionary) -> void:
+	var z: String = Items.ROEMISCH[int(it.tier)]; var f := Stil.schrift("fett"); var p := r.position + Vector2(8, 22); draw_string_outline(f, p, z, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, 6, Color(0, 0, 0, 0.9)); draw_string(f, p, z, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Items.RAR_FARBE[int(it.rar)])
+## Name in hoechstens zwei engen Zeilen, r = Zeile
+func zweizeilig(p: Vector2, s: String, gr: int, c: Color, w: float, hoch: float) -> void:
+	if breite(s, gr) <= w: text(p + Vector2(0, hoch * 0.5 + 6), s, gr, c); return
+	for g: int in [gr - 1, gr - 2, gr - 3]:
+		var erst := ""; var worte := s.split(" "); while worte.size() > 1 and breite((erst + " " + worte[0]).strip_edges(), g) <= w: erst = (erst + " " + worte[0]).strip_edges(); worte.remove_at(0)
+		var rest := " ".join(worte); if breite(rest, g) > w and g > gr - 3: continue
+		text(p + Vector2(0, hoch * 0.5 - 4), erst, g, c); var f := clampf(w / maxf(breite(rest, g), 1.0), 0.78, 1.0)   # sehr lange Namen laufen etwas schmaler
+		draw_set_transform(p + Vector2(0, hoch * 0.5 + 16), 0.0, Vector2(f, 1)); kurz(Vector2.ZERO, rest, g, c, w / f); draw_set_transform(Vector2.ZERO); return
+## Neues und getragenes Stueck nebeneinander, darunter der Vergleich der Werte. alt leer = der Platz ist frei
+func gegenueber(r: Rect2, neu: Dictionary, alt: Dictionary, h: Hero, kopf_neu: String, kopf_alt: String, fuss := "") -> void:
+	var b := (r.size.x - 10.0) * 0.5; var li := Items.vergleich(neu, alt, h).filter(func(v: Dictionary) -> bool: return not v.gleich)
+	var kn := Rect2(r.position, Vector2(b, 0)); var ka := Rect2(r.position + Vector2(b + 10.0, 0), Vector2(b, 0)); var zeilen := ceili(li.size() / 2.0); var hv := 50.0 + maxf(zeilen, 1.0) * 25.0 + (25.0 if fuss != "" else 0.0)
+	var hk := maxf(dingkarte(kn, neu, kopf_neu, false), dingkarte(ka, alt, kopf_alt, false) if not alt.is_empty() else 0.0); hk = minf(clampf(r.size.y - hv - 8.0, hk, maxf(hk, 400.0)), r.size.y); kn.size.y = hk; ka.size.y = hk; dingkarte(kn, neu, kopf_neu)
+	if not alt.is_empty(): dingkarte(ka, alt, kopf_alt)
+	else: kasten(ka); text(Vector2(ka.position.x, ka.get_center().y), "Dieser Platz ist frei.", 18, MATT, b, kursiv)
+	if r.size.y - hk < 62.0: return   # kein Platz mehr fuer den Vergleich
+	var k := Rect2(r.position + Vector2(0, hk + 8.0), Vector2(r.size.x, r.size.y - hk - 8.0)); kasten(k); var x := k.position.x + 20; var y := k.position.y + 27; titel_(Vector2(x, y), "%s mit diesem Stück" % h.name, 16); y += 27
+	if li.is_empty(): text(Vector2(x, y), "Kein Unterschied in den Werten.", 17, MATT)
+	var sb := (k.size.x - 40.0 - 30.0) * 0.5; var fett := Stil.schrift("fett"); var ende := k.end.y - (32.0 if fuss != "" else 8.0); var sp := 0
+	for v: Dictionary in li:   # was nicht in eine Spalte passt, bekommt die ganze Zeile
+		var c := TEAL if v.besser else WERTFARBE.buerde; var ohne: bool = str(v.vorher).trim_suffix(" %") in ["0", "+0"]; var wn := breite(v.nachher, 17, fett); var wv := 0.0 if ohne else breite(v.vorher, 17) + 22.0
+		var ganz := breite(v.name, 17) + wn + wv + 10.0 > sb; if ganz and sp == 1: sp = 0; y += 25.0
+		if y > ende: break
+		var b2 := k.size.x - 40.0 if ganz else sb; var p := Vector2(x + sp * (sb + 30.0), y); text(p, v.name, 17, BONE); rechts(p + Vector2(b2, 0), v.nachher, 17, c, fett)
+		if not ohne: text(p + Vector2(b2 - wn - 14.0, -1), "›", 18, c); rechts(p + Vector2(b2 - wn - 20.0, 0), v.vorher, 17, MATT)
+		sp = 0 if ganz or sp == 1 else 1; y += 25.0 if sp == 0 else 0.0
+	if fuss != "": text(Vector2(x, k.end.y - 13), fuss, 16, GOLD)

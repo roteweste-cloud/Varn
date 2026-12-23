@@ -28,7 +28,7 @@ var _nachricht := ""
 var _nachricht_t := 0.0
 
 func _ready() -> void:
-	super(); visible = false; baum = TreeView.new(); add_child(baum); baum.visible = false; _k.namen = true; _k.visible = false; add_child(_k); _blatt.visible = false; add_child(_blatt); _news.im_spiel = true; add_child(_news); add_child(ausbau); baum.ausbauen.connect(_baue_aus)
+	super(); visible = false; baum = TreeView.new(); add_child(baum); baum.visible = false; _k.namen = true; _k.visible = false; add_child(_k); _blatt.visible = false; add_child(_blatt); _news.im_spiel = true; add_child(_news); _figur = Figurbild.new(); add_child(_figur); add_child(ausbau); baum.ausbauen.connect(_baue_aus)
 func _baue_aus(s: String) -> void: ausbau.oeffne(h(), s, am_lager)
 
 func oeffne(r: int, lager := false, figur := -1) -> void:
@@ -51,6 +51,9 @@ func _process(delta: float) -> void:
 	if _warte != "": _warte_t -= delta; _warte = "" if _warte_t <= 0.0 else _warte; queue_redraw(); return
 	if Engine.get_process_frames() < _eingabe_ab: queue_redraw(); return
 	if reiter != SYSTEM: _belegen = false
+	if reiter != 2: _platz = ""
+	else:
+		_drehe_figur(delta); if _platz != "" and (Input.is_action_just_pressed("dodge") or Input.is_action_just_pressed("menu")): fokus = "s" + _platz; _platz = ""; Sfx.ui("zurueck"); queue_redraw(); return
 	if _belegen and (Input.is_action_just_pressed("dodge") or Input.is_action_just_pressed("menu")): _belegen = false; fokus = "tasten"; Sfx.ui("zurueck"); queue_redraw(); return
 	if _frage != "":
 		if Input.is_action_just_pressed("dodge") or Input.is_action_just_pressed("menu"): _frage = ""; fokus = ""
@@ -58,7 +61,7 @@ func _process(delta: float) -> void:
 		queue_redraw(); return
 	if Input.is_action_just_pressed("dodge") or Input.is_action_just_pressed("menu") or Input.is_action_just_pressed("gruppe") or (reiter == KARTE and Input.is_action_just_pressed("karte")): schliesse(); return
 	for q: Array in [["tab_l", -1], ["tab_r", 1]]: if Input.is_action_just_pressed(q[0]): reiter = posmod(reiter + int(q[1]), REITER.size()); fokus = ""; _roll = 0; Sfx.ui("wahl")
-	for q: Array in [["fig_l", -1], ["fig_r", 1]]: if Input.is_action_just_pressed(q[0]) and reiter < 4: wer = posmod(wer + int(q[1]), State.gruppe.size()); Sfx.ui("wahl")
+	for q: Array in [["fig_l", -1], ["fig_r", 1]]: if Input.is_action_just_pressed(q[0]) and reiter < 4: wer = posmod(wer + int(q[1]), State.gruppe.size()); _platz = ""; Sfx.ui("wahl")
 	if not Game.using_pad and Input.is_action_just_pressed("m_klick"):
 		var m := get_local_mouse_position()
 		for i in REITER.size(): if _reiter_r(i).has_point(m): reiter = i; fokus = ""
@@ -92,7 +95,7 @@ func _draw() -> void:
 		KARTE: _karte()
 		SYSTEM: _system()
 	draw_rect(Rect2(0, size.y - 48, size.x, 48), Color(0, 0, 0, 0.35)); ranke(size.y - 50.0)
-	var hin: Array = [[["interact", "Ausbauen" if reiter == 0 and baum.ausbaubar() != "" else "Lernen"], ["m_x", "Belegen"], ["m_y", "Vergessen" + ("" if am_lager else " (5 Gold)")], ["RS" if Game.using_pad else "Rad", "Zoom"]], [["interact", "Wählen"], ["m_x", "Ausbauen"]], [["interact", "Anlegen"], ["m_x", "Zu Gold machen"]], [["interact", "Weiter"], ["m_x", "Zurück"], ["m_y", "Regel löschen"]], [["RS" if Game.using_pad else "Rad", "Blättern"]] if _blatt.blaettert() else [], [["LS" if Game.using_pad else "WASD", "Verschieben"], ["RS" if Game.using_pad else "Rad", "Zoom"]], [["interact", "Wählen"]]][reiter]
+	var hin: Array = [[["interact", "Ausbauen" if reiter == 0 and baum.ausbaubar() != "" else "Lernen"], ["m_x", "Belegen"], ["m_y", "Vergessen" + ("" if am_lager else " (5 Gold)")], ["RS" if Game.using_pad else "Rad", "Zoom"]], [["interact", "Wählen"], ["m_x", "Ausbauen"]], _beutelhinweise(), [["interact", "Weiter"], ["m_x", "Zurück"], ["m_y", "Regel löschen"]], [["RS" if Game.using_pad else "Rad", "Blättern"]] if _blatt.blaettert() else [], [["LS" if Game.using_pad else "WASD", "Verschieben"], ["RS" if Game.using_pad else "Rad", "Zoom"]], [["interact", "Wählen"]]][reiter]
 	if fokus in ["vMusik", "vKlang"]: hin = [["interact", "Lauter"], ["m_x", "Leiser"]]
 	hinweise(Vector2(24, size.y - 18), hin + [["dodge" if Game.using_pad else "menu", "Schließen"]])
 	if _nachricht_t > 0.0: rechts(Vector2(size.x - 24, size.y - 18), _nachricht, 19, GOLD)
@@ -159,56 +162,93 @@ func _ausbaumarke(q: Hero, id: String, r: Rect2) -> void:
 
 # --- Ausruestung ---
 const ORT := {"haupthand": 0, "helm": 1, "amulett": 2, "ruestung": 3, "handschuhe": 4, "ring1": 5, "nebenhand": 6, "umhang": 7, "relikt": 8, "guertel": 9, "stiefel": 10, "ring2": 11}
+## Filter des Beutels: Name, Symbol, Arten. Leer = alles, "passt" = traegt diese Figur
+const FILTER := [["Beutel", "m_beute", []], ["Waffen", "p_waffe", ["waffe", "nebenhand"]], ["Rüstung", "p_ruestung", ["helm", "ruestung", "umhang", "handschuhe", "guertel", "stiefel"]], ["Schmuck", "p_ring", ["amulett", "ring", "relikt"]], ["Tragbar", "haken", ["passt"]]]
+const SPALTEN := 5
+var _filter := 0
+var _platz := ""           # angewaehlter Platz: der Beutel zeigt nur, was dort hinpasst
+var _figur: Figurbild
+var _mx := 0.0
+func _figurfeld() -> Rect2: return Rect2(24, 112, 310, 346)
+func _beutelliste() -> Array:
+	var q := h(); var art: Array = FILTER[_filter][2]; return range(State.beutel.size()).filter(func(i: int) -> bool:
+		var it: Dictionary = State.beutel[i]; if _platz != "": return _platz in Items.plaetze(it, q)
+		return art.is_empty() or it.slot in art or (art[0] == "passt" and Items.passt(it, q)))
+func _ordne() -> void:
+	var folge := Items.SLOT_NAME.keys(); State.beutel.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		if a.slot != b.slot: return folge.find(a.slot) < folge.find(b.slot)
+		if int(a.rar) != int(b.rar): return int(a.rar) > int(b.rar)
+		return int(a.tier) > int(b.tier) if int(a.tier) != int(b.tier) else str(a.name) < str(b.name)); Sfx.ui("befehl"); melde("Beutel geordnet")
+func _drehe_figur(delta: float) -> void:
+	var m := get_local_mouse_position(); if Input.is_action_pressed("m_klick") and _figurfeld().grow_individual(-64, 0, -64, 0).has_point(m): _figur.dreh += (m.x - _mx) * 0.6
+	_mx = m.x; _figur.dreh += Input.get_axis("aim_left", "aim_right") * delta * 170.0
 func _ausruestung() -> void:
-	var q := h(); var b := q.blatt(); var zeig := {}; var alt := {}; var t := Rect2(24, 112, 410, 344); kasten(t)
-	Stil.fuellend(self, "gemaelde/" + State.gebiet, t.grow(-7), Color(0.42, 0.42, 0.46), 0.7); draw_circle(Vector2(t.get_center().x, t.end.y - 26), 74, Color(0, 0, 0, 0.0), true, -1.0, true); var fb := Stil.bild("figur/" + Stil.figur(q)); draw_texture_rect(fb, Rect2(t.get_center().x - 102, t.position.y + 9, 204, 326), false); Stil.leiste(self, t)
+	var q := h(); var b := q.blatt(); var unten := size.y - 62.0; var t := _figurfeld(); var zeig := {}; var alt := {}; var wo := ""; kasten(t)
+	Stil.fuellend(self, "gemaelde/" + State.gebiet, t.grow(-6), Color(0.36, 0.36, 0.40), 0.7); var fg := Vector2(186, 334); draw_texture_rect(_figur.zeige(b.look, Tracht.teile(q.ausr), b.idle, fg), Rect2(Vector2(t.get_center().x - fg.x * 0.5, t.position.y + 6), fg), false); Stil.leiste(self, t)
 	for s: String in Items.PLAETZE:
-		var it: Dictionary = q.ausr.get(s, {}); var r := Rect2(t.position + Vector2(16 if ORT[s] < 6 else 342, 14 + int(ORT[s]) % 6 * 54), Vector2(50, 50)); var an := feld("s" + s, r, func() -> void: if State.ablegen(h(), s): Sfx.ui("zurueck"))
-		if it.is_empty(): platz(r, -1, an); draw_texture_rect(Stil.bild(Stil.platzsymbol(s)), r.grow(-9), false, Color(0.55, 0.55, 0.55, 0.35))
-		else: ding(r, it, an)
-		if an: zeig = it if not it.is_empty() else {"leer": s}
-	var y := 466.0; var hz := (size.y - 60.0 - y - 28.0) / 5.0
+		var it: Dictionary = q.ausr.get(s, {}); var r := Rect2(t.position + Vector2(12 if ORT[s] < 6 else 250, 13 + int(ORT[s]) % 6 * 54), Vector2(48, 48)); var an := feld("s" + s, r, _waehle_platz.bind(s), func() -> void: if State.ablegen(h(), s): Sfx.ui("zurueck"))
+		if _platz == s: schein(r, TEAL)
+		var zwei: bool = s == "nebenhand" and int(q.ausr.get("haupthand", {}).get("haende", 0)) == 2
+		if not it.is_empty(): ding(r, it, an)
+		elif zwei: platz(r, -1, an); draw_texture_rect(Stil.bild(Stil.ding(q.ausr.haupthand)), r.grow(-6), false, Color(0.45, 0.45, 0.5, 0.5))
+		else: platz(r, -1, an); draw_texture_rect(Stil.bild(Stil.platzsymbol(s)), r.grow(-9), false, Color(0.55, 0.55, 0.55, 0.35))
+		if an: wo = s; zeig = it if not it.is_empty() else {"leer": s}
+	# Attribute links, Kampfwerte rechts daneben
+	var stil := q.kampfstil(); var y := t.end.y + 24; text(Vector2(28, y), ("%s: %s" % [Items.PLATZ_NAME[wo], "beide Hände an der Waffe" if zeig.has("leer") and wo == "nebenhand" and stil == "zweihand" else "frei"]) if zeig.has("leer") else (Items.PLATZ_NAME[wo] if wo != "" else "Kampfstil: " + str(Items.STIL[stil][0])), 17, GOLD); y += 10; var hz := minf((unten - y) / 6.0, 33.0); var i := 0
 	for k: String in SkillTree.ATTR:
-		var r := Rect2(24, y, 410, hz - 4); var an := feld("a" + k, r, func() -> void:
+		var r := Rect2(24, y + i * hz, 168, hz - 3); var an := feld("a" + k, r, func() -> void:
 			if q.attr_frei > 0: q.attr[k] += 1; q.attr_frei -= 1; q.geaendert(); State.geaendert.emit(); Sfx.ui("befehl")
 			else: Sfx.ui("nein"))
-		var m := r.get_center().y; reihe(r, an); symbol(k, Vector2(48, m), 32); text(Vector2(76, m + 6), Texts.ATTR[k], 19, Color(1.0, 0.90, 0.66) if an else BONE); rechts(Vector2(362, m + 7), str(q.attribut(k)), 22, TEAL, Stil.schrift("fett")); if q.attr_frei > 0: symbol("st_buff", Vector2(400, m), 26)
-		if an: zeig = {"attr": k}
-		y += hz
-	text(Vector2(30, y + 20), "%d Attributpunkte frei" % q.attr_frei, 16, GOLD if q.attr_frei > 0 else MATT)
-	# Beutel als Raster
-	symbol("m_beute", Vector2(466, 130), 32); titel_(Vector2(488, 137), "Beutel", 20); rechts(Vector2(846, 137), "%d / %d" % [State.beutel.size(), State.BEUTEL_MAX], 18, MATT)
-	var sp := 6; var bw := 62.0; var schritt := 67.0; var zeilen := int((size.y - 214) / schritt); var n := State.beutel.size(); var fi := int(fokus.substr(1)) if fokus.begins_with("i") else -1
-	if fi >= n and n > 0: fokus = "i%d" % (n - 1); fi = n - 1
-	if fi >= 0: _roll = clampi(_roll, fi / sp - zeilen + 1, fi / sp)
-	_roll = clampi(_roll, 0, maxi(0, ceili(n / float(sp)) - zeilen))
-	for i in zeilen * sp: if i + _roll * sp >= n: platz(Rect2(450 + (i % sp) * schritt, 152 + (i / sp) * schritt, bw, bw), -1, false, Color(0.55, 0.55, 0.58))
-	for i in n:
-		var ze := i / sp - _roll; if ze < -1 or ze > zeilen: continue
-		var it: Dictionary = State.beutel[i]; var r := Rect2(450 + (i % sp) * schritt, 152 + ze * schritt, bw, bw)
-		var an := feld("i%d" % i, r, func() -> void: Sfx.ui("befehl" if State.anlegen(h(), i) else "nein"), func() -> void: State.zerlegen(i); Sfx.ui("zurueck"))
+		var m := r.get_center().y; reihe(r, an); symbol(k, Vector2(41, m), 24); kurz(Vector2(56, m + 6), Texts.ATTR[k], 16, Color(1.0, 0.90, 0.66) if an or q.attr_frei > 0 else BONE, 110); rechts(Vector2(184, m + 6), str(q.attribut(k)), 18, TEAL, Stil.schrift("fett")); if an: zeig = {"attr": k}
+		i += 1
+	text(Vector2(30, y + 5 * hz + hz * 0.62), "%d Punkte frei" % q.attr_frei, 16, GOLD if q.attr_frei > 0 else MATT); i = 0
+	for z: Array in [["Leben", Texts.zahl(b.hp), "leben"], ["Schaden", "%d–%d" % [roundi(b.base_min), roundi(b.base_max)], "schaden"], ["Rüstung", Texts.zahl(b.armor), "ruestung"], ["Haltung", Texts.zahl(b.poise), "haltung_p"], ["Kritisch", Texts.zahl(8.0 + q.mod("krit")) + " %", "krit"], ["Tempo", Texts.zahl(b.speed), "tempo"]]:
+		var m := y + i * hz + hz * 0.5; symbol(z[2], Vector2(208, m), 22); text(Vector2(222, m + 6), z[0], 16, MATT); rechts(Vector2(334, m + 6), z[1], 17, BONE); i += 1
+	# Beutel mit Filter
+	var bx := 348.0; var liste := _beutelliste(); var n := liste.size(); titel_(Vector2(bx, 131), FILTER[_filter][0] if _platz == "" else Items.PLATZ_NAME[_platz], 18 if _platz == "" else 14, STAHL if _platz == "" else TEAL)
+	for f in FILTER.size():
+		var r := Rect2(bx + 316 - (FILTER.size() - f) * 37, 110, 34, 30); if feld("f%d" % f, r, _stelle_filter.bind(f)): schein(r)
+		draw_rect(r, Color(0, 0, 0, 0.35)); draw_rect(r, GOLD if f == _filter and _platz == "" else Color(0.42, 0.36, 0.28), false, 1.5); symbol(FILTER[f][1], r.get_center(), 25, Color.WHITE if f == _filter and _platz == "" else Color(0.72, 0.72, 0.72))
+	var oben := 148.0; var schritt := 63.0; var bw := 58.0; var zeilen := int((unten - 22.0 - oben) / schritt); var fi := int(fokus.substr(1)) if fokus.begins_with("i") else -1
+	if fi >= n: fokus = "i%d" % (n - 1) if n > 0 else ("s" + _platz if _platz != "" else "f0"); fi = n - 1
+	if fi >= 0: _roll = clampi(_roll, fi / SPALTEN - zeilen + 1, fi / SPALTEN)
+	_roll = clampi(_roll, 0, maxi(0, ceili(n / float(SPALTEN)) - zeilen))
+	for j in zeilen * SPALTEN: if j + _roll * SPALTEN >= n: platz(Rect2(bx + (j % SPALTEN) * schritt, oben + (j / SPALTEN) * schritt, bw, bw), -1, false, Color(0.55, 0.55, 0.58))
+	for j in n:
+		var ze := j / SPALTEN - _roll; if ze < -1 or ze > zeilen: continue
+		var nr: int = liste[j]; var it: Dictionary = State.beutel[nr]; var r := Rect2(bx + (j % SPALTEN) * schritt, oben + ze * schritt, bw, bw)
+		var an := feld("i%d" % j, r, _lege_an.bind(nr), func() -> void: State.zerlegen(nr); Sfx.ui("zurueck"), _ordne)
 		if ze < 0 or ze >= zeilen: continue
-		ding(r, it, an, not Items.passt(it, q))
-		if an: zeig = it; alt = q.ausr.get(Items.platz_fuer(it, q), {})
-	if n == 0: absatz(Vector2(456, 170), "Leer. Gegner lassen Beute fallen, die mit einer Lichtsäule markiert ist.", 18, MATT, 380)
-	var kx := 866.0; var k := Rect2(kx, 112, size.x - kx - 24, size.y - 178); kasten(k); var x := kx + 22; var w := k.size.x - 44; var yy := 130.0
-	if zeig.has("leer"): titel_(Vector2(x, yy + 24), Items.PLATZ_NAME[zeig.leer], 22); yy += 42; yy += absatz(Vector2(x, yy), "Dieser Platz ist frei.", 18, MATT, w)
-	elif zeig.has("attr"): symbol(zeig.attr, Vector2(x + 26, yy + 24), 54); titel_(Vector2(x + 62, yy + 33), Texts.ATTR[zeig.attr], 24); yy += 62; yy += absatz(Vector2(x, yy), Texts.ATTR_TEXT[zeig.attr], 19, BONE, w) + 6; yy += absatz(Vector2(x, yy), "Attribute öffnen auch Antworten in Gesprächen.", 17, MATT, w, kursiv) + 14
-	elif not zeig.is_empty():
-		yy += _gegenstand(zeig, x, yy, w)
-		if not Items.passt(zeig, q): yy += absatz(Vector2(x, yy), "Trägt nur: " + ", ".join(State.mitglieder().filter(func(z: Hero) -> bool: return Items.passt(zeig, z)).map(func(z: Hero) -> String: return z.name)), 17, RED, w)
-		if not alt.is_empty(): trenner(Vector2(x, yy + 8), w); yy += 18; yy += absatz(Vector2(x, yy), "Zurzeit angelegt", 16, MATT, w, kursiv); yy += _gegenstand(alt, x, yy, w, 50.0)
-	var werte := [["Leben", b.hp, "leben"], ["Schaden", "%d–%d" % [roundi(b.base_min), roundi(b.base_max)], "schaden"], ["Rüstung", b.armor, "ruestung"], ["Haltung", b.poise, "haltung_p"], ["Kritisch", "%s %%" % Texts.zahl(8.0 + q.mod("krit")), "krit"], ["Tempo", Texts.zahl(b.speed), "tempo"]]
-	var wy := k.end.y - 112
-	if yy < wy - 6:
-		trenner(Vector2(x, wy - 4), w)
-		for i in werte.size(): var pz := Vector2(x + (i % 2) * w * 0.52, wy + 28 + (i / 2) * 31); symbol(werte[i][2], pz + Vector2(11, -6), 26); text(pz + Vector2(30, 0), werte[i][0], 16, MATT); rechts(pz + Vector2(w * 0.46, 0), str(werte[i][1]) if werte[i][1] is String else Texts.zahl(werte[i][1]), 18, BONE)
-
-func _gegenstand(it: Dictionary, x: float, y: float, w: float, gr := 84.0) -> float:
-	var y0 := y; ding(Rect2(x, y, gr, gr), it); var h1 := absatz(Vector2(x + gr + 14, y), it.name, 21, Items.RAR_FARBE[int(it.rar)], w - gr - 14); h1 += absatz(Vector2(x + gr + 14, y + h1), Items.artname(it), 16, MATT, w - gr - 14); y += maxf(gr, h1) + 8
-	for z: Dictionary in Items.zeilen(it): y += absatz(Vector2(x, y), z.text, 18, {"spanne": GOLD, "eigen": MATT, "buerde": RED, "wirkung": TEAL}.get(z.art, BONE), w) + 1
-	if Items.spruch(it) != "": y += 4 + absatz(Vector2(x, y + 4), "„" + Items.spruch(it) + "“", 17, Color(GOLD, 0.85), w, kursiv)
-	return y - y0 + 4
+		ding(r, it, an, not Items.passt(it, q)); stufenzeichen(r, it)
+		if an: zeig = it; wo = _platz if _platz != "" else Items.platz_fuer(it, q); alt = q.ausr.get(wo, {})
+	if n == 0: absatz(Vector2(bx + 8, oben + 12), "Nichts Passendes im Beutel." if State.beutel.size() > 0 else "Leer. Gegner lassen Beute fallen, die mit einer Lichtsäule markiert ist.", 18, MATT, 300)
+	text(Vector2(bx, unten - 3), "%d von %d Plätzen belegt" % [State.beutel.size(), State.BEUTEL_MAX], 16, MATT); if n > zeilen * SPALTEN: rechts(Vector2(bx + 310, unten - 3), "Zeile %d–%d von %d" % [_roll + 1, _roll + zeilen, ceili(n / float(SPALTEN))], 16, MATT)
+	# Rechts: Karten und Vergleich
+	var k := Rect2(678, 112, size.x - 702, unten - 116); var x := k.position.x + 22; var w := k.size.x - 44; var yy := k.position.y + 18
+	if zeig.has("attr"): kasten(k); symbol(zeig.attr, Vector2(x + 26, yy + 24), 54); titel_(Vector2(x + 62, yy + 33), Texts.ATTR[zeig.attr], 24); yy += 62; yy += absatz(Vector2(x, yy), Texts.ATTR_TEXT[zeig.attr], 19, BONE, w) + 6; absatz(Vector2(x, yy), "Attribute öffnen auch Antworten in Gesprächen.", 17, MATT, w, kursiv)
+	elif zeig.has("leer") or zeig.is_empty() or fokus.begins_with("s"):
+		var hk := 0.0
+		if zeig.has("name"): var kr := Rect2(k.position, Vector2(k.size.x, 0)); kr.size.y = dingkarte(kr, zeig, Items.PLATZ_NAME[wo], false) + 6; dingkarte(kr, zeig, Items.PLATZ_NAME[wo]); hk = kr.size.y + 8
+		k = Rect2(k.position + Vector2(0, hk), k.size - Vector2(0, hk)); kasten(k); yy = k.position.y + 18
+		if wo != "":
+			var da := State.beutel.filter(func(it: Dictionary) -> bool: return wo in Items.plaetze(it, q)).size(); titel_(Vector2(x, yy + 16), Items.PLATZ_NAME[wo], 18); yy += 32
+			yy += absatz(Vector2(x, yy), ("Ein Stück im Beutel passt hier hin." if da == 1 else "%d Stücke im Beutel passen hier hin." % da) if da > 0 else "Im Beutel ist nichts, was hier hinpasst.", 18, BONE if da > 0 else MATT, w) + 12
+		titel_(Vector2(x, yy + 16), Items.STIL[stil][0], 18); yy += 32
+		for z: String in Texts.mods(Items.STIL[stil][1]): yy += absatz(Vector2(x, yy), z, 18, TEAL, w)
+	else:
+		if not Items.passt(zeig, q):
+			var kr := Rect2(k.position, Vector2(k.size.x, 0)); kr.size.y = dingkarte(kr, zeig, "Im Beutel", false) + 6; dingkarte(kr, zeig, "Im Beutel"); var wer_ := State.mitglieder().filter(func(z: Hero) -> bool: return Items.passt(zeig, z)).map(func(z: Hero) -> String: return z.name)
+			absatz(Vector2(x, kr.end.y + 16), "%s kann das nicht tragen. " % q.name + ("Es passt zu: " + ", ".join(wer_) if not wer_.is_empty() else "Auch sonst niemand in der Gruppe."), 18, WERTFARBE.buerde, w)
+		else:
+			var dazu := ""
+			if int(zeig.haende) == 2 and q.ausr.has("nebenhand"): dazu = "Braucht beide Hände: %s wandert in den Beutel." % q.ausr.nebenhand.name
+			elif wo == "nebenhand" and int(q.ausr.get("haupthand", {}).get("haende", 0)) == 2: dazu = "%s braucht beide Hände und wandert in den Beutel." % q.ausr.haupthand.name
+			gegenueber(k, zeig, alt, q, "Im Beutel", "Angelegt: " + Items.PLATZ_NAME[wo], dazu)
+func _waehle_platz(s: String) -> void:
+	_platz = "" if _platz == s else s; _roll = 0; Sfx.ui("wahl"); if _platz != "" and not _beutelliste().is_empty(): fokus = "i0"
+func _stelle_filter(f: int) -> void: _filter = f; _platz = ""; _roll = 0; Sfx.ui("wahl")
+func _lege_an(nr: int) -> void:
+	var gut := State.anlegen(h(), nr, _platz); Sfx.ui("befehl" if gut else "nein"); if gut and _platz != "": fokus = "s" + _platz; _platz = ""
 
 # --- Taktik ---
 func _taktik() -> void:
@@ -303,7 +343,14 @@ func _tasten() -> void:
 	knopf("bz", Rect2(40, 140 + sp * 49 + 8, br, 46), "Zurück", func() -> void: _belegen = false; fokus = "tasten")
 	knopf("bs", Rect2(60 + br, 140 + sp * 49 + 8, br, 46), "Standard wiederherstellen", func() -> void: Game.tasten_zurueck(); melde("Standard wiederhergestellt"); Sfx.ui("befehl"))
 	if pad: absatz(Vector2(890, 146), "Bewegen und Zielen bleiben auf den Sticks, die Ultimative auf beiden Sticks zugleich. Rückseitentasten lassen sich in den Controller-Einstellungen von Steam zusätzlich belegen.", 17, MATT, size.x - 930)
+func _beutelhinweise() -> Array:
+	var dreh: Array = [["RS" if Game.using_pad else "Ziehen", "Figur drehen"]]
+	if fokus.begins_with("s"): return [["interact", "Passendes zeigen"], ["m_x", "Ablegen"]] + dreh
+	if fokus.begins_with("a"): return [["interact", "Punkt vergeben"]] + dreh
+	return ([["interact", "Anlegen"], ["m_x", "Zu Gold machen"], ["m_y", "Ordnen"]] if fokus.begins_with("i") else [["interact", "Wählen"]]) + dreh
 func _input(e: InputEvent) -> void:
+	if offen and reiter == 2 and _frage == "" and e is InputEventMouseButton and e.pressed and e.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		var n := _beutelliste().size(); if n > 0: fokus = "i%d" % clampi((int(fokus.substr(1)) if fokus.begins_with("i") else 0) + (SPALTEN if e.button_index == MOUSE_BUTTON_WHEEL_DOWN else -SPALTEN), 0, n - 1)
 	if _warte == "" or not offen: return
 	var c: Variant = Game.code_von(e, Game.using_pad); if c == null: return
 	get_viewport().set_input_as_handled(); var a := _warte; _warte = ""; _eingabe_ab = Engine.get_process_frames() + 12
