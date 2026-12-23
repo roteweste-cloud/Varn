@@ -78,7 +78,7 @@ func _lauf() -> void:
 	for i in 3: await _knopf(JOY_BUTTON_DPAD_UP); await _w(4)
 	await _knopf(JOY_BUTTON_A); var kosten := frei - State.held().punkte_frei()
 	ok(kosten > 0 and State.held().baum.size() == gross + kosten, "Weg im Baum gelernt (%d Punkte)" % kosten); await _foto("baum_neu")
-	await _ausruestung(me)
+	await _ausbau(me); await _ausruestung(me)
 	await _knopf(JOY_BUTTON_B); ok(not me.offen and not get_tree().paused, "Menue zu, Spiel laeuft")
 	# Haendler, Beitritt, Treppe
 	ok(await _gehe("Mit dem Händler sprechen"), "Weg zu Ollo"); await _knopf(JOY_BUTTON_A); await _rede(["Zeig mir"]); await _w(10); var ha: Handel = szene().hud.handel; ok(ha.offen, "Laden offen"); await _foto("laden_ollo")
@@ -157,3 +157,12 @@ func _ausruestung(me: Menu) -> void:
 	await _knopf(JOY_BUTTON_X); await _w(3); ok(not h.ausr.has("ring2") and State.beutel.size() == 3, "Ring abgelegt")
 	ok(await _zu(me, "i0"), "Beutel erreichbar"); await _knopf(JOY_BUTTON_Y); await _w(3); ok(State.beutel.size() == 3, "Ordnen verliert nichts"); var n: String = State.beutel[int(me.fokus.substr(1))].slot; await _knopf(JOY_BUTTON_A); await _w(3); ok(State.beutel.size() == 2 and h.ausr.values().any(func(it: Dictionary) -> bool: return it.slot == n), "Direkt angelegt: " + n)
 	ok(await _zu(me, "f1"), "Filter erreichbar"); await _knopf(JOY_BUTTON_A); await _w(3); ok(me._filter == 1 and me._beutelliste().is_empty(), "Filter Waffen zeigt nur Waffen"); me._filter = 0
+## Ausbau: aus der Mitte des Baums oeffnen, einen Knoten lernen, vergessen, zurueck. Danach ist alles wie vorher
+func _ausbau(me: Menu) -> void:
+	var h := State.held(); var s: String = h.belegung.attack; var frei := h.punkte_frei(); var gold := State.gold; State.gold = 20; ok(frei >= 2, "Punkte fuer den Ausbau da")
+	me.baum.zeiger = h.tree().nodes[SkillTree.MITTE].pos; me.baum.ziel = SkillTree.MITTE; await _w(6); await _knopf(JOY_BUTTON_A); await _w(4); ok(me.ausbau.offen and me.ausbau.s == s, "Ausbau des Grundangriffs offen"); await _foto("ausbau")
+	await _knopf(JOY_BUTTON_A); await _w(3); ok(h.ausbau_punkte(s) == 2 and h.punkte_frei() == frei - 2, "Knoten gelernt (%d Punkte)" % h.ausbau_punkte(s))
+	var f: String = me.ausbau.fokus; await _knopf(DP[Vector2.RIGHT]); await _w(3); ok(me.ausbau.fokus != f, "Steuerkreuz wechselt den Knoten"); ok(await _zu(me.ausbau, f), "Zurueck auf dem Knoten")
+	await _knopf(JOY_BUTTON_Y); await _w(3); ok(h.ausbau_punkte(s) == 0 and h.punkte_frei() == frei and State.gold == 15, "Knoten vergessen, 5 Gold bezahlt")
+	await _knopf(JOY_BUTTON_B); await _w(4); ok(not me.ausbau.offen and me.offen and me.reiter == 0, "Zurueck fuehrt in den Baum, das Menue bleibt offen"); State.gold = gold
+	await _knopf(JOY_BUTTON_RIGHT_SHOULDER); await _w(4); await _knopf(JOY_BUTTON_X); await _w(4); ok(me.reiter == 1 and me.ausbau.offen, "Ausbau aus dem Reiter Faehigkeiten"); await _knopf(JOY_BUTTON_B); await _w(4); await _knopf(JOY_BUTTON_LEFT_SHOULDER); await _w(4); ok(me.reiter == 0 and me.offen, "Wieder im Baum")
