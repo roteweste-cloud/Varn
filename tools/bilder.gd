@@ -1,5 +1,5 @@
 extends Node
-## Bildschirmfotos aller Fenster. Aufruf: -- --klasse x --bilder <ordner> [--groesse 1920x1080] [--maus] [--weitere]: zweite Haelfte der Fenster, [--nur beutel]: nur Ausruestung und Laden
+## Bildschirmfotos aller Fenster. Aufruf: -- --klasse x --bilder <ordner> [--groesse 1920x1080] [--maus] [--weitere]: zweite Haelfte der Fenster, [--nur beutel]: nur Ausruestung und Laden, [--nur ausbau]: Ausbau der Faehigkeiten
 var out := ""
 var m: Node3D
 var pad := true
@@ -16,7 +16,8 @@ func _lauf() -> void:
 	for i in 17: State.gib_item(Items.wuerfle(State.rng, 1 + i % 5, State.waffentypen(), 60.0))
 	State.gib_item(Items.einzel("siebenschlag")); State.anlegen(State.held(), State.beutel.size() - 1); State.gib_item(Items.einzel("taufkleid")); var h := State.held()
 	h.nimm("a0_s2"); h.nimm("a1_l5"); State.helden.sefka.regeln = [{"wenn": "ziel_3", "dann": "skill2"}, {"wenn": "ich_50", "dann": "rueckzug"}]; State.geaendert.emit()
-	var teil := OS.get_cmdline_user_args(); if "--nur" in teil: await _beutel(); Save.probe_weg(); get_tree().quit(); return
+	var teil := OS.get_cmdline_user_args(); if "ausbau" in teil: await _ausbau(); Save.probe_weg(); get_tree().quit(); return
+	if "--nur" in teil: await _beutel(); Save.probe_weg(); get_tree().quit(); return
 	if "--weitere" in teil: await _w(30); await _weitere(); Save.probe_weg(); get_tree().quit(); return
 	await _w(60); await _foto("welt"); var me: Menu = m.hud.menu; me.oeffne(0); await _w(4); me.baum.zoom = TreeView.MIN; me.baum.zeiger = h.tree().nodes["mitte"].pos; await _w(60); await _foto("baum_ganz")
 	me.baum.zoom = 0.85; await _baum("syn0"); await _foto("baum_synergie"); await _baum("a2_s3"); await _foto("baum_ende")
@@ -39,6 +40,23 @@ func _beutel() -> void:
 	for i in State.beutel.size(): if not Items.passt(State.beutel[i], State.held()): me.fokus = "i%d" % i; await _foto("ausr_unpassend"); break
 	me.fokus = "sring2"; me._waehle_platz("ring2"); await _foto("ausr_ring2"); me._platz = ""; me.wer = 1; me.fokus = "shaupthand"; await _w(10); await _foto("ausr_hedda"); me.fokus = "akraft"; await _foto("ausr_attribut"); me.schliesse()
 	State.gold = 90; m.hud.handel.oeffne("ollo", m.party); m.hud.handel.fokus = "k1"; await _foto("laden"); m.hud.handel.fokus = "k4"; await _foto("laden2"); m.hud.handel.fokus = "v2"; await _foto("laden_beutel"); m.hud.handel.fokus = "t"; await _foto("laden_trank"); m.hud.handel.schliesse()
+func _ausbau() -> void:
+	var me: Menu = m.hud.menu; var h: Hero = State.held(); h.vergiss_alles(); h.xp = 99999; h.bonus_punkte = 2; h.nimm("a0_s2"); var kern: String = h.belegung.core; var g: String = h.belegung.attack
+	me.oeffne(1); await _w(5); me._baue_aus(kern); await _w(4); await _foto("ausbau_leer")
+	for k: String in ["a0", "a1", "b0"]: h.baue_aus(kern, k)
+	me.ausbau.fokus = "b1"; await _foto("ausbau_ebene2"); me.ausbau.fokus = "a2"; await _foto("ausbau_ebene1"); h.baue_aus(kern, "b1"); var um := Ausbau.ebene(kern, 3); me.ausbau.fokus = um[0].id; await _foto("ausbau_offen"); h.baue_aus(kern, um[0].id); await _foto("ausbau_um"); me.ausbau.fokus = um[1].id; await _foto("ausbau_andere")
+	me.ausbau.schliesse(); for k: String in ["a0", "a1", "b0"]: h.baue_aus(g, k)
+	me.reiter = 1; me.fokus = "pcore"; await _foto("ausbau_reiter"); me.reiter = 0; await _w(3); me.baum.zoom = 0.85; await _baum("a0_s1"); await _foto("ausbau_baum"); await _baum("mitte"); await _foto("ausbau_mitte")
+	# die laengsten Namen und die meisten Zahlen
+	var viel := ["", 0]; var name_ := ["", 0]; var dreier := ""; h.ausbau = {}
+	for s: String in h.tree().nodes.values().map(func(k: Dictionary) -> String: return k.skill).filter(func(s: String) -> bool: return s != ""):
+		var n := Texts.werte(h.wirksam(s), 13.0).size(); if n > viel[1]: viel = [s, n]
+		if Abilities.D[s].name.length() > name_[1]: name_ = [s, Abilities.D[s].name.length()]
+		if Ausbau.ebene(s, 3).size() == 3: dreier = s
+	for s: String in [viel[0], name_[0], dreier]:
+		for id: String in h.tree().nodes: if h.tree().nodes[id].skill == s: h.vergiss_alles(); h.nimm(id)
+		var u := Ausbau.ebene(s, 3); h.ausbau[s] = ["a0", "a1", "a2", "b0", "b1", u[-1].id]; me._baue_aus(s); me.ausbau.fokus = u[-1].id; await _foto("ausbau_" + s); me.ausbau.schliesse()
+	me.wer = 1; await _w(3); var x: Hero = me.h(); me._baue_aus(x.belegung.skill1 if x.belegung.get("skill1", "") != "" else x.belegung.core); await _foto("ausbau_hedda")
 func _weitere() -> void:
 	await _w(5); Game.tactical = true; await _w(20); await _foto("taktikpause"); Game.tactical = false
 	for e: Actor in m.party.leader().foes(): if e.d.get("boss", false):

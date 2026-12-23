@@ -100,8 +100,9 @@ func _baum(r: Rect2) -> void:
 	var orte := {}; var gr := 70.0; var li := r.position.x + 118.0; var br := r.size.x - 130.0
 	for e: int in [1, 2]:
 		var kn := Ausbau.ebene(s, e); for i in kn.size(): orte[kn[i].id] = Vector2(li + br * (i + 0.5 + (0.5 if e == 2 else 0.0)) / 5.0, (y1 if e == 1 else y2) + 36.0)
-	var um := Ausbau.ebene(s, 3); var kw := minf((br - (um.size() - 1) * 12.0) / um.size(), 270.0); var links := li + (br - um.size() * kw - (um.size() - 1) * 12.0) * 0.5
+	var um := Ausbau.ebene(s, 3); var kw := minf((br - (um.size() - 1) * 12.0) / um.size(), 330.0); var links := li + (br - um.size() * kw - (um.size() - 1) * 12.0) * 0.5
 	for i in um.size(): orte[um[i].id] = Vector2(links + i * (kw + 12.0) + kw * 0.5, y3 + 62.0)
+	for y: float in [s2, s1]: draw_rect(Rect2(r.position.x + 9, y, r.size.x - 18, 34), Color(0, 0, 0, 0.42)); for z: float in [y, y + 34.0]: draw_line(Vector2(r.position.x + 9, z), Vector2(r.end.x - 9, z), Color(0.50, 0.42, 0.31, 0.7), 1.5)
 	# Linien: jeder Knoten fuehrt zu seinen Nachbarn darueber. Gelernte Wege leuchten
 	var linie := func(v: String, n: String, oben: float, un: float) -> void:
 		var a: Vector2 = orte[v] - Vector2(0, un); var b: Vector2 = orte[n] + Vector2(0, oben); var pts := PackedVector2Array(); var hell: bool = v in da and n in da; var halb: bool = v in da
@@ -114,8 +115,8 @@ func _baum(r: Rect2) -> void:
 	for k: Dictionary in um: _umwandlung(k, Rect2(orte[k.id] - Vector2(kw * 0.5, 62), Vector2(kw, 124)), da, p, frei)
 
 func _schwelle(r: Rect2, e: int, p: int) -> void:
-	var soll: int = Ausbau.AB[e]; var offen_ := p >= soll; Stil.flaeche(self, "leder", r); draw_rect(r, Color(0, 0, 0, 0.35 if offen_ else 0.55)); for y: float in [r.position.y, r.end.y]: draw_line(Vector2(r.position.x, y), Vector2(r.end.x, y), Color(0.50, 0.42, 0.31, 0.7), 1.5)
-	var fehlt := soll - p; var t := "Ebene %d ist offen" % e if offen_ else "noch %d %s bis Ebene %d" % [fehlt, "Punkt" if fehlt == 1 else "Punkte", e]; var tw := breite(t, 17); var bw := 200.0; var x := r.position.x + (r.size.x - tw - bw - 44.0) * 0.5; var m := r.get_center().y
+	var soll: int = Ausbau.AB[e]; var offen_ := p >= soll; var fehlt := soll - p
+	var t := "Ebene %d ist offen" % e if offen_ else "noch %d %s bis Ebene %d" % [fehlt, "Punkt" if fehlt == 1 else "Punkte", e]; var tw := breite(t, 17); var bw := 200.0; var x := r.position.x + (r.size.x - tw - bw - 44.0) * 0.5; var m := r.get_center().y; var sch := Rect2(x - 14, r.position.y + 1, tw + bw + 74.0, r.size.y - 2); Stil.flaeche(self, "leder", sch); draw_rect(sch, Color(0, 0, 0, 0.35 if offen_ else 0.55)); draw_rect(sch, Color(0.50, 0.42, 0.31, 0.8), false, 1.5)
 	symbol("haken" if offen_ else "schloss", Vector2(x + 10, m), 22, Color.WHITE if offen_ else Color(0.75, 0.75, 0.75)); text(Vector2(x + 28, m + 6), t, 17, GOLD if offen_ else BONE); balken(Rect2(x + 44 + tw, m - 4, bw, 8), minf(float(p) / soll, 1.0), GOLD if offen_ else TEAL)
 
 ## 0 = gelernt, 1 = jetzt moeglich, 2 = zu wenig freie Punkte, 3 = Ebene gesperrt, 4 = andere Umwandlung aktiv
@@ -143,9 +144,11 @@ func _umwandlung(k: Dictionary, r: Rect2, da: Array, p: int, frei: int) -> void:
 	if hat: schein(r, Color(1.0, 0.70, 0.28), 1.0)
 	Stil.flaeche(self, "leder", r.grow(-2), Color(0.85, 0.72, 0.55) if hat else Color(0.5, 0.5, 0.5) * Color(ton, 1.0)); Stil.leiste(self, r, Color(1.25, 1.08, 0.80) if hat else ton)
 	if an: draw_rect(r.grow(5), Color(BONE, 0.75 + 0.2 * sin(Time.get_ticks_msec() * 0.005)), false, 2.5)
-	var u := Rect2(r.position + Vector2(14, 17), Vector2(90, 90)); platz(u, 3 if hat else 1, false, ton); if not Stil.kachel(self, id, u.get_center(), 73, ton): symbol(k.zeichen, u.get_center(), 62, ton)
-	var x := u.end.x + 11; var w := r.end.x - 12 - x; var f := Color(1.0, 0.90, 0.66) if hat or an else BONE * Color(ton, 1.0); var hn := absatzhoehe(k.name, 18, w, Stil.schrift("fett")); var y := r.get_center().y - (hn + 22.0) * 0.5
-	absatz(Vector2(x, y), k.name, 18, f, w, Stil.schrift("fett")); absatz(Vector2(x, y + hn), Ausbau.UM_ART[k.um], 16, (GOLD if hat else MATT) * Color(ton, 1.0), w, kursiv); _marke(u.end - Vector2(3, 3), Ausbau.KOSTEN[3], st)
+	var b := 80.0 if r.size.x < 260.0 else 94.0; var u := Rect2(r.position + Vector2(12, (r.size.y - b) * 0.5), Vector2(b, b)); platz(u, 3 if hat else 1, false, ton); if not Stil.kachel(self, id, u.get_center(), b * 0.81, ton): symbol(k.zeichen, u.get_center(), b * 0.69, ton)
+	var x := u.end.x + 9; var w := r.end.x - 9 - x; var fett := Stil.schrift("fett"); var gr := 19   # das laengste Wort muss in die Zeile passen
+	for wort: String in str(k.name).split(" "): while gr > 13 and breite(wort, gr, fett) > w: gr -= 1
+	var f := Color(1.0, 0.90, 0.66) if hat or an else BONE * Color(ton, 1.0); var hn := absatzhoehe(k.name, gr, w, fett); var y := r.get_center().y - (hn + 22.0) * 0.5
+	absatz(Vector2(x, y), k.name, gr, f, w, fett); absatz(Vector2(x, y + hn), Ausbau.UM_ART[k.um], 16, (GOLD if hat else MATT) * Color(ton, 1.0), w, kursiv); _marke(u.end - Vector2(10, 3), Ausbau.KOSTEN[3], st)
 
 func _streifen(r: Rect2) -> void:
 	kasten(r); var k: Dictionary = Ausbau.knoten(s)[fokus]; var da := h.ausbau_von(s); var p := h.ausbau_punkte(s); var st := stand(k, da, p, h.punkte_frei()); var x := r.position.x + 22; var w := r.size.x - 44; var preis: int = Ausbau.KOSTEN[k.ebene]

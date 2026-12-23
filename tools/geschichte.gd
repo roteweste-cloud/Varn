@@ -76,6 +76,7 @@ func _aus(r: String) -> void:
 	for b: String in bericht: print("   ", b)
 	var f := Array(_frames); f.sort(); if f.size() > 50: print("LEISTUNG %s Median %.1f ms | 95 %% %.1f ms | 99 %% %.1f ms | max. Zeichenaufrufe %d | %s" % [m.id, f[f.size() / 2], f[int(f.size() * 0.95)], f[int(f.size() * 0.99)], _draws, _teiltext()])
 	print("   Auftraege ", State.quests, " Zustimmung ", State.zustimmung); print("   Flags ", State.flags.keys().filter(func(k: String) -> bool: return not "_tot" in k and not k.begins_with("lehre")))
+	print("   Ausbau ", State.mitglieder().filter(func(h: Hero) -> bool: return not h.ausbau.is_empty()).map(func(h: Hero) -> String: return "%s %s" % [h.unit, h.ausbau]))
 	print("   Leben ", m.party.members.map(func(x: Actor) -> String: return "%s %d/%d" % [x.unit, x.hp, x.max_hp]))
 	var fl := FileAccess.open("user://leistung.txt", FileAccess.WRITE)
 	if fl and f.size() > 50: fl.store_string("Varn %s | %s | %s\n%s: Median %.1f ms, 95 %% %.1f ms, 99 %% %.1f ms, Zeichenaufrufe %d, %s nach %.0f s\n%s\n" % [ProjectSettings.get_setting("application/config/version"), OS.get_name(), RenderingServer.get_video_adapter_name(), m.id, f[f.size() / 2], f[int(f.size() * 0.95)], f[int(f.size() * 0.99)], _draws, r, ges, _teiltext()])

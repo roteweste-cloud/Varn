@@ -7,5 +7,5 @@ g() { n=$1; shift; timeout 80 sh tools/godot.sh --headless --fixed-fps 60 --path
   wait $p || echo "FEHLER  Teil $n endete mit Fehler" >> "$T/$n"; }
 g regeln res://tests/run.tscn & g systeme res://tests/systems.tscn &
 g ablauf res://tests/ablauf.tscn & g journal res://tests/journal.tscn &
-for i in 0 1 2; do g kampf$i res://tests/kampf.tscn -- $i & done
+for i in 0 1 2; do { g kampf$i res://tests/kampf.tscn -- $i; g kampf$((i+3)) res://tests/kampf.tscn -- $((i+3)); } & done   # nacheinander, der Speicher ist knapp
 wait; cat "$T"/* | grep -E "$F" | sort | uniq -c | sort -rn | head -${1:-40}; grep -q "FEHLER\|SCRIPT ERROR" "$T"/*; r=$?; rm -rf "$T"; [ $r -ne 0 ]

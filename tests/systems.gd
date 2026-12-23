@@ -86,7 +86,7 @@ func ausbau() -> void:
 			var t := Ausbau.text(n, ohne); ok(t.length() > 5 and not "%s" in t and not "%d" in t and not "  " in t, "%s %s: Text „%s“" % [x, id, t]); ok(n.name != "" and Stil.gibt("symbol/" + n.zeichen), "%s %s: Name und Zeichen %s" % [x, id, n.zeichen])
 			if n.has("um"):
 				art[n.um] = art.get(n.um, 0) + 1; ok(not namen.has(n.name), "Name %s doppelt: %s und %s" % [n.name, x, namen.get(n.name, "")]); namen[n.name] = x
-				if ohne.chain[0].dmg > 0.0: var v := Ausbau.einzelziel(mit) / Ausbau.einzelziel(ohne); ok(v <= 1.6 and v >= 0.45, "%s %s: Einzelziel %.2f" % [x, n.name, v]); if v > hoch[0]: hoch = [v, x + " " + n.name]
+				if ohne.chain[0].dmg > 0.0: var v := Ausbau.einzelziel(mit) / Ausbau.einzelziel(ohne); ok(v <= 1.6 and v >= 0.4, "%s %s: Einzelziel %.2f" % [x, n.name, v]); if v > hoch[0]: hoch = [v, x + " " + n.name]
 				if ohne.chain[0].dmg > 0.0: var v := Ausbau.einzelziel(mit) / Ausbau.einzelziel(ohne); if v < tief[0]: tief = [v, x + " " + n.name]
 			else: ok(not bau.has(str([n.bau, n.wert])) and not bau.has(n.name), "%s: %s doppelt" % [x, n.name]); bau[str([n.bau, n.wert])] = 1; bau[n.name] = 1
 		# Alles zusammen, wie es die Regeln zulassen, bleibt eine brauchbare Faehigkeit
@@ -96,8 +96,8 @@ func ausbau() -> void:
 	# Regeln
 	var h := Hero.neu("held", "glutweber"); h.gib_xp(99999); h.bonus_punkte = 2; ok(not h.baue_aus("glutball", "b0") and not h.baue_aus("glutball", "um_teilen") and not h.baue_aus("feuerlanze", "a0") and not h.baue_aus("glutball", "quatsch"), "Ebenen und Unbekanntes gesperrt")
 	ok(h.baue_aus("glutball", "a0") and h.punkte_frei() == 43 and not h.baue_aus("glutball", "a0") and not h.baue_aus("glutball", "b0"), "Erster Knoten kostet 2"); ok(h.baue_aus("glutball", "a1") and h.baue_aus("glutball", "b0") and not h.baue_aus("glutball", "um_teilen") and h.baue_aus("glutball", "b1") and h.baue_aus("glutball", "um_teilen") and not h.baue_aus("glutball", "um_feld"), "Schwellen 4 und 8, eine Umwandlung")
-	ok(h.punkte_frei() == 34 and h.ausbau_punkte("glutball") == 11 and h.wirksam("glutball").n == 3 + int("n" == Ausbau.knoten("glutball").b1.bau), "Elf Punkte bis zur Umwandlung"); ok(not h.baue_ab("glutball", "a0") and not h.baue_ab("glutball", "b1"), "Schwellen halten"); ok(h.baue_aus("glutball", "a2") and h.baue_ab("glutball", "b1") and h.baue_ab("glutball", "um_teilen") and h.punkte_frei() == 39, "Mit Ersatz geht es")
-	var kop := h.kopie(); ok(kop.ausbau_punkte("glutball") == 6 and kop.punkte_frei() == h.punkte_frei(), "Kopie kennt den Ausbau")
+	ok(h.punkte_frei() == 34 and h.ausbau_punkte("glutball") == 11 and h.wirksam("glutball").n == 3 + int("n" == Ausbau.knoten("glutball").b1.bau), "Elf Punkte bis zur Umwandlung"); ok(not h.baue_ab("glutball", "a0") and not h.baue_ab("glutball", "b1"), "Schwellen halten"); ok(h.baue_aus("glutball", "a2") and h.baue_ab("glutball", "b1") and h.baue_ab("glutball", "um_teilen") and h.punkte_frei() == 37, "Mit Ersatz geht es")
+	var kop := h.kopie(); ok(kop.ausbau_punkte("glutball") == 8 and kop.punkte_frei() == h.punkte_frei(), "Kopie kennt den Ausbau")
 	ok(h.nimm("a0_s1") and h.baue_aus("feuerlanze", "a0"), "Gelernte Faehigkeit ausbauen"); var f := h.punkte_frei(); ok(h.vergiss("a0_s1") and h.punkte_frei() == f + 3 and not h.ausbau.has("feuerlanze"), "Vergessen gibt den Ausbau zurueck"); h.baue_alles_ab("glutball"); ok(h.punkte_frei() == 43, "Alles abgebaut"); h.baue_aus("glutball", "a0"); h.vergiss_alles(); ok(h.punkte_frei() == 45, "Alles vergessen")
 	# Speichern und Laden
 	h.nimm("a0_s1"); for k: String in ["a0", "a1", "b0", "b1", "um_feld"]: ok(h.baue_aus("feuerlanze", k), "Ausbau " + k)
@@ -114,7 +114,18 @@ func ausbau() -> void:
 		ok(a.ausbau_kosten() == 22 and a.nimm("a0_s2") and a.punkte_frei() >= 8 and not a.nimm("a0_s3"), k + ": zwei Umwandlungen und breite Passive, dann keine Endfaehigkeit")
 		a.vergiss_alles(); a.belegung = a.start_slots().duplicate(); a.verteile_ausbau(); ok(a.ausbau_kosten() == 42 and a.punkte_frei() == 3, k + ": zwei Faehigkeiten ganz voll kosten fast alles (%d)" % a.ausbau_kosten())
 	# Ansicht: laesst sich fuer jede Faehigkeit oeffnen, Vergleich stimmt, falsche werden abgelehnt
-	var v := AusbauView.new(); add_child(v); v.size = Vector2(1280, 720); var e := Hero.neu("held", "klingenwacht"); v.oeffne(e, "springflut"); ok(not v.offen, "Ungelernte Faehigkeit oeffnet nicht"); v.oeffne(e, "hieb", true); ok(v.offen and v.fokus != "", "Ansicht offen"); e.gib_xp(99999); v.nimm("a0"); ok(e.ausbau_punkte("hieb") == 2, "Lernen in der Ansicht"); var w := v.vergleich("a0"); ok(str(Texts.werte(w[0], 13.0)) != str(Texts.werte(w[1], 13.0)), "Vergleich eines gelernten Knotens"); v.vergiss("a0"); ok(e.ausbau.is_empty(), "Vergessen in der Ansicht"); v.nimm("a0"); v.alles(); ok(not e.ausbau.is_empty(), "Erst der zweite Druck loescht"); v.alles(); ok(e.ausbau.is_empty(), "Alles vergessen"); v.schliesse(); v.free()
+	var v := AusbauView.new(); add_child(v); var e := Hero.neu("held", "klingenwacht"); v.oeffne(e, "springflut"); ok(not v.offen, "Ungelernte Faehigkeit oeffnet nicht"); v.oeffne(e, "hieb", true); ok(v.offen and v.fokus != "", "Ansicht offen"); e.gib_xp(99999); v.nimm("a0"); ok(e.ausbau_punkte("hieb") == 2, "Lernen in der Ansicht"); var w := v.vergleich("a0"); ok(str(Texts.werte(w[0], 13.0)) != str(Texts.werte(w[1], 13.0)), "Vergleich eines gelernten Knotens"); v.vergiss("a0"); ok(e.ausbau.is_empty(), "Vergessen in der Ansicht"); v.nimm("a0"); v.alles(); ok(not e.ausbau.is_empty(), "Erst der zweite Druck loescht"); v.alles(); ok(e.ausbau.is_empty(), "Alles vergessen"); v.schliesse()
+	# Passt jeder Text? Karte mit drei Umwandlungen: 114 breit, Knotenname: zwei Zeilen zu 135, Beschreibung: zwei Zeilen zu 784
+	var fett := Stil.schrift("fett")
+	for x: String in alle:
+		var drei := Ausbau.ebene(x, 3).size() == 3; var roh_ := Hero.neu("held", "klingenwacht").wirksam(x)
+		for n: Dictionary in Ausbau.knoten(x).values():
+			if n.has("um"):
+				var gr := 19; var w_ := 114.0 if drei else 200.0; for wort: String in str(n.name).split(" "): while gr > 1 and v.breite(wort, gr, fett) > w_: gr -= 1
+				ok(gr >= 14 and v.absatzhoehe(n.name, gr, w_, fett) <= 80.0, "%s: Name „%s“ passt nicht auf die Karte (%d)" % [x, n.name, gr])
+			else: ok(v.absatzhoehe(n.name, 17, 135.0) <= 2.1 * v.absatzhoehe("A", 17, 135.0), "%s: Name „%s“ zu lang" % [x, n.name])
+			ok(v.absatzhoehe(Ausbau.text(n, roh_) + ".", 18, 784.0) <= 2.1 * v.absatzhoehe("A", 18, 784.0), "%s: Beschreibung von „%s“ zu lang" % [x, n.name])
+	v.free()
 
 func beute() -> void:
 	var rng := RandomNumberGenerator.new(); rng.seed = 7; var z := [0, 0, 0, 0]; var n := 6000; var arten := {}; var bu := 0

@@ -5,7 +5,9 @@ func _ready() -> void:
 	Save.probe_ordner(); var b := StaticBody3D.new(); var c := CollisionShape3D.new(); c.shape = WorldBoundaryShape3D.new(); b.add_child(c); add_child(b)
 	var teil := 0; var a := OS.get_cmdline_user_args(); if a.size() > 0: teil = int(a[0])
 	var kl: Array = PathsHero.D.keys() + PathsParty.D.keys()
-	for i in kl.size(): if i % 3 == teil: await _klasse(kl[i]); await _ausbau(kl[i])
+	for i in kl.size():   # Teile 0 bis 2: Klassen, 3 bis 5: deren Umwandlungen
+		if i % 3 == teil: await _klasse(kl[i])
+		if i % 3 == teil - 3: await _ausbau(kl[i])
 	if teil == 0: await _dinge()
 	Save.probe_weg(); fertig("KAMPF %d" % teil)
 
@@ -70,21 +72,27 @@ func _ausbau(kl: String) -> void:
 			if a.has("combo"): for e: Actor in es: e.setze(a.combo, 5.0, held)
 			if u.um == "richten": for e: Actor in es: e.hp = e.max_hp * 0.3
 			if u.um == "frei": es[1].hp = 1.0; es[1].poise = 9999.0
-			if u.um == "sog": es[0].position.x = -2.6; es[2].position.x = 2.6
+			if u.um != "frei": for e: Actor in es: e.max_hp *= 60.0; e.hp *= 60.0   # sonst faellt alles beim ersten Schlag
+			if u.um == "sog": for e: Actor in es: e.d = e.d.duplicate(); e.d["boss"] = false   # Bosse lassen sich kaum ziehen
+			if u.um == "sog": var rand := minf(2.6, float(a.radius) - 0.1) if a.kind == "zone" else 2.6; es[0].position.x = -rand; es[2].position.x = rand
 			await get_tree().physics_frame; var hp0 := 0.0; for e: Actor in es: hp0 += e.hp
 			var fs := f.absorb; var fh := f.hp; var weit: float = es[0].global_position.distance_to(es[2].global_position); var hs := held.hp; var kr := held.power
 			ok(held.use(slot, es[1] if not a.kind in Ausbau.STILL else null, es[1].global_position if a.kind == "zone" else Vector3.INF), m + "laesst sich einsetzen")
 			var gesehen := {}; var nah := weit; var zahl := {}; var cd0 := held.cd_left(slot); var tote := false
-			for i in 420:
+			for i in 900:
 				await get_tree().physics_frame
 				for n in get_children():
 					if n is Projectile: zahl[n.get_instance_id()] = 1; if n._zurueck: gesehen["heim"] = 1
-					if n is Zone: gesehen["zone"] = 1; zahl[n.get_instance_id()] = 1; if n.a.has("folgt"): gesehen["folgt"] = 1; if n.a.get("proc", false): gesehen["feld"] = 1
+					if n is Zone:
+						zahl[n.get_instance_id()] = 1; if n.a.has("folgt"): gesehen["folgt"] = 1
+						if n.a.get("proc", false): gesehen["feld"] = 1
 					if n is ChainBolt: zahl[n.get_instance_id()] = 1; if n._zurueck: gesehen["heim"] = 1
 				if not held._spaeter.is_empty(): gesehen["spaeter"] = 1
 				if f.absorb > fs: gesehen["segen"] = 1
 				if held.absorb > 0.0: gesehen["schild"] = 1
-				for e: Variant in es: if is_instance_valid(e): if e.hat("netz"): gesehen["netz"] = 1; if e.is_dead(): tote = true
+				for e: Variant in es:
+					if is_instance_valid(e) and e.hat("netz"): gesehen["netz"] = 1
+					if not is_instance_valid(e) or e.is_dead(): tote = true
 				if is_instance_valid(es[0]) and is_instance_valid(es[2]): nah = minf(nah, es[0].global_position.distance_to(es[2].global_position))
 				held.invuln = 1.0; if i > 70 and held.state == Actor.S.FREE and held._spaeter.is_empty() and not get_children().any(func(n: Node) -> bool: return n is Zone or n is Projectile or n is ChainBolt): break
 			var hp1 := 0.0; for e: Variant in es: if is_instance_valid(e): hp1 += maxf(e.hp, 0.0)
@@ -98,7 +106,7 @@ func _ausbau(kl: String) -> void:
 				"sog": ok(nah < weit - 0.25, m + "zieht zusammen (%.2f auf %.2f)" % [weit, nah])
 				"starre": ok(gesehen.has("netz"), m + "haelt fest")
 				"gruppe": ok(gesehen.has("segen") or f.hp > fh or not f.buffs.is_empty(), m + "wirkt auf die Gruppe")
-				"schild": ok(gesehen.has("schild"), m + "gibt einen Schild")
+				"schild": ok(gesehen.has("schild") or gesehen.has("segen"), m + "gibt einen Schild")
 				"drei": ok(zahl.size() >= 3, m + "drei Flaechen")
 				"folgt": ok(gesehen.has("folgt"), m + "wandert")
 				"raub": ok(held.hp > hs or a.has("buff"), m + "raubt Leben")

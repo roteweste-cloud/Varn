@@ -8,12 +8,12 @@ const STILL := ["buff", "heil", "taunt"]  # Arten ohne eigenen Schaden
 ## Umwandlungen je Faehigkeit: Mechanik und Name
 const UM := {
 	# Klingenwacht
-	"hieb": "kreis Rundschliff, raub Salz auf der Klinge, echo Nachschwappen", "gezeitenschnitt": "kreis Volle Tide, echo Zweite Welle, feld Nasse Spur",
-	"kielwasser": "sog Heckwirbel, echo Doppelte Schraube, raub Blut im Wasser", "doppelflut": "kreis Flut von allen Seiten, knall Brandungsschlag, richten Ablaufendes Wasser", "springflut": "raub Nährende Flut, knall Flutwarnung",
+	"hieb": "kreis Rundschliff, raub Salz auf der Klinge, echo Zweiter Schwapp", "gezeitenschnitt": "kreis Volle Tide, echo Zweite Welle, feld Nasse Spur",
+	"kielwasser": "sog Heckwirbel, echo Doppelte Schraube, raub Blut im Wasser", "doppelflut": "kreis Flut von allen Seiten, knall Hohe Brandung, richten Ausgezählte Wellen", "springflut": "raub Nährende Flut, knall Flutwarnung",
 	"salzschnitt": "raub Rotes Salz, richten Bis auf den Knochen, kreis Salzrad", "aderlass": "frei Offene Ader, gruppe Geteiltes Blut, wucht Letzter Schnitt", "roter_strom": "sog Blutstrudel, schild Geronnen",
 	"brandungsstoss": "sog Rückströmung, frei Kein Ufer, feld Kielspur", "gischtsprung": "knall Wasserbombe, feld Gischtlache, frei Von Kamm zu Kamm", "sturmlauf": "sog Im Schlepptau, frei Ohne Atem",
 	"sammelruf": "wucht Ein einziger Schrei, raub Blutschwur, schild Schulter an Schulter", "angriffszeichen": "kreis Alle sind gemeint, gruppe Vorbild, starre Angewurzelt", "langes_banner": "folgt Wanderndes Banner, wucht Letzter Abend",
-	"deichstand": "sog Her mit euch, starre Festgesetzt, gruppe Deichgemeinschaft", "wellenbrecher": "knall Berstender Damm, schild Hinter dem Deich, wucht Grundbrecher", "unverrueckbar": "knall Dammbruch, gruppe Für alle ein Fels",
+	"deichstand": "sog Her mit euch, starre Festgesetzt, gruppe Das ganze Dorf", "wellenbrecher": "knall Berstender Damm, schild Hinter dem Deich, wucht Grundbrecher", "unverrueckbar": "knall Dammbruch, gruppe Für alle ein Fels",
 	"glockenschlag": "echo Nachläuten, starre Betäubender Ton, wucht Sturmglocke", "nachhall": "folgt Klang im Nacken, sog Schallgrube, knall Schlusston", "siebter_schlag": "echo Achter Schlag, starre Stehendes Herz",
 	# Schattengaenger
 	"stichfolge": "richten Genickstich, raub Blutegel, echo Doppelgänger", "kehrtwende": "kreis Ganze Wende, frei Weiter im Takt, echo Schattenhand",
@@ -25,9 +25,9 @@ const UM := {
 	"messerfaecher": "kreis Messerkranz, kehrt Heimkehrende Klingen, richten Fangstoß", "querschlaeger": "teilen Zwei Klingen, kehrt Und wieder zurück, raub Blutige Runde", "klingenregen": "folgt Wolke aus Stahl, starre Festgenagelt",
 	# Glutweber
 	"glutball": "teilen Funkenflug, platzen Glutkern, feld Schwelbrand", "flammenstoss": "kreis Flammenkranz, feld Brandschneise, wucht Blasebalg",
-	"feuerlanze": "teilen Dreizack aus Glut, feld Brennende Spur, kehrt Rückschlagende Flamme", "sonnenkern": "teilen Nebensonnen, feld Geschmolzener Stein, sog Fallende Sonne", "zweite_sonne": "folgt Wandernde Sonne, knall Sonnensturz",
+	"feuerlanze": "teilen Dreizack aus Glut, feld Brennende Spur, kehrt Flamme im Rückwind", "sonnenkern": "teilen Nebensonnen, feld Geschmolzener Stein, sog Fallende Sonne", "zweite_sonne": "folgt Wandernde Sonne, knall Sonnensturz",
 	"aschefeld": "folgt Glutschritt, drei Brandnester, sog Kaminzug", "ascheatem": "feld Heiße Asche, starre Erstickt, raub Geborgter Atem", "aschewinter": "sog Feuersturm, knall Letzte Glut",
-	"glutfaust": "knall Hammerschlag, feld Schlackenpfütze, raub Fremde Wärme", "schlackenhaut": "folgt Offene Ofentür, knall Platzende Schlacke, gruppe Geteilte Rüstung", "hochofen": "feld Flüssiges Eisen, schild Gehärtete Haut",
+	"glutfaust": "knall Hammerschlag, feld Glühende Lache, raub Fremde Wärme", "schlackenhaut": "folgt Offene Ofentür, knall Platzende Schlacke, gruppe Geteilte Rüstung", "hochofen": "feld Flüssiges Eisen, schild Gehärtete Haut",
 	"laternenschein": "echo Zweites Licht, feld Warmer Boden, wucht Ganzer Docht", "leuchtfeuer": "folgt Getragene Laterne, drei Drei Laternen, schild Lichthülle", "morgenrot": "schild Erster Strahl, feld Sonniger Boden",
 	"dampfstoss": "sog Unterdruck, echo Zweites Ventil, feld Heiße Pfütze", "bruehnebel": "folgt Dampfwolke, knall Kesselknall, starre Zäher Dunst", "kesselbruch": "echo Nachbeben, sog Implosion",
 	"kettenfunke": "teilen Gegabelter Blitz, kehrt Rückschlag, starre Krampf", "entladung": "knall Donnerschlag, frei Überschuss, wucht Alles auf einmal", "elmsfeuer": "starre Zuckende Glieder, raub Gestohlene Ladung",
@@ -36,7 +36,7 @@ const UM := {
 	"zu_mir": "sog Eingeholt, starre Keiner geht, gruppe Hinter den Schild", "schulterschluss": "echo Nachrücken, wucht Schildwall, feld Fester Boden", "rumpf": "knall Berstender Rumpf, gruppe Rettungsboot",
 	"spaltschlag": "knall Splitterregen, wucht Kielspalter, richten Gnadenhieb", "rundumschlag": "sog Axtwirbel, echo Zweite Runde, raub Beute machen", "wrackbrecher": "kreis Kahlschlag, schild Planke um Planke",
 	"rammbock": "sog Mitgeschleift, knall Aufprall, gruppe Hinter mir her", "kettenzug": "knall Kettenriss, starre Angekettet, drei Ketten überall", "ankerwurf": "sog Ankerzug, echo Zweiter Anker",
-	"hol_ein": "wucht Alle auf einmal, frei Neu gepackt, raub Beuteanteil", "bootspfiff": "kreis Rundpfiff, starre Strammgestanden, gruppe Kommando", "alle_mann": "schild Keiner fällt zweimal, echo Zweiter Aufruf",
+	"hol_ein": "wucht Alle auf einmal, frei Neu gepackt, raub Beuteanteil", "bootspfiff": "kreis Rundpfiff, starre Alle Mann still, gruppe Kommando", "alle_mann": "schild Keiner fällt zweimal, echo Zweiter Aufruf",
 	"koederkiste": "drei Drei Köder, feld Brennendes Gold, starre Zugeschnappt", "winsch": "teilen Drei Leinen, starre Fest am Haken, kehrt Auslaufende Leine", "letzte_fracht": "feld Brennende Ladung, sog Sinkendes Wrack",
 	"luft_holen": "gruppe Luft für alle, knall Ausatmen, echo Zweiter Atemzug", "schwall": "sog Abfluss, feld Stehendes Wasser, raub Kaltes Bad", "druckausgleich": "echo Taucherkrankheit, sog Druckkammer",
 	# Sefka und Maren
@@ -51,7 +51,7 @@ const UM := {
 	"kerzenwurf": "gruppe Gabe des Lichts, teilen Drei Dochte, feld Kerzenwachs", "lichtstoss": "gruppe Segnende Welle, echo Zweites Flackern, schild Lichtkleid",
 	"kerzenlicht": "gruppe Lichterkette, schild Wachsschicht, echo Nachleuchten", "stundengebet": "schild Stille Andacht, wucht Stoßgebet, feld Geweihter Boden", "osterlicht": "schild Auferstanden, feld Osterfeuer",
 	"lichtkreis": "folgt Pilgerlicht, drei Drei Kerzen, knall Aufleuchten", "lichtbalken": "kehrt Spiegelglas, teilen Dreifaches Licht, gruppe Im Schein", "taghell": "feld Mittagsglut, starre Geblendet",
-	"zweifel": "teilen Zwiespalt, starre Lähmender Zweifel, raub Geraubter Mut", "opfergabe": "schild Angenommenes Opfer, wucht Großes Opfer, frei Neue Kraft", "stille_gottes": "folgt Schweigen im Gefolge, richten Kein Wort mehr",
+	"zweifel": "teilen Zwiespalt, starre Lähmender Zweifel, raub Geraubter Mut", "opfergabe": "schild Erhörtes Opfer, wucht Großes Opfer, frei Neue Kraft", "stille_gottes": "folgt Schweigen im Gefolge, richten Kein Wort mehr",
 	"grabkerze": "knall Erlöschen, folgt Totenlicht, raub Letzter Hauch", "aussegnung": "abprall Von Grab zu Grab, frei Ruhe sanft, gruppe Trost der Lebenden", "stille_prozession": "starre Stillstand, raub Zehn Gaben",
 	"wachssiegel": "knall Gebrochenes Siegel, echo Zweites Siegel, frei Frisch gesiegelt", "heisses_wachs": "drei Drei Tropfen, knall Siedendes Wachs, feld Wachslache", "zwoelf_heilige": "knall Niedergebrannt, gruppe Fürbitte",
 	"handglocke": "echo Zweiter Anschlag, starre Klingende Ohren, gruppe Andachtsglocke", "mahnruf": "kreis Ruf in alle Winde, kehrt Widerhall, starre Ermahnt", "sturmgelaeut": "knall Letzter Anschlag, wucht Feueralarm",
@@ -148,7 +148,7 @@ static func _topf(a: Dictionary) -> Array:
 	for w: String in [zw, "schwach", "kaelte"]: if zweit.is_empty() and (not a.has("status") or a.status[0] != w): zweit = ["status2", [w, 3.0]]
 	var art: String = {"sturm": "tempo", "klinge": "tempo", "wurf": "tempo", "falle": "tempo", "wucht": "schutz", "schutz": "schutz", "licht": "regen", "wasser": "regen"}.get(_tag(a), "angriff_tempo"); var nach := ["nach", {"t": 3.0, "mods": {art: {"tempo": 14, "schutz": 9, "regen": 0.8, "angriff_tempo": 9}[art]}}]
 	# Fallen und Zeichen schaden kaum: dort zaehlt, was sie sonst bewirken
-	if matt: return [[preis, ["radius", 18] if a.has("radius") else ["arc", 45], ["status", 30], ["speed", 25], ["reach", 25]], [zweit, nach, ["dmg", 120], ["panzer", 5]]]
+	if matt: return [[preis, ["radius", 18] if a.has("radius") else ["arc", 45], ["status", 30], ["speed", 25], ["reach", 25]], [zweit, nach, ["dmg", 100], ["panzer", 5]]]
 	e1 = [["dmg", 18], preis]
 	match k:
 		"melee": e1.append(["arc", 45] if a.arc < 300 else ["reach", 16])
@@ -292,7 +292,9 @@ static func _um(a: Dictionary, m: String, f: float) -> String:
 			if k == "linie": a["echo"] = {"f": 1.0, "nach": 0.5, "push": -7.0}; return "Läuft kurz darauf zurück, trifft noch einmal und zieht Gegner zu dir. " + _preis(a, 0.7).replace("Schaden", "Schaden je Weg")
 			a["kehrt"] = 1.0; return "Läuft am Ende der Kette denselben Weg zurück. " + _preis(a, 0.8)
 		"kreis":
-			if k == "shot": a["n"] = maxi(int(a.get("n", 1)) + 4, 7) | 1; a["streu"] = 360.0; a.reach = float(a.reach) * 0.7; _kette(a, "dmg", 0.85); return "%d Geschosse in alle Richtungen statt nach vorn. Reichweite −30 %%, Schaden je Geschoss −15 %%." % a.n
+			if k == "shot":   # rundum trifft ein Ziel nur noch ein Geschoss: wer vorher einen Faecher warf, bekommt dafuer schwerere
+				var p := maxf(0.85, 0.45 * int(a.get("n", 1))); a["n"] = maxi(int(a.get("n", 1)) + 4, 7) | 1; a["streu"] = 360.0; a.reach = float(a.reach) * 0.7; _kette(a, "dmg", p)
+				return "%d Geschosse in alle Richtungen statt nach vorn. Reichweite −30 %%, Schaden je Geschoss %s%s." % [a.n, "+" if p > 1.0 else "−", _p(absf(p - 1.0) * 100.0)]
 			if k == "linie": a["strahlen"] = 6; a["winkel"] = 60.0; a.reach = float(a.reach) * 0.7; return "Sechs Bahnen in alle Richtungen. Reichweite −30 %. " + _preis(a, 0.8)
 			var r := 0.65 if float(a.reach) > 5.0 else 0.95; a.arc = 360.0; a.reach = float(a.reach) * r; return "Trifft alles rings um dich. Reichweite −%s. " % _p((1.0 - r) * 100.0) + _preis(a, 0.85)
 		"feld":
@@ -300,9 +302,9 @@ static func _um(a: Dictionary, m: String, f: float) -> String:
 			return "Hinterlässt für %s s ein Feld, das Gegnern darin schadet%s.%s " % [Texts.zahl(t), " und sie %s macht" % Texts.STATUS[q[0]] if not q.is_empty() and q[0] != "brand" else " und sie in Brand hält" if not q.is_empty() else "", " Höchstens eins je Sekunde." if g else ""] + _preis(a, 0.8)
 		"echo": a["echo"] = {"f": 0.6 * u, "nach": float(a.get("t", 0.4)) + 0.4 if k == "zone" else 0.6}; return "Schlägt %s noch einmal mit %s des Schadens zu. " % ["danach" if k == "zone" else "nach einem Augenblick", _p(60.0 * u)] + _preis(a, 0.85)
 		"sog":
-			if k == "zone": a["sog"] = float(a.get("sog", 0.0)) + 45.0; a["t"] = maxf(a.get("t", 0.4), 1.0 if not a.has("takt") else 0.4); a.radius = float(a.radius) * 1.1; a["takt"] = a.get("takt", 9.0)
+			if k == "zone": a["sog"] = float(a.get("sog", 0.0)) + 45.0; a["t"] = maxf(a.get("t", 0.4), 1.0 if not a.has("takt") else 0.4); a.radius = maxf(float(a.radius) * 1.1, 3.0); a["takt"] = a.get("takt", 9.0)
 			else: a["zieht"] = maxf(float(a.reach) * 1.25, 4.5) if nah else 4.0; _kette(a, "push", 0.0); for st: Dictionary in a.chain: st["push"] = 0.0
-			return ("Zieht Gegner zur Mitte der Fläche. " if k == "zone" else "Zieht Gegner im Umkreis zusammen, statt sie wegzustoßen. ") + _preis(a, 0.85)
+			return ("Zieht Gegner zur Mitte der etwas größeren Fläche. " if k == "zone" else "Zieht Gegner im Umkreis zusammen, statt sie wegzustoßen. ") + _preis(a, 0.85)
 		"richten": a["hinrichten"] = float(a.get("hinrichten", 0.0)) + 90.0 * u; return "Gegner unter 35 %% Leben erleiden %s mehr Schaden. " % _p(a.hinrichten) + _preis(a, 0.85)
 		"starre": a["starre"] = 1.8 if ult else 1.0; return "Getroffene Gegner können sich %s s lang nicht vom Fleck rühren. " % Texts.zahl(a.starre) + _preis(a, 0.8)
 		"gruppe": var v := 12.0 if ult else 1.2 if g else 5.0; a["segen"] = {"schild": v, "heil": 2.0 if ult else 0.25 if g else 1.0}; return "Jeder erfolgreiche Einsatz heilt die Gruppe in der Nähe und gibt ihr einen Schild über %s %% Leben. " % Texts.zahl(v) + _preis(a, 0.8)
