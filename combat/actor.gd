@@ -117,6 +117,13 @@ func wurf() -> float:
 	return lerpf(q[0], q[1], r)
 func rollen_max() -> float: return maxf(2.0 + mod("rollen"), 1.0)
 
+## Freie Sicht zu einer Figur: Mauern und Bretter zaehlen, Figuren nicht. Hoechstens fuenfmal je Sekunde geprueft.
+var _sicht := true
+var _sicht_ab := -9.0
+func sieht(e: Actor) -> bool:
+	if State.zeit < _sicht_ab and State.zeit > _sicht_ab - 1.0: return _sicht
+	_sicht_ab = State.zeit + randf_range(0.15, 0.25); _sicht = get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 1.1, e.global_position + Vector3.UP * 1.1, 1)).is_empty(); return _sicht
+
 func hat(n: String) -> bool:
 	match n:
 		"netz": return netted > 0.0

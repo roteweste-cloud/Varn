@@ -78,6 +78,7 @@ func _lauf() -> void:
 	for i in 3: await _knopf(JOY_BUTTON_DPAD_UP); await _w(4)
 	await _knopf(JOY_BUTTON_A); var kosten := frei - State.held().punkte_frei()
 	ok(kosten > 0 and State.held().baum.size() == gross + kosten, "Weg im Baum gelernt (%d Punkte)" % kosten); await _foto("baum_neu")
+	await _ausruestung(me)
 	await _knopf(JOY_BUTTON_B); ok(not me.offen and not get_tree().paused, "Menue zu, Spiel laeuft")
 	# Haendler, Beitritt, Treppe
 	ok(await _gehe("Mit dem Händler sprechen"), "Weg zu Ollo"); await _knopf(JOY_BUTTON_A); await _rede(["Zeig mir"]); await _w(10); var ha: Handel = szene().hud.handel; ok(ha.offen, "Laden offen"); await _foto("laden_ollo")
@@ -144,3 +145,15 @@ func _finale() -> void:
 	ok(z >= 5 and z < 20, "%d Seiten Abspann" % z); await _w(40); await _foto("abspann_ende"); ok(3 in ab.gesehen(), "Ausgang gemerkt"); ok(Save.neuester() == "auto" and Save.daten("auto").gebiet == "turm", "Fortsetzen fuehrt vor die Glocke"); ok(await _zu(ab, "wende"), "Neu entscheiden waehlbar"); await _knopf(JOY_BUTTON_A); ok(await _da("turm"), "Zurueck vor der Glocke"); ok(not State.flags.has("ausgang") and State.held().name != "Ohne Namen", "Entscheidung wieder offen")
 func _da(g: String) -> bool: var r := await _bis(func() -> bool: return szene() is Gebiet and szene().id == g and szene().party != null and szene().hud.fade < 0.05, 900); await _w(20); return r
 func _ja(me: Menu) -> void: ok(await _zu(me, "f1"), "Ja waehlbar"); await _knopf(JOY_BUTTON_A)
+## Ausruestung: einen Ring gezielt auf den rechten Platz legen, ablegen, wieder direkt anlegen
+func _ausruestung(me: Menu) -> void:
+	State.beutel.clear(); for id: String in ["salzring", "salzring", "suedwester"]: State.beutel.append(Items.schlicht(id) if Items.Dinge.BASIS.has(id) else Items.wuerfle(State.rng, 1, State.waffentypen(), 0.0))
+	var h := State.held(); h.ausr.erase("ring1"); h.ausr.erase("ring2"); h.geaendert(); State.geaendert.emit()
+	for i in 2: await _knopf(JOY_BUTTON_RIGHT_SHOULDER); await _w(4)
+	ok(me.reiter == 2 and me.fokus.begins_with("s"), "Reiter Ausruestung beginnt auf einem Platz (%s)" % me.fokus); await _foto("ausruestung")
+	ok(await _zu(me, "sring2"), "Rechter Ring waehlbar"); await _knopf(JOY_BUTTON_A); await _w(3); ok(me._platz == "ring2" and me.fokus == "i0" and me._beutelliste().size() == 2, "Platz gewaehlt, Beutel zeigt nur Ringe"); await _foto("ausruestung_ring")
+	await _knopf(JOY_BUTTON_B); await _w(3); ok(me.offen and me._platz == "" and me.fokus == "sring2", "Zurueck hebt nur die Platzwahl auf")
+	await _knopf(JOY_BUTTON_A); await _w(3); await _knopf(JOY_BUTTON_A); await _w(3); ok(h.ausr.has("ring2") and not h.ausr.has("ring1") and me._platz == "", "Ring liegt am rechten Platz"); ok(State.beutel.size() == 2, "Beutel ist leerer")
+	await _knopf(JOY_BUTTON_X); await _w(3); ok(not h.ausr.has("ring2") and State.beutel.size() == 3, "Ring abgelegt")
+	ok(await _zu(me, "i0"), "Beutel erreichbar"); await _knopf(JOY_BUTTON_Y); await _w(3); ok(State.beutel.size() == 3, "Ordnen verliert nichts"); var n: String = State.beutel[int(me.fokus.substr(1))].slot; await _knopf(JOY_BUTTON_A); await _w(3); ok(State.beutel.size() == 2 and h.ausr.values().any(func(it: Dictionary) -> bool: return it.slot == n), "Direkt angelegt: " + n)
+	ok(await _zu(me, "f1"), "Filter erreichbar"); await _knopf(JOY_BUTTON_A); await _w(3); ok(me._filter == 1 and me._beutelliste().is_empty(), "Filter Waffen zeigt nur Waffen"); me._filter = 0

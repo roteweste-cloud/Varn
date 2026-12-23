@@ -85,7 +85,7 @@ func _process(d: float) -> void:
 		if x.state == Actor.S.ACT and x._hit_i == 0 and x.global_position.distance_to(l.global_position) < float(x._act.reach) and x._t > float(x._step.hits[0]) - 0.16 and l.dodges >= 1.0 and randf() < 0.5: _steer(-to); _press("dodge", true); return
 	l._nav.target_position = e.global_position
 	var n := l._nav.get_next_path_position() - l.global_position; n.y = 0.0
-	if to.length() > float(l.d.range) * 0.9: _steer(n if n.length() > 0.1 else to)
+	if to.length() > float(l.d.range) * 0.9 or (float(l.d.range) > 5.0 and to.length() > 2.0 and not l.sieht(e)): _steer(n if n.length() > 0.1 else to)
 	for s: String in ["ult", "skill1", "skill2", "skill3", "core"]:
 		if l.ready_for(s) and Tactics.lohnt(l.ability(s), l, e, to.length()): _press(s, true); return
 	if to.length() < float(l.d.range) + e.radius(): _press("attack", true)

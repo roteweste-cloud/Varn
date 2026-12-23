@@ -25,6 +25,7 @@ func think(delta: float) -> void:
 	if _skills(dist): return
 	var reach: float = me.d.range + float(_target.d.get("radius", 0.36))
 	if dist > reach: me.go_to(_target.global_position, reach * 0.85)
+	elif me.d.range > 5.0 and not me.sieht(_target): me.go_to(_target.global_position, 1.5)   # nicht gegen Mauern werfen
 	else:
 		me.aim = to.normalized()
 		if me.d.range > 5.0 and dist < 4.0: me.wish = -to.normalized() * 0.8   # Fernkaempfer halten Abstand

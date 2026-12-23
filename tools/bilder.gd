@@ -1,5 +1,5 @@
 extends Node
-## Bildschirmfotos aller Fenster. Aufruf: -- --klasse x --bilder <ordner> [--groesse 1920x1080] [--maus] [--weitere]: zweite Haelfte der Fenster, [--gegner]: Zeichen und Hinweise im Kampf
+## Bildschirmfotos aller Fenster. Aufruf: -- --klasse x --bilder <ordner> [--groesse 1920x1080] [--maus] [--weitere]: zweite Haelfte der Fenster, [--gegner]: Zeichen und Hinweise im Kampf, [--nur beutel]: nur Ausruestung und Laden
 var out := ""
 var m: Node3D
 var pad := true
@@ -13,11 +13,12 @@ func _lauf() -> void:
 	await _w(90); for u: String in ["iven", "dorrin"]: State.aufnehmen(u)
 	if "--gegner" in OS.get_cmdline_user_args(): await _gegner(); Save.probe_weg(); get_tree().quit(); return
 	State.gib_xp(700); State.quest("lichter", 1); State.stimme("sefka", 12); State.stimme("hedda", -10)
-	await _w(400 if not "--weitere" in OS.get_cmdline_user_args() else 10)
+	await _w(400 if not "--weitere" in OS.get_cmdline_user_args() and not "--nur" in OS.get_cmdline_user_args() else 10)
 	for i in 17: State.gib_item(Items.wuerfle(State.rng, 1 + i % 5, State.waffentypen(), 60.0))
 	State.gib_item(Items.einzel("siebenschlag")); State.anlegen(State.held(), State.beutel.size() - 1); State.gib_item(Items.einzel("taufkleid")); var h := State.held()
 	h.nimm("a0_s2"); h.nimm("a1_l5"); State.helden.sefka.regeln = [{"wenn": "ziel_3", "dann": "skill2"}, {"wenn": "ich_50", "dann": "rueckzug"}]; State.geaendert.emit()
-	var teil := OS.get_cmdline_user_args(); if "--weitere" in teil: await _w(30); await _weitere(); Save.probe_weg(); get_tree().quit(); return
+	var teil := OS.get_cmdline_user_args(); if "--nur" in teil: await _beutel(); Save.probe_weg(); get_tree().quit(); return
+	if "--weitere" in teil: await _w(30); await _weitere(); Save.probe_weg(); get_tree().quit(); return
 	await _w(60); await _foto("welt"); var me: Menu = m.hud.menu; me.oeffne(0); await _w(4); me.baum.zoom = TreeView.MIN; me.baum.zeiger = h.tree().nodes["mitte"].pos; await _w(60); await _foto("baum_ganz")
 	me.baum.zoom = 0.85; await _baum("syn0"); await _foto("baum_synergie"); await _baum("a2_s3"); await _foto("baum_ende")
 	me.baum.zoom = 0.42; await _baum("mitte"); await _foto("baum_mitte"); me.baum.filter = "schutz"; await _foto("baum_filter"); me.baum.filter = ""; me.baum.zoom = 1.1; await _baum("a4_rl"); await _foto("baum_nah")
@@ -31,6 +32,14 @@ func _lauf() -> void:
 ## Ein Tagebuch, wie es nach dem Kai und dem halben Markt aussieht
 func _tagebuch() -> void:
 	State.quests = {"abstieg": 5, "kerze": 3, "sechs": 2, "vater": 2, "markt": 1, "lichter": 1, "marke": 1}; Journal.nachtragen(); Journal.antwort("grete", "Die Marke gehört dir. Geh hinauf, solange du kannst."); State.stimme("hedda", 3); State.stimme("iven", 4); State.stimme("sefka", -2); Journal.gespraech_aus(); Journal.gefaehrte("iven", true); Journal.sieg("schlickfresser")
+func _beutel() -> void:
+	var me: Menu = m.hud.menu; for e: String in ["panzer", "deichkanone", "siebenschlag"]: if Items.EINZEL.has(e): State.gib_item(Items.einzel(e))
+	me.oeffne(2); await _w(20); await _foto("ausr_figur"); var arten := {}
+	for i in State.beutel.size(): if Items.passt(State.beutel[i], State.held()) and State.beutel[i].werte.size() > 1: arten[State.beutel[i].slot] = i
+	for s: String in arten: me.fokus = "i%d" % arten[s]; await _foto("ausr_" + s)
+	for i in State.beutel.size(): if not Items.passt(State.beutel[i], State.held()): me.fokus = "i%d" % i; await _foto("ausr_unpassend"); break
+	me.fokus = "sring2"; me._waehle_platz("ring2"); await _foto("ausr_ring2"); me._platz = ""; me.wer = 1; me.fokus = "shaupthand"; await _w(10); await _foto("ausr_hedda"); me.fokus = "akraft"; await _foto("ausr_attribut"); me.schliesse()
+	State.gold = 90; m.hud.handel.oeffne("ollo", m.party); m.hud.handel.fokus = "k1"; await _foto("laden"); m.hud.handel.fokus = "k4"; await _foto("laden2"); m.hud.handel.fokus = "v2"; await _foto("laden_beutel"); m.hud.handel.fokus = "t"; await _foto("laden_trank"); m.hud.handel.schliesse()
 func _weitere() -> void:
 	await _w(5); Game.tactical = true; await _w(20); await _foto("taktikpause"); Game.tactical = false
 	for e: Actor in m.party.leader().foes(): if e.d.get("boss", false):
@@ -52,7 +61,7 @@ func _gegner() -> void:
 	State.gib_xp(560); var p: Party = m.party; _stelle(Vector3(21.4, 0.4, 2.4)); m._schar(["wattling", 22.6, 5.6], ["wattling", 23.4, 5.4], false, -1); await _w(70)
 	for k in 3: await _foto("kampf%d" % k); await _w(28)
 	Game.tactical = true; await _w(20); var da := {}; for e: Actor in p.leader().foes(): if e.alert: da[e.unit] = e
-	for u: String in da: await _zeige(da[u], "pause_" + u)
+	await _foto("pause_leer"); for u: String in da: await _zeige(da[u], "pause_" + u)
 	m.hud.lehre = ""; await _zeige(da.values()[0], "pause_ohne_hinweis"); Game.tactical = false
 	for e: Actor in p.leader().foes(): if e.unit != "zoellner": e.leide(99999.0, p.leader(), "zustand")
 	for a: Actor in p.members: a.revive(1.0)

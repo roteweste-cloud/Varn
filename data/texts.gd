@@ -8,7 +8,7 @@ const ATTR_TEXT := {"kraft": "Klinge, Wucht, Wurf +3 % je Punkt", "gewandt": "Kr
 ## Schluessel -> [Text, Einheit]. Einheit % oder leer
 const MOD := {
 	"schaden": ["Schaden", "%"], "mehr": ["Gesamtschaden, eigener Faktor", "%"], "leben_p": ["Leben", "%"], "leben": ["Leben", ""], "ruestung": ["Rüstung", ""], "haltung_p": ["Eigene Haltung", "%"],
-	"tempo": ["Lauftempo", "%"], "angriff_tempo": ["Angriffstempo", "%"], "krit": ["Kritische Treffer", " %-Punkte"], "kritschaden": ["Kritischer Schaden", "%"], "gewinn": ["Kraftgewinn", "%"],
+	"tempo": ["Lauftempo", "%"], "angriff_tempo": ["Angriffstempo", "%"], "krit": ["Kritische Treffer", "%"], "kritschaden": ["Kritischer Schaden", "%"], "gewinn": ["Kraftgewinn", "%"],
 	"kosten": ["Kernfähigkeiten günstiger", "%"], "abkling": ["Abklingtempo", "%"], "flaeche": ["Wirkungsbereich", "%"], "heilung": ["Heilung", "%"], "heilung_selbst": ["Erhaltene Heilung", "%"], "dauer": ["Dauer von Zuständen", "%"],
 	"schutz": ["Weniger erlittener Schaden", "%"], "lebensraub": ["Lebensraub", "%"], "haltungsschaden": ["Haltungsschaden", "%"], "zustand_schaden": ["Schaden durch Zustände", "%"], "dornen": ["Dornen, vom Grundschaden", "%"],
 	"rollen": ["Ausweichrollen", ""], "geschosse": ["Geschosse", ""], "durchschlag": ["Geschosse durchschlagen Gegner", "!"], "spruenge": ["Sprünge von Ketten", ""], "aura_schaden": ["Schaden der ganzen Gruppe", "%"], "aura_schutz": ["Schutz der ganzen Gruppe", "%"], "regen": ["Leben pro Sekunde", "%"], "fund": ["Beutefund", "%"],

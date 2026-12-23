@@ -17,8 +17,9 @@ static func gibt(n: String) -> bool: return ResourceLoader.exists(O + n + ".png"
 static func px(gr: int) -> int: return maxi(roundi(gr * 1.13), 17)
 static func schrift(art := "text") -> Font:
 	if not _schriften.has(art):
-		var v := FontVariation.new(); var q: Array = {"text": ["Alegreya", 500], "fett": ["Alegreya", 700], "kursiv": ["Alegreya-Kursiv", 500], "titel": ["Cinzel", 640]}[art]
+		var v := FontVariation.new(); var q: Array = {"text": ["Alegreya", 500], "fett": ["Alegreya", 700], "kursiv": ["Alegreya-Kursiv", 500], "titel": ["Cinzel", 640], "eng": ["Alegreya", 500], "engfett": ["Alegreya", 700]}[art]
 		v.base_font = load(O + "schrift/%s.ttf" % q[0]); v.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): q[1]}
+		if art.begins_with("eng"): v.spacing_top = -2; v.spacing_bottom = -3   # enge Zeilen fuer lange Listen
 		v.opentype_features = {TextServerManager.get_primary_interface().name_to_tag("lnum"): 1}
 		v.fallbacks = ([load(O + "schrift/Alegreya.ttf")] if art == "titel" else []) + [ThemeDB.fallback_font]; _schriften[art] = v
 	return _schriften[art]

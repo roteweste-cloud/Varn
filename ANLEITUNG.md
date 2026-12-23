@@ -1,4 +1,4 @@
-# Varn 1.1.0 – Die Lange Ebbe
+# Varn 2.0.0 – Die Lange Ebbe
 
 Der ganze Prolog am Stück: **Laternenkai**, **Das Watt**, **Ertrunkener Markt**, **Gezeitenarchiv** und **Glockenturm**. Drei Klassen, vier Gefährten und ein Gast, zwölf Aufträge, drei Bosskämpfe, drei Ausgänge.
 
@@ -17,23 +17,17 @@ Das Spiel startet im Vollbild. **F11** oder **Alt + Eingabe** schaltet auf ein F
 ## Aktualisieren
 Ab Version 1.1.0 aktualisiert sich Varn selbst. Beim Start fragt das Spiel bei GitHub nach der neuesten Version. Gibt es eine, steht im Titelbild **„Update auf … verfügbar“**. Dort **Jetzt aktualisieren** wählen: Varn lädt das Paket, prüft es, startet neu und zeigt, was sich geändert hat. Spielstände bleiben erhalten.
 
-- **Von 1.0.0 auf 1.1.0** geht es noch einmal von Hand: neues Paket herunterladen und den alten Ordner ersetzen.
+- **Von 1.0.0** geht es einmal von Hand: neues Paket herunterladen und den alten Ordner ersetzen.
 - Die Suche beim Start lässt sich unter **Neuigkeiten → Beim Start suchen** abschalten. Übertragen wird nur die Anfrage an GitHub, keine Spieldaten.
 - Den Versionsverlauf findest du im Titelbild unter **Neuigkeiten** und im Spiel unter **Menü → System**.
-
-## Was in 1.0.0 dazukam
-- **Gezeitenarchiv:** Ein Rad stellt den Wasserstand. Was bei Ebbe trocken liegt, ist bei Flut ein Weg, und umgekehrt.
-- **Das Taufbuch** beantwortet, wer du bist. Danach streiten zwei Gefährten, und du entscheidest, wie es ausgeht.
-- **Glockenturm:** der Kampf gegen die Stimmgeberin, danach die Entscheidung an der Glocke.
-- **Drei Ausgänge.** Für einen davon musst du jemanden überzeugt haben. Der Abspann erzählt, was aus allen geworden ist, und lässt dich vor der Glocke neu entscheiden.
-- **Musik** für jedes Gebiet. Im Kampf und beim Boss kommen Schichten dazu.
-- **Tasten belegen** und **Lautstärke** unter Menü → System. Lautstärke und Grafik auch schon im Titelbild unter „Einstellungen“.
 
 ## Steuerung
 | Steam Deck | Tastatur/Maus | Wirkung |
 |---|---|---|
 | Linker Stick | WASD | Bewegen |
 | Rechter Stick | Maus | Zielen |
+| L3 | Mausrad oder Z | Kamera näher und weiter |
+| – | Mausrad über der Minimap | Minimap zoomen |
 | X / Y | Linke / rechte Maustaste | Grundangriff / Kernfähigkeit |
 | R1 / R2 / L2 | 1 / 2 / 3 | Fähigkeiten |
 | L3 + R3 zusammen | 4 | Ultimative Fähigkeit |
@@ -45,6 +39,7 @@ Ab Version 1.1.0 aktualisiert sich Varn selbst. Beim Start fragt das Spiel bei G
 | Steuerkreuz rechts / links | Q / G | Heiltrank / Formation |
 | Ansicht-Taste | C | Gruppenmenü |
 | Gruppenmenü, Reiter „Karte“ | M | Karte des Gebiets |
+| Gruppenmenü, Reiter „Aufträge“ | C, dann Reiter | Aufträge und Journal |
 | Menü-Taste | Esc | Menü mit Speichern |
 
 Alle Tasten außer den Sticks lassen sich ändern: **Menü → System → Tasten belegen**. Ist die neue Taste schon vergeben, tauschen beide.
@@ -61,6 +56,13 @@ Alle Tasten außer den Sticks lassen sich ändern: **Menü → System → Tasten
 - Zwischen zwei Nachbarpfaden liegt eine Synergie. Sie braucht 14 Punkte in beiden Pfaden.
 - Auf Stufe 6 hast du bis zu 45 Punkte. Das reicht für eine Endfähigkeit mit etwas Beiwerk oder für zwei Pfade samt Synergie, nicht für beides.
 - Umlernen kostet am Lager nichts, unterwegs 5 Gold je Knoten.
+
+## Ausrüstung
+- Jede Figur hat zwölf Plätze. Links steht sie so, wie sie im Spiel aussieht: rechter Stick oder Ziehen mit der Maus dreht sie.
+- **Platz anwählen** zeigt im Beutel nur, was dort hinpasst. So bestimmst du auch, welcher Ring wohin kommt oder ob eine zweite Waffe in die Nebenhand soll. **Gegenstand anwählen** legt ihn direkt an.
+- Rechts stehen das neue und das getragene Stück nebeneinander, darunter jeder Wert vorher und nachher. Kleine graue Zahlen sind die Spanne, in der ein Wert ausfallen kann, die römische Ziffer ist seine Stufe.
+- Rote Werte sind **Bürden**. Dafür ist der Vorteil daneben größer als üblich.
+- **Kampfstile** ergeben sich aus beiden Händen: Zweihandwaffen treffen härter und brechen Haltung, ein Schild blockt, zwei Waffen sind schneller, ein Fokus stärkt Zauber.
 
 ## Gut zu wissen
 - Neue Figuren starten mit 8 freien Punkten. Am Kai ist es ruhig, dort bleibt Zeit, sie zu verteilen.
