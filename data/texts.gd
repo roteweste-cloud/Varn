@@ -37,7 +37,7 @@ static func trigger(t: Dictionary) -> String:
 	if t.has("heil"): w.append("heilt %s %%%s" % [zahl(t.heil), wer])
 	if t.has("schild"): w.append("Schild über %s %% Leben%s" % [zahl(t.schild), wer])
 	if t.has("cd"): w.append("%s laden %s s schneller%s" % ["alle Fähigkeiten" if t.cd[0] == "" else TAG[t.cd[0]] + "-Fähigkeiten", zahl(t.cd[1]), wer])
-	if t.has("buff"): w.append("%s für %s s%s" % [", ".join(mods(t.buff.mods)), zahl(t.buff.t), " (Gruppe)" if t.buff.get("wen", "") == "gruppe" else ""])
+	if t.has("buff"): w.append("%s für %s s%s" % [", ".join(mods(t.buff.mods)), zahl(t.buff.t), {"gruppe": " (Gruppe)", "ziel": " (Ziel)"}.get(t.buff.get("wen", ""), "")])
 	if t.has("welle"): w.append("Druckwelle mit %d %% Schaden%s" % [roundi(float(t.welle.dmg) * 100), ", Ziele %s" % STATUS[t.welle.status[0]] if t.welle.has("status") else ""])
 	var r := "%s: %s" % [s, "; ".join(w)]
 	if t.has("chance"): r += " (%d %% Aussicht)" % roundi(float(t.chance) * 100)

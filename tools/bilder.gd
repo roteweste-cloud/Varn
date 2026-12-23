@@ -19,6 +19,8 @@ func _lauf() -> void:
 	var teil := OS.get_cmdline_user_args(); if "--weitere" in teil: await _w(30); await _weitere(); Save.probe_weg(); get_tree().quit(); return
 	await _w(60); await _foto("welt"); var me: Menu = m.hud.menu; me.oeffne(0); await _w(4); me.baum.zoom = TreeView.MIN; me.baum.zeiger = h.tree().nodes["mitte"].pos; await _w(60); await _foto("baum_ganz")
 	me.baum.zoom = 0.85; await _baum("syn0"); await _foto("baum_synergie"); await _baum("a2_s3"); await _foto("baum_ende")
+	me.baum.zoom = 0.42; await _baum("mitte"); await _foto("baum_mitte"); me.baum.filter = "schutz"; await _foto("baum_filter"); me.baum.filter = ""; me.baum.zoom = 1.1; await _baum("a4_rl"); await _foto("baum_nah")
+	me.wer = 1; await _w(3); me.baum.zoom = TreeView.MIN; await _w(60); await _foto("baum_hedda"); me.baum.zoom = 0.7; await _baum("a3_s2"); await _foto("baum_hedda_nah")
 	me.wer = 3; await _w(3); me.baum.zoom = TreeView.MIN; await _w(60); await _foto("baum_iven"); me.wer = 0
 	for q: Array in [[1, "skills", "pcore"], [2, "beutel", "i17"], [3, "taktik", "d0"], [4, "auftraege", ""], [6, "system", ""]]: me.reiter = q[0]; me.fokus = q[2]; if q[0] == 3: me.wer = 2
 	me.reiter = 1; me.wer = 0; me.fokus = "pcore"; await _foto("skills"); me.reiter = 2; await _w(4); me.fokus = "i%d" % (State.beutel.size() - 1); await _foto("beutel"); me.reiter = 3; me.wer = 2; await _w(4); me.fokus = "d0"; await _foto("taktik"); me.reiter = 4; await _w(4); me.fokus = "qlichter"; await _foto("auftraege"); me.reiter = Menu.KARTE; me.fokus = ""; await _w(20); await _foto("karte"); me.reiter = Menu.SYSTEM; me.fokus = ""; await _foto("system"); me.schliesse()

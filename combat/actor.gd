@@ -148,9 +148,13 @@ func leide(v: float, by: Actor, art: String) -> void:
 	hp = maxf(hp - v, max_hp * boden); Game.damage_shown.emit(global_position + Vector3.UP * 1.7, roundi(v), art)
 	if hp <= 0.0: _gestorben(by, Vector3.ZERO)
 
+## Ausloeser beim Tod laufen vor _die, weil sie die Zustaende noch brauchen. Ihre Druckwellen duerfen denselben Tod nicht noch einmal melden.
+var _stirbt := false
 func _gestorben(by: Actor, dir: Vector3) -> void:
+	if _stirbt: return
+	_stirbt = true
 	if by and is_instance_valid(by) and by.hero: Effects.fire(by, "toetung", [], self)
-	_die(dir)
+	_die(dir); _stirbt = false
 
 func _zustaende(delta: float) -> void:
 	for k: Variant in icd: icd[k] = maxf(icd[k] - delta, 0.0)

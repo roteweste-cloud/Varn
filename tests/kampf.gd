@@ -16,7 +16,7 @@ func _figur(kl: String) -> Hero:
 func _arena(h: Hero) -> Array:
 	for n in get_children(): if n is Actor or n is Zone or n is Projectile or n is ChainBolt: n.free()
 	held = Actor.aus_held(h); held.add_to_group("team0"); add_child(held); held.position = Vector3(0, 0.1, 0); held.power = 100.0
-	var f := Actor.aus_held(Hero.neu("iven")); f.add_to_group("team0"); f.position = Vector3(-1.2, 0.1, 0.5); add_child(f); f.hp = f.max_hp * 0.4
+	var f := Actor.aus_held(Hero.neu("iven")); f.add_to_group("team0"); f.position = Vector3(-1.2, 0.1, 0.5); add_child(f); f.hp = f.max_hp * 0.35
 	var es := []
 	for i in 3: var e := Actor.gegner("schlickfresser", 4.0); e.add_to_group("team1"); e.position = Vector3(-1.4 + i * 1.4, 0.1, 2.2); e.alert = true; add_child(e); es.append(e)
 	for i in 3: await get_tree().physics_frame
@@ -29,6 +29,8 @@ func _klasse(kl: String) -> void:
 		var a: Dictionary = Abilities.D[s]; var slot: String = {"grund": "attack", "kern": "core", "fertig": "skill1", "ult": "ult"}[Abilities.typ(a)]
 		h.belegung[slot] = s; h.geaendert(); var q := await _arena(h); var f: Actor = q[0]; var es: Array = q[1]
 		if a.has("combo"): for e: Actor in es: e.setze(a.combo, 5.0, held)
+		# Gefaehrten setzen sie in der passenden Lage von sich aus ein
+		var ki: String = a.get("ki", "immer"); if not a.get("grund", false): ok(ki in ["immer", "nah", "nah_dran", "gruppe", "schutz", "bedroht", "heil", "buff", "kombo", "ohne_status"] and Tactics.lohnt(a, held, es[1], 5.0 if ki == "nah" else 2.2), s + ": lohnt sich fuer Gefaehrten")
 		var hp0 := 0.0; for e: Actor in es: hp0 += e.hp
 		var fh := f.hp; var halb := held.hp; if a.kind == "heil": held.hp *= 0.9; halb = held.hp
 		ok(held.use(slot, es[1] if not a.kind in ["buff", "heil", "taunt"] else null, es[1].global_position if a.kind == "zone" else Vector3.INF), s + ": laesst sich einsetzen")
@@ -36,7 +38,7 @@ func _klasse(kl: String) -> void:
 		for i in 170:
 			await get_tree().physics_frame; bf = bf or not held.buffs.is_empty() or not f.buffs.is_empty(); sch = sch or held.absorb > 0.0 or f.absorb > 0.0 or held.guard > 0.0
 			if a.has("status"): st = st or es.any(func(e: Actor) -> bool: return e.hat(a.status[0]))
-			if held.state == Actor.S.FREE and i > 60 and (a.kind != "zone" or i > 110): break
+			if held.state == Actor.S.FREE and i > 60 and (a.kind != "zone" or i > 110 + 40 * float(a.get("erst", 0.0))): break
 		var hp1 := 0.0; for e: Actor in es: hp1 += e.hp
 		if a.chain[0].dmg > 0.0: ok(hp1 < hp0, s + ": macht Schaden")
 		if a.has("status"): ok(st, s + ": setzt Zustand " + a.status[0])

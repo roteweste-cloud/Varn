@@ -17,7 +17,7 @@ Entpacken, `Varn.exe` starten, fertig. Ab Version 1.1.0 aktualisiert sich das Sp
 
 ## Was drin ist
 - Der ganze Prolog mit fünf Gebieten, drei Bosskämpfen und drei Ausgängen
-- Drei Klassen mit je einem radialen Fähigkeitenbaum aus 337 Knoten
+- Drei Klassen mit je einem radialen Fähigkeitenbaum aus 685 Knoten
 - Vier Gefährten mit eigenen Bäumen, eigener Meinung und einstellbaren Taktiken
 - Minimap und Gebietskarte, die sich beim Erkunden aufdeckt
 - Controller, Maus und Tastatur, alle Tasten frei belegbar

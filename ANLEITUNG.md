@@ -54,15 +54,16 @@ Alle Tasten außer den Sticks lassen sich ändern: **Menü → System → Tasten
 **Im Gruppenmenü:** L1/R1 wechselt den Reiter, L2/R2 die Figur.
 
 ## Der Fähigkeitenbaum
-- Jede Klasse hat einen eigenen Baum mit 337 Knoten und sechs Pfaden. Gefährten haben eigene, kleinere Bäume mit drei Pfaden.
+- Jede Klasse hat einen eigenen Baum mit 685 Knoten und sechs Pfaden, auch die Gefährten.
 - Linker Stick bewegt den Zeiger, rechter Stick hoch/runter zoomt. A lernt den ganzen angezeigten Weg auf einmal.
-- Fähigkeiten liegen im Pfad. Die stärkste liegt ganz außen und kostet insgesamt 20 Punkte.
-- Zwischen zwei Nachbarpfaden liegt eine Synergie. Sie braucht 6 Punkte in beiden Pfaden.
-- Auf Stufe 6 hast du 31 Punkte. Das reicht für eine Endfähigkeit mit etwas Beiwerk oder für mehrere Pfade mit Synergien, nicht für alles.
+- Form und Farbe kleiner Knoten zeigen, was sie bringen: Raute Angriff, Schild Schutz, Perlenring Attribut, Kreis Kraft und Abklingzeit, Tropfen Zustände. R3 oder Tab hebt eine Gruppe hervor, mit der Maus geht es per Klick in die Legende.
+- Fähigkeiten liegen im Pfad. Die stärkste liegt ganz außen und kostet insgesamt 29 Punkte.
+- Zwischen zwei Nachbarpfaden liegt eine Synergie. Sie braucht 14 Punkte in beiden Pfaden.
+- Auf Stufe 6 hast du bis zu 45 Punkte. Das reicht für eine Endfähigkeit mit etwas Beiwerk oder für zwei Pfade samt Synergie, nicht für beides.
 - Umlernen kostet am Lager nichts, unterwegs 5 Gold je Knoten.
 
 ## Gut zu wissen
-- Neue Figuren starten mit 6 freien Punkten. Am Kai ist es ruhig, dort bleibt Zeit, sie zu verteilen.
+- Neue Figuren starten mit 8 freien Punkten. Am Kai ist es ruhig, dort bleibt Zeit, sie zu verteilen.
 - Allein lässt die Treppenwache dich nicht hinunter. Wie viele mitkommen, entscheidest du. Kleinere Gruppen treffen auf schwächere Gegner.
 - In den Zollhof führen zwei Wege: durch das Tor und am Wasser entlang.
 - Gespeichert wird automatisch nach Kämpfen, Gesprächen, Reisen und Rast, dazu auf drei eigenen Plätzen.

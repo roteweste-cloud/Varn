@@ -91,3 +91,9 @@ static func knoten(k: Dictionary, klasse := "") -> String:
 	for t: Dictionary in k.extra.get("bei", []): if t.has("tag"): return "s_" + str(t.tag)
 	for g: Array in k.extra.get("gegen", []): if gibt("symbol/st_" + str(g[0])): return "st_" + str(g[0])
 	return "gross"
+## Kategorie eines Werts, bestimmt Form und Farbe kleiner Knoten im Baum: angriff, schutz, attribut, kraft oder zustand
+static func kategorie(mod: String) -> String:
+	if mod in SkillTree.ATTR: return "attribut"
+	if mod in ["leben", "leben_p", "ruestung", "haltung_p", "schutz", "heilung", "heilung_selbst", "lebensraub", "regen", "dornen", "tempo", "rollen", "aura_schutz"]: return "schutz"
+	if mod in ["gewinn", "kosten", "abkling", "fund"]: return "kraft"
+	return "zustand" if mod in ["dauer", "zustand_schaden", "s_gift", "s_blut"] else "angriff"
