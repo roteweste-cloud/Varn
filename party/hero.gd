@@ -14,6 +14,7 @@ var bonus_punkte := 0
 var attr := {}
 var attr_frei := 0
 var baum: Array = [SkillTree.MITTE]
+var ausbau := {}                    # Faehigkeit -> [Knoten] in ihrem eigenen kleinen Baum
 var belegung := {}
 var ausr := {}
 var verhalten := "aggressiv"
@@ -57,7 +58,7 @@ func fortschritt() -> float:
 func punkte_gesamt() -> int:
 	var s := stufe()
 	return START_PUNKTE + (s - 1) * JE_STUFE + (0 if s >= SCHWELLEN.size() else floori(fortschritt() * JE_STUFE + 0.0001)) + bonus_punkte
-func punkte_frei() -> int: return punkte_gesamt() - (baum.size() - 1)
+func punkte_frei() -> int: return punkte_gesamt() - (baum.size() - 1) - ausbau_kosten()
 
 func gib_xp(n: int) -> Dictionary:
 	var s := stufe(); var p := punkte_gesamt()
@@ -77,7 +78,32 @@ func vergiss(id: String) -> bool:
 	if not tree().darf_vergessen(baum, id): return false
 	baum.erase(id); _alt = true; _aufraeumen(); return true
 
-func vergiss_alles() -> void: baum = [SkillTree.MITTE]; _alt = true; _aufraeumen()
+func vergiss_alles() -> void: baum = [SkillTree.MITTE]; ausbau = {}; _alt = true; _aufraeumen()
+
+# --- Ausbau einzelner Faehigkeiten ---
+func ausbau_von(s: String) -> Array: return ausbau.get(s, [])
+func ausbau_punkte(s: String) -> int: return Ausbau.kosten(s, ausbau_von(s))
+func ausbau_kosten() -> int:
+	var n := 0; for s: String in ausbau: n += ausbau_punkte(s)
+	return n
+func baue_aus(s: String, k: String) -> bool:
+	var da := ausbau_von(s); if not s in bekannt() or not Ausbau.gueltig(s, da + [k]) or Ausbau.KOSTEN[Ausbau.knoten(s)[k].ebene] > punkte_frei(): return false
+	ausbau[s] = da + [k]; _alt = true; return true
+func darf_abbauen(s: String, k: String) -> bool: return k in ausbau_von(s) and Ausbau.gueltig(s, ausbau_von(s).filter(func(x: String) -> bool: return x != k))
+func baue_ab(s: String, k: String) -> bool:
+	if not darf_abbauen(s, k): return false
+	ausbau[s] = ausbau_von(s).filter(func(x: String) -> bool: return x != k); if ausbau[s].is_empty(): ausbau.erase(s)
+	_alt = true; return true
+func baue_alles_ab(s: String) -> void: ausbau.erase(s); _alt = true
+## Uebrige Punkte in die belegten Faehigkeiten stecken, eine nach der anderen. Wahr, wenn sich etwas geaendert hat
+func verteile_ausbau() -> bool:
+	var neu := false
+	for runde in 2: for p: String in ["core", "skill1", "attack", "ult", "skill2", "skill3"]:   # erst je eine Umwandlung, dann der Rest
+		var s: String = belegung.get(p, "")
+		while s != "" and (runde == 1 or Ausbau.umwandlung(s, ausbau_von(s)).is_empty()):
+			var k := Ausbau.naechster(s, ausbau_von(s), punkte_frei()); if k == "" or not baue_aus(s, k): break
+			neu = true
+	return neu
 
 func _einordnen(s: String) -> void:
 	var p: Array = {"kern": ["core"], "fertig": ["skill1", "skill2", "skill3"], "ult": ["ult"]}[Abilities.typ(Abilities.D[s])]
@@ -102,6 +128,7 @@ func _aufraeumen() -> void:
 	var b := bekannt()
 	for k: String in belegung.keys(): if not belegung[k] in b: belegung.erase(k)
 	for k: String in ["attack", "core"]: if not belegung.has(k): belegung[k] = start_slots()[k]
+	for s: String in ausbau.keys(): if not s in b: ausbau.erase(s)
 
 func geaendert() -> void: _alt = true
 
@@ -122,7 +149,7 @@ func lege_an(it: Dictionary, wo: String) -> Array:
 ## Fluechtige Kopie fuer Anproben, teilt alles ausser der Ausruestung
 func kopie() -> Hero:
 	var h := Hero.new()
-	for k: String in ["unit", "klasse", "name", "gestalt", "xp", "bonus_punkte", "attr", "attr_frei", "baum", "belegung", "verhalten"]: h.set(k, get(k))
+	for k: String in ["unit", "klasse", "name", "gestalt", "xp", "bonus_punkte", "attr", "attr_frei", "baum", "ausbau", "belegung", "verhalten"]: h.set(k, get(k))
 	h.ausr = ausr.duplicate(); return h
 func kampfstil() -> String:
 	var n: Dictionary = ausr.get("nebenhand", {})
@@ -182,7 +209,8 @@ func blatt() -> Dictionary:
 
 const ZAUBER := ["feuer", "blitz", "licht", "wasser", "frost", "fluch", "zeit"]
 ## Faehigkeit mit allen festen Boni der Figur eingerechnet
-func wirksam(id: String) -> Dictionary:
+## knoten = probeweise ein anderer Ausbau (Vergleich in der Ansicht)
+func wirksam(id: String, knoten: Variant = null) -> Dictionary:
 	_rechne()
 	var a: Dictionary = Abilities.D[id].duplicate(true)
 	var fl := maxf(1.0 + mod("flaeche") / 100.0, 0.4); var sch := mod("schaden")
@@ -207,10 +235,11 @@ func wirksam(id: String) -> Dictionary:
 	if a.kind == "shot" and mod("geschosse") > 0.0: a.n = a.get("n", 1) + int(mod("geschosse")); a.streu = maxf(a.get("streu", 0.0), 9.0 * (a.n - 1))
 	if a.kind == "shot" and mod("durchschlag") > 0.0: a.pierce = true
 	if a.has("spruenge"): a.spruenge += int(mod("spruenge"))
+	Ausbau.wende_an(a, ausbau_von(id) if knoten == null else knoten, f)
 	return a
 
 func to_dict() -> Dictionary:
-	return {"unit": unit, "klasse": klasse, "name": name, "gestalt": gestalt, "xp": xp, "bonus": bonus_punkte, "attr": attr, "attr_frei": attr_frei, "baum": baum, "belegung": belegung, "ausr": ausr, "verhalten": verhalten, "regeln": regeln, "nur_befehl": nur_befehl, "hp": hp_anteil}
+	return {"unit": unit, "klasse": klasse, "name": name, "gestalt": gestalt, "xp": xp, "bonus": bonus_punkte, "attr": attr, "attr_frei": attr_frei, "baum": baum, "ausbau": ausbau, "belegung": belegung, "ausr": ausr, "verhalten": verhalten, "regeln": regeln, "nur_befehl": nur_befehl, "hp": hp_anteil}
 
 static func from_dict(d: Dictionary) -> Hero:
 	var h := Hero.neu(d.unit, d.klasse)
@@ -219,5 +248,7 @@ static func from_dict(d: Dictionary) -> Hero:
 	# Hat sich der Baum seit dem Speichern geaendert, gibt es alle Punkte zurueck statt eines kaputten Baums.
 	var b: Array = d.baum
 	if h.tree().gueltig(b) and b.size() - 1 <= h.punkte_gesamt(): h.baum = b
-	h.belegung = d.belegung; h._alt = true; h._aufraeumen()
+	# Ungueltiger Ausbau einer Faehigkeit gibt ihre Punkte zurueck, zu viele Punkte alle
+	var au: Variant = d.get("ausbau", {}); if au is Dictionary: for s: Variant in au: if au[s] is Array and not au[s].is_empty() and Ausbau.gueltig(str(s), au[s]): h.ausbau[str(s)] = (au[s] as Array).duplicate()
+	h.belegung = d.belegung; h._alt = true; h._aufraeumen(); if h.punkte_frei() < 0: h.ausbau = {}
 	return h

@@ -1,7 +1,7 @@
 extends "res://tests/pruefer.gd"
 ## Baum, Fortschritt, Beute, Speichern, Gespraeche. Ohne Szene.
 func _ready() -> void:
-	await get_tree().process_frame; Save.probe_ordner(); baeume(); held(); beute(); zusatzwerte(); anlegen(); umwandeln(); speichern(); anfang(); gespraeche(); dabei(); tasten(); ausgaenge(); updates(); oberflaeche(); karte(); Save.probe_weg(); fertig("SYSTEME")
+	await get_tree().process_frame; Save.probe_ordner(); baeume(); held(); ausbau(); beute(); zusatzwerte(); anlegen(); umwandeln(); speichern(); anfang(); gespraeche(); dabei(); tasten(); ausgaenge(); updates(); oberflaeche(); karte(); Save.probe_weg(); fertig("SYSTEME")
 
 func baeume() -> void:
 	var skills := {}
@@ -69,6 +69,52 @@ func held() -> void:
 	ok(nach.chain[0].dmg > vor.chain[0].dmg, "Klingenbonus wirkt"); ok(nach.cost < vor.cost, "guenstiger"); ok(nach.reach > vor.reach, "weiter"); ok(Abilities.D.gezeitenschnitt.chain[0].dmg == 2.4, "Vorlage bleibt unberuehrt")
 	var lp: float = b.blatt().hp; b.ausr["ruestung"] = Items.einzel("taufkleid"); b.geaendert(); ok(b.blatt().hp > lp, "Ruestung erhoeht Leben"); ok(b.extra().bei.any(func(x: Dictionary) -> bool: return x.bei == "getroffen"), "Einzelstueck bringt Ausloeser")
 	for id: String in Abilities.D: if Abilities.D[id].tags.size() > 0: ok(Texts.faehigkeit(b.wirksam(id), 13.0).size() > 0, id + ": Text")
+
+## Der kleine Baum jeder Faehigkeit: vollstaendig, jeder Knoten wirkt und ist sichtbar, Regeln, Punkte, Speichern
+func ausbau() -> void:
+	var alle := {}; var art := {}; var namen := {}
+	for k: String in PathsHero.D.keys() + PathsParty.D.keys(): for p: Dictionary in SkillTree.quelle(k).pfade: for q: Array in p.skills: alle[q[0]] = k
+	for k: String in Abilities.KLASSEN: for x: String in Abilities.KLASSEN[k].slots.values(): alle[x] = k
+	for u: String in Abilities.GEFAEHRTEN: for x: String in Abilities.UNITS[u].slots.values(): alle[x] = Abilities.GEFAEHRTEN[u].klasse
+	for x: String in Ausbau.UM: ok(alle.has(x), x + ": Ausbau ohne Spielfigur")
+	var roh := str(Abilities.D); var hoch := [0.0, ""]; var tief := [9.0, ""]
+	for x: String in alle:
+		var kn := Ausbau.knoten(x); var um := Ausbau.ebene(x, 3); ok(Ausbau.ebene(x, 1).size() == 5 and Ausbau.ebene(x, 2).size() == 4 and um.size() in [2, 3], "%s: 5, 4 und 2 bis 3 Knoten" % x)
+		var h := Hero.neu("held", "klingenwacht"); var ohne := h.wirksam(x); var bau := {}
+		for id: String in kn:
+			var n: Dictionary = kn[id]; var mit := h.wirksam(x, [id]); ok(mit != ohne, "%s: %s aendert nichts" % [x, n.name]); var a := str(Texts.werte(ohne, 13.0)); ok(str(Texts.werte(mit, 13.0)) != a, "%s: %s bleibt in den Zahlen unsichtbar" % [x, n.name])
+			var t := Ausbau.text(n, ohne); ok(t.length() > 5 and not "%s" in t and not "%d" in t and not "  " in t, "%s %s: Text „%s“" % [x, id, t]); ok(n.name != "" and Stil.gibt("symbol/" + n.zeichen), "%s %s: Name und Zeichen %s" % [x, id, n.zeichen])
+			if n.has("um"):
+				art[n.um] = art.get(n.um, 0) + 1; ok(not namen.has(n.name), "Name %s doppelt: %s und %s" % [n.name, x, namen.get(n.name, "")]); namen[n.name] = x
+				if ohne.chain[0].dmg > 0.0: var v := Ausbau.einzelziel(mit) / Ausbau.einzelziel(ohne); ok(v <= 1.6 and v >= 0.45, "%s %s: Einzelziel %.2f" % [x, n.name, v]); if v > hoch[0]: hoch = [v, x + " " + n.name]
+				if ohne.chain[0].dmg > 0.0: var v := Ausbau.einzelziel(mit) / Ausbau.einzelziel(ohne); if v < tief[0]: tief = [v, x + " " + n.name]
+			else: ok(not bau.has(str([n.bau, n.wert])) and not bau.has(n.name), "%s: %s doppelt" % [x, n.name]); bau[str([n.bau, n.wert])] = 1; bau[n.name] = 1
+		# Alles zusammen, wie es die Regeln zulassen, bleibt eine brauchbare Faehigkeit
+		for u: Dictionary in um: var voll: Array = kn.keys().filter(func(id: String) -> bool: return not id.begins_with("um_")) + [u.id]; ok(Ausbau.gueltig(x, voll) and Ausbau.kosten(x, voll) == 21, x + ": voller Ausbau kostet 21"); var a := h.wirksam(x, voll); ok(a.get("cost", 5.0) >= 5.0 and a.get("cd", 1.0) > 0.5 and is_finite(Ausbau.einzelziel(a)) and Texts.faehigkeit(a, 13.0).size() > 1, x + ": voll ausgebaut"); var z := Ausbau.einzelziel(ohne); ok(z <= 0.0 or Ausbau.einzelziel(a) / z < 3.0, "%s %s voll: %.2f" % [x, u.name, Ausbau.einzelziel(a) / maxf(z, 0.01)])
+		ok(not Ausbau.gueltig(x, um.map(func(q: Dictionary) -> String: return q.id).slice(0, 2) + kn.keys().slice(0, 9)), x + ": nur eine Umwandlung")
+	ok(str(Abilities.D) == roh, "Vorlagen bleiben unberuehrt"); print("AUSBAU %d Faehigkeiten, %d Umwandlungen %s, Einzelziel %.2f (%s) bis %.2f (%s)" % [alle.size(), namen.size(), art, tief[0], tief[1], hoch[0], hoch[1]])
+	# Regeln
+	var h := Hero.neu("held", "glutweber"); h.gib_xp(99999); h.bonus_punkte = 2; ok(not h.baue_aus("glutball", "b0") and not h.baue_aus("glutball", "um_teilen") and not h.baue_aus("feuerlanze", "a0") and not h.baue_aus("glutball", "quatsch"), "Ebenen und Unbekanntes gesperrt")
+	ok(h.baue_aus("glutball", "a0") and h.punkte_frei() == 43 and not h.baue_aus("glutball", "a0") and not h.baue_aus("glutball", "b0"), "Erster Knoten kostet 2"); ok(h.baue_aus("glutball", "a1") and h.baue_aus("glutball", "b0") and not h.baue_aus("glutball", "um_teilen") and h.baue_aus("glutball", "b1") and h.baue_aus("glutball", "um_teilen") and not h.baue_aus("glutball", "um_feld"), "Schwellen 4 und 8, eine Umwandlung")
+	ok(h.punkte_frei() == 34 and h.ausbau_punkte("glutball") == 11 and h.wirksam("glutball").n == 3 + int("n" == Ausbau.knoten("glutball").b1.bau), "Elf Punkte bis zur Umwandlung"); ok(not h.baue_ab("glutball", "a0") and not h.baue_ab("glutball", "b1"), "Schwellen halten"); ok(h.baue_aus("glutball", "a2") and h.baue_ab("glutball", "b1") and h.baue_ab("glutball", "um_teilen") and h.punkte_frei() == 39, "Mit Ersatz geht es")
+	var kop := h.kopie(); ok(kop.ausbau_punkte("glutball") == 6 and kop.punkte_frei() == h.punkte_frei(), "Kopie kennt den Ausbau")
+	ok(h.nimm("a0_s1") and h.baue_aus("feuerlanze", "a0"), "Gelernte Faehigkeit ausbauen"); var f := h.punkte_frei(); ok(h.vergiss("a0_s1") and h.punkte_frei() == f + 3 and not h.ausbau.has("feuerlanze"), "Vergessen gibt den Ausbau zurueck"); h.baue_alles_ab("glutball"); ok(h.punkte_frei() == 43, "Alles abgebaut"); h.baue_aus("glutball", "a0"); h.vergiss_alles(); ok(h.punkte_frei() == 45, "Alles vergessen")
+	# Speichern und Laden
+	h.nimm("a0_s1"); for k: String in ["a0", "a1", "b0", "b1", "um_feld"]: ok(h.baue_aus("feuerlanze", k), "Ausbau " + k)
+	h.baue_aus("glutball", "a3"); var d: Dictionary = JSON.parse_string(JSON.stringify(h.to_dict())); var g := Hero.from_dict(d); ok(g.ausbau == h.ausbau and g.punkte_frei() == h.punkte_frei() and str(g.wirksam("feuerlanze")) == str(h.wirksam("feuerlanze")), "Ausbau uebersteht das Laden")
+	d = JSON.parse_string(JSON.stringify(h.to_dict())); d.erase("ausbau"); ok(Hero.from_dict(d).ausbau.is_empty(), "Alter Stand ohne Ausbau"); d["ausbau"] = {"glutball": ["a0", "a0"], "feuerlanze": ["b0"], "sonnenkern": ["a0"], "gibtsnicht": ["a0"], "flammenstoss": ["a1", "a2"], "hieb": "x"}; g = Hero.from_dict(d); ok(g.ausbau == {"flammenstoss": ["a1", "a2"]}, "Ungueltiger Ausbau gibt Punkte zurueck: %s" % g.ausbau)
+	d.xp = 0; d.bonus = 0; d.baum = ["mitte"]; d.ausbau = {"flammenstoss": ["a0", "a1", "a2"], "glutball": ["a0", "a1"]}; g = Hero.from_dict(d); ok(g.ausbau.is_empty() and g.punkte_frei() == 8, "Zu viele Punkte geben alles zurueck")
+	# Pruefrechnung mit den 45 Punkten des Prologs
+	for k: String in PathsHero.D.keys() + PathsParty.D.keys():
+		var u := "held"; for x: String in Abilities.GEFAEHRTEN: if Abilities.GEFAEHRTEN[x].klasse == k: u = x
+		var a := Hero.neu(u, k); a.gib_xp(99999); a.bonus_punkte = 2; var kern: String = a.belegung.core; var grund: String = a.belegung.attack
+		ok(a.nimm("a0_s3") and a.punkte_frei() >= 15, k + ": nach der Endfaehigkeit bleiben 15"); ok(a.verteile_ausbau() and not Ausbau.umwandlung(kern, a.ausbau_von(kern)).is_empty() and a.ausbau_punkte(kern) >= 11 and a.punkte_frei() >= 0 and a.punkte_frei() < 3, "%s: Endfaehigkeit und eine gut ausgebaute (%s, frei %d)" % [k, a.ausbau, a.punkte_frei()])
+		ok(a.ausbau.values().filter(func(l: Array) -> bool: return l.any(func(x: String) -> bool: return x.begins_with("um_"))).size() == 1, k + ": aber keine zwei Umwandlungen")
+		a.vergiss_alles(); for x: String in [kern, grund]: while Ausbau.umwandlung(x, a.ausbau_von(x)).is_empty() and a.baue_aus(x, Ausbau.naechster(x, a.ausbau_von(x), a.punkte_frei())): pass
+		ok(a.ausbau_kosten() == 22 and a.nimm("a0_s2") and a.punkte_frei() >= 8 and not a.nimm("a0_s3"), k + ": zwei Umwandlungen und breite Passive, dann keine Endfaehigkeit")
+		a.vergiss_alles(); a.belegung = a.start_slots().duplicate(); a.verteile_ausbau(); ok(a.ausbau_kosten() == 42 and a.punkte_frei() == 3, k + ": zwei Faehigkeiten ganz voll kosten fast alles (%d)" % a.ausbau_kosten())
+	# Ansicht: laesst sich fuer jede Faehigkeit oeffnen, Vergleich stimmt, falsche werden abgelehnt
+	var v := AusbauView.new(); add_child(v); v.size = Vector2(1280, 720); var e := Hero.neu("held", "klingenwacht"); v.oeffne(e, "springflut"); ok(not v.offen, "Ungelernte Faehigkeit oeffnet nicht"); v.oeffne(e, "hieb", true); ok(v.offen and v.fokus != "", "Ansicht offen"); e.gib_xp(99999); v.nimm("a0"); ok(e.ausbau_punkte("hieb") == 2, "Lernen in der Ansicht"); var w := v.vergleich("a0"); ok(str(Texts.werte(w[0], 13.0)) != str(Texts.werte(w[1], 13.0)), "Vergleich eines gelernten Knotens"); v.vergiss("a0"); ok(e.ausbau.is_empty(), "Vergessen in der Ansicht"); v.nimm("a0"); v.alles(); ok(not e.ausbau.is_empty(), "Erst der zweite Druck loescht"); v.alles(); ok(e.ausbau.is_empty(), "Alles vergessen"); v.schliesse(); v.free()
 
 func beute() -> void:
 	var rng := RandomNumberGenerator.new(); rng.seed = 7; var z := [0, 0, 0, 0]; var n := 6000; var arten := {}; var bu := 0

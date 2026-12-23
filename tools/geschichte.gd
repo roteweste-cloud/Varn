@@ -134,6 +134,7 @@ func _pflege() -> void:
 			for z: String in ["a%d_s2" % (art % h.tree().pfade.size()), "a%d_s3" % (art % h.tree().pfade.size())]:
 				var w := h.tree().weg(h.baum, z)
 				for id: String in w: if h.punkte_frei() > 0 and not id in h.baum: h.nimm(id)
+			if ("a%d_s3" % (art % h.tree().pfade.size())) in h.baum: h.verteile_ausbau()   # uebrige Punkte in den Ausbau der belegten Faehigkeiten
 			State.geaendert.emit()
 			if h.punkte_frei() > 0 and not _hat.has(h.unit + "x"): _hat[h.unit + "x"] = 1
 	for i in range(State.beutel.size() - 1, -1, -1):

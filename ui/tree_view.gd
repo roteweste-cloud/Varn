@@ -1,5 +1,6 @@
 class_name TreeView
 extends Ui
+signal ausbauen(faehigkeit: String)
 ## Der grosse Baum: freier Zeiger mit Einrasten, Zoom, Wegvorschau, Erklaerung, Kategorien zum Hervorheben.
 const MIN := 0.22
 var h: Hero
@@ -109,7 +110,12 @@ func _ordne(t: SkillTree) -> void:
 	# Gleiche Bilder hintereinander, dann fasst die Grafikkarte sie zusammen
 	_nach_form.sort_custom(func(a: Array, b: Array) -> bool: return a[2] < b[2]); _nach_bild.sort_custom(func(a: Array, b: Array) -> bool: return a[2] < b[2]); _rest.sort_custom(func(a: String, b: String) -> bool: return rang[a] < rang[b])
 
+## Auf einer gelernten Faehigkeit (und in der Mitte auf dem Grundangriff) oeffnet dieselbe Taste ihren Ausbau
+func ausbaubar() -> String:
+	if h == null or not ziel in h.baum: return ""
+	return str(h.belegung.attack) if ziel == SkillTree.MITTE else str(h.tree().nodes[ziel].skill)
 func nimm() -> void:
+	if ausbaubar() != "": ausbauen.emit(ausbaubar()); return
 	if ziel in h.baum: Sfx.ui("nein"); return
 	if h.nimm(ziel): Sfx.ui("befehl"); State.geaendert.emit()
 	else: Sfx.ui("nein")
@@ -264,12 +270,13 @@ func _erklaerung(t: SkillTree, r: Rect2) -> void:
 	if k.art != "start": var u := Rect2(x, y, 72, 72); platz(u, 2 if k.skill != "" and Abilities.D[k.skill].has("ult") else -1); var kn := Stil.knoten(k, t.klasse); iw = 84.0; if not Stil.kachel(self, kn, u.get_center(), 59): symbol(Icons.symbolname(kn), u.get_center(), 54)
 	var hh := absatz(Vector2(x + iw, y - 3), Texts.knotenname(k), 22, (KAT[_kat[ziel]][1] if k.art in ["klein", "mittel", "attribut"] and _kat.has(ziel) else t.farbe(ziel)).lightened(0.25), w - iw)
 	hh += absatz(Vector2(x + iw, y + hh - 3), ART[k.art] + (": " + str(KAT[kategorie(k)][0]) if k.art in ["klein", "gross"] else "") + ("" if k.pfad < 0 else ". Pfad " + str(t.pfade[k.pfad].name)), 16, MATT, w - iw, kursiv); y += maxf(hh, iw - 10.0) + 8
-	if k.art == "start": y += absatz(Vector2(x, y), SkillTree.quelle(h.klasse).text, 19, BONE, w) + 6; y += absatz(Vector2(x, y), "Jeder Pfad ist eine Spezialisierung. Die stärkste Fähigkeit liegt ganz außen. Zwischen Nachbarpfaden warten Synergien für alle, die mischen.", 18, BONE, w)
+	if k.art == "start": y += absatz(Vector2(x, y), SkillTree.quelle(h.klasse).text, 19, BONE, w) + 6; y += absatz(Vector2(x, y), "Jeder Pfad ist eine Spezialisierung. Die stärkste Fähigkeit liegt ganz außen. Zwischen Nachbarpfaden warten Synergien für alle, die mischen.", 18, BONE, w) + 8; y += absatz(Vector2(x, y), "%s: %s ausbauen, %d Punkte investiert" % [taste("interact"), Abilities.D[h.belegung.attack].name, h.ausbau_punkte(h.belegung.attack)], 17, GOLD, w)
 	if k.skill != "":
 		var a := h.wirksam(k.skill); y += absatz(Vector2(x, y), a.desc, 19, BONE, w) + 6
 		for z: String in Texts.faehigkeit(a, h.blatt().base): y += absatz(Vector2(x, y), z, 17, TEAL, w)
 		if hat:
 			for s: String in h.belegung: if h.belegung[s] == k.skill: y += 6 + absatz(Vector2(x, y + 6), "Belegt: " + taste(s), 17, GOLD, w)
+			y += 8; y += absatz(Vector2(x, y), "%s: Ausbauen, %d Punkte investiert" % [taste("interact"), h.ausbau_punkte(k.skill)], 17, GOLD, w)
 	elif k.name != "" or k.extra.size() > 0:
 		for z: String in Texts.knoten(k): y += absatz(Vector2(x, y), z, 19, BONE, w) + 3
 	if k.has("paar"):

@@ -14,9 +14,9 @@ static func _flat(parent: Node, at: Vector3, r: float, mode: int, color: Color, 
 static func ring(p: Node, at: Vector3, r: float, c: Color) -> void:
 	_flat(p, at, r, 0, c, 0.45).get_instance_id(); burst(p, at + Vector3.UP * 0.2, c, 22)
 
-static func zone(p: Node, at: Vector3, r: float, c: Color, time: float, warn: bool) -> void:
+static func zone(p: Node, at: Vector3, r: float, c: Color, time: float, warn: bool) -> Node3D:
 	var z := _flat(p, at, r, 2, c, time)
-	(z.material_override as ShaderMaterial).set_shader_parameter("strength", 1.5 if warn else (0.9 if time < 1.0 else 0.38))
+	(z.material_override as ShaderMaterial).set_shader_parameter("strength", 1.5 if warn else (0.9 if time < 1.0 else 0.38)); return z
 
 ## Warnstreifen vor einem Linienangriff
 static func streifen(p: Node, at: Vector3, yaw: float, l: float, breit: float, c: Color, time: float) -> void:

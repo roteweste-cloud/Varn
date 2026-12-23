@@ -17,6 +17,7 @@ var _k := Kartenansicht.new()
 var _kz := 0.0             # Vergroesserung der Gebietskarte, 0 = ganzes Gebiet
 var _km := Vector2.ZERO
 var _news := Neuigkeiten.new()
+var ausbau := AusbauView.new()
 var _blatt := Pergament.new()
 var _slot := "attack"
 var _roll := 0
@@ -27,7 +28,8 @@ var _nachricht := ""
 var _nachricht_t := 0.0
 
 func _ready() -> void:
-	super(); visible = false; baum = TreeView.new(); add_child(baum); baum.visible = false; _k.namen = true; _k.visible = false; add_child(_k); _blatt.visible = false; add_child(_blatt); _news.im_spiel = true; add_child(_news)
+	super(); visible = false; baum = TreeView.new(); add_child(baum); baum.visible = false; _k.namen = true; _k.visible = false; add_child(_k); _blatt.visible = false; add_child(_blatt); _news.im_spiel = true; add_child(_news); add_child(ausbau); baum.ausbauen.connect(_baue_aus)
+func _baue_aus(s: String) -> void: ausbau.oeffne(h(), s, am_lager)
 
 func oeffne(r: int, lager := false, figur := -1) -> void:
 	_kz = 0.0; reiter = r; am_lager = lager; offen = true; visible = true; Game.menu_open = true; fokus = ""; _frage = ""; wer = clampi(wer if figur < 0 else figur, 0, State.gruppe.size() - 1); Sfx.ui("pause")
@@ -41,6 +43,7 @@ func melde(s: String) -> void: _nachricht = s; _nachricht_t = 2.5
 func _process(delta: float) -> void:
 	if not offen or _news.offen: return
 	_spalte()
+	if ausbau.offen: baum.visible = false; _nachricht_t = 0.0; return
 	_nachricht_t -= delta
 	baum.visible = reiter == 0 and _frage == ""; baum.position = Vector2(0, 106); baum.size = size - Vector2(0, 156); baum.am_lager = am_lager; baum.zeige(h())
 	_k.visible = reiter == KARTE and _frage == "" and karte != null; if _k.visible: _stelle_karte(delta)
@@ -89,7 +92,7 @@ func _draw() -> void:
 		KARTE: _karte()
 		SYSTEM: _system()
 	draw_rect(Rect2(0, size.y - 48, size.x, 48), Color(0, 0, 0, 0.35)); ranke(size.y - 50.0)
-	var hin: Array = [[["interact", "Lernen"], ["m_x", "Belegen"], ["m_y", "Vergessen" + ("" if am_lager else " (5 Gold)")], ["RS" if Game.using_pad else "Rad", "Zoom"]], [["interact", "Wählen"]], [["interact", "Anlegen"], ["m_x", "Zu Gold machen"]], [["interact", "Weiter"], ["m_x", "Zurück"], ["m_y", "Regel löschen"]], [["RS" if Game.using_pad else "Rad", "Blättern"]] if _blatt.blaettert() else [], [["LS" if Game.using_pad else "WASD", "Verschieben"], ["RS" if Game.using_pad else "Rad", "Zoom"]], [["interact", "Wählen"]]][reiter]
+	var hin: Array = [[["interact", "Ausbauen" if reiter == 0 and baum.ausbaubar() != "" else "Lernen"], ["m_x", "Belegen"], ["m_y", "Vergessen" + ("" if am_lager else " (5 Gold)")], ["RS" if Game.using_pad else "Rad", "Zoom"]], [["interact", "Wählen"], ["m_x", "Ausbauen"]], [["interact", "Anlegen"], ["m_x", "Zu Gold machen"]], [["interact", "Weiter"], ["m_x", "Zurück"], ["m_y", "Regel löschen"]], [["RS" if Game.using_pad else "Rad", "Blättern"]] if _blatt.blaettert() else [], [["LS" if Game.using_pad else "WASD", "Verschieben"], ["RS" if Game.using_pad else "Rad", "Zoom"]], [["interact", "Wählen"]]][reiter]
 	if fokus in ["vMusik", "vKlang"]: hin = [["interact", "Lauter"], ["m_x", "Leiser"]]
 	hinweise(Vector2(24, size.y - 18), hin + [["dodge" if Game.using_pad else "menu", "Schließen"]])
 	if _nachricht_t > 0.0: rechts(Vector2(size.x - 24, size.y - 18), _nachricht, 19, GOLD)
@@ -122,10 +125,10 @@ func frage(s: String, tun: Callable) -> void: _frage = s; _frage_tun = tun; foku
 func _faehigkeiten() -> void:
 	var q := h(); var zeig := ""; var hoch := (size.y - 186.0) / 6.0
 	for i in Hero.SLOTS.size():
-		var s: String = Hero.SLOTS[i]; var r := Rect2(24, 114 + i * hoch, 340, hoch - 9); var an := feld("p" + s, r, func() -> void: _slot = s; fokus = "l0"; _roll = 0)
+		var s: String = Hero.SLOTS[i]; var r := Rect2(24, 114 + i * hoch, 340, hoch - 9); var an := feld("p" + s, r, func() -> void: _slot = s; fokus = "l0"; _roll = 0, func() -> void: _baue_aus(q.belegung.get(s, "")))
 		if an: _slot = s
 		reihe(r, an, s == _slot); var id: String = q.belegung.get(s, ""); var m := Rect2(r.position + Vector2(12, r.size.y * 0.5 - 35), Vector2(70, 70)); platz(m, 2 if s == "ult" else -1)
-		if id != "": Icons.zeichne(self, m.get_center(), Abilities.D[id], Color.WHITE, 1.22); zeig = id if an else zeig
+		if id != "": Icons.zeichne(self, m.get_center(), Abilities.D[id], Color.WHITE, 1.22); _ausbaumarke(q, id, m); zeig = id if an else zeig
 		elif not Stil.kachel(self, "gesperrt", m.get_center(), 57, Color(0.8, 0.8, 0.8)): symbol("schloss", m.get_center(), 34, Color(0.5, 0.5, 0.5, 0.6))
 		kurz(r.position + Vector2(96, r.size.y * 0.5 - 4), Abilities.D[id].name if id != "" else "leer", 21, (Color(1.0, 0.90, 0.66) if an else BONE) if id != "" else MATT, 230); var b := taste_(r.position + Vector2(96, r.size.y * 0.5 + 6), taste(s), 23); text(r.position + Vector2(104 + b, r.size.y * 0.5 + 23), PLATZ[s], 16, MATT)
 	var liste: Array = q.bekannt().filter(func(x: String) -> bool: return q.passt(_slot, x))
@@ -133,14 +136,26 @@ func _faehigkeiten() -> void:
 	if liste.is_empty(): absatz(Vector2(392, 166), "Noch nichts Passendes gelernt. Fähigkeiten liegen im Baum als große Quadrate, ultimative am Ende eines Pfads.", 18, MATT, 400)
 	for i in liste.size():
 		var id: String = liste[i]; var r := Rect2(384, 168 + i * 66, 410, 60); var slot := _slot; var da: bool = q.belegung.get(_slot, "") == id
-		var an := feld("l%d" % i, r, func() -> void: q.belege(slot, id); Sfx.ui("befehl"); State.geaendert.emit(); fokus = "p" + slot)
-		reihe(r, an, da); Icons.zeichne(self, r.position + Vector2(38, 30), Abilities.D[id], Color.WHITE, 0.98); kurz(r.position + Vector2(74, 37), Abilities.D[id].name, 20, Color(1.0, 0.90, 0.66) if an or da else BONE, 280); if da: symbol("haken", r.position + Vector2(384, 30), 28)
+		var an := feld("l%d" % i, r, func() -> void: q.belege(slot, id); Sfx.ui("befehl"); State.geaendert.emit(); fokus = "p" + slot, _baue_aus.bind(id))
+		reihe(r, an, da); Icons.zeichne(self, r.position + Vector2(38, 30), Abilities.D[id], Color.WHITE, 0.98); _ausbaumarke(q, id, Rect2(r.position + Vector2(13, 5), Vector2(50, 50))); kurz(r.position + Vector2(74, 37), Abilities.D[id].name, 20, Color(1.0, 0.90, 0.66) if an or da else BONE, 280); if da: symbol("haken", r.position + Vector2(384, 30), 28)
 		if an: zeig = id
 	var k := Rect2(814, 114, size.x - 838, size.y - 180); kasten(k)
 	if zeig != "":
 		var a := q.wirksam(zeig); var w := k.size.x - 48; var x := k.position.x + 24; var u := Rect2(x + w * 0.5 - 62, k.position.y + 26, 124, 124); platz(u, 2 if a.has("ult") else -1); Icons.zeichne(self, u.get_center(), a, Color.WHITE, 2.15); var y := u.end.y + 40
 		titel_(Vector2(x, y), a.name, 24 if titelschrift.get_string_size(a.name, 0, -1, 24).x < w else 19, GOLD, w); trenner(Vector2(x, y + 16), w); y += 30; y += absatz(Vector2(x, y), a.desc, 20, BONE, w) + 10
 		for z: String in Texts.faehigkeit(a, q.blatt().base): y += absatz(Vector2(x, y), z, 18, TEAL, w) + 3
+		if Ausbau.hat(zeig):
+			var n := q.ausbau_punkte(zeig); var hz := 96.0; if y + 20.0 < k.end.y - hz: y = k.end.y - hz
+			trenner(Vector2(x, y), w); text(Vector2(x, y + 32), "Ausbau: %s" % ("noch keine Punkte" if n == 0 else "%d Punkte" % n), 18, GOLD if n > 0 else MATT); var b := taste_(Vector2(x, y + 44), taste("m_x"), 25); text(Vector2(x + b + 10, y + 62), "Ausbauen", 18, BONE)
+
+## Am Bild einer Faehigkeit: investierte Punkte rechts unten, die aktive Umwandlung links oben
+func _ausbaumarke(q: Hero, id: String, r: Rect2) -> void:
+	var n := q.ausbau_punkte(id); if n == 0: return
+	var c := r.end - Vector2(5, 7); draw_circle(c, 12.5, Color(0.03, 0.025, 0.02), true, -1.0, true); draw_circle(c, 12.5, GOLD, false, 1.8, true); draw_string(Stil.schrift("fett"), c + Vector2(-14, 6), str(n), HORIZONTAL_ALIGNMENT_CENTER, 28, 16, GOLD)
+	var u := Ausbau.umwandlung(id, q.ausbau_von(id)); if u.is_empty(): return
+	c = r.position + Vector2(7, 9); draw_circle(c, 14.0, Color(0.10, 0.07, 0.04), true, -1.0, true); if Stil._da("kachel/" + u.id): Stil.kachel_form(self, u.id, c, 13.0, 24, 0.0)
+	else: symbol(u.zeichen, c, 20)
+	draw_circle(c, 14.0, GOLD, false, 2.0, true)
 
 # --- Ausruestung ---
 const ORT := {"haupthand": 0, "helm": 1, "amulett": 2, "ruestung": 3, "handschuhe": 4, "ring1": 5, "nebenhand": 6, "umhang": 7, "relikt": 8, "guertel": 9, "stiefel": 10, "ring2": 11}

@@ -5,7 +5,7 @@ func _ready() -> void:
 	Save.probe_ordner(); var b := StaticBody3D.new(); var c := CollisionShape3D.new(); c.shape = WorldBoundaryShape3D.new(); b.add_child(c); add_child(b)
 	var teil := 0; var a := OS.get_cmdline_user_args(); if a.size() > 0: teil = int(a[0])
 	var kl: Array = PathsHero.D.keys() + PathsParty.D.keys()
-	for i in kl.size(): if i % 3 == teil: await _klasse(kl[i])
+	for i in kl.size(): if i % 3 == teil: await _klasse(kl[i]); await _ausbau(kl[i])
 	if teil == 0: await _dinge()
 	Save.probe_weg(); fertig("KAMPF %d" % teil)
 
@@ -58,6 +58,52 @@ func _klasse(kl: String) -> void:
 	ok(held.hp > 0.0 and is_finite(held.hp) and get_child_count() < 400, kl + ": voller Baum im Gefecht stabil"); ok(r[1].size() == 3, "Arena")
 	# Jeder Wesenszug veraendert etwas
 	for id: String in t.nodes: if t.nodes[id].art == "regel": h.vergiss_alles(); var v := str(h.mods()) + str(h.extra()); h.baum.append(id); h.geaendert(); ok(str(h.mods()) + str(h.extra()) != v, kl + ": Wesenszug " + t.nodes[id].name)
+
+## Jede Umwandlung einmal im Gefecht, zusammen mit allen normalen Knoten der Faehigkeit
+func _ausbau(kl: String) -> void:
+	var t := SkillTree.fuer(kl); var h := _figur(kl); var alle: Array = h.start_slots().values(); for id: String in t.nodes: if t.nodes[id].skill != "": alle.append(t.nodes[id].skill)
+	for s: String in alle:
+		var slot: String = {"grund": "attack", "kern": "core", "fertig": "skill1", "ult": "ult"}[Abilities.typ(Abilities.D[s])]; h.belegung = {slot: s}
+		for u: Dictionary in Ausbau.ebene(s, 3):
+			h.ausbau = {s: Ausbau.knoten(s).keys().filter(func(x: String) -> bool: return not x.begins_with("um_")) + [u.id]}; h.geaendert(); var q := await _arena(h); var f: Actor = q[0]; var es: Array = q[1]; var a := held.ability(slot); var m := "%s, %s: " % [s, u.name]; held.hp *= 0.5
+			for i in 3: es[i].position.z = 1.9; es[i].wish = Vector3.ZERO
+			if a.has("combo"): for e: Actor in es: e.setze(a.combo, 5.0, held)
+			if u.um == "richten": for e: Actor in es: e.hp = e.max_hp * 0.3
+			if u.um == "frei": es[1].hp = 1.0; es[1].poise = 9999.0
+			if u.um == "sog": es[0].position.x = -2.6; es[2].position.x = 2.6
+			await get_tree().physics_frame; var hp0 := 0.0; for e: Actor in es: hp0 += e.hp
+			var fs := f.absorb; var fh := f.hp; var weit: float = es[0].global_position.distance_to(es[2].global_position); var hs := held.hp; var kr := held.power
+			ok(held.use(slot, es[1] if not a.kind in Ausbau.STILL else null, es[1].global_position if a.kind == "zone" else Vector3.INF), m + "laesst sich einsetzen")
+			var gesehen := {}; var nah := weit; var zahl := {}; var cd0 := held.cd_left(slot); var tote := false
+			for i in 420:
+				await get_tree().physics_frame
+				for n in get_children():
+					if n is Projectile: zahl[n.get_instance_id()] = 1; if n._zurueck: gesehen["heim"] = 1
+					if n is Zone: gesehen["zone"] = 1; zahl[n.get_instance_id()] = 1; if n.a.has("folgt"): gesehen["folgt"] = 1; if n.a.get("proc", false): gesehen["feld"] = 1
+					if n is ChainBolt: zahl[n.get_instance_id()] = 1; if n._zurueck: gesehen["heim"] = 1
+				if not held._spaeter.is_empty(): gesehen["spaeter"] = 1
+				if f.absorb > fs: gesehen["segen"] = 1
+				if held.absorb > 0.0: gesehen["schild"] = 1
+				for e: Variant in es: if is_instance_valid(e): if e.hat("netz"): gesehen["netz"] = 1; if e.is_dead(): tote = true
+				if is_instance_valid(es[0]) and is_instance_valid(es[2]): nah = minf(nah, es[0].global_position.distance_to(es[2].global_position))
+				held.invuln = 1.0; if i > 70 and held.state == Actor.S.FREE and held._spaeter.is_empty() and not get_children().any(func(n: Node) -> bool: return n is Zone or n is Projectile or n is ChainBolt): break
+			var hp1 := 0.0; for e: Variant in es: if is_instance_valid(e): hp1 += maxf(e.hp, 0.0)
+			if a.chain[0].dmg > 0.0 or a.has("knall"): ok(hp1 < hp0, m + "macht Schaden")
+			ok(is_finite(held.hp) and held.state != Actor.S.ACT and held.position.length() < 40.0 and get_child_count() < 120, m + "bleibt stabil (%d Knoten)" % get_child_count())
+			match u.um:
+				"teilen": ok(zahl.size() >= 2 or a.kind == "linie", m + "teilt sich")
+				"feld": ok(gesehen.has("feld"), m + "hinterlaesst ein Feld")
+				"kehrt": ok(gesehen.has("heim") or (a.kind == "linie" and gesehen.has("spaeter")), m + "kehrt zurueck")
+				"echo", "knall": ok(gesehen.has("spaeter") or (u.um == "knall" and a.kind == "zone"), m + "wirkt nach")
+				"sog": ok(nah < weit - 0.25, m + "zieht zusammen (%.2f auf %.2f)" % [weit, nah])
+				"starre": ok(gesehen.has("netz"), m + "haelt fest")
+				"gruppe": ok(gesehen.has("segen") or f.hp > fh or not f.buffs.is_empty(), m + "wirkt auf die Gruppe")
+				"schild": ok(gesehen.has("schild"), m + "gibt einen Schild")
+				"drei": ok(zahl.size() >= 3, m + "drei Flaechen")
+				"folgt": ok(gesehen.has("folgt"), m + "wandert")
+				"raub": ok(held.hp > hs or a.has("buff"), m + "raubt Leben")
+				"frei" when a.kind in Ausbau.STILL: ok(a.laedt >= 3.0, m + "laedt nach")
+				"frei": ok(tote and (held.power >= minf(kr - float(a.cost) * 0.5, 100.0) if a.has("cost") else held.cd_left(slot) < cd0 - 2.0 or cd0 < 2.0), m + "ist wieder bereit (Kraft %d nach %d, Abklingzeit %.1f nach %.1f, tot %s)" % [held.power, kr, held.cd_left(slot), cd0, tote])
 
 ## Ein Stueck mit genau diesen Werten anlegen und in die Arena stellen
 func _mit(mods: Dictionary, extra := {}, kl := "klingenwacht") -> Array:

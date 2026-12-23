@@ -39,6 +39,7 @@ var boden := 0.0                  # Lebensanteil, unter den ein Treffer nicht fu
 var _abil := {}
 var _dot := 0.5
 var _netz_ruhe := 0.0
+var _spaeter: Array = []          # [Sekunden, Aufruf]: Echo und Druckwelle aus dem Ausbau
 var _rate := 1.0
 
 var _tree: AnimationTree
@@ -122,6 +123,8 @@ func hat(n: String) -> bool:
 		"netz": return netted > 0.0
 		"gebrochen": return is_broken()
 		"wund": return hp < max_hp * 0.35
+		"voll": return hp > max_hp * 0.9
+		"boss": return d.get("boss", false)
 	return zust.has(n)
 
 func staerke(n: String, m: Dictionary, t: float) -> void: buffs[n] = {"t": t, "mods": m, "ganz": t}
@@ -176,6 +179,7 @@ func _zustaende(delta: float) -> void:
 	for k: Variant in icd: icd[k] = maxf(icd[k] - delta, 0.0)
 	for n: String in buffs.keys(): buffs[n].t -= delta; if buffs[n].t <= 0.0: buffs.erase(n)
 	_netz_ruhe = maxf(_netz_ruhe - delta, 0.0)
+	for q: Array in _spaeter.duplicate(): q[0] -= delta; if q[0] <= 0.0: _spaeter.erase(q); if not is_dead(): (q[1] as Callable).call()
 	if absorb > 0.0: absorb = maxf(absorb - max_hp * 0.012 * delta, 0.0)
 	if hero and not is_dead(): power = clampf(power + mod("kraftfluss") * delta, 0.0, 100.0)
 	var rg := mod("regen"); if rg > 0.0 and not is_dead(): hp = minf(hp + max_hp * rg / 100.0 * delta, max_hp)
@@ -397,20 +401,23 @@ func _run_act(delta: float) -> Vector3:
 func _finish(fade: float) -> void:
 	state = S.FREE; _chain_until = 0.45; _to_loco(fade)
 
-func _strike() -> void:
-	var a := _act; var eltern := get_parent()
+func _strike() -> void: _wirke(_act, _step, _act_target if is_instance_valid(_act_target) and _act_target is Actor else null, _act_point, _hit_i, _hit_i >= _step.hits.size())
+## Ein Treffer der Faehigkeit a. schluss = letzter Treffer der Bewegung, erst dann kommen die Zusaetze aus dem Ausbau
+func _wirke(a: Dictionary, _step: Dictionary, ziel: Actor, _act_point: Vector3, _hit_i := 1, schluss := true) -> void:
+	var eltern := get_parent()
 	var col: Color = _step.get("color", Color(1.0, 0.78, 0.45))
-	var ich := brain is PlayerBrain
-	var ziel: Actor = _act_target if is_instance_valid(_act_target) and _act_target is Actor else null
+	var ich := brain is PlayerBrain; var ort := global_position; var getroffen := 0
 	match a.kind:
 		"melee", "burst", "blink":
 			if a.kind == "blink" and ziel:
 				var zu := ziel.global_position - global_position; zu.y = 0.0
 				if zu.length() > 0.1: facing = atan2(zu.x, zu.z)
-			var n := 0
+			var n := 0; if a.kind != "burst": ort += forward() * 1.4
+			if a.has("zieht") and _hit_i <= 1: Effects.ziehe(self, ort, a.zieht)
 			for e: Actor in foes():
 				if Rules.in_arc(global_position, forward(), e.global_position, a.reach, a.arc, e.radius()):
 					if e.take_hit(self, a, _step): n += 1
+			getroffen = n
 			if str(_step.clip).begins_with("Shield"): Fx.ring(eltern, global_position + forward() * 1.1, 1.5, Color(0.95, 0.8, 0.55)); Sfx.play("schild", global_position)
 			elif a.kind == "burst" or (a.arc >= 360 and _step.clip == "NinjaJump_Land"):
 				Fx.ring(eltern, global_position, a.reach, col); Sfx.play("glocke" if "wucht" in a.get("tags", []) and team == 0 else "wucht", global_position)
@@ -430,19 +437,24 @@ func _strike() -> void:
 				var p := Projectile.new(); p.setup(self, a, _step, forward().rotated(Vector3.UP, w)); eltern.add_child(p)
 			power = minf(power + a.get("gain", 0.0), 100.0)
 		"zone":
-			var z := Zone.new(); z.setup(self, a, _step, _act_point); eltern.add_child(z)
+			var quer := forward().cross(Vector3.UP) * float(a.radius) * 2.0
+			for i in (3 if a.has("drei") else 1): var z := Zone.new(); z.ziel = ziel; z.setup(self, a, _step, (global_position if a.get("folgt", "") == "ich" else _act_point) + quer * [0.0, 1.0, -1.0][i]); eltern.add_child(z)
 		"linie":
-			var ende := global_position + forward() * float(a.reach); Sfx.play("sog", global_position)
-			Fx.beam(eltern, global_position + Vector3.UP * 0.8 + forward() * 0.6, ende + Vector3.UP * 0.8, a.breite, col)
-			for e: Actor in foes():
-				var q := e.global_position - global_position; q.y = 0.0; var vor := q.dot(forward())
-				if vor > -0.3 and vor < float(a.reach) + e.radius() and (q - forward() * vor).length() < float(a.breite) + e.radius(): e.take_hit(self, a, _step)
+			Sfx.play("sog", global_position); var schon := {}; var bahnen := int(a.get("strahlen", 1)); ort += forward() * minf(float(a.reach) * 0.5, 4.0)
+			if a.has("zieht"): Effects.ziehe(self, ort, a.zieht)
+			for i in bahnen:
+				var v := forward().rotated(Vector3.UP, deg_to_rad((i - bahnen / 2) * float(a.get("winkel", 0.0)))); var ende := global_position + v * float(a.reach)
+				Fx.beam(eltern, global_position + Vector3.UP * 0.8 + v * 0.6, ende + Vector3.UP * 0.8, a.breite, col)
+				for e: Actor in foes():
+					var q := e.global_position - global_position; q.y = 0.0; var vor := q.dot(v)
+					if not schon.has(e) and vor > -0.3 and vor < float(a.reach) + e.radius() and (q - v * vor).length() < float(a.breite) + e.radius(): schon[e] = 1; if e.take_hit(self, a, _step): getroffen += 1
 			if ich: Game.shake = maxf(Game.shake, 0.3)
 		"kette":
 			var erst := ziel if ziel and not ziel.is_dead() and ziel.team != team else _naechster(a.reach)
 			if erst: var c := ChainBolt.new(); c.setup(self, a, _step, erst); eltern.add_child(c)
+			if erst and a.has("ketten"): var zwei := _naechster(a.reach, erst); if zwei: var c := ChainBolt.new(); c.setup(self, a, _step, zwei); eltern.add_child(c)
 		"taunt":
-			guard = 6.0; Fx.ring(eltern, global_position, a.reach, col); Sfx.play("schild", global_position)
+			guard = maxf(guard, a.get("wehr", 6.0)); Fx.ring(eltern, global_position, a.reach, col); Sfx.play("schild", global_position)
 			for e: Actor in foes():
 				if e.global_position.distance_to(global_position) < a.reach: e.taunted_by = self; e.alert = true
 			_segnen(a, [self], col)
@@ -454,8 +466,45 @@ func _strike() -> void:
 			if a.get("wen", "") == "einer":
 				if ziel == null or ziel.team != team or ziel.is_dead(): wer.sort_custom(func(x: Actor, y: Actor) -> bool: return x.hp / x.max_hp < y.hp / y.max_hp); ziel = wer[0]
 				wer = [ziel]
-			for f: Actor in wer: f.heile(float(d.base) * float(a.heil), self); Fx.ring(eltern, f.global_position, 1.3, col)
-			Sfx.play("sog", global_position)
+			_segnen(a, wer, col); Sfx.play("sog", global_position)
+	if a.kind in Ausbau.STILL:
+		if a.has("zieht"): Effects.ziehe(self, ort, a.zieht)
+		if a.has("bann"): for e: Actor in foes(): if e.flach(ort) < float(a.bann[0]) + e.radius(): e.setze("netz", a.bann[1], self)
+		getroffen = 1
+	if getroffen > 0: _gaben(a, getroffen)
+	if schluss and (getroffen > 0 or a.kind == "linie"): _nachhall(a, _step, ort)
+	if schluss and a.has("echo"):
+		# Das Echo ist ein schwaecherer zweiter Durchgang ohne eigene Zugaben. Das Ziel wird ueber seine Nummer gemerkt, es kann bis dahin fort sein
+		var b := a.duplicate(); for k: String in ["gain", "raub", "echo", "feld", "knall", "segen", "panzer", "menge", "nach", "buff", "wecken", "frisch", "laedt", "zieht"]: b.erase(k)
+		var s := _step.duplicate(); var fak := float(a.echo.f); s.dmg *= fak * _step.hits.size(); s.poise *= fak; s["hits"] = [0.0]; if a.echo.has("push"): s["push"] = a.echo.push
+		b["proc"] = true; if b.kind == "blink": b.kind = "melee"
+		for k: String in ["heil", "schild", "kraft"]: if b.has(k): b[k] = float(b[k]) * fak
+		var nr := ziel.get_instance_id() if ziel else 0; _spaeter.append([float(a.echo.nach), func() -> void: _wirke(b, s, instance_from_id(nr) as Actor if nr != 0 and is_instance_id_valid(nr) else null, _act_point)])
+
+## Was ein erfolgreicher Einsatz der eigenen Seite bringt. Mehrere Geschosse zaehlen als einer
+func _gaben(a: Dictionary, n := 1) -> void:
+	if hero == null or not a.has("id") or icd.get("g_" + a.id, 0.0) > 0.0: return
+	icd["g_" + a.id] = 0.25
+	if a.has("panzer") and absorb < max_hp * 0.3: schild_auf(max_hp * float(a.panzer) / 100.0)
+	if a.has("nach"): staerke("n_" + a.id, a.nach.mods, float(a.nach.t))
+	if a.has("menge") and n >= 3: _beute(a, a.menge)
+	if a.has("segen"):
+		for f: Actor in friends():
+			if f.flach(global_position) > 14.0 or (f == self and a.kind == "taunt"): continue
+			if f.absorb < f.max_hp * 0.3: f.schild_auf(f.max_hp * float(a.segen.schild) / 100.0)
+			if a.segen.has("heil"): f.heile(float(d.base) * float(a.segen.heil), self)
+## Was am Ort des Treffers zurueckbleibt: Feld und Druckwelle
+func _nachhall(a: Dictionary, st: Dictionary, ort: Vector3) -> void:
+	if hero == null or not a.has("id") or icd.get("n_" + a.id, 0.0) > 0.0 or not (a.has("feld") or a.has("knall")): return
+	icd["n_" + a.id] = 1.0 if a.has("grund") else 0.3; var col: Color = st.get("color", Color(1.0, 0.78, 0.45))
+	if a.has("feld"): Effects.feld(self, ort, a, col)
+	if a.has("knall"):
+		if float(a.knall.nach) <= 0.0: Effects.knall(self, ort, a, col)
+		else: _spaeter.append([float(a.knall.nach), func() -> void: Effects.knall(self, global_position if a.kind in Ausbau.STILL else ort, a, col)])
+func _beute(a: Dictionary, b: Dictionary) -> void:
+	if b.has("kraft"): power = minf(power + float(b.kraft), 100.0)
+	if b.has("heil"): heile(max_hp * float(b.heil) / 100.0, null)
+	if b.has("cd"): for s: String in d.slots: if d.slots[s] == a.id and cds.has(s): cds[s] = maxf(cds[s] - float(b.cd), 0.0)
 
 func _segnen(a: Dictionary, wer: Array, col: Color) -> void:
 	for f: Actor in wer:
@@ -464,11 +513,13 @@ func _segnen(a: Dictionary, wer: Array, col: Color) -> void:
 		if a.has("heil"): f.heile(float(d.base) * float(a.heil), self)
 		if a.has("kraft"): f.power = minf(f.power + float(a.kraft), 100.0)
 		if a.has("frisch"): for k: String in f.cds: if k != "ult": f.cds[k] = 0.0
+		if a.has("laedt"): f.lade("", float(a.laedt))
+		if a.has("rein"): f.zust.clear(); f.netted = 0.0
 		Fx.ring(get_parent(), f.global_position, 1.3, col)
 
-func _naechster(r: float) -> Actor:
+func _naechster(r: float, ausser: Actor = null) -> Actor:
 	var b: Actor = null; var bd := r
-	for e: Actor in foes(): if e.flach(global_position) < bd: bd = e.flach(global_position); b = e
+	for e: Actor in foes(): if e != ausser and e.flach(global_position) < bd: bd = e.flach(global_position); b = e
 	return b
 
 func foes() -> Array:
@@ -488,6 +539,7 @@ func take_hit(by: Actor, a: Dictionary, step: Dictionary) -> bool:
 	if step.dmg > 0.0:
 		var f := maxf(1.0 + by.bmod("schaden") / 100.0, 0.1) * (0.75 if by.hat("schwach") else 1.0) * (1.2 if hat("mark") else 1.0) * clampf(1.0 - mod("schutz") / 100.0, 0.25, 1.5)
 		if hat("nass") and ("blitz" in tags or "frost" in tags): f *= 1.2
+		for q: Array in a.get("gegen", []): if (flach(by.global_position) > 6.0 if q[0] == "fern" else hat(q[0])): f *= 1.0 + float(q[1]) / 100.0
 		if a.has("hinrichten") and hat("wund"): f *= 1.0 + float(a.hinrichten) / 100.0
 		if by.hero:
 			var g := 0.0; var weit := flach(by.global_position)
@@ -503,8 +555,11 @@ func take_hit(by: Actor, a: Dictionary, step: Dictionary) -> bool:
 	if absorb > 0.0: var ab := minf(absorb, rest); absorb -= ab; rest -= ab
 	hp = maxf(hp - rest, max_hp * boden); _rettung(); _flash = 0.9
 	if a.has("status") and not block: setze(a.status[0], a.status[1], by)
+	if a.has("status2"): setze(a.status2[0], a.status2[1], by)
+	if a.has("starre"): setze("netz", a.starre, by)
+	if a.has("tod") and hp <= 0.0 and by.hero: by._beute(a, a.tod)
 	if by.hero and dmg > 0:
-		var lr := by.mod("lebensraub"); if lr > 0.0: by.heile(dmg * lr / 100.0, null)
+		var lr := by.mod("lebensraub") + float(a.get("saugt", 0.0)); if lr > 0.0: by.heile(dmg * lr / 100.0, null)
 	if by.hero and not proc:
 		Effects.fire(by, "treffer", tags, self)
 		if crit: Effects.fire(by, "krit", tags, self)
@@ -539,6 +594,7 @@ func brich() -> void:
 
 func _die(dir: Vector3) -> void:
 	if state == S.DEAD: return
+	_spaeter.clear()
 	state = S.DEAD; wish = Vector3.ZERO; queue.clear(); zust.clear(); buffs.clear(); absorb = 0.0; netted = 0.0
 	if dir.length() > 0.1: facing = atan2(-dir.x, -dir.z); model.rotation.y = facing
 	collision_layer = 0
