@@ -164,9 +164,13 @@ func _rettung() -> void:
 	if hp > 0.0 or hero == null or not hero.extra().regel.has("zaehes_leben") or icd.get("rettung", 0.0) > 0.0: return
 	icd["rettung"] = 90.0; hp = max_hp * 0.1; invuln = maxf(invuln, 1.0); Fx.ring(get_parent(), global_position, 2.0, Color(1.0, 0.85, 0.5)); Sfx.play("glocke", global_position)
 
+## Ausloeser beim Tod laufen vor _die, weil sie die Zustaende noch brauchen. Ihre Druckwellen duerfen denselben Tod nicht noch einmal melden.
+var _stirbt := false
 func _gestorben(by: Actor, dir: Vector3) -> void:
+	if _stirbt: return
+	_stirbt = true
 	if by and is_instance_valid(by) and by.hero: Effects.fire(by, "toetung", [], self)
-	_die(dir)
+	_die(dir); _stirbt = false
 
 func _zustaende(delta: float) -> void:
 	for k: Variant in icd: icd[k] = maxf(icd[k] - delta, 0.0)

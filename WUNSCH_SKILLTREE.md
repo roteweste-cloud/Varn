@@ -10,14 +10,18 @@ Vorbild im Aufbau ist der große passive Baum bekannter Action-Rollenspiele. Ums
 6. **Komplexität ist ausdrücklich gewollt.** Man soll sich darin austoben können.
 7. **Passive gehören in den Baum, schwache und starke**, nicht nur Fähigkeiten. Im Prinzip wie bei Path of Exile, nur dass die Fähigkeiten direkt eingebaut sind. (Ergänzung vom 22.12.2026, über den Nebenchat weitergegeben)
 
-Auslegung zu Punkt 7: Passive machen den Großteil der Knoten aus, und schwache, starke und Fähigkeitsknoten sind an der Form erkennbar. Stand 0.2.0:
+Auslegung zu Punkt 7: Passive machen den Großteil der Knoten aus, und schwache, starke und Fähigkeitsknoten sind an der Form erkennbar. Stand nach dem Ausbau vom 23.12.2026, für alle sieben Klassen gleich:
 
-| Knoten | Form | je Heldenklasse | je Gefährte |
-|---|---|---|---|
-| Schwache Passive (klein, Pfadwissen, Attribut) | Kreis | 288 | 144 |
-| Starke Passive: großer Knoten | Sechseck | 18 | 9 |
-| Starke Passive: Wesenszug, ändert Regeln | Raute | 6 | 3 |
-| Starke Passive: Synergie zweier Pfade | zweifarbiger Kreis | 6 | 3 |
-| Fähigkeiten | Quadrat, Endfähigkeit Achteck | 18 | 9 |
+| Knoten | Form | je Klasse |
+|---|---|---|
+| Schwache Passive (klein) | Raute, Schild, Kreis oder Tropfen, je nach Kategorie, mit Symbol | 498 |
+| Mittlere Passive (Pfadwissen, Grenzgang) | dieselben Formen, größer | 66 |
+| Attribut | Perlenring | 54 |
+| Starke Passive: großer Knoten, je Pfad 3 auf den Leitern und 3 in Rädern | Sechseck | 36 |
+| Starke Passive: Wesenszug, ändert Regeln | Raute mit Ranken | 6 |
+| Starke Passive: Synergie zweier Pfade | zweifarbiger Kreis | 6 |
+| Fähigkeiten | Quadrat, Endfähigkeit Blüte | 18 |
+
+Erste Fähigkeit nach 3, zweite nach 12, Endfähigkeit nach 29 Punkten. Der Prolog gibt höchstens 45. Eine Synergie braucht 14 Punkte in beiden Pfaden, deshalb kosten Synergie und Endfähigkeit zusammen immer mindestens 46.
 
 Daraus folgt für jede Prüfung: Mit den Punkten des Prologs darf ein Endskill ODER eine tiefe Kombination erreichbar sein, nie alles.

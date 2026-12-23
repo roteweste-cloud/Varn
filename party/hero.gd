@@ -2,8 +2,8 @@ class_name Hero
 extends RefCounted
 ## Fortschritt einer Figur: Stufe, Attribute, Baum, Ausruestung, Belegung, KI. Rechnet daraus die Kampfwerte.
 const SCHWELLEN := [0, 110, 290, 560, 930, 1420]
-const START_PUNKTE := 6
-const JE_STUFE := 5
+const START_PUNKTE := 8
+const JE_STUFE := 7
 const SLOTS := ["attack", "core", "skill1", "skill2", "skill3", "ult"]
 var unit := ""
 var klasse := ""
@@ -53,7 +53,7 @@ func stufe() -> int:
 func fortschritt() -> float:
 	var s := stufe(); if s >= SCHWELLEN.size(): return 1.0
 	return float(xp - SCHWELLEN[s - 1]) / (SCHWELLEN[s] - SCHWELLEN[s - 1])
-## Jedes Fuenftel einer Stufe bringt sofort einen Baumpunkt.
+## Jedes Siebtel einer Stufe bringt sofort einen Baumpunkt.
 func punkte_gesamt() -> int:
 	var s := stufe()
 	return START_PUNKTE + (s - 1) * JE_STUFE + (0 if s >= SCHWELLEN.size() else floori(fortschritt() * JE_STUFE + 0.0001)) + bonus_punkte

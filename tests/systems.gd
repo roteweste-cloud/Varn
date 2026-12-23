@@ -4,12 +4,15 @@ func _ready() -> void:
 	await get_tree().process_frame; Save.probe_ordner(); baeume(); held(); beute(); zusatzwerte(); anlegen(); umwandeln(); speichern(); anfang(); gespraeche(); dabei(); tasten(); ausgaenge(); updates(); oberflaeche(); karte(); Save.probe_weg(); fertig("SYSTEME")
 
 func baeume() -> void:
+	var skills := {}
 	for k: String in PathsHero.D.keys() + PathsParty.D.keys():
-		var t := SkillTree.fuer(k); var q := SkillTree.quelle(k); var n: int = q.pfade.size()
+		var t := SkillTree.fuer(k); var q := SkillTree.quelle(k); var n: int = q.pfade.size(); ok(n == 6, k + ": sechs Pfade")
 		ok(q.syn.size() == n, k + ": je Nachbarpaar eine Synergie"); ok(t.verbunden(t.nodes.keys()), k + ": alle Knoten erreichbar")
-		ok(t.nodes.size() > (300 if n == 6 else 150), k + ": Baum gross genug")
+		ok(t.nodes.size() >= 600 and t.nodes.size() <= 700, "%s: %d Knoten" % [k, t.nodes.size()])
 		for i in n:
-			var w := t.weg([SkillTree.MITTE], "a%d_s3" % i).size(); ok(w >= 18 and w <= 22, "%s Pfad %d: Endfaehigkeit kostet %d" % [k, i, w])
+			var w := t.weg([SkillTree.MITTE], "a%d_s3" % i).size(); ok(w >= 26 and w <= 30, "%s Pfad %d: Endfaehigkeit kostet %d" % [k, i, w]); ok(t.nodes.values().filter(func(x: Dictionary) -> bool: return x.pfad == i).size() >= 75, "%s Pfad %d: gross genug" % [k, i])
+			ok(q.pfade[i].gross.size() >= 6 and q.pfade[i].weit.size() == 3, "%s Pfad %d: grosse Knoten und Aussenwerte" % [k, i])
+			for sk: Array in q.pfade[i].skills: ok(not skills.has(sk[0]), "Faehigkeit %s nur einmal" % sk[0]); skills[sk[0]] = 1
 			ok(t.weg([SkillTree.MITTE], "a%d_s1" % i).size() == 3, k + ": erste Faehigkeit nach 3 Punkten")
 		var orte := {}
 		for id: String in t.nodes:
@@ -22,21 +25,44 @@ func baeume() -> void:
 		var tags := {}
 		for p: Dictionary in q.pfade: for s: Array in p.skills: for tg: String in Abilities.D[s[0]].tags: tags[tg] = true
 		for s: String in (Abilities.KLASSEN[k].slots.values() if Abilities.KLASSEN.has(k) else []): for tg: String in Abilities.D[s].tags: tags[tg] = true
-		for p: Dictionary in q.pfade: for m: Array in p.klein: if str(m[0]).begins_with("s_"): ok(tags.has(str(m[0]).substr(2)), "%s: %s wirkt auf nichts" % [k, m[0]])
+		for p: Dictionary in q.pfade: for m: Array in p.klein + p.weit: if str(m[0]).begins_with("s_"): ok(tags.has(str(m[0]).substr(2)), "%s: %s wirkt auf nichts" % [k, m[0]])
+
+	# Alle Baeume haben dieselbe Gestalt, deshalb genuegt einer: keine zwei Linien kreuzen sich
+	var g := SkillTree.fuer("klingenwacht"); var li := []
+	for a: String in g.nodes: for b: String in g.links[a]: if a < b: li.append([a, b])
+	for i in li.size(): for j in range(i + 1, li.size()):
+		var x: Array = li[i]; var y: Array = li[j]; if x[0] in y or x[1] in y: continue
+		if Geometry2D.segment_intersects_segment(g.nodes[x[0]].pos, g.nodes[x[1]].pos, g.nodes[y[0]].pos, g.nodes[y[1]].pos) != null: ok(false, "Linien kreuzen sich: %s und %s" % [x, y])
+	for k: String in PathsHero.D.keys() + PathsParty.D.keys(): ok(SkillTree.fuer(k).links == g.links, k + ": gleiche Gestalt")
+	for m: String in Texts.MOD.keys() + SkillTree.ATTR: ok(TreeView.KAT.has(Stil.kategorie(m)), "Kategorie fuer " + m)
+
+## Nimmt der Reihe nach alles mit, was die Punkte hergeben. Wahr, wenn das letzte Ziel erreicht ist
+func _nimm_alle(a: Hero, ziele: Array) -> bool:
+	a.vergiss_alles(); var gut := false
+	for z: String in ziele: gut = z in a.baum or a.nimm(z)
+	return gut
 
 func held() -> void:
 	var h := Hero.neu("held", "klingenwacht"); var t := h.tree()
-	ok(h.punkte_frei() == 6, "6 Startpunkte"); ok(h.nimm("a0_s1"), "Weg zur ersten Faehigkeit"); ok(h.punkte_frei() == 3, "3 Punkte verbraucht"); ok(h.belegung.get("skill1", "") == "kielwasser", "neue Faehigkeit wird belegt")
-	ok(not h.nimm("a0_s3"), "zu weit ohne Punkte"); ok(h.punkte_frei() == 3, "Fehlversuch kostet nichts")
+	ok(h.punkte_frei() == 8, "8 Startpunkte"); ok(h.nimm("a0_s1"), "Weg zur ersten Faehigkeit"); ok(h.punkte_frei() == 5, "3 Punkte verbraucht"); ok(h.belegung.get("skill1", "") == "kielwasser", "neue Faehigkeit wird belegt")
+	ok(not h.nimm("a0_s3"), "zu weit ohne Punkte"); ok(h.punkte_frei() == 5, "Fehlversuch kostet nichts")
 	ok(not h.vergiss("a0_1"), "Stamm haengt an anderem"); ok(h.vergiss("a0_s1"), "Ende laesst sich vergessen"); ok(not h.belegung.has("skill1"), "vergessene Faehigkeit verlaesst den Platz")
-	var r := h.gib_xp(Hero.SCHWELLEN[1] / 5 + 1); ok(r.punkte == 1 and r.stufen == 0, "Punkt schon vor dem Aufstieg")
-	h.gib_xp(99999); ok(h.stufe() == 6, "Hoechststufe"); ok(h.attr_frei == 5, "Attributpunkte"); var ges := h.punkte_gesamt(); ok(ges == 31, "31 Punkte im Prolog, sind %d" % ges)
+	var r := h.gib_xp(Hero.SCHWELLEN[1] / Hero.JE_STUFE + 1); ok(r.punkte == 1 and r.stufen == 0, "Punkt schon vor dem Aufstieg")
+	h.gib_xp(99999); ok(h.stufe() == 6, "Hoechststufe"); ok(h.attr_frei == 5, "Attributpunkte"); var ges := h.punkte_gesamt(); ok(ges == 43, "43 Punkte aus Stufen, sind %d" % ges); h.bonus_punkte = 2; ok(h.punkte_gesamt() == 45, "45 Punkte im Prolog")
 	# Wunsch des Nutzers: ein Endskill ODER eine tiefe Kombination, nie alles
-	for k: String in Abilities.KLASSEN:
-		var a := Hero.neu("held", k); a.gib_xp(99999); a.bonus_punkte = 2; var n: int = a.tree().pfade.size()
-		for i in n: a.vergiss_alles(); ok(a.nimm("a%d_s3" % i), "%s: Endfaehigkeit %d erreichbar" % [k, i]); ok(not a.nimm("a%d_s3" % ((i + 1) % n)), "%s: keine zwei Endfaehigkeiten" % k)
+	for k: String in PathsHero.D.keys() + PathsParty.D.keys():
+		var u := "held"; for x: String in Abilities.GEFAEHRTEN: if Abilities.GEFAEHRTEN[x].klasse == k: u = x
+		var a := Hero.neu(u, k); a.gib_xp(99999); a.bonus_punkte = 2; var n: int = a.tree().pfade.size(); ok(a.punkte_gesamt() == 45, k + ": 45 Punkte")
 		for i in n:
-			a.vergiss_alles(); var j := (i + 1) % n; ok(a.nimm("a%d_s2" % i) and a.nimm("a%d_s2" % j), "%s: beide mittleren Faehigkeiten %d+%d" % [k, i, j]); ok(a.nimm("syn%d" % i), "%s: Synergie %d dazu" % [k, i]); ok(not a.nimm("a%d_s3" % i), "%s: Kombination kostet die Endfaehigkeit" % k); ok(a.tree().gueltig(a.baum), k + ": Kombination gueltig")
+			for z: String in ["s1", "s2", "s3"]:
+				a.vergiss_alles(); var id := "a%d_%s" % [i, z]; ok(a.nimm(id), "%s: %s erreichbar" % [k, id]); var sk: String = a.tree().nodes[id].skill; ok(sk in a.bekannt(), sk + ": gelernt")
+				var platz: Array = Hero.SLOTS.filter(func(p: String) -> bool: return a.passt(p, sk)); ok(not platz.is_empty() and a.belege(platz[-1], sk) and a.belegung[platz[-1]] == sk, sk + ": laesst sich belegen"); ok(Texts.faehigkeit(a.wirksam(sk), 13.0).size() > 1, sk + ": Text")
+			for j in n: if j != i: ok(not _nimm_alle(a, ["a%d_s3" % i, "a%d_s3" % j]), "%s: keine zwei Endfaehigkeiten %d+%d" % [k, i, j])
+		for i in n:
+			var j := (i + 1) % n; var tief: Array = []; for q: int in [i, j]: for z: String in ["s2", "l7", "r7"]: tief.append("a%d_%s" % [q, z])
+			ok(_nimm_alle(a, tief + ["syn%d" % i]) and ("a%d_s2" % i) in a.baum and ("a%d_s2" % j) in a.baum, "%s: tiefe Kombination %d+%d mit Synergie" % [k, i, j]); ok(a.tree().gueltig(a.baum), k + ": Kombination gueltig")
+			# Auch auf den sparsamsten Wegen (gerade, ueber den inneren und den mittleren Ring) schliessen sich Synergie und Endfaehigkeit aus
+			for w: Array in [["a%d_s3" % i, "a%d_s2" % j, "a%d_l7" % j], ["a%d_l8" % j, "b%d_0" % i, "a%d_s3" % i, "a%d_s2" % j, "a%d_l7" % j], ["a%d_l13" % j, "r%d_0" % i, "a%d_s3" % i, "a%d_l14" % j]]: ok(not _nimm_alle(a, w + ["syn%d" % i]), "%s: Endfaehigkeit und Synergie zugleich %s" % [k, w])
 	var s := Hero.neu("held", "glutweber"); s.gib_xp(99999); ok(s.nimm("a0_s2"), "Pfad 1"); ok(not s.nimm("syn0"), "Synergie braucht beide Pfade")
 	# Werte kommen an
 	var b := Hero.neu("held", "klingenwacht"); var vor := b.wirksam("gezeitenschnitt"); b.gib_xp(99999); b.nimm("a0_l7"); b.nimm("a0_r7"); var nach := b.wirksam("gezeitenschnitt")
@@ -271,15 +297,15 @@ func updates() -> void:
 
 ## Zu allem, was im Spiel vorkommt, gibt es ein Bild, und die Schrift kennt jedes Zeichen.
 func oberflaeche() -> void:
-	var f := {"dodge": 1}; f.erase("dodge")
+	var f := {"dodge": 1}; f.erase("dodge"); var kfehlt := FileAccess.get_file_as_string("res://tools/ui/fehlende_kacheln.md")   # noch nicht gemalt, das Symbol springt ein
 	for k: String in PathsHero.D.keys() + PathsParty.D.keys():
 		var t := SkillTree.fuer(k)
-		for id: String in t.nodes: if t.nodes[id].art != "start": ok(Stil.gibt("symbol/" + Stil.knoten(t.nodes[id])), "%s %s: Symbol %s" % [k, id, Stil.knoten(t.nodes[id])])
-		for id: String in t.nodes: if t.nodes[id].art in ["gross", "regel", "synergie"]: ok(Stil.gibt("kachel/%s_%s" % [t.klasse, id]), "Gemaltes Bild %s %s" % [t.klasse, id])
+		for id: String in t.nodes: if t.nodes[id].art != "start": var sy := Icons.symbolname(Stil.knoten(t.nodes[id])); ok(Stil.gibt("symbol/" + sy), "%s %s: Symbol %s" % [k, id, sy])
+		for id: String in t.nodes: if t.nodes[id].art in ["gross", "regel", "synergie"]: var ka := "%s_%s" % [t.klasse, id]; ok(Stil.gibt("kachel/" + ka) or "| %s |" % ka in kfehlt, "Gemaltes Bild " + ka)
 		for p: Dictionary in SkillTree.quelle(k).pfade: for a: Array in p.skills: f[a[0]] = 1
 	for k: String in Abilities.KLASSEN: for a: String in Abilities.KLASSEN[k].slots.values(): if a != "": f[a] = 1
 	for u: String in ["held", "hedda", "sefka", "iven", "dorrin", "maren"]: if Abilities.UNITS.has(u): for a: String in Abilities.UNITS[u].slots.values(): if a != "": f[a] = 1
-	for a: String in f: ok(Stil.gibt("symbol/" + a), "Symbol fuer Faehigkeit " + a)
+	for a: String in f: ok(Stil.gibt("symbol/" + Icons.symbolname(a)), "Symbol fuer Faehigkeit " + a)
 	for a: String in Abilities.D: if Abilities.D[a].has("status"): ok(Stil.gibt("symbol/st_" + str(Abilities.D[a].status[0])), "Symbol fuer Zustand " + str(Abilities.D[a].status[0]))
 	var rng := RandomNumberGenerator.new(); rng.seed = 11
 	# Gemaelde oder Ersatzzeichen, und was noch fehlt, steht in der Liste fuer den Maler
@@ -289,7 +315,7 @@ func oberflaeche() -> void:
 	for b: String in fehlt: ok("`%s`" % b in liste, "Fehlendes Bild %s steht in der Liste" % b)
 	ok(fehlt.size() <= 90, "Hoechstens 90 neue Bilder, sind %d" % fehlt.size())
 	for s: String in Items.PLAETZE + Items.SLOT_NAME.keys(): ok(ResourceLoader.exists(Stil.O + Stil.platzsymbol(s) + ".png"), "Zeichen fuer Platz " + s)
-	for a: String in f.keys() + ["leer", "gesperrt", "trank", "ausweichen"]: ok(Stil.gibt("kachel/" + a), "Gemaltes Bild " + a)
+	for a: String in f.keys() + ["leer", "gesperrt", "trank", "ausweichen"]: ok(Stil.gibt("kachel/" + a) or "| %s |" % a in kfehlt, "Gemaltes Bild " + a)
 	var bv := TreeView.new(); bv.zeige(State.held()); bv.ziel = "a5_l7"; bv.zeige(State.helden.hedda); ok(State.helden.hedda.tree().nodes.has(bv.ziel), "Baum: Auswahl passt nach dem Figurenwechsel"); bv.free()
 	for w: String in Dialog.SPRECHER: if w != "held" and Dialog.SPRECHER[w] != "": ok(Stil.gibt("portraet/" + Stil.sprecher(w)), "Portraet von " + w)
 	for w: String in Handel.LEUTE: ok(Stil.gibt("portraet/" + Stil.sprecher(w)), "Portraet von " + w)
