@@ -182,11 +182,13 @@ static func vergleich(neu: Dictionary, alt: Dictionary, h: Hero) -> Array:
 	for m: String in alle:
 		if m in ["leben", "leben_p", "ruestung", "haltung_p", "krit", "tempo", "grund", "waffe"] or m in SkillTree.ATTR or is_equal_approx(h.mod(m), k.mod(m)): continue
 		dazu.call("Schadensbonus" if m == "schaden" else Texts.modname(m), h.mod(m), k.mod(m), Texts.modwert(m, h.mod(m)), Texts.modwert(m, k.mod(m)))
-	# Geist hebt alle Zauberarten gleich: eine Zeile statt sieben
-	for v: Dictionary in o:
-		if not str(v.name).ends_with("-Schaden"): continue
-		var gl := o.filter(func(q: Dictionary) -> bool: return str(q.name).ends_with("-Schaden") and q.vorher == v.vorher and q.nachher == v.nachher)
-		if gl.size() >= 5: v.name = "Alle Zauberarten"; return o.filter(func(q: Dictionary) -> bool: return is_same(q, v) or not gl.any(func(z: Dictionary) -> bool: return is_same(z, q)))
+	# Kraft, Gewandtheit und Geist heben viele Schadensarten gleich: eine Zeile statt sieben
+	var gr := {}
+	for m: String in alle: if m.begins_with("s_") and not is_equal_approx(h.mod(m), k.mod(m)): var d := snappedf(k.mod(m) - h.mod(m), 0.01); gr[d] = gr.get(d, []) + [m]
+	for d: float in gr:
+		var l: Array = gr[d]; if l.size() < 5: continue
+		var namen := l.map(func(m: String) -> String: return Texts.modname(m)); var za := "s_feuer" in l or "s_frost" in l; var wa := "s_klinge" in l or "s_wucht" in l
+		o = o.filter(func(q: Dictionary) -> bool: return not q.name in namen); o.append({"name": "Schaden aller Arten" if za and wa else ("Schaden aller Zauber" if za else "Schaden aller Waffen"), "vorher": "0 %", "nachher": Texts.modwert(l[0], d), "besser": d > 0.0, "gleich": false})
 	return o
 
 # --- Alte Spielstaende ---
