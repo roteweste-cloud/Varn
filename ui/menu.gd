@@ -17,6 +17,7 @@ var _k := Kartenansicht.new()
 var _kz := 0.0             # Vergroesserung der Gebietskarte, 0 = ganzes Gebiet
 var _km := Vector2.ZERO
 var _news := Neuigkeiten.new()
+var _blatt := Pergament.new()
 var _slot := "attack"
 var _roll := 0
 var _frage := ""
@@ -26,7 +27,7 @@ var _nachricht := ""
 var _nachricht_t := 0.0
 
 func _ready() -> void:
-	super(); visible = false; baum = TreeView.new(); add_child(baum); baum.visible = false; _k.namen = true; _k.visible = false; add_child(_k); _news.im_spiel = true; add_child(_news)
+	super(); visible = false; baum = TreeView.new(); add_child(baum); baum.visible = false; _k.namen = true; _k.visible = false; add_child(_k); _blatt.visible = false; add_child(_blatt); _news.im_spiel = true; add_child(_news)
 
 func oeffne(r: int, lager := false, figur := -1) -> void:
 	_kz = 0.0; reiter = r; am_lager = lager; offen = true; visible = true; Game.menu_open = true; fokus = ""; _frage = ""; wer = clampi(wer if figur < 0 else figur, 0, State.gruppe.size() - 1); Sfx.ui("pause")
@@ -43,6 +44,7 @@ func _process(delta: float) -> void:
 	_nachricht_t -= delta
 	baum.visible = reiter == 0 and _frage == ""; baum.position = Vector2(0, 106); baum.size = size - Vector2(0, 156); baum.am_lager = am_lager; baum.zeige(h())
 	_k.visible = reiter == KARTE and _frage == "" and karte != null; if _k.visible: _stelle_karte(delta)
+	_blatt.visible = reiter == 4 and _frage == ""
 	if _warte != "": _warte_t -= delta; _warte = "" if _warte_t <= 0.0 else _warte; queue_redraw(); return
 	if Engine.get_process_frames() < _eingabe_ab: queue_redraw(); return
 	if reiter != SYSTEM: _belegen = false
@@ -87,7 +89,7 @@ func _draw() -> void:
 		KARTE: _karte()
 		SYSTEM: _system()
 	draw_rect(Rect2(0, size.y - 48, size.x, 48), Color(0, 0, 0, 0.35)); ranke(size.y - 50.0)
-	var hin: Array = [[["interact", "Lernen"], ["m_x", "Belegen"], ["m_y", "Vergessen" + ("" if am_lager else " (5 Gold)")], ["RS" if Game.using_pad else "Rad", "Zoom"]], [["interact", "Wählen"]], [["interact", "Anlegen"], ["m_x", "Zu Gold machen"]], [["interact", "Weiter"], ["m_x", "Zurück"], ["m_y", "Regel löschen"]], [], [["LS" if Game.using_pad else "WASD", "Verschieben"], ["RS" if Game.using_pad else "Rad", "Zoom"]], [["interact", "Wählen"]]][reiter]
+	var hin: Array = [[["interact", "Lernen"], ["m_x", "Belegen"], ["m_y", "Vergessen" + ("" if am_lager else " (5 Gold)")], ["RS" if Game.using_pad else "Rad", "Zoom"]], [["interact", "Wählen"]], [["interact", "Anlegen"], ["m_x", "Zu Gold machen"]], [["interact", "Weiter"], ["m_x", "Zurück"], ["m_y", "Regel löschen"]], [["RS" if Game.using_pad else "Rad", "Blättern"]] if _blatt.blaettert() else [], [["LS" if Game.using_pad else "WASD", "Verschieben"], ["RS" if Game.using_pad else "Rad", "Zoom"]], [["interact", "Wählen"]]][reiter]
 	if fokus in ["vMusik", "vKlang"]: hin = [["interact", "Lauter"], ["m_x", "Leiser"]]
 	hinweise(Vector2(24, size.y - 18), hin + [["dodge" if Game.using_pad else "menu", "Schließen"]])
 	if _nachricht_t > 0.0: rechts(Vector2(size.x - 24, size.y - 18), _nachricht, 19, GOLD)
@@ -228,28 +230,49 @@ func _taktik() -> void:
 		i += 1
 
 # --- Auftraege ---
+const JOURNAL := "~journal"
 func _auftraege() -> void:
-	var ids: Array = State.quests.keys(); ids.sort_custom(func(a: String, b: String) -> bool: return int(State.erledigt(a)) < int(State.erledigt(b))); var x := size.x - 330.0
-	if ids.is_empty(): text(Vector2(28, 110), "Noch keine Aufträge.", 20, MATT)
-	var hz := minf(60.0, (size.y - 140.0) / maxf(ids.size(), 1.0))
-	for i in ids.size():
-		var id: String = ids[i]; var r := Rect2(24, 74 + i * hz, 356, hz - 6); var an := feld("q" + id, r); var fertig := State.erledigt(id); if an: _q = id
-		reihe(r, an, id == _q); symbol("haken" if fertig else "m_auftrag", r.position + Vector2(28, r.size.y * 0.5), 28); kurz(r.position + Vector2(52, r.size.y * 0.5 + 7), Quests.D[id].name, 19, MATT if fertig and not an else (Color(1.0, 0.90, 0.66) if an else BONE), 290)
-	var k := Rect2(384, 56, x - 392, size.y - 104); seite(k); var kx := k.position.x + 52; var w := k.size.x - 104
-	if _q in ids:
-		var d: Dictionary = Quests.D[_q]; var y := k.position.y + 44.0; y += absatz(Vector2(kx, y), d.name, 24, TINTE_ROT, w, titelschrift) + 6; draw_line(Vector2(kx, y), Vector2(kx + w, y), Color(TINTE_MATT, 0.6), 1.5); y += 12; var st: int = State.quests[_q]
-		if _q == "lichter" and st == 1: y += absatz(Vector2(kx, y), "Angezündet: %d von 3" % [1, 2, 3].filter(func(n: int) -> bool: return State.flags.has("licht%d" % n)).size(), 19, TINTE_ROT, w) + 8
-		for s in range(st, 0, -1):
-			if y + absatzhoehe(d.stufen[s - 1], 20, w) > k.end.y - 34: break
-			y += absatz(Vector2(kx, y), d.stufen[s - 1], 20, TINTE if s == st else TINTE_MATT, w) + 12
+	var ids := Quests.geordnet(); var x := size.x - 330.0; if _q != JOURNAL and not _q in ids: _q = ids[0] if not ids.is_empty() else JOURNAL
+	var gruppen := [["Hauptaufträge", ids.filter(func(q: String) -> bool: return not State.erledigt(q) and q in Quests.HAUPT)], ["Nebenaufträge", ids.filter(func(q: String) -> bool: return not State.erledigt(q) and not q in Quests.HAUPT)], ["Erledigt", ids.filter(func(q: String) -> bool: return State.erledigt(q))]].filter(func(g: Array) -> bool: return not g[1].is_empty())
+	var hz := minf(50.0, (size.y - 206.0 - gruppen.size() * 34.0) / maxf(ids.size(), 1.0)); var y := 74.0
+	var zeile := func(y0: float, id: String, name_: String, bild: String, farbe: Color, h_: float) -> void:
+		var r := Rect2(24, y0, 356, h_ - 5); if feld("q" + id, r): _q = id
+		var an := fokus == "q" + id; reihe(r, an, id == _q); symbol(bild, r.position + Vector2(28, r.size.y * 0.5), minf(28.0, r.size.y)); kurz(r.position + Vector2(52, r.size.y * 0.5 + 7), name_, 19, Color(1.0, 0.90, 0.66) if an else farbe, 290)
+	zeile.call(y, JOURNAL, "Journal", "r_auftraege", BONE, 54.0); y += 64.0
+	for g: Array in gruppen:
+		titel_(Vector2(30, y + 20), g[0], 16, STAHL if g[0] != "Erledigt" else MATT); y += 30.0
+		for id: String in g[1]: var f := State.erledigt(id); zeile.call(y, id, Quests.D[id].name, "haken" if f else "m_auftrag", MATT if f else BONE, hz); y += hz
+		y += 4.0
+	var k := Rect2(384, 56, x - 392, size.y - 104); seite(k); _blatt.zeige(Rect2(k.position + Vector2(50, 40), k.size - Vector2(88, 78)), _q + str(State.journal.size() if _q == JOURNAL else 0), _journalseite() if _q == JOURNAL else _auftragsseite(_q), _q == JOURNAL)
 	kasten(Rect2(x, 74, 306, size.y - 140)); titel_(Vector2(x + 22, 108), "Gefährten", 20); trenner(Vector2(x + 16, 122), 274); var yy := 140.0
 	for u: String in State.zustimmung:
 		var z: int = State.zustimmung[u]; var da: bool = State.helden.has(u); portraet(Rect2(x + 22, yy, 54, 68), Stil.figur(State.helden[u]) if da else u, false, 0.0, not u in State.gruppe); text(Vector2(x + 92, yy + 19), State.helden[u].name if da else u.capitalize(), 20, BONE)
 		text(Vector2(x + 92, yy + 41), "vertraut dir" if z >= 20 else ("mag dich" if z >= 8 else ("neutral" if z > -8 else ("misstraut dir" if z > -20 else "geht bald"))), 17, TEAL if z >= 8 else (MATT if z > -8 else RED), 0.0, kursiv)
 		var br := 188.0; var m := x + 92 + br * 0.5; var l := br * 0.5 * z / 50.0; balken(Rect2(x + 92, yy + 54, br, 6), 0.0, TEAL); draw_texture_rect(Stil.bild("fuellung"), Rect2(minf(m, m + l), yy + 54, absf(l), 6), false, Color(0.45, 1.1, 1.0) if z >= 0 else Color(1.25, 0.4, 0.3)); draw_line(Vector2(m, yy + 51), Vector2(m, yy + 63), GOLD, 1.5); yy += 90
 
+func _auftragsseite(id: String) -> Array:
+	var d: Dictionary = Quests.D[id]; var st: int = State.quests[id]; var fertig := State.erledigt(id)
+	var b: Array = [[d.name, 24, TINTE_ROT, titelschrift, 0], [("Hauptauftrag" if id in Quests.HAUPT else "Nebenauftrag") + (", erledigt" if fertig else ""), 17, TINTE_MATT, kursiv, 22, 0, "", true]]
+	if not fertig: b.append([d.kurz[st - 1], 20, TINTE_ROT, Stil.schrift("fett"), 10, 30, "m_auftrag"])
+	if id == "lichter" and st == 1: b.append(["Angezündet: %d von 3" % [1, 2, 3].filter(func(n: int) -> bool: return State.flags.has("licht%d" % n)).size(), 19, TINTE, schrift, 10, 30])
+	b.append([d.stufen[st - 1], 20, TINTE, schrift, 24]); if st > 1: b.append(["Bisher", 17, TINTE_MATT, titelschrift, 6])
+	for s in range(st - 1, 0, -1): b.append([d.stufen[s - 1], 18, TINTE_MATT, schrift, 12])
+	return b
+const EINTRAG := {"neu": "m_auftrag", "auftrag": "m_auftrag", "fertig": "haken", "kommt": "m_person", "geht": "m_person", "boss": "m_boss", "wahl": "m_person"}
+func _journalseite() -> Array:
+	var b: Array = [["Journal", 24, TINTE_ROT, titelschrift, 14]]; var ort := ""; var fett := Stil.schrift("fett")
+	if State.journal.is_empty(): b.append(["Noch steht hier nichts.", 19, TINTE_MATT, kursiv, 0])
+	for e: Dictionary in State.journal:
+		if e.g != ort: ort = e.g; b.append(["", 20, TINTE, schrift, 14]); b.append([Gebiete.D[ort].name, 20, TINTE_ROT, titelschrift, 0]); b.append([Gebiete.D[ort].unter, 16, TINTE_MATT, kursiv, 20, 0, "", true])
+		if e.art == "ort": continue
+		var haupt: bool = e.get("q", "") in Quests.HAUPT; var farbe := TINTE_ROT if haupt else (Color(0.10, 0.30, 0.32) if e.has("q") else TINTE)
+		if e.has("q"): b.append([e.name + (", erledigt" if e.art == "fertig" else ""), 17, farbe, fett, -2, 30, EINTRAG[e.art]]); b.append([e.text, 18, TINTE, schrift, 9, 30])
+		elif e.art == "wahl": b.append([e.name, 17, TINTE_MATT, fett, -2, 30, "m_person"]); b.append([e.text, 18, TINTE, kursiv, -2, 30]); b.append([Journal.folgen(e), 16, TINTE_MATT, schrift, 9, 30])
+		else: b.append([e.text, 18, TINTE, fett, 9, 30, EINTRAG.get(e.art, "punkt")])
+	return b
+
 # --- System ---
-const AKTION := {"attack": "Angriff", "core": "Kernfähigkeit", "skill1": "Fähigkeit 1", "skill2": "Fähigkeit 2", "skill3": "Fähigkeit 3", "ult": "Ultimative", "dodge": "Ausweichen, Zurück", "tactical": "Taktische Pause", "interact": "Ansprechen, Wählen", "target_next": "Ziel wechseln", "trank": "Trank", "formation": "Aufstellung", "gruppe": "Gruppenmenü", "karte": "Karte", "menu": "System", "move_up": "Nach oben", "move_down": "Nach unten", "move_left": "Nach links", "move_right": "Nach rechts"}
+const AKTION := {"attack": "Angriff", "core": "Kernfähigkeit", "skill1": "Fähigkeit 1", "skill2": "Fähigkeit 2", "skill3": "Fähigkeit 3", "ult": "Ultimative", "dodge": "Ausweichen, Zurück", "tactical": "Taktische Pause", "interact": "Ansprechen, Wählen", "target_next": "Ziel wechseln", "trank": "Trank", "formation": "Aufstellung", "zoom": "Kamera näher, weiter", "gruppe": "Gruppenmenü", "karte": "Karte", "menu": "System", "move_up": "Nach oben", "move_down": "Nach unten", "move_left": "Nach links", "move_right": "Nach rechts"}
 var _belegen := false
 var _warte := ""      # Aktion, die gerade eine neue Taste bekommt
 var _warte_t := 0.0
@@ -273,14 +296,16 @@ func _input(e: InputEvent) -> void:
 	if not Game.gueltig(a, Game.using_pad, c): Sfx.ui("nein"); return
 	var t := Game.belege(a, Game.using_pad, c); Sfx.ui("befehl"); melde(AKTION[a] + (" getauscht mit " + AKTION[t] if t != "" else " neu belegt"))
 
+func _stufen(name_: String, li: Array, v: float, tun: Callable) -> Array: var i := Game.stufe_von(li, v); return ["%s: %s" % [name_, li[i][0]], func() -> void: tun.call(li[(i + 1) % li.size()][1])]
 func _system() -> void:
 	if _belegen: _tasten(); return
-	var li := [["Weiterspielen", schliesse], ["Bilder pro Sekunde: " + ("40, spart Akku" if Engine.max_fps == 40 else "60"), func() -> void: Game.einstellen(Game.grafik, 0 if Engine.max_fps == 40 else 40, Game.zeige_leistung)], ["Grafik: " + Game.GRAFIK[Game.grafik], func() -> void: Game.einstellen((Game.grafik + 1) % 3, Engine.max_fps, Game.zeige_leistung)], ["Leistungsanzeige: " + ("an" if Game.zeige_leistung else "aus"), func() -> void: Game.einstellen(Game.grafik, Engine.max_fps, not Game.zeige_leistung)], ["Schwierigkeit: " + State.GRAD[State.grad], func() -> void: State.grad = (State.grad + 1) % 3; melde("Gilt für neu erscheinende Gegner")],
+	var li := [["Weiterspielen", schliesse], ["Bilder pro Sekunde: " + ("40, spart Akku" if Engine.max_fps == 40 else "60"), func() -> void: Game.einstellen(Game.grafik, 0 if Engine.max_fps == 40 else 40, Game.zeige_leistung)], ["Grafik: " + Game.GRAFIK[Game.grafik], func() -> void: Game.einstellen((Game.grafik + 1) % 3, Engine.max_fps, Game.zeige_leistung)], ["Leistungsanzeige: " + ("an" if Game.zeige_leistung else "aus"), func() -> void: Game.einstellen(Game.grafik, Engine.max_fps, not Game.zeige_leistung)], _stufen("Kamera", Game.KAMERA, Game.kamera, Game.stelle_kamera), _stufen("Minimap", Game.MINIKARTE, Game.minikarte, Game.stelle_minikarte), ["Schwierigkeit: " + State.GRAD[State.grad], func() -> void: State.grad = (State.grad + 1) % 3; melde("Gilt für neu erscheinende Gegner")],
 		["Zum Titelbild", func() -> void: frage("Zum Titelbild? Nicht gespeicherter Fortschritt geht verloren.", func() -> void: schliesse(); Game.tactical = false; get_tree().change_scene_to_file("res://ui/title.tscn"))], ["Spiel beenden", func() -> void: frage("Spiel beenden? Nicht gespeicherter Fortschritt geht verloren.", func() -> void: get_tree().quit())]]
-	for i in li.size(): knopf("y%d" % i, Rect2(40, 84 + i * 52, 400, 44), li[i][0], li[i][1])
-	regler("Musik", "Musik", Rect2(40, 84 + 7 * 52, 400, 44)); regler("Klang", "Klänge", Rect2(40, 84 + 8 * 52, 400, 44)); knopf("tasten", Rect2(40, 84 + 9 * 52, 400, 44), "Tasten belegen", func() -> void: _belegen = true; fokus = "b" + Game.BELEGBAR[0]; Sfx.ui("befehl"))
-	if Game.fenster_waehlbar(): knopf("vollbild", Rect2(40, 84 + 10 * 52, 400, 44), "Vollbild: " + ("an" if Game.vollbild else "aus"), func() -> void: Game.stelle_vollbild(not Game.vollbild))
-	knopf("news", Rect2(40, 84 + (11 if Game.fenster_waehlbar() else 10) * 52, 400, 44), Neuigkeiten.aufschrift(), _news.oeffne)
+	var n := li.size(); var sch := minf((size.y - 146.0) / (n + 4 + int(Game.fenster_waehlbar())), 52.0); var ort := func(i: int) -> Rect2: return Rect2(40, 78 + i * sch, 400, sch - 6.0)
+	for i in n: knopf("y%d" % i, ort.call(i), li[i][0], li[i][1])
+	regler("Musik", "Musik", ort.call(n)); regler("Klang", "Klänge", ort.call(n + 1)); knopf("tasten", ort.call(n + 2), "Tasten belegen", func() -> void: _belegen = true; fokus = "b" + Game.BELEGBAR[0]; Sfx.ui("befehl"))
+	if Game.fenster_waehlbar(): knopf("vollbild", ort.call(n + 3), "Vollbild: " + ("an" if Game.vollbild else "aus"), func() -> void: Game.stelle_vollbild(not Game.vollbild))
+	knopf("news", ort.call(n + 3 + int(Game.fenster_waehlbar())), Neuigkeiten.aufschrift(), _news.oeffne)
 	titel_(Vector2(500, 108), "Spielstände", 22); text(Vector2(500, 632), {"y2": "Automatisch senkt nur bei Bedarf erst die Schärfe, dann Schatten.", "y1": "40 Bilder schonen den Akku deutlich."}.get(fokus, ""), 17, MATT); var geht: bool = not darf_speichern.is_valid() or darf_speichern.call()
 	if not geht: text(Vector2(700, 108), "Im Kampf lässt sich nicht speichern.", 17, RED)
 	for i in Save.PLAETZE.size():

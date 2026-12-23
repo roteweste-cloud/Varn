@@ -102,7 +102,7 @@ func _lauf() -> void:
 	ok(me.reiter == Menu.SYSTEM, "Reiter System"); await _w(5); ok(await _zu(me, "sp1"), "Speichern waehlbar"); await _knopf(JOY_BUTTON_A); await _foto("gespeichert")
 	ok(not Save.daten("1").is_empty(), "Platz 1 geschrieben"); await _knopf(JOY_BUTTON_A); ok(me._frage != "", "Ueberschreiben fragt nach"); await _foto("frage"); await _knopf(JOY_BUTTON_B); ok(me._frage == "" and me.offen, "B bricht die Frage ab")
 	var vor := State.to_dict(); var ort: Vector3 = szene().party.leader().global_position
-	await _w(3); ok(await _zu(me, "y5"), "Zum Titelbild waehlbar"); await _knopf(JOY_BUTTON_A); await _w(3); await _ja(me)
+	await _w(3); ok(await _zu(me, "y7"), "Zum Titelbild waehlbar"); await _knopf(JOY_BUTTON_A); await _w(3); await _ja(me)
 	ok(await _bis(func() -> bool: return szene() is Ui, 300), "Zurueck am Titel"); await _w(10); ok(szene().hots.size() == 6, "Titel mit Fortsetzen und Laden"); await _foto("titel2")
 	State.neues_spiel("glutweber"); ok(await _zu(szene(), "t2"), "Laden waehlbar"); await _knopf(JOY_BUTTON_A); await _w(5); await _foto("laden"); ok(await _zu(szene(), "l1"), "Platz 1 waehlbar"); await _knopf(JOY_BUTTON_A)
 	ok(await _da("markt"), "Markt aus Spielstand"); await _w(60)

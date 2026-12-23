@@ -50,8 +50,16 @@ func _process(delta: float) -> void:
 	if Input.is_action_just_pressed("stats"): Game.zeige_leistung = not Game.zeige_leistung
 	size = get_viewport_rect().size
 	menu.karte = karte; _mini.visible = karte != null and not Game.menu_open and not Game.talking and banner == "" and fade < 1.0 and party != null and not party.members.is_empty()
-	if _mini.visible: var l := party.leader().global_position; _mini.mitte = Vector2(l.x, l.z); _mini.zeige(karte, Rect2(size.x - 262, 12, 250, 250))
+	if _mini.visible: var l := party.leader().global_position; _mini.mitte = Vector2(l.x, l.z); _mini.je_meter = lerpf(_mini.je_meter, Game.minikarte, 1.0 - exp(-12.0 * delta)); _mini.zeige(karte, Rect2(size.x - 262, 12, 250, 250))
 	queue_redraw()
+
+## Mausrad: ueber der Minimap ihr Massstab, sonst der Abstand der Kamera
+func _unhandled_input(e: InputEvent) -> void:
+	if not e is InputEventMouseButton or not e.pressed or Game.menu_open or Game.talking or party == null: return
+	var d: int = {MOUSE_BUTTON_WHEEL_UP: 1, MOUSE_BUTTON_WHEEL_DOWN: -1}.get(e.button_index, 0); if d == 0: return
+	if _mini.visible and (make_input_local(e) as InputEventMouseButton).position.distance_to(_mini.position + _mini.size * 0.5) < 126.0: Game.stelle_minikarte(Game.minikarte * pow(1.14, d))
+	else: Game.stelle_kamera(Game.kamera * pow(1.07, -d))
+	get_viewport().set_input_as_handled()
 
 func _text(p: Vector2, s: String, size_px: int, c: Color, align := HORIZONTAL_ALIGNMENT_LEFT, w := -1.0, f: Font = null) -> void:
 	var g := Stil.px(size_px); var t := f if f else _font
@@ -141,9 +149,11 @@ func _hinweis(sz: Vector2) -> void:
 func _ziele(sz: Vector2) -> void:
 	if party.in_fight() or Game.tactical: return
 	var y := 284.0; var n := 0
-	for id: String in Quests.D:
+	for id: String in Quests.geordnet():
 		var st := int(State.quests.get(id, 0)); if st < 1 or st > Quests.D[id].kurz.size() or n >= 3: continue
-		n += 1; var b := breite(Quests.D[id].name, 18); symbol("m_auftrag", Vector2(sz.x - 34 - b, y - 7), 24); _text(Vector2(sz.x - 20 - b, y), Quests.D[id].name, 18, GOLD); _text(Vector2(sz.x - 420, y + 21), Quests.D[id].kurz[st - 1], 16, BONE, HORIZONTAL_ALIGNMENT_RIGHT, 400); y += 52.0
+		n += 1; var haupt := id in Quests.HAUPT; var b := breite(Quests.D[id].name, 18); if haupt: symbol("m_auftrag", Vector2(sz.x - 34 - b, y - 7), 24)
+		_text(Vector2(sz.x - 20 - b, y), Quests.D[id].name, 18, GOLD if haupt else STAHL); var g := Stil.px(16); var s: String = Quests.D[id].kurz[st - 1]; var o := Vector2(sz.x - 340, y + 21)
+		draw_multiline_string_outline(_font, o, s, HORIZONTAL_ALIGNMENT_RIGHT, 320, g, -1, 6, Color(0.01, 0.015, 0.02, 0.92)); draw_multiline_string(_font, o, s, HORIZONTAL_ALIGNMENT_RIGHT, 320, g, -1, BONE); y += 32.0 + absatzhoehe(s, 16, 320)
 
 ## Einfuehrung oben links, Tasten je nach Eingabegeraet
 func _lehre(_sz: Vector2) -> void:

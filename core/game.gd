@@ -14,7 +14,7 @@ const ACTIONS := {
 	"skill1": [KEY_1, JOY_BUTTON_RIGHT_SHOULDER], "skill2": [KEY_2, "RT"], "skill3": [KEY_3, "LT"], "ult": [KEY_4], "tactical": [KEY_SPACE, JOY_BUTTON_LEFT_SHOULDER],
 	"target_next": [KEY_TAB, JOY_BUTTON_RIGHT_STICK], "member1": [KEY_F1], "member2": [KEY_F2], "member3": [KEY_F3], "member4": [KEY_F4], "member5": [KEY_F5], "member6": [KEY_F6],
 	"member_prev": [null, JOY_BUTTON_DPAD_UP], "member_next": [null, JOY_BUTTON_DPAD_DOWN], "trank": [KEY_Q, JOY_BUTTON_DPAD_RIGHT], "formation": [KEY_G, JOY_BUTTON_DPAD_LEFT], "menu": [KEY_ESCAPE, JOY_BUTTON_START],
-	"m_klick": ["M1"], "stats": [KEY_F10], "karte": [KEY_M], "gruppe": [KEY_C, JOY_BUTTON_BACK],
+	"m_klick": ["M1"], "zoom": [KEY_Z, JOY_BUTTON_LEFT_STICK], "stats": [KEY_F10], "karte": [KEY_M], "gruppe": [KEY_C, JOY_BUTTON_BACK],
 	"tab_l": [KEY_Q, JOY_BUTTON_LEFT_SHOULDER], "tab_r": [KEY_E, JOY_BUTTON_RIGHT_SHOULDER], "fig_l": [KEY_PAGEUP, "LT"], "fig_r": [KEY_PAGEDOWN, "RT"], "m_x": [KEY_X, JOY_BUTTON_X], "m_y": [KEY_V, JOY_BUTTON_Y],
 	"ui_l": [KEY_LEFT, JOY_BUTTON_DPAD_LEFT], "ui_r": [KEY_RIGHT, JOY_BUTTON_DPAD_RIGHT], "ui_o": [KEY_UP, JOY_BUTTON_DPAD_UP], "ui_u": [KEY_DOWN, JOY_BUTTON_DPAD_DOWN],
 }
@@ -40,7 +40,7 @@ func _enter_tree() -> void:
 	_lies_tasten(); wende_tasten_an()
 
 ## Frei belegbar. ult am Controller bleibt auf beiden Sticks, die Laufrichtung dort auf dem linken Stick.
-const BELEGBAR := ["attack", "core", "skill1", "skill2", "skill3", "ult", "dodge", "tactical", "interact", "target_next", "trank", "formation", "gruppe", "karte", "menu", "move_up", "move_down", "move_left", "move_right"]
+const BELEGBAR := ["attack", "core", "skill1", "skill2", "skill3", "ult", "dodge", "tactical", "interact", "target_next", "trank", "formation", "zoom", "gruppe", "karte", "menu", "move_up", "move_down", "move_left", "move_right"]
 const NUR_TASTATUR := ["ult", "karte", "move_up", "move_down", "move_left", "move_right"]
 ## Eigene Belegung: Aktion -> [Taste oder null, Knopf oder null]. Nur Abweichungen vom Standard stehen hier.
 var eigene := {}
@@ -110,6 +110,24 @@ var gesenkt := false
 ## Zweite Sparstufe: ohne Umgebungsschatten, Lampenschatten und zweite Nebelschicht. Gebiete hoeren auf bild_geaendert.
 var schlank := false
 signal bild_geaendert
+## Abstand der Kamera und Massstab der Minimap (Bildpunkte je Meter). Mausrad stufenlos, Taste in drei Stufen
+const NAH := 10.8
+const WEIT := 20.0
+const KAMERA := [["nah", 10.8], ["mittel", 14.5], ["weit", 20.0]]
+const MINIKARTE := [["nah", 8.5], ["mittel", 5.6], ["weit", 3.0]]
+signal kamera_geaendert
+var kamera := 14.5
+var minikarte := 5.6
+func stelle_kamera(v: float) -> void:
+	kamera = clampf(v, NAH, WEIT); kamera_geaendert.emit(); _spaeter()
+func stelle_minikarte(v: float) -> void: minikarte = clampf(v, 2.4, 9.5); _spaeter()
+static func stufe_von(li: Array, v: float) -> int:
+	var b := 0
+	for i in li.size(): if absf(float(li[i][1]) - v) < absf(float(li[b][1]) - v): b = i
+	return b
+## Beim Drehen am Rad erst sichern, wenn Ruhe ist
+var _sichern_in := -1.0
+func _spaeter() -> void: _sichern_in = 1.0
 ## Vollbild ist nur unter Windows waehlbar, auf dem Deck gilt es immer. Umschalten auch mit F11 oder Alt+Eingabe.
 var vollbild := true
 static func fenster_waehlbar() -> bool: return OS.has_feature("windows")
@@ -128,8 +146,9 @@ var _gpu: Array[float] = []
 func _ready() -> void:
 	var c := ConfigFile.new()
 	if c.load("user://einstellungen.cfg") == OK and not "--bot" in OS.get_cmdline_user_args():
-		grafik = clampi(int(c.get_value("bild", "grafik", 0)), 0, 2); Engine.max_fps = 40 if int(c.get_value("bild", "fps", 0)) == 40 else 0; zeige_leistung = bool(c.get_value("bild", "anzeige", false)); vollbild = bool(c.get_value("bild", "vollbild", true)); update_suchen = bool(c.get_value("update", "suchen", true))
+		grafik = clampi(int(c.get_value("bild", "grafik", 0)), 0, 2); Engine.max_fps = 40 if int(c.get_value("bild", "fps", 0)) == 40 else 0; zeige_leistung = bool(c.get_value("bild", "anzeige", false)); vollbild = bool(c.get_value("bild", "vollbild", true)); update_suchen = bool(c.get_value("update", "suchen", true)); kamera = clampf(float(c.get_value("bild", "kamera", kamera)), NAH, WEIT); minikarte = clampf(float(c.get_value("bild", "minikarte", minikarte)), 2.4, 9.5)
 		for b: String in laut: laut[b] = clampi(int(c.get_value("ton", b, laut[b])), 0, 10)
+	if "--zoom" in OS.get_cmdline_user_args(): var a := OS.get_cmdline_user_args(); kamera = float(a[a.find("--zoom") + 1])
 	_laut_an.call_deferred()
 	if _echt() and OS.has_feature("template"): _fenster_an()
 	RenderingServer.viewport_set_measure_render_time(get_window().get_viewport_rid(), true)
@@ -145,7 +164,7 @@ func einstellen(g: int, fps: int, anzeige: bool) -> void:
 	grafik = g; Engine.max_fps = fps; zeige_leistung = anzeige; gesenkt = false; schlank = false; _gpu.clear(); bild_anpassen(); sichere()
 func sichere() -> void:
 	if not _echt(): return   # Tests und Bot lassen die echten Einstellungen in Ruhe
-	var c := ConfigFile.new(); c.set_value("bild", "grafik", grafik); c.set_value("bild", "fps", Engine.max_fps); c.set_value("bild", "anzeige", zeige_leistung); c.set_value("bild", "vollbild", vollbild); c.set_value("update", "suchen", update_suchen)
+	var c := ConfigFile.new(); c.set_value("bild", "grafik", grafik); c.set_value("bild", "fps", Engine.max_fps); c.set_value("bild", "anzeige", zeige_leistung); c.set_value("bild", "vollbild", vollbild); c.set_value("update", "suchen", update_suchen); c.set_value("bild", "kamera", snappedf(kamera, 0.1)); c.set_value("bild", "minikarte", snappedf(minikarte, 0.1))
 	for b: String in laut: c.set_value("ton", b, laut[b])
 	for a: String in eigene: c.set_value("tasten", a, eigene[a])
 	c.save("user://einstellungen.cfg")
@@ -201,6 +220,7 @@ func speichere(p: String) -> bool:
 var _beide := false
 func _process(_d: float) -> void:
 	_beobachte()
+	if _sichern_in > 0.0: _sichern_in -= get_process_delta_time(); if _sichern_in <= 0.0: sichere()
 	# Beide Sticks zugleich gedrueckt = Ultimative
 	var b := Input.get_connected_joypads().any(func(j: int) -> bool: return Input.is_joy_button_pressed(j, JOY_BUTTON_LEFT_STICK) and Input.is_joy_button_pressed(j, JOY_BUTTON_RIGHT_STICK))
 	if b != _beide:

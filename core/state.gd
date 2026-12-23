@@ -17,6 +17,7 @@ var beutel: Array = []
 var traenke := 3
 var flags := {}
 var quests := {}
+var journal: Array = []     # Tagebuch, siehe data/journal.gd
 var zustimmung := {}
 var grad := 1
 var zeit := 0.0
@@ -38,7 +39,7 @@ func neuer_anfang(schwierigkeit := 1) -> void:
 	_leer(schwierigkeit); gebiet = "kai"; aufnehmen("held", "klingenwacht")
 
 func _leer(schwierigkeit: int) -> void:
-	helden = {}; gruppe = []; gold = 15; beutel = []; traenke = 3; flags = {}; quests = {}; zustimmung = {}; grad = schwierigkeit; zeit = 0.0; platz = {}; waren = {}; erkundet = {}
+	helden = {}; gruppe = []; gold = 15; beutel = []; traenke = 3; flags = {}; quests = {}; journal = []; zustimmung = {}; grad = schwierigkeit; zeit = 0.0; platz = {}; waren = {}; erkundet = {}
 	rng.randomize()
 
 ## Neigung aus den Antworten im Lizenzamt. Gleichstand entscheidet die Reihenfolge der Klassen.
@@ -58,12 +59,12 @@ func aufnehmen(u: String, klasse := "") -> void:
 		var h := Hero.neu(u, klasse); helden[u] = h
 		if helden.has("held") and u != "held": h.xp = helden.held.xp; h.attr_frei = h.stufe() - 1
 		if u != "held": h.starte_mit_vorschlag(); zustimmung[u] = zustimmung.get(u, 0)
-	if not u in gruppe and gruppe.size() < Party.MAX_SIZE: gruppe.append(u); beitritt.emit(u)
+	if not u in gruppe and gruppe.size() < Party.MAX_SIZE: gruppe.append(u); beitritt.emit(u); Journal.gefaehrte(u, true)
 	geaendert.emit()
 
 func entlassen(u: String) -> void:
 	if u == "held" or not u in gruppe: return
-	gruppe.erase(u); abschied.emit(u); geaendert.emit()
+	gruppe.erase(u); abschied.emit(u); Journal.gefaehrte(u, false); geaendert.emit()
 
 func held() -> Hero: return helden.held
 func mitglieder() -> Array: return gruppe.map(func(u: String) -> Hero: return helden[u])
@@ -108,7 +109,7 @@ func zerlegen(i: int) -> void: gold += int(beutel[i].wert); beutel.remove_at(i);
 
 func quest(id: String, stufe: int) -> void:
 	if stufe <= int(quests.get(id, 0)): return
-	quests[id] = stufe; quest_neu.emit(id)
+	quests[id] = stufe; Journal.auftrag(id, stufe); quest_neu.emit(id)
 	var q: Dictionary = Quests.D[id]
 	Game.message.emit(("Auftrag erfüllt: " if stufe >= q.stufen.size() else ("Neuer Auftrag: " if stufe == 1 else "Auftrag: ")) + str(q.name), Color(0.96, 0.78, 0.4))
 	if stufe >= q.stufen.size():
@@ -120,14 +121,14 @@ func quest(id: String, stufe: int) -> void:
 func erledigt(id: String) -> bool: return int(quests.get(id, 0)) >= Quests.D[id].stufen.size()
 
 func stimme(u: String, n: int) -> void:
-	zustimmung[u] = clampi(int(zustimmung.get(u, 0)) + n, -50, 50)
+	zustimmung[u] = clampi(int(zustimmung.get(u, 0)) + n, -50, 50); Journal.reaktion(u, n)
 	if u in gruppe: Game.message.emit("%s %s" % [helden[u].name, ("stimmt zu" if n > 0 else "missbilligt das")], Color(0.6, 0.85, 0.75) if n > 0 else Color(0.9, 0.5, 0.4))
 
 # --- Speichern ---
 func to_dict() -> Dictionary:
 	var h := {}
 	for u: String in helden: h[u] = helden[u].to_dict()
-	return {"version": VERSION, "helden": h, "gruppe": gruppe, "gold": gold, "beutel": beutel, "traenke": traenke, "flags": flags, "quests": quests, "zustimmung": zustimmung, "grad": grad, "zeit": zeit, "platz": platz, "gebiet": gebiet, "waren": waren, "erkundet": erkundet, "wann": Time.get_datetime_string_from_system(false, true)}
+	return {"version": VERSION, "helden": h, "gruppe": gruppe, "gold": gold, "beutel": beutel, "traenke": traenke, "flags": flags, "quests": quests, "journal": journal, "zustimmung": zustimmung, "grad": grad, "zeit": zeit, "platz": platz, "gebiet": gebiet, "waren": waren, "erkundet": erkundet, "wann": Time.get_datetime_string_from_system(false, true)}
 
 func from_dict(d: Dictionary) -> bool:
 	if int(d.get("version", 0)) > VERSION or not d.has("helden") or not d.helden.has("held"): return false
@@ -139,6 +140,7 @@ func from_dict(d: Dictionary) -> bool:
 	grad = int(d.grad); zeit = d.zeit; platz = d.platz; gebiet = d.get("gebiet", "markt"); waren = d.get("waren", {}); erkundet = d.get("erkundet", {}); rng.randomize()
 	if not Gebiete.D.has(gebiet): return false
 	if int(d.version) < 2: _von_version_1()
+	Journal.gespraech_aus(); journal = d.get("journal", []); if not d.has("journal"): Journal.nachtragen()
 	return true
 
 ## Staende aus 0.2.0 kannten nur den kleineren Markt: seine Gegner stehen wieder, alles andere bleibt.

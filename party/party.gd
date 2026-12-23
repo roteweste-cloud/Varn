@@ -10,9 +10,9 @@ var focus: Actor
 var cursor := Vector3.ZERO
 var hover: Actor
 var cam: Camera3D
-var zoom := 10.8
 var _cam_at := Vector3.ZERO
-var _zoom := 1.0
+var _zoom := Game.NAH             # Abstand der Kamera
+var _beide := false
 var _slow_revive := 0.0
 var freund: Actor                 # Mitstreiter unter dem Zeiger in der Pause
 var nah: Interact                 # naechstes Ding zum Benutzen
@@ -52,7 +52,7 @@ func trinke(a: Actor) -> bool:
 	State.traenke -= 1; a.heile(a.max_hp * 0.35, null); a.staerke("trank", {"regen": 5.0}, 4.0); Fx.ring(a.get_parent(), a.global_position, 1.3, Color(1.0, 0.45, 0.35)); Sfx.play("sog", a.global_position); return true
 
 func start(camera: Camera3D) -> void:
-	cam = camera; _cam_at = leader().global_position; _brains(); auffrischen(); _camera(1.0)
+	cam = camera; _cam_at = leader().global_position; _zoom = Game.kamera; _brains(); auffrischen(); _camera(1.0)
 
 func leader() -> Actor: return members[active]
 func follow_index(a: Actor) -> int:
@@ -95,6 +95,11 @@ func _process(delta: float) -> void:
 			formation = (formation + 1) % 4
 			Game.message.emit("Formation: " + ["Keil", "Kette", "Linie", "Vorhut"][formation], Color(0.8, 0.85, 0.8))
 		if Input.is_action_just_pressed("target_next"): _next_focus()
+		# Stick loslassen zaehlt, damit beide Sticks zugleich weiter die Ultimative bleiben
+		if Input.is_action_pressed("ult"): _beide = true
+		if Input.is_action_just_released("zoom"):
+			if not _beide: var i := (Game.stufe_von(Game.KAMERA, Game.kamera) + 1) % 3; Game.stelle_kamera(Game.KAMERA[i][1]); Sfx.ui("wahl")
+		elif not Input.is_action_pressed("zoom"): _beide = false
 		if Game.tactical: _tactics(delta)
 	# Gefallene stehen nach dem Kampf wieder auf.
 	if not Game.tactical and not in_fight():
@@ -186,8 +191,8 @@ func _camera(delta: float) -> void:
 		var gross := l.foes().filter(func(e: Actor) -> bool: return e.alert and e.d.get("boss", false) and e.global_position.distance_to(l.global_position) < 18.0)
 		if not gross.is_empty(): weit = 1.16; goal = l.global_position.lerp((gross[0] as Actor).global_position, 0.42)
 	_cam_at = _cam_at.lerp(goal, 1.0 - exp(-5.5 * delta))
-	_zoom = lerpf(_zoom, 0.62 if Game.talking else (1.18 if Game.tactical else weit), 1.0 - exp((-5.0 if Game.talking or Game.tactical else -2.5) * delta))
-	var z := zoom * _zoom
+	_zoom = lerpf(_zoom, Game.NAH * 0.62 if Game.talking else Game.kamera * (1.18 if Game.tactical else weit), 1.0 - exp((-5.0 if Game.talking or Game.tactical else -4.5) * delta))
+	var z := _zoom
 	cam.size = z
 	var rot := Basis.from_euler(Vector3(deg_to_rad(-50.0), deg_to_rad(45.0), 0))
 	var tgt := _cam_at + Vector3.UP * 0.9 + rot * Vector3(0, 0, z)

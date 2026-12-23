@@ -15,7 +15,7 @@ func _ready() -> void: super(); visible = false
 func starte(n: String) -> void:
 	d = Dialog.lade(n); visible = true; Game.talking = true; _ab = Engine.get_process_frames() + 2; _springe("start")
 func _springe(m: String) -> void:
-	if m == "ende": visible = false; Game.talking = false; d = null; _wahl = []; zu_ende.emit(); return
+	if m == "ende": visible = false; Game.talking = false; d = null; _wahl = []; Journal.gespraech_aus(); zu_ende.emit(); return
 	_teil = d.teile[m]; _i = 0; _wahl = []; _weiter()
 func _weiter() -> void:
 	while _i < _teil.size():
@@ -42,7 +42,7 @@ func _sammle() -> void:
 	fokus = "a0"
 
 func waehle(k: int) -> void:
-	var x: Dictionary = _wahl[k]; _wahl = []; Sfx.ui("befehl")
+	var x: Dictionary = _wahl[k]; _wahl = []; Sfx.ui("befehl"); Journal.antwort(_z.get("wer", ""), Dialog.fuelle(x.text))
 	for w: String in x.tun: Dialog.tue(w)
 	_springe(x.ziel)
 

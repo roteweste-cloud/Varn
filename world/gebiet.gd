@@ -80,7 +80,7 @@ func _exit_tree() -> void: Game.vor_speichern = Callable(); Game.talking = false
 
 ## Jeden Effekt einmal hinter der Aufblende zeichnen, damit im Kampf nichts nachladen muss.
 func _warm_up() -> void:
-	hud.fade = 1.0; hud.titel = Gebiete.D[id].name; hud.untertitel = Gebiete.D[id].unter
+	Journal.ankunft(id); hud.fade = 1.0; hud.titel = Gebiete.D[id].name; hud.untertitel = Gebiete.D[id].unter
 	var at := party.leader().global_position + Vector3(1.5, 0, -1.5)
 	karte.backe()
 	for i in 3: await get_tree().process_frame
@@ -111,8 +111,15 @@ func _environment() -> void:
 	e.fog_enabled = true; e.fog_light_color = Color(0.06, 0.15, 0.17); e.fog_density = 0.010; e.fog_height = 0.6; e.fog_height_density = 0.10
 	e.adjustment_enabled = true; e.adjustment_contrast = 1.08; e.adjustment_saturation = 1.06
 	var moon := DirectionalLight3D.new(); moon.rotation_degrees = Vector3(-52, -28, 0); moon.light_color = Color(0.56, 0.76, 0.88); moon.light_energy = 0.85
-	moon.shadow_enabled = true; moon.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL; moon.directional_shadow_max_distance = 34.0; moon.shadow_blur = 1.4
-	_umwelt(e, moon); var w := WorldEnvironment.new(); w.environment = e; add_child(w); add_child(moon)
+	moon.shadow_enabled = true; moon.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL; moon.directional_shadow_max_distance = 34.0 * _fern(); moon.shadow_blur = 1.4
+	_mond = moon; Game.kamera_geaendert.connect(_weite); _umwelt(e, moon); var w := WorldEnvironment.new(); w.environment = e; add_child(w); add_child(moon)
+
+var _mond: DirectionalLight3D
+## Steht die Kamera weiter weg, reichen auch Mondschatten und Lampen weiter
+static func _fern() -> float: return maxf(Game.kamera * 1.1 / Game.NAH, 1.0)
+func _weite() -> void:
+	_mond.directional_shadow_max_distance = 34.0 * _fern()
+	for o: OmniLight3D in get_tree().get_nodes_in_group("lampen"): o.distance_fade_begin = 26.0 * _fern(); o.distance_fade_shadow = 24.0 * _fern()
 
 func pflaster(schlick := 0.0) -> ShaderMaterial:
 	var m := ShaderMaterial.new(); m.shader = load("res://art/shaders/varn_ground.gdshader"); m.set_shader_parameter("noise_tex", Materials.noise()); m.set_shader_parameter("schlick", schlick)
@@ -280,7 +287,7 @@ func _crystals(at: Vector3, n: int, sc: float) -> void:
 
 func _omni(at: Vector3, c: Color, e: float, r: float, sh: bool) -> OmniLight3D:
 	var o := OmniLight3D.new(); o.position = at; o.light_color = c; o.light_energy = e; o.omni_range = r; o.shadow_enabled = sh; o.omni_attenuation = 1.3
-	o.distance_fade_enabled = true; o.distance_fade_begin = 26.0; o.distance_fade_length = 6.0; o.distance_fade_shadow = 24.0
+	o.distance_fade_enabled = true; o.distance_fade_begin = 26.0 * _fern(); o.distance_fade_length = 6.0; o.distance_fade_shadow = 24.0 * _fern(); o.add_to_group("lampen")
 	if sh: o.omni_shadow_mode = OmniLight3D.SHADOW_DUAL_PARABOLOID; o.shadow_blur = 1.5
 	add_child(o); return o
 
@@ -453,7 +460,7 @@ func _spawn(u: String, at: Vector3, rise: bool, nr := -1, f := 1.0) -> Actor:
 	add_child(a); a.brain = _hirn(u).setup(a); a.add_child(a.brain)
 	a.died.connect(func(_x: Actor) -> void:
 		if nr >= 0: State.flags[_tot(nr)] = 1
-		_beute(a, f); State.gib_xp(roundi(float(a.d.xp) * f)); _gefallen(a, nr)
+		_beute(a, f); Journal.sieg(u); State.gib_xp(roundi(float(a.d.xp) * f)); _gefallen(a, nr)
 		if _fallen.is_empty() and get_tree().get_nodes_in_group("team1").all(func(e: Actor) -> bool: return e.is_dead()):
 			Game.area_cleared.emit(); if stille != "": Game.message.emit(stille, Hud.GOLD)
 		_nach_kampf())

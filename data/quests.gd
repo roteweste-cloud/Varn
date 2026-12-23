@@ -1,5 +1,11 @@
 class_name Quests
 ## Auftraege. Stufen zaehlen ab 1, die letzte Stufe schliesst ab und zahlt den Lohn genau einmal aus. kurz = Zeile im Bild je offener Stufe.
+## Diese Auftraege tragen die Geschichte, alle anderen sind Nebenauftraege
+const HAUPT := ["abstieg", "markt", "archiv", "glocke"]
+## Auftraege nach Wichtigkeit: laufende Haupt-, laufende Neben-, dann erledigte
+static func geordnet() -> Array:
+	var l: Array = D.keys().filter(func(q: String) -> bool: return int(State.quests.get(q, 0)) > 0)
+	return l.filter(func(q: String) -> bool: return not State.erledigt(q) and q in HAUPT) + l.filter(func(q: String) -> bool: return not State.erledigt(q) and not q in HAUPT) + l.filter(func(q: String) -> bool: return State.erledigt(q))
 const D := {
 	"abstieg": {"name": "Die Lange Ebbe", "kurz": ["Hol dir eine Lizenz im Lizenzamt", "Such dir jemanden, der mitgeht", "Steig die Ebbtreppe hinab", "Durchquere das Watt nach Osten"], "stufen": ["Alle dreiunddreißig Jahre weicht das Meer für eine Nacht. Wer hinab will, braucht eine Lizenz. Die gibt es am Tisch des Lizenzamts, unter dem großen Banner.", "Die Lizenz ist unterschrieben. Allein lässt die Treppenwache aber niemanden hinunter. Am Kai warten Leute, die einen Grund haben.", "Der Trupp steht. Die Ebbtreppe liegt am südlichen Rand des Kais. Danach gibt es bis zum Markt keinen Händler mehr.", "Unten liegt das Watt. Im Osten ragt das Stadttor von Tiefvarn aus dem Schlick. Dorthin führt der Weg.", "Das Tor ist durchschritten. Tiefvarn gibt es wirklich."], "lohn": {"xp": 45, "punkt": 1}},
 	"markt": {"name": "Der Weg zum Archiv", "kurz": ["Finde einen Weg in den Zollhof und am Zöllner vorbei"], "stufen": ["Das Gezeitenarchiv liegt hinter dem Zollhof, östlich des Markts. Das Zolltor ist zu. Den Schlüssel hat etwas Großes verschluckt, das zwischen den Ständen frisst. Vielleicht gibt es auch einen Weg am Wasser entlang.", "Der Zöllner von Tiefvarn hat aufgehört zu zählen. Der Weg zum Archiv ist frei."], "lohn": {"xp": 60, "punkt": 1}},

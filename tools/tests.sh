@@ -6,6 +6,6 @@ g() { n=$1; shift; timeout 80 sh tools/godot.sh --headless --fixed-fps 60 --path
   while kill -0 $p 2>/dev/null; do if grep -q "Parse Error" "$T/$n"; then kill $p 2>/dev/null; break; fi; sleep 0.5; done
   wait $p || echo "FEHLER  Teil $n endete mit Fehler" >> "$T/$n"; }
 g regeln res://tests/run.tscn & g systeme res://tests/systems.tscn &
-g ablauf res://tests/ablauf.tscn &
+g ablauf res://tests/ablauf.tscn & g journal res://tests/journal.tscn &
 for i in 0 1 2; do g kampf$i res://tests/kampf.tscn -- $i & done
 wait; cat "$T"/* | grep -E "$F" | sort | uniq -c | sort -rn | head -${1:-40}; grep -q "FEHLER\|SCRIPT ERROR" "$T"/*; r=$?; rm -rf "$T"; [ $r -ne 0 ]
