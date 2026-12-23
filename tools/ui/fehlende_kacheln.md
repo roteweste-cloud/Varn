@@ -259,3 +259,26 @@ Die Bildmotive sind englisch, weil sie so in den Bildauftrag gehen.
 | gezeitengelehrter_syn3 | Gezeitenkraft | moon pulling a column of water upward |
 | gezeitengelehrter_syn4 | Nordlicht | aurora borealis with lightning over the sea |
 | gezeitengelehrter_syn5 | Geladene Flut | wave crest crackling with violet lightning |
+
+## Umwandlungen im Ausbau der Fähigkeiten
+
+| ID | Name | Bildmotiv |
+|---|---|---|
+| um_teilen | Teilen | one burning spark splitting into three trails |
+| um_platzen | Platzen | glowing orb bursting apart into shards |
+| um_feld | Feld | smouldering glowing patch of ground seen from the side |
+| um_abprall | Abprall | bright bolt ricocheting off a stone wall |
+| um_kehrt | Kehrt zurück | curved throwing blade returning in an arc to a hand |
+| um_echo | Echo | sword with two ghostly afterimages behind it |
+| um_kreis | Kreis | full circle of steel swept around a dark figure |
+| um_sog | Sog | dark whirlpool dragging debris into its centre |
+| um_richten | Richten | headsman's axe above a wooden block |
+| um_starre | Starre | hand frozen solid in clear ice |
+| um_gruppe | Gruppe | four hands stacked together in warm light |
+| um_raub | Raub | red life stream flowing from a wound into a cupped hand |
+| um_schild | Schild | round shield formed of golden light |
+| um_drei | Drei | three glowing rings on dark ground |
+| um_folgt | Folgt | glowing whirl trailing behind a walking figure |
+| um_knall | Knall | dome of light bursting outward in a shock wave |
+| um_frei | Frei | broken hourglass with golden sand flying free |
+| um_wucht | Wucht | huge fist of stone cracking the ground |
