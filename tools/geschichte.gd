@@ -136,7 +136,10 @@ func _suche(w: Array, li: Array) -> int:
 func _nackt() -> bool:
 	return State.mitglieder().all(func(h: Hero) -> bool:
 		var n := Hero.neu(h.unit, h.klasse if h.unit == "held" else ""); n.starte_ausruestung(); if h.unit != "held": n.starte_mit_vorschlag()
-		return JSON.stringify(h.ausr) == JSON.stringify(n.ausr) and h.baum.size() == n.baum.size() and h.attr_frei >= h.stufe() - 1)
+		var gl := func(d: Dictionary) -> String: return JSON.stringify(JSON.parse_string(JSON.stringify(d)))   # ein geladener Stand hat Kommazahlen
+		var gut: bool = gl.call(h.ausr) == gl.call(n.ausr) and h.baum.size() == n.baum.size() and h.attr_frei >= h.stufe() - 1
+		if not gut: print("   %s: Baum %d statt %d, Attribute frei %d auf Stufe %d, trägt %s" % [h.unit, h.baum.size(), n.baum.size(), h.attr_frei, h.stufe(), h.ausr.values().map(func(i: Dictionary) -> String: return i.name)])
+		return gut)
 
 ## Punkte verteilen und bessere Ausruestung anlegen, wie es ein Spieler nebenbei tut. Mit --nackt bleibt alles, wie es am Anfang war
 func _pflege() -> void:
