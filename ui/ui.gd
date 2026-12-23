@@ -56,12 +56,25 @@ func kurz(p: Vector2, s: String, gr: int, c: Color, w: float) -> void:
 	text(p, s, gr, c)
 ## Absatz mit Umbruch, gibt die Hoehe zurueck
 func absatz(p: Vector2, s: String, gr: int, c: Color, w: float, f: Font = null) -> float:
-	var g := Stil.px(gr); var t := f if f else schrift; s = fest(s)
-	draw_multiline_string(t, p + Vector2(0, g * 0.92), s, HORIZONTAL_ALIGNMENT_LEFT, w, g, -1, c); return absatzhoehe(s, gr, w, t)
-func absatzhoehe(s: String, gr: int, w: float, f: Font = null) -> float: return (f if f else schrift).get_multiline_string_size(fest(s), HORIZONTAL_ALIGNMENT_LEFT, w, Stil.px(gr)).y + 3.0
-## Zahl und Einheit bleiben beim Umbruch zusammen
+	var g := Stil.px(gr); var t := f if f else schrift; s = umbruch(s, g, w, t)
+	draw_multiline_string(t, p + Vector2(0, g * 0.92), s, HORIZONTAL_ALIGNMENT_LEFT, -1, g, -1, c); return t.get_multiline_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, g).y + 3.0
+func absatzhoehe(s: String, gr: int, w: float, f: Font = null) -> float:
+	var g := Stil.px(gr); var t := f if f else schrift; return t.get_multiline_string_size(umbruch(s, g, w, t), HORIZONTAL_ALIGNMENT_LEFT, -1, g).y + 3.0
+## Zeilen selbst umbrechen: Zahl und Einheit bleiben zusammen, keine Leerzeichen am Zeilenende. Godot trennt auch an geschuetzten Leerzeichen.
 static var _einheit := RegEx.create_from_string("(\\d) (s|%|m|I+V?|V)(?![a-zäöüß])")
-static func fest(s: String) -> String: return _einheit.sub(s, "$1\u00a0$2", true).replace("Stufe ", "Stufe\u00a0")
+static var _umbruch := {}
+static func umbruch(s: String, g: int, w: float, t: Font) -> String:
+	var k := [s, g, w, t.get_instance_id()].hash(); if _umbruch.has(k): return _umbruch[k]
+	if _umbruch.size() > 3000: _umbruch.clear()
+	var o := PackedStringArray()
+	for abs: String in _einheit.sub(s, "$1\u00a0$2", true).replace("Stufe ", "Stufe\u00a0").split("\n"):
+		var z := ""
+		for wort: String in abs.split(" "):
+			var neu := wort if z == "" else z + " " + wort
+			if z != "" and t.get_string_size(neu, HORIZONTAL_ALIGNMENT_LEFT, -1, g).x > w: o.append(z); z = wort
+			else: z = neu
+		o.append(z)
+	_umbruch[k] = "\n".join(o); return _umbruch[k]
 
 # --- Baukasten ---
 func symbol(n: String, c: Vector2, gr: float, f := Color.WHITE) -> void: Stil.symbol(self, n, c, gr, f)
