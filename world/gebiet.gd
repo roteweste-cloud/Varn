@@ -431,6 +431,7 @@ func _sichern() -> void:
 # --- Gegner ---
 ## Groessere Gruppen treffen auf zaehere Gegner, kleinere auf schwaechere. Gilt auch, wenn unterwegs jemand beitritt oder geht.
 const GRUPPE_F := [0.5, 0.5, 0.78, 1.0, 1.55, 2.1, 2.65]
+var tief_f := 1.0                         # Zuschlag ab "Abenteuer": spaete Gebiete rechnen mit ausgebauten Gruppen, "Erzaehlung" bleibt frei davon
 func _staerke() -> float: return float(State.GRAD_F[State.grad]) * float(GRUPPE_F[clampi(State.gruppe.size() - int("maren" in State.gruppe), 0, 6)]) * stufe_f
 var _staerke_alt := 1.0
 func _nachziehen() -> void:
@@ -466,7 +467,7 @@ func _pruefe_fallen() -> void:
 		return
 
 func _spawn(u: String, at: Vector3, rise: bool, nr := -1, f := 1.0, hart := 1.0) -> Actor:
-	var a := Actor.gegner(u, f * hart * _staerke()); a.add_to_group("team1"); a.position = at; a.facing = randf() * TAU; a.spawn_rise = rise
+	var a := Actor.gegner(u, f * hart * (tief_f if State.grad > 0 else 1.0) * _staerke()); a.add_to_group("team1"); a.position = at; a.facing = randf() * TAU; a.spawn_rise = rise
 	add_child(a); a.brain = _hirn(u).setup(a); a.add_child(a.brain)
 	a.died.connect(func(_x: Actor) -> void:
 		if nr >= 0: State.flags[_tot(nr)] = 1

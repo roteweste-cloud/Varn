@@ -57,6 +57,21 @@ Alle Tasten außer den Sticks lassen sich ändern: **Menü → System → Tasten
 - Auf Stufe 6 hast du bis zu 45 Punkte. Das reicht für eine Endfähigkeit mit etwas Beiwerk oder für zwei Pfade samt Synergie, nicht für beides.
 - Umlernen kostet am Lager nichts, unterwegs 5 Gold je Knoten.
 
+## Fähigkeiten ausbauen
+- Jede Fähigkeit hat einen eigenen kleinen Baum, auch der Grundangriff. So öffnest du ihn: im großen Baum **A** (F) auf einer gelernten Fähigkeit, in der Mitte für den Grundangriff, oder im Reiter „Fähigkeiten“ mit **Ausbauen**.
+- Bezahlt wird mit denselben Punkten wie im großen Baum. Knoten kosten hier 2, Umwandlungen 3 Punkte.
+- Ebene 2 öffnet sich ab 4 Punkten in dieser Fähigkeit, die Umwandlungen ab 8. Je Fähigkeit gilt höchstens **eine Umwandlung**, sie verändert, wie die Fähigkeit wirkt.
+- Links steht jeder Wert vorher und nachher, bevor du dich entscheidest.
+- 45 Punkte reichen für eine Endfähigkeit und eine gut ausgebaute Fähigkeit, oder für zwei Umwandlungen und viele Passive.
+
+## Gegner lesen
+- Zeichen am Gegner und am Bossbalken zeigen seine Eigenschaften. In der taktischen Pause erklärt ein Blatt den anvisierten Gegner und nennt Fähigkeiten deiner Gruppe, die jetzt helfen.
+- **Gepanzert:** Treffer richten 45 % weniger an. Wucht, Fluch, Brand, Gift und Blutung gehen hindurch. Ist die Haltung gebrochen, schützt der Panzer nicht.
+- **Schwarm:** viele mit wenig Leben. Flächenschaden trifft sie härter.
+- **Stützer:** stärken alle ringsum. Zuerst ausschalten oder ihre Haltung brechen.
+- **Anfällig / widersteht:** 35 % mehr oder weniger Schaden durch diese Schadensart.
+- **Schwierigkeit:** „Erzählung“ geht auch ohne viel Planung. „Abenteuer“ verlangt verteilte Punkte und angelegte Ausrüstung. „Tiefsee“ ist für abgestimmte Gruppen.
+
 ## Ausrüstung
 - Jede Figur hat zwölf Plätze. Links steht sie so, wie sie im Spiel aussieht: rechter Stick oder Ziehen mit der Maus dreht sie.
 - **Platz anwählen** zeigt im Beutel nur, was dort hinpasst. So bestimmst du auch, welcher Ring wohin kommt oder ob eine zweite Waffe in die Nebenhand soll. **Gegenstand anwählen** legt ihn direkt an.
@@ -78,7 +93,9 @@ Alle Tasten außer den Sticks lassen sich ändern: **Menü → System → Tasten
 `Varn/Leistungslauf.sh` spielt den Kampf gegen den Zöllner mit fünf Figuren von selbst. Ergebnis: `~/.local/share/godot/app_userdata/Varn/leistung.txt`. Deine Spielstände bleiben unberührt.
 
 ## Bitte prüfen
-- [ ] Bildrate auf dem Deck, vor allem im Archiv und beim Kampf im Turm
+- [ ] Bildrate auf dem Deck, vor allem im Archiv, beim Kampf im Turm und mit weit herausgezogener Kamera
+- [ ] Schwierigkeit: Lohnt sich das Nachdenken, ohne zu bremsen?
+- [ ] Ausbau: Fühlen sich die Umwandlungen im Kampf wirklich anders an?
 - [ ] Musik: Lautstärke, Übergang in den Kampf, geht sie dir irgendwann auf die Nerven?
 - [ ] Das Rad im Archiv: Wird klar, was man tun muss?
 - [ ] Stimmgeberin: Erkennst du die stillen Stellen beim siebten Schlag rechtzeitig?

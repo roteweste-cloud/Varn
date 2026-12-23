@@ -13,7 +13,7 @@ var _schranken: Array = []
 var _ringe: Array = []
 
 func _einrichten() -> void:
-	id = "turm"; klang = "ambiente_turm"; stufe_f = 2.25; rudel_f = 2.0; blick = 270.0; raster = 0.5
+	id = "turm"; klang = "ambiente_turm"; stufe_f = 2.25; rudel_f = 2.0; tief_f = 1.15; blick = 270.0; raster = 0.5
 	feld = Rect2(-44, -18, 70, 42); grenze = Rect2(-39.6, -14.6, 61, 34.4)
 	tore = {"": Vector3(19.6, 0.3, 12.6)}
 
