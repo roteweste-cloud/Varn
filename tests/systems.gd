@@ -1,7 +1,7 @@
 extends "res://tests/pruefer.gd"
 ## Baum, Fortschritt, Beute, Speichern, Gespraeche. Ohne Szene.
 func _ready() -> void:
-	await get_tree().process_frame; Save.probe_ordner(); baeume(); held(); beute(); zusatzwerte(); anlegen(); umwandeln(); speichern(); anfang(); gespraeche(); dabei(); tasten(); ausgaenge(); updates(); oberflaeche(); karte(); Save.probe_weg(); fertig("SYSTEME")
+	await get_tree().process_frame; Save.probe_ordner(); baeume(); held(); beute(); zusatzwerte(); anlegen(); umwandeln(); speichern(); anfang(); gespraeche(); dabei(); tasten(); ausgaenge(); updates(); oberflaeche(); karten_passen(); karte(); Save.probe_weg(); fertig("SYSTEME")
 
 func baeume() -> void:
 	var skills := {}
@@ -296,6 +296,12 @@ func updates() -> void:
 	ok(Update.tausche(o + "/neu", o + "/ziel"), "Tausch klappt"); ok(FileAccess.get_file_as_string(o + "/ziel/Varn.exe") == "Varn/Varn.exe" and FileAccess.get_file_as_string(o + "/ziel/eigenes.txt") == "alt", "Neue Dateien da, fremde unberuehrt"); Update.leere(o)
 
 ## Zu allem, was im Spiel vorkommt, gibt es ein Bild, und die Schrift kennt jedes Zeichen.
+## Die Karte jedes Gegenstands passt bei 1280x720 samt Vergleich ins Fenster, auch neben jedem anderen
+func karten_passen() -> void:
+	var u := Ui.new(); add_child(u); var rng := RandomNumberGenerator.new(); rng.seed = 5; var li := Items.EINZEL.keys().map(func(e: String) -> Dictionary: return Items.einzel(e)); var hoch := 0.0; var wer := ""
+	for i in 1500: li.append(Items.wuerfle(rng, 1 + i % 6, Items.TYP_NAME.keys(), 200.0))
+	for it: Dictionary in li: var n := u.dingkarte(Rect2(0, 0, 262, 0), it, "x", false); if n > hoch: hoch = n; wer = it.name
+	print("KARTE  hoechste %d: %s" % [roundi(hoch), wer]); ok(hoch <= 560.0, "Karte zu hoch: %s, %d" % [wer, hoch]); u.free()
 func oberflaeche() -> void:
 	var f := {"dodge": 1}; f.erase("dodge"); var kfehlt := FileAccess.get_file_as_string("res://tools/ui/fehlende_kacheln.md")   # noch nicht gemalt, das Symbol springt ein
 	for k: String in PathsHero.D.keys() + PathsParty.D.keys():

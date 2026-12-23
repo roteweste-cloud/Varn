@@ -181,7 +181,12 @@ static func vergleich(neu: Dictionary, alt: Dictionary, h: Hero) -> Array:
 	var alle := h.mods().duplicate(); alle.merge(k.mods())
 	for m: String in alle:
 		if m in ["leben", "leben_p", "ruestung", "haltung_p", "krit", "tempo", "grund", "waffe"] or m in SkillTree.ATTR or is_equal_approx(h.mod(m), k.mod(m)): continue
-		dazu.call(Texts.modname(m), h.mod(m), k.mod(m), Texts.modwert(m, h.mod(m)), Texts.modwert(m, k.mod(m)))
+		dazu.call("Schadensbonus" if m == "schaden" else Texts.modname(m), h.mod(m), k.mod(m), Texts.modwert(m, h.mod(m)), Texts.modwert(m, k.mod(m)))
+	# Geist hebt alle Zauberarten gleich: eine Zeile statt sieben
+	for v: Dictionary in o:
+		if not str(v.name).ends_with("-Schaden"): continue
+		var gl := o.filter(func(q: Dictionary) -> bool: return str(q.name).ends_with("-Schaden") and q.vorher == v.vorher and q.nachher == v.nachher)
+		if gl.size() >= 5: v.name = "Alle Zauberarten"; return o.filter(func(q: Dictionary) -> bool: return is_same(q, v) or not gl.any(func(z: Dictionary) -> bool: return is_same(z, q)))
 	return o
 
 # --- Alte Spielstaende ---

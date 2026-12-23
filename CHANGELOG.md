@@ -1,5 +1,21 @@
 # Neuigkeiten
 
+## 2.0.0 – 23.12.2026
+Das große Update nach dem ersten Durchspielen. Alte Spielstände laden weiter: Ausrüstung zieht auf die neuen Plätze um, Baumpunkte gibt es zurück.
+- **Große Bäume:** Jede der sieben Klassen hat jetzt 685 Knoten und sechs Pfade, auch die Gefährten. 36 neue Gefährtenfähigkeiten, bis zu 45 Punkte im Prolog. Kleine Knoten zeigen an Bild, Form und Farbe, was sie bringen.
+- **Ausbau der Fähigkeiten:** Jede Fähigkeit hat einen eigenen kleinen Baum mit bis zu drei Umwandlungen, die sie neu denken. Knoten kosten hier mehr.
+- **Zwölf Ausrüstungsplätze** und Kampfstile: zweihändig, Waffe und Schild, zwei Waffen, Waffe und Fokus, Speer und Netz.
+- **Neue Gegenstände:** Grundtypen in fünf Stufen mit Schadens- und Rüstungsspannen, 60 Zusatzwerte, Bürden mit echten Nachteilen und 26 Einzelstücke.
+- **Ausrüstung am Körper:** Waffen, Schilde, Rüstungen und Helme sind an der Figur zu sehen. Schwere Waffen führt sie mit beiden Händen.
+- **Ausrüstungsfenster und Laden** neu: drehbare Figur, Filter, Gegenstände nebeneinander im Vergleich.
+- **Gegner mit Eigenschaften:** gepanzert, im Schwarm, stützend, widerständig oder anfällig. Wer Punkte und Ausrüstung liegen lässt, merkt es ab „Abenteuer“ deutlich.
+- **Kamera** weiter heraus: Mausrad, Taste Z oder L3. Auch die **Minimap** lässt sich mit dem Mausrad zoomen.
+- **Journal:** Was du erlebt und entschieden hast, steht im Reiter „Aufträge“. Aufträge sind nach Haupt- und Nebenaufträgen gegliedert und blätterbar.
+- **Gespräche** in einem Fenster, der Text steht sofort da.
+- **Oberfläche:** schlankere Rahmen, neue Porträts und über 300 neu gemalte Bilder.
+- Behoben: Lange Aufträge verschluckten ältere Abschnitte.
+- Behoben: Eine Druckwelle beim Tod eines Gegners konnte das Spiel zum Absturz bringen.
+
 ## 1.2.0 – 23.12.2026
 - **Minimap:** oben rechts, gedreht wie die Kamera. Zeigt Gruppe, Gegner, Personen, Händler, Lager, Ausgänge und Beute.
 - **Gebietskarte:** neuer Reiter „Karte“ im Gruppenmenü, auf der Tastatur Taste M. Was du noch nicht gesehen hast, bleibt verdeckt. Alte Spielstände laufen weiter.
