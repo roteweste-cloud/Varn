@@ -175,7 +175,7 @@ func _push(a: Actor, c: Dictionary) -> bool:
 
 func _camera(delta: float) -> void:
 	var l := leader()
-	var goal := l.global_position + Vector3(l.velocity.x, 0, l.velocity.z) * 0.16
+	var weit := 1.0; var goal := l.global_position + Vector3(l.velocity.x, 0, l.velocity.z) * 0.16
 	if Game.talking and is_instance_valid(redet_mit): goal = l.global_position.lerp(redet_mit.global_position, 0.5) + Vector3(0.35, 0, 0.35)
 	elif Game.tactical: goal = l.global_position.lerp(cursor, 0.45)
 	elif in_fight():
@@ -183,8 +183,10 @@ func _camera(delta: float) -> void:
 		var c := Vector3.ZERO
 		for e: Actor in near: c += e.global_position
 		if near.size() > 0: goal = goal.lerp(c / near.size(), 0.25)
+		var gross := l.foes().filter(func(e: Actor) -> bool: return e.alert and e.d.get("boss", false) and e.global_position.distance_to(l.global_position) < 18.0)
+		if not gross.is_empty(): weit = 1.16; goal = l.global_position.lerp((gross[0] as Actor).global_position, 0.42)
 	_cam_at = _cam_at.lerp(goal, 1.0 - exp(-5.5 * delta))
-	_zoom = lerpf(_zoom, 0.62 if Game.talking else (1.18 if Game.tactical else 1.0), 1.0 - exp(-5.0 * delta))
+	_zoom = lerpf(_zoom, 0.62 if Game.talking else (1.18 if Game.tactical else weit), 1.0 - exp((-5.0 if Game.talking or Game.tactical else -2.5) * delta))
 	var z := zoom * _zoom
 	cam.size = z
 	var rot := Basis.from_euler(Vector3(deg_to_rad(-50.0), deg_to_rad(45.0), 0))

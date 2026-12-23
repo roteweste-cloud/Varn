@@ -1,0 +1,71 @@
+# Die Entscheidung
+@start
+erzaehler: Die Glocke ist kälter als das Wasser. Innen, dort, wo der Klöppel trifft, steht dein Name.
+stimme: Sie hängt an dir, weil ich dich an sie gehängt habe. Du kannst sie zerschlagen. Dann hält nichts mehr die Stadt, und das Meer holt sich in einer Stunde, was es seit dreihundert Jahren will.
+stimme: Du kannst bleiben und sie halten. Dann bleibt alles, wie es ist. Die Ebbe kommt wieder, der Kai lebt davon, und du läutest.
+{flag:seite_name} -> hat_seite
+{flag:dorrin_seite & mit:dorrin & zust:dorrin>=5} -> dorrin
+{!flag:seite_name} erzaehler: Auf der Rückseite der gerissenen Zeile stand vielleicht noch etwas. Du hast sie nicht.
+-> wahl
+@dorrin
+erzaehler: Dorrin hält dir ein gefaltetes Blatt hin. Es ist warm, als hätte er es die ganze Zeit in der Hand gehabt.
+dorrin: Ich habe gesagt, vor der Glocke gehört sie dir. Lies die Rückseite. Ich habe sie so oft gelesen, dass ich sie nicht mehr verstehe.
+! flag seite_name
+-> hat_seite
+@hat_seite
+erzaehler: Die Seite aus dem Zollbuch. Vorn die Quittung mit deinem Namen. Hinten, in der Hand der Glöcknerin: „Wer beide Zeilen löscht, dem gehört keiner mehr.“
+stimme: Das habe ich geschrieben, als ich noch hoffte. Zwei Zeilen: die im Buch und die hier. Ein Name gilt, solange er geschrieben steht. Aber dann hast du keinen mehr. Auch ich könnte ihn dir nicht wiedergeben.
+-> wahl
+@wahl
+> Die Glocke zerschlagen. -> eins
+> Bleiben und die Glocke halten. -> zwei
+{flag:seite_name} > Beide Zeilen löschen und den Namen hergeben. -> drei
+{mit:hedda} > Hedda, was würdest du tun? -> hedda
+{mit:sefka} > Sefka? -> sefka
+{mit:iven} > Iven? -> iven
+{mit:dorrin} > Dorrin? -> dorrin_rat
+> Noch einen Moment. -> ende
+@hedda
+hedda: Zerschlagen. Man hört erst auf zu zahlen, wenn es den nicht mehr gibt, der kassiert. Aber ich bin nicht unparteiisch.
+-> wahl
+@sefka
+sefka: Du bleibst nicht hier. Ich habe gerade erst gelernt, dass man jemanden zurückbekommen kann. Verdirb mir das nicht.
+-> wahl
+@iven
+iven: Hier unten warten viele darauf, dass man sie gehen lässt. Wenn die Glocke bricht, sind sie frei. Wenn du bleibst, haben sie wenigstens jemanden.
+-> wahl
+@dorrin_rat
+{flag:seite_name} dorrin: Ein Name ist weniger, als man denkt. Ich habe meinen auf vier Kontinenten verloren und bin immer noch unerträglich.
+{!flag:seite_name} dorrin: Frag mich nicht. Ich weiß eine dritte Antwort, und ich traue dir noch nicht genug, um sie dir zu geben. Das ist mein Fehler, nicht deiner.
+-> wahl
+@eins
+stimme: Dann schlag dort zu, wo der Name steht. Da ist sie am dünnsten.
+> Zuschlagen. -> eins_ja
+> Warten. -> wahl
+@eins_ja
+erzaehler: Es klingt nicht wie eine Glocke. Es klingt wie ein sehr großes Glas, das jemand endlich fallen lässt. In der ganzen Stadt heben die Ertrunkenen den Kopf und legen sich hin.
+stimme: Lauft. Ich bleibe und halte dem Wasser die Tür auf. Das kann ich am besten.
+! ereignis ausgang1
+-> ende
+@zwei
+stimme: Dann hättest du es ruhig haben können, damals. Und ich auch.
+{mit:sefka} sefka: Nein.
+{mit:hedda} hedda: Niemand bleibt unten. Das war die Regel. Meine einzige.
+> Ich bleibe. Bringt sie hinauf. -> zwei_ja
+> Warten. -> wahl
+@zwei_ja
+erzaehler: Du legst die Hand an die Glocke, und sie wird warm. Das Meer am Rand der Stadt zögert. Es wird kommen, aber es kommt jetzt nur für diese eine Nacht.
+maren: Dann trage ich diesmal eben die Großen hinauf. Los! Alle!
+! ereignis ausgang2
+-> ende
+@drei
+erzaehler: Dorrins Mantel, Ivens Kerze, irgendwer reicht dir Tinte. Im Archiv unter euch schlägt das Taufbuch von allein auf.
+stimme: Sag ihn noch einmal. Ich möchte ihn einmal gehört haben, von jemandem, der wach ist.
+> „%name%.“ -> drei_ja
+> Warten. -> wahl
+@drei_ja
+erzaehler: Du streichst die Zeile. Unten im Buch läuft die andere davon wie Wasser. Die Glocke hängt da, schwer und leer, und weiß nicht mehr, wem sie gehört.
+stimme: Wer ... ach. Du. Ich weiß nicht, wie du heißt. Aber ich weiß, wer du bist.
+{mit:hedda} hedda: Sehr rührend. Das Meer kommt trotzdem. Los!
+! ereignis ausgang3
+-> ende

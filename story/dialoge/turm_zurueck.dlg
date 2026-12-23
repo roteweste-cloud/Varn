@@ -1,0 +1,8 @@
+# Vom Turm zurueck ins Archiv
+@start
+erzaehler: Die Treppe hinunter zur Taufkapelle. Das Wasser darunter ist noch still.
+> Zurück ins Archiv. -> runter
+> Hierbleiben. -> ende
+@runter
+! ereignis zum_archiv
+-> ende

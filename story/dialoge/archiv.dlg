@@ -2,6 +2,14 @@
 @start
 {!quest:markt>=2} erzaehler: Das Tor zum Gezeitenarchiv. Es öffnet sich nicht, solange hier noch jemand zählt.
 {!quest:markt>=2} -> ende
+{quest:archiv>=1} erzaehler: Die Stufen zum Archiv sind noch nass von euren eigenen Schritten.
+{quest:archiv>=1} -> wahl
 erzaehler: Hinter dem Tor führen Stufen hinab, in ein Licht, das von keiner Laterne kommt. Weit unten schlägt eine Glocke. Du zählst mit. Drei. Und dann, sehr leise, noch eine.
-erzaehler: Hier endet die zweite Spielprobe. Das Gezeitenarchiv folgt in der nächsten Etappe. Der Markt bleibt offen, und an der Übungsglocke könnt ihr euch mit immer stärkeren Wellen messen.
+{mit:dorrin} dorrin: Ab hier werde ich nervös. Wenn ich aufhöre zu reden, macht euch Sorgen.
+-> wahl
+@wahl
+> Hinunter ins Archiv. -> runter
+> Noch nicht. -> ende
+@runter
+! ereignis zum_archiv
 -> ende

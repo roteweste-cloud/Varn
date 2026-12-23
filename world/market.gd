@@ -12,7 +12,7 @@ var _angesprochen := false
 func _einrichten() -> void:
 	id = "markt"; stille = "Der Markt schweigt"; stufe_f = 1.35
 	feld = Rect2(-15, -13, 60, 37); grenze = Rect2(-13.2, -11, 54.4, 29.0)
-	tore = {"": Vector3(-9.0, 0.3, 8.6)}
+	tore = {"": Vector3(-9.0, 0.3, 8.6), "archiv": Vector3(31.2, 0.3, -8.4)}
 
 func hoehe(x: float, z: float) -> float:
 	var h := super(x, z); var pool := Vector2(x - 11.0, (z - 7.0) * 1.15).length()   # abgesackte Ecke mit Restwasser
@@ -176,6 +176,7 @@ func _ereignis(n: String) -> void:
 		"zum_watt": await _ruhe(); reise("watt", "stadt")
 		"steg_auf": oeffne_sperre("steg_offen")
 		"tor_auf": oeffne_sperre("tor_offen")
+		"zum_archiv": await _ruhe(); reise("archiv", "")
 		"zoellner_kampf": _eintreiben()
 
 func _anzuenden(i: int) -> void:
@@ -184,11 +185,7 @@ func _anzuenden(i: int) -> void:
 	_sichern()
 
 func _glocke(at: Vector3) -> void:
-	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); var pr := [Vector2(0.0, 0.95), Vector2(0.20, 0.92), Vector2(0.28, 0.80), Vector2(0.31, 0.50), Vector2(0.38, 0.22), Vector2(0.52, 0.0), Vector2(0.44, 0.0), Vector2(0.28, 0.45)]; var n := 20
-	for i in n: for j in pr.size() - 1:
-		var pk := func(k: int, m: int) -> Vector3: return Vector3(cos(TAU * k / n) * pr[m].x, pr[m].y, sin(TAU * k / n) * pr[m].x)
-		for q: Array in [[i, j], [i, j + 1], [i + 1, j], [i + 1, j], [i, j + 1], [i + 1, j + 1]]: st.set_uv(Vector2(float(q[0]) / n * 3.0, float(q[1]) * 0.3)); st.add_vertex(pk.call(q[0], q[1]))
-	st.index(); st.generate_normals(); st.generate_tangents(); var mi := MeshInstance3D.new(); mi.mesh = st.commit(); mi.position = at + Vector3.UP * 0.95; mi.material_override = Materials.make("MI_Trim_Metal", {"wetness": 0.7, "salt": 0.5, "tint": Color(0.85, 0.66, 0.42)}); add_child(mi)
+	glocke(at + Vector3.UP * 1.95)
 	for q: Array in [[Vector3(-0.8, 1.1, 0), Vector3(0.14, 2.2, 0.14)], [Vector3(0.8, 1.1, 0), Vector3(0.14, 2.2, 0.14)], [Vector3(0, 2.1, 0), Vector3(1.9, 0.16, 0.18)]]: quader(at + q[0], q[1], Materials.make("MI_WoodTrim", {"wetness": 0.6, "salt": 0.5}))
 	_solid(at + Vector3.UP, Vector3(1.8, 2.0, 0.7))
 

@@ -1,0 +1,18 @@
+# Tor der Taufkapelle, oeffnet sich nach Flut, Ebbe, Flut
+@start
+{flag:pegel_folge=313} erzaehler: Im Tor klickt es dreimal: eine Marke für das Wasser, eine für den trockenen Grund, eine für das Wasser. Dann senkt es sich.
+{flag:pegel_folge=313} -> auf
+erzaehler: Drei Marken sind in das Tor graviert, eine über der anderen. Sie sind nass, trocken und wieder nass. Es gibt kein Schlüsselloch.
+{mit:iven} iven: Man musste zeigen, dass man die Geschichte der Stadt kennt. Als Kind fand ich das schön.
+{geist>=3} > [Geist 3] Nass, trocken, nass. Das Tor merkt sich, wie das Rad stand. -> tipp
+{mit:dorrin} > Dorrin? -> dorrin
+> Später. -> ende
+@tipp
+erzaehler: Jetzt steht das Wasser hoch. Es müsste noch einmal ganz fallen und dann wieder steigen.
+-> ende
+@dorrin
+dorrin: „Zweimal kam das Meer.“ Einmal haben wir es gerade kommen lassen. Den Rest überlasse ich dir und dem Rad.
+-> ende
+@auf
+! ereignis kapelle_auf; xp 25
+-> ende

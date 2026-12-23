@@ -1,0 +1,13 @@
+# Karte im Kartenzimmer
+@start
+erzaehler: Eine Karte so groß wie ein Segel: Tiefvarn, als es noch Fenster hatte. Unten am Rand steht ein Vers, wie ihn Kinder zum Seilspringen singen.
+erzaehler: „Zweimal kam das Meer. Dazwischen lag die Stadt trocken. Wer beides gesehen hat, darf eintreten.“
+{!flag:archivschluessel} erzaehler: An einem Nagel daneben hängt ein Bronzeschlüssel mit einem Zettel: Magazin.
+{!flag:archivschluessel} ! flag archivschluessel; quest archiv 2; xp 10
+{mit:sefka & !flag:karte_sefka} sefka: Der Steg ist eingezeichnet. Unser Steg. Da war er noch eine Straße.
+{!flag:karte_sefka} ! flag karte_sefka
+{geist>=4} > [Geist 4] Der Vers ist eine Anweisung. -> vers
+> Weiter. -> ende
+@vers
+erzaehler: Flut, dann Ebbe, dann wieder Flut. Wer immer das geschrieben hat, wollte, dass es ein Kind sich merken kann.
+-> ende

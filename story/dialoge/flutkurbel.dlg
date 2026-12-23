@@ -1,0 +1,6 @@
+# Kurbel im Magazin
+@start
+erzaehler: Die Kurbel liegt genau dort, wo das Findbuch sie haben wollte. Jemand hat sie zurückgelegt. Es ist das Letzte, was er getan hat.
+! flag flutkurbel; quest archiv 3; xp 10
+{mit:hedda} hedda: Bis zum Schluss ordentlich. Ich nehme alles zurück.
+-> ende

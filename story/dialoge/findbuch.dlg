@@ -1,0 +1,6 @@
+# Das Findbuch auf dem Tisch im Lesesaal
+@start
+erzaehler: Ein Findbuch, mit der Hand geführt. Kartenzimmer: bei halbem Wasser, mit dem Floß. Magazin: nur bei Ebbe, Schlüssel beim Kartenmeister. Kapelle: bei Flut.
+erzaehler: Darunter, in anderer Schrift: „Die Flut hält das Rad erst, wenn die Kurbel steckt. Kurbel liegt im Magazin. Bitte ZURÜCKLEGEN.“
+{mit:hedda} hedda: Ordentliche Leute. Alle ertrunken.
+-> ende

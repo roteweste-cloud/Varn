@@ -1,0 +1,21 @@
+# Register der letzten Langen Ebbe
+@start
+{quest:register>=2} erzaehler: Dieselben Namen. Es werden nicht weniger, wenn man noch einmal hinsieht.
+{quest:register>=2} -> ende
+erzaehler: „Verblieben bei der Langen Ebbe.“ Eine Liste, neunundzwanzig Namen, jeder mit dem Fach, in dem seine Marke liegt.
+{mit:hedda} hedda: Tomma. Bero. Die lange Ina. Und Jost, der nicht schwimmen konnte und es erst unten gesagt hat.
+{mit:hedda} erzaehler: Hedda liest sie laut vor. Dann noch einmal, langsamer.
+{mit:hedda} hedda: Vier Marken. Ich habe dreiunddreißig ... nein. Ich habe lange genug für sie bezahlt. Jetzt nehme ich sie mit.
+{mit:iven} iven: Bei zweien steht kein Gebet. Ich hole das nach. Nur für den Fall.
+{mit:sefka} sefka: Eine Maren steht hier nicht. Neunundzwanzig Namen, und sie ist keiner davon.
+{mit:hedda} > Die Marken für Hedda mitnehmen. -> marken ! zust hedda 8; flag marken_hedda
+{!mit:hedda} > Die Marken mitnehmen. Oben wartet jemand darauf. -> marken ! zust iven 4; flag marken_hedda
+> Lasst sie hier. Hier gehören sie hin. -> lassen ! zust iven 3; zust hedda -3
+@marken
+erzaehler: Neunundzwanzig Marken wiegen fast nichts. Eine davon trägt den Namen Harm.
+! quest register 1; quest register 2
+-> ende
+@lassen
+{mit:hedda} hedda: Vielleicht. Dann weiß ich wenigstens, wo hier ist.
+! quest register 1; quest register 2
+-> ende

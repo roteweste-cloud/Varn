@@ -19,7 +19,16 @@ func _init() -> void: process_mode = Node.PROCESS_MODE_ALWAYS
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_IGNORE; schrift = get_theme_default_font()
 
-static func taste(a: String) -> String: return PAD[a] if Game.using_pad else KEYS[a]
+static func taste(a: String) -> String:
+	if not Game.eigene.has(a) or Game.eigene[a][1 if Game.using_pad else 0] == null: return PAD[a] if Game.using_pad else KEYS[a]
+	return code_name(Game.belegt(a, Game.using_pad), Game.using_pad)
+const PAD_NAME := {0: "A", 1: "B", 2: "X", 3: "Y", 4: "⧉", 5: "Steam", 6: "☰", 7: "L3", 8: "R3", 9: "L1", 10: "R1", 11: "▲", 12: "▼", 13: "◀", 14: "▶", 16: "L4", 17: "R4", 18: "L5", 19: "R5", "LT": "L2", "RT": "R2"}
+const TASTEN_NAME := {KEY_SHIFT: "Umsch", KEY_SPACE: "Leer", KEY_TAB: "Tab", KEY_ESCAPE: "Esc", KEY_CTRL: "Strg", KEY_ALT: "Alt", KEY_ENTER: "Eingabe", KEY_BACKSPACE: "Rück", KEY_UP: "↑", KEY_DOWN: "↓", KEY_LEFT: "←", KEY_RIGHT: "→", "M1": "LMT", "M2": "RMT", "M3": "Maus 3", "M4": "Maus 4", "M5": "Maus 5"}
+static func code_name(c: Variant, pad: bool) -> String:
+	if c == null: return "–"
+	if pad: return PAD_NAME.get(c, "Knopf %s" % c)
+	if TASTEN_NAME.has(c): return TASTEN_NAME[c]
+	var k := DisplayServer.keyboard_get_keycode_from_physical(int(c) as Key) if DisplayServer.get_name() != "headless" else int(c); return OS.get_keycode_string(k if k != 0 else int(c) as Key)
 
 func text(p: Vector2, s: String, gr: int, c := BONE, mitte := 0.0) -> void:
 	draw_string(schrift, p, s, HORIZONTAL_ALIGNMENT_CENTER if mitte > 0.0 else HORIZONTAL_ALIGNMENT_LEFT, mitte if mitte > 0.0 else -1.0, gr, c)
@@ -67,7 +76,7 @@ func bediene(delta: float) -> void:
 		for q in hots:
 			if (q.r as Rect2).has_point(m):
 				if m.distance_to(_maus) > 0.5: fokus = q.id
-				klick = Input.is_action_just_pressed("attack")
+				klick = Input.is_action_just_pressed("m_klick")
 				if klick: fokus = q.id; h = q
 		_maus = m
 	h = _gueltig()

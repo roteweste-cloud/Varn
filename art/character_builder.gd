@@ -30,6 +30,13 @@ const LOOKS := {
 	"wattling": {"scene": "monsters/Imp.glb", "skin": "T_Imp_BaseColor_1", "saturation": 0.25, "tint": Color(0.52, 0.46, 0.38), "drowned": true, "scale": 0.74},
 	"irrlicht": {"scene": "monsters/Imp.glb", "skin": "T_Imp_BaseColor_3", "saturation": 0.35, "tint": Color(0.55, 0.85, 1.0), "drowned": true, "scale": 0.8, "glow": 5.0, "schein": Color(0.4, 0.85, 1.0)},
 	"buettel": {"body": "Superhero_Male_FullBody", "head_only": true, "parts": ["Male_Ranger_Arms", "Male_Ranger_Arms_Bracer", "Male_Ranger_Body", "Male_Ranger_Body_Belts", "Male_Ranger_Legs", "Male_Ranger_Feet_Boots", "Male_Ranger_Acc_Pauldron", "Male_Ranger_Head_Hood"], "skin": "T_Ranger_3_BaseColor", "tint": Color(0.48, 0.62, 0.62), "drowned": true, "hands": true, "right": "Sword_Bronze", "left": "Shield_Wooden", "scale": 1.06},
+	"maren": {"body": "Superhero_Female_FullBody", "head_only": true, "parts": ["Female_Peasant_Arms", "Female_Peasant_Body", "Female_Peasant_Legs", "Female_Ranger_Feet_Boots", "Female_Ranger_Arms_Bracer", "Hair_Long"], "skin": "T_Peasant_2_BaseColor", "tint": Color(0.62, 0.78, 0.80), "right": "harpoon", "scale": 0.98},
+	"schreiber": {"body": "Superhero_Male_FullBody", "head_only": true, "parts": ["Male_Peasant_Arms", "Male_Peasant_Body", "Male_Peasant_Legs", "Male_Peasant_Feet", "Male_Ranger_Head_Hood"], "skin": "T_Peasant_2_BaseColor", "tint": Color(0.52, 0.48, 0.72), "drowned": true, "hands": true, "glow": 3.0},
+	"aktenfresser": {"scene": "monsters/Puglin.glb", "skin": "T_Puglin_BaseColor_1", "saturation": 0.25, "tint": Color(0.74, 0.68, 0.52), "drowned": true, "scale": 1.4},
+	"chor": {"body": "Superhero_Female_FullBody", "head_only": true, "parts": ["Female_Peasant_Arms", "Female_Peasant_Body", "Female_Peasant_Legs", "Female_Peasant_Feet", "Hair_Long"], "skin": "T_Peasant_BaseColor", "tint": Color(0.60, 0.86, 0.84), "drowned": true, "hands": true, "glow": 4.0, "schein": Color(0.4, 0.95, 0.88)},
+	"echo": {"body": "Superhero_Male_FullBody", "head_only": true, "parts": ["Male_Ranger_Arms", "Male_Ranger_Body", "Male_Ranger_Legs", "Male_Ranger_Feet_Boots", "Male_Ranger_Acc_Pauldron", "Hair_SimpleParted"], "skin": "T_Ranger_2_BaseColor", "tint": Color(0.40, 0.72, 0.78), "drowned": true, "hands": true, "glow": 4.5, "right": "Sword_Bronze"},
+	"glockenwaechter": {"body": "Superhero_Male_FullBody", "head_only": true, "parts": ["Male_Ranger_Arms", "Male_Ranger_Arms_Bracer", "Male_Ranger_Body", "Male_Ranger_Body_Belts", "Male_Ranger_Legs", "Male_Ranger_Feet_Boots", "Male_Ranger_Feet_KneePads", "Male_Ranger_Acc_Pauldron", "Male_Ranger_Head_Hood"], "skin": "T_Ranger_BaseColor", "tint": Color(0.78, 0.66, 0.44), "drowned": true, "hands": true, "right": "hammer", "scale": 1.28},
+	"stimme": {"body": "Superhero_Female_FullBody", "head_only": true, "parts": ["Female_Peasant_Arms", "Female_Peasant_Body", "Female_Ranger_Body_Belts", "Female_Peasant_Legs", "Female_Peasant_Feet", "Female_Ranger_Acc_Pauldrons", "Hair_Long"], "skin": "T_Peasant_3_BaseColor", "tint": Color(0.82, 0.90, 0.86), "drowned": true, "hands": true, "glow": 3.5, "right": "gabel", "scale": 1.55, "schein": Color(0.42, 0.95, 0.88)},
 	"zoellner": {"body": "Superhero_Male_FullBody", "head_only": true, "parts": ["Male_Ranger_Arms", "Male_Ranger_Arms_Bracer", "Male_Ranger_Body", "Male_Ranger_Body_Belts", "Male_Ranger_Legs", "Male_Ranger_Feet_Boots", "Male_Ranger_Feet_KneePads", "Male_Ranger_Acc_Pauldron", "Hair_Beard"], "skin": "T_Ranger_2_BaseColor", "tint": Color(0.70, 0.72, 0.62), "drowned": true, "hands": true, "right": "hammer", "scale": 1.62, "schein": Color(1.0, 0.72, 0.35)},
 }
 
@@ -140,6 +147,7 @@ static func _hold(skel: Skeleton3D, bone: String, item: String) -> void:
 	if item == "harpoon": node = harpoon()
 	elif item == "dolch": node = knife()
 	elif item == "hammer": node = hammer()
+	elif item == "gabel": node = gabel()
 	elif item.ends_with("stab"): node = staff(item)
 	else:
 		node = (load(DIR + "props/%s.gltf" % item) as PackedScene).instantiate()
@@ -186,6 +194,13 @@ static func hammer() -> Node3D:
 	for p: Array in [[Vector3(0.05, 1.15, 0.05), Vector3(0, 0.28, 0), "MI_Trim_Furniture"], [Vector3(0.24, 0.22, 0.44), Vector3(0, 0.86, 0), "MI_Trim_Metal"], [Vector3(0.28, 0.26, 0.05), Vector3(0, 0.86, 0.23), "MI_Trim_Metal"], [Vector3(0.28, 0.26, 0.05), Vector3(0, 0.86, -0.23), "MI_Trim_Metal"]]:
 		var b := BoxMesh.new(); b.size = p[0]; var mi := MeshInstance3D.new(); mi.mesh = b; mi.position = p[1]; mi.material_override = Materials.make(p[2], o); n.add_child(mi)
 	return n
+
+## Stimmgabel der Stimmgeberin: Schaft mit zwei Zinken
+static func gabel() -> Node3D:
+	var n := Node3D.new(); var o := {"character": true, "wetness": 0.7, "rim": 0.9, "salt": 0.2, "tint": Color(0.9, 0.78, 0.5)}
+	for p: Array in [[Vector3(0.035, 1.2, 0.035), Vector3(0, 0.1, 0)], [Vector3(0.05, 0.05, 0.26), Vector3(0, 0.72, 0)], [Vector3(0.04, 0.72, 0.045), Vector3(0, 1.08, 0.11)], [Vector3(0.04, 0.72, 0.045), Vector3(0, 1.08, -0.11)]]:
+		var b := BoxMesh.new(); b.size = p[0]; var mi := MeshInstance3D.new(); mi.mesh = b; mi.position = p[1]; mi.material_override = Materials.make("MI_Trim_Metal", o); n.add_child(mi)
+	var k := Fx.orb(Color(0.42, 0.95, 0.88), 0.05); k.position.y = 1.05; k.scale = Vector3(0.6, 3.0, 0.6); n.add_child(k); return n
 
 static func knife() -> Node3D:
 	var n := Node3D.new()

@@ -3,7 +3,7 @@ extends Ui
 ## Gespraechsfenster. Text laeuft ein, Antworten erscheinen darunter.
 signal zu_ende
 signal gesagt(wer: String)
-const FARBE := {"hedda": Color(0.92, 0.66, 0.45), "sefka": Color(0.45, 0.88, 0.80), "iven": Color(1.0, 0.86, 0.56), "dorrin": Color(0.60, 0.74, 1.0), "grete": Color(0.86, 0.70, 0.78), "pell": Color(0.72, 0.80, 0.84), "ollo": Color(0.98, 0.76, 0.50), "nele": Color(1.0, 0.90, 0.66), "harm": Color(0.78, 0.76, 0.86), "jonte": Color(0.90, 0.82, 0.62), "bente": Color(0.95, 0.50, 0.40), "zoellner": Color(0.62, 0.92, 0.84), "wache": Color(0.70, 0.78, 0.72), "held": Color(0.93, 0.74, 0.42)}
+const FARBE := {"hedda": Color(0.92, 0.66, 0.45), "sefka": Color(0.45, 0.88, 0.80), "iven": Color(1.0, 0.86, 0.56), "dorrin": Color(0.60, 0.74, 1.0), "grete": Color(0.86, 0.70, 0.78), "pell": Color(0.72, 0.80, 0.84), "ollo": Color(0.98, 0.76, 0.50), "nele": Color(1.0, 0.90, 0.66), "harm": Color(0.78, 0.76, 0.86), "jonte": Color(0.90, 0.82, 0.62), "bente": Color(0.95, 0.50, 0.40), "zoellner": Color(0.62, 0.92, 0.84), "wache": Color(0.70, 0.78, 0.72), "maren": Color(0.55, 0.92, 0.86), "stimme": Color(0.80, 0.96, 0.90), "held": Color(0.93, 0.74, 0.42)}
 var d: Dialog
 var _teil: Array = []
 var _i := 0
@@ -52,7 +52,7 @@ func _process(delta: float) -> void:
 	size = get_viewport_rect().size; _lauf += delta * 62.0; queue_redraw()
 	if Engine.get_process_frames() < _ab: return
 	var fertig: bool = _lauf >= str(_z.get("text", "")).length()
-	var druck := Input.is_action_just_pressed("interact") or Input.is_action_just_pressed("dodge") or (not Game.using_pad and Input.is_action_just_pressed("attack"))
+	var druck := Input.is_action_just_pressed("interact") or Input.is_action_just_pressed("dodge") or (not Game.using_pad and Input.is_action_just_pressed("m_klick"))
 	if not fertig:
 		if druck: _lauf = 9999.0
 	elif not _wahl.is_empty(): bediene(delta)

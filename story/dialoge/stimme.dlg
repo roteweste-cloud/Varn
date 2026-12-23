@@ -1,0 +1,34 @@
+# Vor der Stimmgeberin
+@start
+erzaehler: An der Glocke steht eine Frau, höher als jede Tür. Salz ist an ihr hochgewachsen wie Efeu. Sie hält eine Stimmgabel, so lang wie ein Ruder, und summt.
+erzaehler: Hinter ihr, in einem Käfig aus Kristall, sitzt jemand mit geschlossenen Augen. Eine Fischerin. Sie ist jünger, als sie sein dürfte.
+{mit:sefka} sefka: Mama.
+{mit:sefka} erzaehler: Es ist kein Ruf. Es ist eher, als hätte sie das Wort nur ausprobieren wollen.
+stimme: STILL. DAS KIND SCHLÄFT.
+-> wahl
+@wahl
+> Aldis. Ich bin wach. -> wach
+{mit:iven} > Iven, kennst du das Lied? -> iven
+{mit:hedda} > Hedda? -> hedda
+> Gebt Maren frei. -> maren
+> Zu den Waffen. -> kampf
+@wach
+erzaehler: Das Summen bricht ab. Unter dem Salz bewegt sich ein Gesicht, als müsste es erst nachsehen, wie das geht.
+stimme: ... %name% ...
+stimme: NEIN. SO GROSS WAR ES NICHT. DAS MEER LÜGT MIT DEINER STIMME.
+! flag aldis_erkannt
+-> kampf
+@iven
+iven: Ein Wiegenlied. Man singt es, solange das Kind noch nicht schläft. Sie ist nie fertig geworden.
+-> wahl
+@hedda
+hedda: Ich kenne den Blick. So sehe ich aus, wenn mir jemand sagt, dass die Schuld getilgt ist.
+hedda: Sie wird uns nicht glauben. Halt dich bereit.
+-> wahl
+@maren
+stimme: PFAND. BIS DAS KIND ZURÜCK IST. ODER BIS DAS MEER ES HAT.
+-> wahl
+@kampf
+stimme: DANN SINGE ICH LAUTER.
+! ereignis stimme_kampf
+-> ende

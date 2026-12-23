@@ -1,0 +1,8 @@
+# Aus dem Archiv zurueck zum Markt
+@start
+erzaehler: Oben liegt der leere Zollhof. Der Weg dorthin bleibt frei.
+> Zurück zum Markt. -> hoch
+> Hierbleiben. -> ende
+@hoch
+! ereignis zum_markt
+-> ende

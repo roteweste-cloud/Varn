@@ -1,7 +1,7 @@
 extends "res://tests/pruefer.gd"
 ## Baum, Fortschritt, Beute, Speichern, Gespraeche. Ohne Szene.
 func _ready() -> void:
-	await get_tree().process_frame; Save.probe_ordner(); baeume(); held(); beute(); speichern(); anfang(); gespraeche(); dabei(); Save.probe_weg(); fertig("SYSTEME")
+	await get_tree().process_frame; Save.probe_ordner(); baeume(); held(); beute(); speichern(); anfang(); gespraeche(); dabei(); tasten(); ausgaenge(); Save.probe_weg(); fertig("SYSTEME")
 
 func baeume() -> void:
 	for k: String in PathsHero.D.keys() + PathsParty.D.keys():
@@ -77,14 +77,14 @@ func anfang() -> void:
 
 ## Gefaehrten sprechen nur, wenn sie dabei sind. Ausnahme: ihr eigenes Kennenlernen.
 func dabei() -> void:
-	var eigen := {"hedda": ["hedda"], "sefka": ["sefka", "sefka_watt"], "iven": ["iven", "iven_lichter"], "dorrin": ["dorrin"]}
+	var eigen := {"hedda": ["hedda"], "sefka": ["sefka", "sefka_watt", "sefka_kapelle", "konflikt", "stimme_ende"], "iven": ["iven", "iven_lichter"], "dorrin": ["dorrin", "dorrin_kapelle", "konflikt"]}
 	for f: String in DirAccess.get_files_at(Dialog.ORDNER):
 		if not f.ends_with(".dlg"): continue
 		var id := f.trim_suffix(".dlg"); var fehlt := {}
 		for i in 60:
 			State.neues_spiel("klingenwacht"); for u: String in ["hedda", "sefka"]: State.entlassen(u)
 			for u: String in ["hedda", "sefka", "iven", "dorrin"]: if randf() < 0.4: State.aufnehmen(u)
-			for x: String in ["marke", "kailicht", "oel", "hedda_frei", "bente_tot", "bente_verschont", "kiste_hedda", "zoll_name"]: if randf() < 0.5: State.flags[x] = 1
+			for x: String in ["marke", "kailicht", "oel", "hedda_frei", "bente_tot", "bente_verschont", "kiste_hedda", "zoll_name", "seite_name", "sefka_voraus", "dorrin_seite", "marken_hedda", "taufbuch", "maren_frei", "einig", "konflikt"]: if randf() < 0.5: State.flags[x] = 1
 			for q: String in Quests.D: State.quests[q] = randi() % (Quests.D[q].stufen.size() + 1)
 			State.gold = randi() % 100; var da := State.gruppe.duplicate(); var bx := DialogBox.new(); add_child(bx)
 			bx.gesagt.connect(func(wer: String) -> void: if eigen.has(wer) and not wer in da and not wer in State.gruppe and not id in eigen[wer] and id != "gehen_" + wer: fehlt[wer] = 1)
@@ -100,7 +100,9 @@ func gespraeche() -> void:
 	for f: String in DirAccess.get_files_at(Dialog.ORDNER):
 		if not f.ends_with(".dlg"): continue
 		n += 1; var d := Dialog.lade(f.trim_suffix(".dlg")); var p := d.pruefe(g, l); ok(p.is_empty(), "\n   ".join(p))
-	for x: String in ["torschluessel", "marke_da", "tor_offen", "steg_offen", "bente_fertig"]: g[x] = true   # setzt das Gebiet selbst
+	var re := RegEx.create_from_string("State\\.flags\\[\"([a-z_]+)\"\\] = |oeffne_sperre\\(\"([a-z_]+)\"|sperre\\(\"([a-z_]+)\"")   # setzt das Gebiet selbst
+	for f: String in DirAccess.get_files_at("res://world"): if f.ends_with(".gd"): for m: RegExMatch in re.search_all(FileAccess.get_file_as_string("res://world/" + f)): g[m.get_string(1) + m.get_string(2) + m.get_string(3)] = true
+	for x: String in ["torschluessel", "marke_da", "bente_fertig"]: g[x] = true
 	ok(n >= 40, "Gespraeche gefunden"); for x: String in l: ok(g.has(x), "%sFlag %s wird gelesen, aber nie gesetzt" % [l[x], x])
 	var k := Dialog.new(); k.id = "falsch"; k.lies("@start\nheld: Hallo\n@tot\nheld: x\n-> weg"); var fe := k.pruefe({}, {}); ok(fe.size() >= 2, "Pruefer erkennt Sackgasse und tote Marke")
 	State.neues_spiel("klingenwacht"); ok(Dialog.gilt("kraft>=4"), "Attribut"); ok(not Dialog.gilt("kraft>=9"), "Attribut zu klein"); ok(Dialog.gilt("mit:hedda & !mit:iven"), "Verknuepfung"); ok(Dialog.gilt("!flag:nix"), "Verneinung"); ok(Dialog.gilt("quest:markt=0"), "Auftrag"); ok(not Dialog.gilt("unsinn"), "Unbekanntes gilt nie")
@@ -115,3 +117,27 @@ func gespraeche() -> void:
 			if s >= 300: ok(false, f + ": Gespraech endet nicht")
 			bx.free()
 	Game.talking = false
+
+func tasten() -> void:
+	var g := Game; g.eigene.clear()
+	ok(g.belege("skill1", false, KEY_R) == "", "freie Taste ohne Tausch"); ok(Ui.new() != null and g.belegt("skill1", false) == KEY_R, "neue Taste gilt")
+	ok(g.belege("skill2", false, KEY_R) == "skill1", "vergebene Taste tauscht"); ok(g.belegt("skill1", false) == KEY_2, "Tausch gibt die alte Taste weiter")
+	ok(g.belege("attack", true, JOY_BUTTON_B) == "dodge", "Knopf tauscht"); ok(g.belegt("dodge", true) == JOY_BUTTON_X, "Ausweichen liegt nun auf X")
+	var e := InputEventJoypadButton.new(); e.button_index = JOY_BUTTON_B; e.pressed = true; ok(InputMap.event_is_action(e, "attack") and not InputMap.event_is_action(e, "dodge"), "Eingabe folgt der Belegung")
+	ok(g.belege("skill2", true, JOY_BUTTON_A) == "interact" and str(g.belegt("interact", true)) == "RT", "Schultertaste tauscht mit Knopf")
+	ok(not Game.gueltig("ult", true, 3) and not Game.gueltig("attack", true, "quatsch") and not Game.gueltig("unfug", false, KEY_A), "Unsinn wird abgelehnt")
+	for pad: bool in [false, true]:
+		var da := {}; for a: String in g.BELEGBAR: var c: Variant = g.belegt(a, pad); if c != null: ok(not da.has(str(c)), "%s doppelt belegt" % a); da[str(c)] = a
+	for a: String in g.BELEGBAR: for pad: bool in [false, true]: ok(Ui.code_name(g.belegt(a, pad), pad) != "", "Name fuer " + a)
+	g.tasten_zurueck(); ok(g.eigene.is_empty() and str(g.belegt("dodge", true)) == str(JOY_BUTTON_B), "Standard wiederhergestellt")
+
+func ausgaenge() -> void:
+	for n: String in ["kai", "watt", "markt", "archiv", "turm", "kampf", "boss", "flucht", "titel", "abspann"]:
+		var st := load("res://audio/musik/%s.wav" % n) as AudioStreamWAV; ok(st != null and absf(st.get_length() - 40.0) < 0.01 and st.stereo, "Musik " + n)
+	for a in [1, 2, 3]:
+		for i in 30:
+			State.neues_spiel("klingenwacht"); State.flags["ausgang"] = a
+			for u: String in ["sefka", "hedda"]: if randf() < 0.5: State.entlassen(u)
+			for u: String in ["iven", "dorrin"]: if randf() < 0.5: State.aufnehmen(u)
+			for x: String in ["marken_hedda", "hedda_frei", "einig", "weg_dorrin", "konflikt", "kailicht", "tote_frei", "bente_tot", "grete_verraten", "grete_gerettet"]: if randf() < 0.5: State.flags[x] = 1
+			var ab: Control = (load("res://ui/abspann.tscn") as PackedScene).instantiate(); add_child(ab); ok(ab._s.size() >= 5, "Abspann %d hat nur %d Seiten" % [a, ab._s.size()]); ok(a in ab.gesehen(), "Ausgang gemerkt"); ab.free()

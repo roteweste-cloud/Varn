@@ -11,9 +11,9 @@ func _ready() -> void:
 	if "--geschichte" in a: State.neuer_anfang(gr); _los.call_deferred()
 	elif "--bot" in a or i >= 0:
 		State.neues_spiel(a[i + 1] if i >= 0 else "klingenwacht", gr, true); var g := a.find("--gebiet"); if g >= 0: State.gebiet = a[g + 1]
-		if "--flag" in a: for f: String in a[a.find("--flag") + 1].split(","): State.flags[f] = 1
+		if "--flag" in a: for f: String in a[a.find("--flag") + 1].split(","): State.flags[f.get_slice("=", 0)] = int(f.get_slice("=", 1)) if "=" in f else 1
 		_los.call_deferred()
-	_neu = Save.neuester()
+	_neu = Save.neuester(); Musik.spiele("titel")
 func _los() -> void: Gebiete.lade()
 func _process(delta: float) -> void:
 	_t += delta; size = get_viewport_rect().size

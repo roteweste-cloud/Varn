@@ -13,12 +13,12 @@ static func play(n: String, at: Vector3) -> void:
 	var tree := Engine.get_main_loop() as SceneTree
 	if tree.current_scene == null: return
 	var pl := AudioStreamPlayer3D.new()
-	pl.stream = s; pl.pitch_scale = randf_range(0.92, 1.08); pl.unit_size = 14.0; pl.max_db = 0.0
+	pl.stream = s; pl.pitch_scale = randf_range(0.92, 1.08); pl.unit_size = 14.0; pl.max_db = 0.0; pl.bus = "Klang"
 	pl.volume_db = -16.0 if n == "schritt" else -4.0
 	tree.current_scene.add_child(pl); pl.global_position = at; pl.finished.connect(pl.queue_free); pl.play()
 
 static func ui(n: String) -> void:
 	var s := _stream("ui_" + n); if s == null: return
 	var tree := Engine.get_main_loop() as SceneTree
-	var pl := AudioStreamPlayer.new(); pl.stream = s; pl.volume_db = -12.0; pl.process_mode = Node.PROCESS_MODE_ALWAYS
+	var pl := AudioStreamPlayer.new(); pl.stream = s; pl.volume_db = -12.0; pl.bus = "Klang"; pl.process_mode = Node.PROCESS_MODE_ALWAYS
 	tree.root.add_child(pl); pl.finished.connect(pl.queue_free); pl.play()

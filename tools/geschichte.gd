@@ -4,9 +4,16 @@ extends "res://tools/bot.gd"
 const ZIELE := {
 	"kai": ["Am Lizenzamt vorsprechen", "Mit der alten Frau sprechen", "Mit der Bergungsmeisterin sprechen", "Mit dem Kind sprechen", "Mit dem Händler sprechen", "Kailaterne", "Mit dem Kind sprechen", "Kassenbuch", "Am Lizenzamt vorsprechen", "Mit der alten Frau sprechen", "Mit der Frau am Steg sprechen", "Mit Bente Karsk sprechen", "Die Ebbtreppe"],
 	"watt": ["Mit Sefka sprechen", "Seekiste", "Dem Mann aufhelfen", "Reglose Gestalt", "Gebrochener Mast", "Rasten", "Stadttor von Tiefvarn"],
-	"markt": ["Mit dem Mönch sprechen", "Mit dem Händler sprechen", "Mit Bente Karsk sprechen", "Den Fremden ansprechen", "Versiegelte Kiste", "Mit der Bergerin sprechen", "Laterne anzünden", "Laterne anzünden", "Laterne anzünden", "Rasten", "!schlickfresser", "Mit der Bergerin sprechen", "Rasten", "Vernagelter Durchgang", "@20:16.4", "@23:11", "Vernagelter Durchgang", "Zolltor", "@26:4", "Rasten", "!zoellner", "Tor zum Gezeitenarchiv", "Glocke läuten: Gegnerwelle"]}
-const HART := ["Diese Seite gehört", "Ist er heute Nacht dabei", "Ich sehe mir Pells", "Ich habe die Lizenz", "keine Zeit", "Hol sie dir", "hier begraben", "wert", "Aufbrechen", "behalten", "Sechzig Gold", "Es sind nur Laternen", "Dann bleibt er", "Wir zahlen nicht", "Ich habe keine Zeit", "Die Laterne mitnehmen"]
-const WUNSCH := ["Gespür", "Vier davon", "Alle Toten", "Streichen Sie", "Ist er heute Nacht dabei", "Ich sehe mir Pells", "Ich kümmere mich", "Öl für", "Es ist für Neles", "zehn Gold", "Oben drehen", "Im Vorbeigehen", "Mutter Harm ein Zeichen", "vorn steht", "den Weg kennt", "Einverstanden", "Komm mit", "Dann eben mit uns", "Hinunter", "Wunden", "Willkommen", "Dann kommt er mit", "bringen", "Du hilfst uns", "Hedda", "Kraft", "Gewandtheit", "Geist", "Schlüssel", "Riegel", "Fünfzig Gold", "Was kostet", "Mein Name", "Hindurch", "Nimm sie", "Dann hilft es", "Nur ausruhen", "Ich brauche nichts", "Nichts weiter"]
+	"markt": ["Mit dem Mönch sprechen", "Mit dem Händler sprechen", "Mit Bente Karsk sprechen", "Den Fremden ansprechen", "Versiegelte Kiste", "Mit der Bergerin sprechen", "Laterne anzünden", "Laterne anzünden", "Laterne anzünden", "Rasten", "!schlickfresser", "Mit der Bergerin sprechen", "Rasten", "Vernagelter Durchgang", "@20:16.4", "@23:11", "Vernagelter Durchgang", "Zolltor", "@26:4", "Rasten", "!zoellner", "Tor zum Gezeitenarchiv"],
+	"archiv": ["Aufgeschlagenes Findbuch", "~1", "Gezeitenkarte", "Lotsentruhe", "Rasten", "~0", "Magazintor", "!aktenfresser", "Register der letzten Ebbe", "Schwere Kurbel", "Fach ohne Nummer", "Rasten", "~2", "Tor der Taufkapelle", "~0", "~2", "Tor der Taufkapelle", "@10.5:-14", "Mit Sefka sprechen", "Mit Dorrin sprechen", "Das Taufbuch", "Stufen zum Glockenturm"],
+	"turm": ["Rasten", "@-4:13", "Rasten", "@-3:-3", "Rasten", "@-20:-3.2", "!stimme", "Rasten", "Vor die Glocke treten"],
+	"flut": ["@-229:0"]}
+## ~n = Rad auf Stand n stellen
+const STAND := ["Auf Ebbe", "halbes Wasser", "auf Flut"]
+const AUSGANG := [["zerschlagen", "Zuschlagen"], ["Bleiben und", "Ich bleibe"], ["Beide Zeilen", "„"]]
+var _rad := ""
+const HART := ["Diese Seite gehört", "Ist er heute Nacht dabei", "Ich sehe mir Pells", "Ich habe die Lizenz", "keine Zeit", "Hol sie dir", "hier begraben", "wert", "Aufbrechen", "behalten", "Sechzig Gold", "Es sind nur Laternen", "Dann bleibt er", "Wir zahlen nicht", "Ich habe keine Zeit", "Die Laterne mitnehmen", "Sefka hat recht", "Geh einfach"]
+const WUNSCH := ["Hinunter ins Archiv", "Aufschließen", "Ihr vertraut mir", "Klärt das oben", "Aldis. Ich bin wach", "Marken", "Hinauf.", "nicht vor zu sterben", "Gespür", "Vier davon", "Alle Toten", "Streichen Sie", "Ist er heute Nacht dabei", "Ich sehe mir Pells", "Ich kümmere mich", "Öl für", "Es ist für Neles", "zehn Gold", "Oben drehen", "Im Vorbeigehen", "Mutter Harm ein Zeichen", "vorn steht", "den Weg kennt", "Einverstanden", "Komm mit", "Dann eben mit uns", "Hinunter", "Wunden", "Willkommen", "Dann kommt er mit", "bringen", "Du hilfst uns", "Hedda", "Kraft", "Gewandtheit", "Geist", "Schlüssel", "Riegel", "Fünfzig Gold", "Was kostet", "Mein Name", "Hindurch", "Nimm sie", "Dann hilft es", "Nur ausruhen", "Ich brauche nichts", "Nichts weiter"]
 static var art := 0
 static var ges := 0.0
 static var tode := 0
@@ -65,18 +72,28 @@ func _aus(r: String) -> void:
 	print("   Leben ", m.party.members.map(func(x: Actor) -> String: return "%s %d/%d" % [x.unit, x.hp, x.max_hp]))
 	var fl := FileAccess.open("user://leistung.txt", FileAccess.WRITE)
 	if fl and f.size() > 50: fl.store_string("Varn %s | %s | %s\n%s: Median %.1f ms, 95 %% %.1f ms, 99 %% %.1f ms, Zeichenaufrufe %d, %s nach %.0f s\n%s\n" % [ProjectSettings.get_setting("application/config/version"), OS.get_name(), RenderingServer.get_video_adapter_name(), m.id, f[f.size() / 2], f[int(f.size() * 0.95)], f[int(f.size() * 0.99)], _draws, r, ges, _teiltext()])
-	Save.probe_weg(); get_tree().quit(0 if r == "GESCHAFFT" else 1)
+	Save.probe_weg(); get_tree().quit(0 if r.begins_with("GESCHAFFT") else 1)
 
 func _davor(p: Party, l: Actor) -> bool:
+	if m.id == "flut" and State.erledigt("glocke"): _aus("GESCHAFFT, Ausgang %d, Vorsprung zuletzt %.0f m" % [int(State.flags.ausgang), m.welle - l.global_position.x]); return true
 	if m._over: return true
 	if Game.tactical: Game.tactical = false; return true
 	if m.hud.lizenz.offen: m.hud.lizenz._nimm(_klasse()); return true
 	if m.hud.handel.offen: m.hud.handel.schliesse(); return true
 	if m.hud.menu.offen: m.hud.menu.schliesse(); return true
 	if Game.talking: _antworte(); return true
+	if m.id == "flut":
+		if m._fertig: return true
+		_ziel(l); return true
 	if p.in_fight():
 		_z = 0.0; for x in p.members: if x.hp < x.max_hp * 0.35 and not x.is_dead() and _ruf <= 0.0 and State.traenke > 0: p.trinke(x); _ruf = 4.0
-		_ruf -= get_process_delta_time(); return false
+		_ruf -= get_process_delta_time()
+		if not CompanionBrain.schutz.is_empty():   # siebter Schlag: in den naechsten stillen Kreis
+			var o: Vector3 = CompanionBrain.schutz[0]; for q: Vector3 in CompanionBrain.schutz: if l.flach(q) < l.flach(o): o = q
+			if l.flach(o) > 1.2: _steer(o - l.global_position); return true
+		for c: Node in m.get_children():
+			if c is Klangring and not c._hat.has(l): var ab := l.flach(c.global_position) - (c as Klangring).r; if ab > 0.0 and ab < 0.9 and l.dodges >= 1.0 and randf() < 0.4: _steer(c.global_position - l.global_position); _press("dodge", true); return true
+		return false
 	_pflege(); _ziel(l); return true
 
 func _antworte() -> void:
@@ -84,6 +101,12 @@ func _antworte() -> void:
 	_zug += 1; if _zug % 3: return
 	if b._wahl.is_empty(): b._weiter(); return
 	var k := -1
+	if b.d.id == "pegelrad": k = _suche(b._wahl, [_rad, "Stehen lassen"]); b.waehle(maxi(k, 0)); return
+	if b.d.id == "glocke":
+		var a := OS.get_cmdline_user_args(); var n: int = int(a[a.find("--ausgang") + 1]) if "--ausgang" in a else [3, 1, 2][art]
+		if n == 3 and not State.flags.has("seite_name"): n = 1
+		k = _suche(b._wahl, AUSGANG[n - 1]); if k >= 0: b.waehle(k); return
+	if b.d.id == "konflikt" and art == 2: k = _suche(b._wahl, ["Dorrin wollte uns"])
 	if art == 1: k = _suche(b._wahl, HART)
 	if k < 0 and (art != 2 or b.d.id in ["steg", "steg_innen", "zolltor", "watt_tor", "treppe"]): k = _suche(b._wahl, WUNSCH)
 	# Schon Gefragtes nicht endlos wiederholen
@@ -111,9 +134,14 @@ func _pflege() -> void:
 func _ziel(l: Actor) -> void:
 	var li: Array = ZIELE[m.id]; _z += get_process_delta_time()
 	if _i >= li.size() and _z < 3.0: return
-	if _i >= li.size() and m.id != "markt" and _nochmal < 6: _nochmal += 1; _i = li.size() - 1; _z = 0.0; return
-	if _i >= li.size(): _aus("GESCHAFFT" if m.id == "markt" and State.erledigt("markt") else "KEINE ZIELE MEHR in " + str(m.id)); return
+	if _i >= li.size() and m.id != "markt" and _nochmal < 2: _nochmal += 1; _i = li.size() - 1; _z = 0.0; return
+	var ar := OS.get_cmdline_user_args(); if m.id == "markt" and State.erledigt("markt") and "--bis" in ar and not m.party.in_fight(): _aus("GESCHAFFT"); return
+	if _i >= li.size(): _aus("KEINE ZIELE MEHR in " + str(m.id)); return
 	var z: String = li[_i]; var wo := Vector3.INF; var it: Interact
+	if z.begins_with("~"):
+		if m._dreht: return
+		if m.pegel == int(z.substr(1)): _naechstes(""); return
+		z = "Das Pegelrad"; _rad = STAND[int(li[_i].substr(1))]
 	if z.begins_with("!"):
 		for e: Actor in l.foes(): if e.unit == z.substr(1): wo = e.global_position
 	elif z.begins_with("@"): var q := z.substr(1).split(":"); wo = Vector3(float(q[0]), 0, float(q[1]))
@@ -124,7 +152,8 @@ func _ziel(l: Actor) -> void:
 	else: return
 	if z.begins_with("@") and l.flach(wo) < 1.6: _naechstes(""); return
 	if it and m.party.nah == it:
-		_naechstes(""); it.tun.call(); return
+		if z != "Das Pegelrad": _naechstes("")
+		it.tun.call(); return
 	if l._nav.target_position.distance_to(wo) > 0.5: l._nav.target_position = wo
 	var n := l._nav.get_next_path_position() - l.global_position; n.y = 0.0
 	if n.length() < 0.15: n = wo - l.global_position; n.y = 0.0

@@ -1,0 +1,26 @@
+# Das Taufbuch: der eigene Name
+@start
+{flag:konflikt} erzaehler: Das Buch liegt offen. Dein Name trocknet nicht, so lange du auch hinsiehst.
+{flag:konflikt} -> ende
+{flag:taufbuch} -> ende_konflikt
+erzaehler: Das Taufbuch von Tiefvarn. Die Tinte ist dreihundertdreißig Jahre alt. Der letzte Eintrag lautet: „%name%, Kind der Glöcknerin Aldis. Für die Nacht, in der das Meer sich irrt.“
+{mit:iven} iven: Ich habe das oben gelesen, in der Abschrift. Ich dachte, jemand hätte sich einen Scherz erlaubt. Mönche tun das. Selten.
+erzaehler: Am Rand steht die Abmachung. Die Stadt darf bleiben, wo sie ist. Dafür gehört ein Kind der Glocke, und die Glocke gehört dem Meer.
+{mit:hedda} hedda: Sie haben ein Kind als Sicherheit hinterlegt. Eine ganze Stadt voller Leute.
+> Und die Glöcknerin? -> aldis
+> Dann hätte ich dreihundert Jahre lang tot sein müssen. -> zeit
+@aldis
+erzaehler: Darunter eine zweite Zeile, dieselbe Hand, aber hastig: „Ich habe die Glocke angehalten. Solange sie schweigt, vergeht unter ihr keine Stunde. Solange schläft es.“
+-> satz
+@zeit
+erzaehler: Darunter eine zweite Zeile, dieselbe Hand, aber hastig: „Ich habe die Glocke angehalten. Solange sie schweigt, vergeht unter ihr keine Stunde.“ Zehn Lange Ebben hast du geschlafen. Bei der elften hat dich jemand hinaufgetragen.
+-> satz
+@satz
+{mit:dorrin} dorrin: Eine Mutter hat einem Meer etwas verschwiegen. Das Meer hat es gemerkt. Daher vierzehn Minuten.
+erzaehler: Ganz unten, so klein, dass man sich bücken muss: „Ein Name gilt, solange er geschrieben steht.“
+erzaehler: Neben dem Becken liegt ein Kleid, gefaltet wie gestern.
+! flag taufbuch; item taufkleid; quest archiv 4; quest glocke 1; xp 20
+-> ende_konflikt
+@ende_konflikt
+! ereignis konflikt
+-> ende

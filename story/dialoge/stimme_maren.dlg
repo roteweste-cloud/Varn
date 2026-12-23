@@ -1,0 +1,14 @@
+# Bei der Haelfte: Maren kommt frei
+@start
+erzaehler: Die Gabel trifft den Boden, und der Ton reißt. Für einen Atemzug ist es im ganzen Turm so still, dass man das Meer hört. Der Kristall um die Fischerin hat einen Sprung.
+{mit:sefka} sefka: Mama! Augen zu!
+{flag:sefka_voraus & !mit:sefka} erzaehler: Von der Mauerkrone fliegt eine Harpune, sehr weit und sehr genau. Der Kristall zerspringt.
+{mit:sefka} erzaehler: Die Harpune fliegt quer durch den Turm. Der Kristall zerspringt.
+{!mit:sefka & !flag:sefka_voraus} erzaehler: Du wirfst, was du in der Hand hast. Der Kristall zerspringt.
+maren: Du bist aber groß geworden. Dich habe ich doch eben erst auf die Treppe gelegt.
+{mit:sefka} maren: Und du ... du hast meine Harpune. Du hältst sie besser als ich.
+{mit:sefka} sefka: Ich hatte Zeit zum Üben.
+stimme: ALLE GEHEN. ALLE GEHEN IMMER. DANN SCHLAGE ICH DEN SIEBTEN SELBST.
+maren: Wenn sie ausholt, sucht die Stellen, an denen es still ist. Nur dort trifft euch der Schlag nicht. Ich habe ihn dreiunddreißig Jahre lang gehört.
+! ereignis maren_frei
+-> ende

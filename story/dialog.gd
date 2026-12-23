@@ -6,9 +6,9 @@ extends RefCounted
 ##   > Antwort -> marke         Auswahl, optional {bedingung} davor und ! wirkung; wirkung dahinter
 ##   ! wirkung; wirkung         sofortige Wirkung
 ##   -> marke | -> ende         Sprung
-const SPRECHER := {"held": "", "hedda": "Hedda", "sefka": "Sefka", "iven": "Iven", "dorrin": "Dorrin", "grete": "Grete Molk", "pell": "Pell, Lizenzamt", "ollo": "Ollo Brandt", "nele": "Nele", "harm": "Mutter Harm", "jonte": "Jonte", "bente": "Bente Karsk", "zoellner": "Der Zöllner", "wache": "Treppenwache", "erzaehler": ""}
+const SPRECHER := {"held": "", "hedda": "Hedda", "sefka": "Sefka", "iven": "Iven", "dorrin": "Dorrin", "grete": "Grete Molk", "pell": "Pell, Lizenzamt", "ollo": "Ollo Brandt", "nele": "Nele", "harm": "Mutter Harm", "jonte": "Jonte", "bente": "Bente Karsk", "zoellner": "Der Zöllner", "wache": "Treppenwache", "maren": "Maren", "stimme": "Die Stimmgeberin", "erzaehler": ""}
 ## Alles, was ein Gespraech ausserhalb ausloesen darf. handel_x oeffnet den Laden von x.
-const EREIGNISSE := ["iven_lichter", "lizenz", "treppe", "leuchtfeuer", "bente_kampf", "bente_weg", "bente_tot", "steg_auf", "tor_auf", "schleuse", "zoellner_kampf", "handel_ollo", "handel_bente", "zum_kai", "zum_watt", "zum_markt", "archiv"]
+const EREIGNISSE := ["iven_lichter", "lizenz", "treppe", "leuchtfeuer", "bente_kampf", "bente_weg", "bente_tot", "steg_auf", "tor_auf", "schleuse", "zoellner_kampf", "handel_ollo", "handel_bente", "zum_kai", "zum_watt", "zum_markt", "zum_archiv", "zum_turm", "pegel0", "pegel1", "pegel2", "magazin_auf", "kapelle_auf", "kapelle_leer", "konflikt", "stimme_kampf", "maren_frei", "entscheidung", "ausgang1", "ausgang2", "ausgang3", "abspann"]
 ## Text mit %name% fuer den Namen der Hauptfigur
 static func fuelle(t: String) -> String: return t.replace("%name%", State.held().name)
 const ORDNER := "res://story/dialoge/"

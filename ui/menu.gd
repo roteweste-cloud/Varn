@@ -23,7 +23,7 @@ func _ready() -> void:
 func oeffne(r: int, lager := false, figur := -1) -> void:
 	reiter = r; am_lager = lager; offen = true; visible = true; Game.menu_open = true; fokus = ""; _frage = ""; wer = clampi(wer if figur < 0 else figur, 0, State.gruppe.size() - 1); Sfx.ui("pause")
 	_eingabe_ab = Engine.get_process_frames() + 1
-func schliesse() -> void: offen = false; visible = false; Game.menu_open = false; am_lager = false; Sfx.ui("zurueck"); _zu = Engine.get_process_frames()
+func schliesse() -> void: offen = false; visible = false; Game.menu_open = false; am_lager = false; _belegen = false; _warte = ""; Sfx.ui("zurueck"); _zu = Engine.get_process_frames()
 var _eingabe_ab := 0
 var _zu := 0
 func h() -> Hero: return State.helden[State.gruppe[clampi(wer, 0, State.gruppe.size() - 1)]]
@@ -34,7 +34,10 @@ func _process(delta: float) -> void:
 	size = get_viewport_rect().size
 	_nachricht_t -= delta
 	baum.visible = reiter == 0 and _frage == ""; baum.position = Vector2(0, 104); baum.size = size - Vector2(0, 154); baum.am_lager = am_lager; baum.zeige(h())
+	if _warte != "": _warte_t -= delta; _warte = "" if _warte_t <= 0.0 else _warte; queue_redraw(); return
 	if Engine.get_process_frames() < _eingabe_ab: queue_redraw(); return
+	if reiter != 5: _belegen = false
+	if _belegen and (Input.is_action_just_pressed("dodge") or Input.is_action_just_pressed("menu")): _belegen = false; fokus = "tasten"; Sfx.ui("zurueck"); queue_redraw(); return
 	if _frage != "":
 		if Input.is_action_just_pressed("dodge") or Input.is_action_just_pressed("menu"): _frage = ""; fokus = ""
 		else: bediene(delta)
@@ -42,7 +45,7 @@ func _process(delta: float) -> void:
 	if Input.is_action_just_pressed("dodge") or Input.is_action_just_pressed("menu") or Input.is_action_just_pressed("gruppe"): schliesse(); return
 	for q: Array in [["tab_l", -1], ["tab_r", 1]]: if Input.is_action_just_pressed(q[0]): reiter = posmod(reiter + int(q[1]), REITER.size()); fokus = ""; _roll = 0; Sfx.ui("wahl")
 	for q: Array in [["fig_l", -1], ["fig_r", 1]]: if Input.is_action_just_pressed(q[0]) and reiter < 4: wer = posmod(wer + int(q[1]), State.gruppe.size()); Sfx.ui("wahl")
-	if not Game.using_pad and Input.is_action_just_pressed("attack"):
+	if not Game.using_pad and Input.is_action_just_pressed("m_klick"):
 		var m := get_local_mouse_position()
 		for i in REITER.size(): if _reiter_r(i).has_point(m): reiter = i; fokus = ""
 		if reiter < 4: for i in State.gruppe.size(): if _figur_r(i).has_point(m): wer = i
@@ -73,6 +76,7 @@ func _draw() -> void:
 		5: _system()
 	draw_line(Vector2(0, size.y - 50), Vector2(size.x, size.y - 50), Color(TEAL, 0.3), 1.0)
 	var hin: Array = [[["interact", "Lernen"], ["m_x", "Belegen"], ["m_y", "Vergessen" + ("" if am_lager else " (5 Gold)")], ["RS" if Game.using_pad else "Rad", "Zoom"]], [["interact", "Wählen"]], [["interact", "Anlegen"], ["m_x", "Zu Gold machen"]], [["interact", "Weiter"], ["m_x", "Zurück"], ["m_y", "Regel löschen"]], [], [["interact", "Wählen"]]][reiter]
+	if fokus in ["vMusik", "vKlang"]: hin = [["interact", "Lauter"], ["m_x", "Leiser"]]
 	hinweise(Vector2(24, size.y - 17), hin + [["dodge" if Game.using_pad else "menu", "Schließen"]])
 	if _nachricht_t > 0.0: draw_string(schrift, Vector2(size.x - 520, size.y - 17), _nachricht, HORIZONTAL_ALIGNMENT_RIGHT, 500, 19, GOLD)
 	if _frage != "":
@@ -211,11 +215,42 @@ func _auftraege() -> void:
 		var br := size.x - x - 64; draw_rect(Rect2(x + 20, yy + 28, br, 6), Color(0.09, 0.13, 0.14)); var m := x + 20 + br * 0.5; var l := br * 0.5 * z / 50.0; draw_rect(Rect2(minf(m, m + l), yy + 28, absf(l), 6), TEAL if z >= 0 else RED); draw_line(Vector2(m, yy + 25), Vector2(m, yy + 37), MATT, 1.0); yy += 58
 
 # --- System ---
+## Lautstaerke: Bestaetigen macht lauter, X leiser, nach 10 folgt wieder 0
+func _regler(bus: String, name_: String, y: float) -> void:
+	var r := Rect2(40, y, 400, 44); var v: int = Game.laut[bus]
+	var an := feld("v" + bus, r, func() -> void: Game.stelle_laut(bus, (v + 1) % 11); Sfx.ui("wahl"), func() -> void: Game.stelle_laut(bus, posmod(v - 1, 11)); Sfx.ui("wahl"))
+	kasten(r, GOLD if an else Color(TEAL, 0.28), 2.0); text(r.position + Vector2(18, 30), name_, 21, GOLD if an else BONE)
+	for i in 10: draw_rect(Rect2(r.position + Vector2(150 + i * 23, 14), Vector2(17, 16)), (GOLD if an else TEAL) if i < v else Color(MATT, 0.22))
+
+const AKTION := {"attack": "Angriff", "core": "Kernfähigkeit", "skill1": "Fähigkeit 1", "skill2": "Fähigkeit 2", "skill3": "Fähigkeit 3", "ult": "Ultimative", "dodge": "Ausweichen, Zurück", "tactical": "Taktische Pause", "interact": "Ansprechen, Wählen", "target_next": "Ziel wechseln", "trank": "Trank", "formation": "Aufstellung", "gruppe": "Gruppenmenü", "menu": "System", "move_up": "Nach oben", "move_down": "Nach unten", "move_left": "Nach links", "move_right": "Nach rechts"}
+var _belegen := false
+var _warte := ""      # Aktion, die gerade eine neue Taste bekommt
+var _warte_t := 0.0
+func _tasten() -> void:
+	var pad := Game.using_pad; text(Vector2(40, 100), "Tasten belegen: " + ("Controller" if pad else "Tastatur und Maus"), 24, GOLD)
+	text(Vector2(40, 128), "Aktion wählen, dann die neue Taste drücken. Ist sie schon vergeben, tauschen beide.", 17, MATT)
+	var li: Array = Game.BELEGBAR.filter(func(a: String) -> bool: return not (pad and a in Game.NUR_TASTATUR))
+	for i in li.size():
+		var a: String = li[i]; var r := Rect2(40 + (i / 9) * 420, 146 + (i % 9) * 52, 400, 44); var w := _warte == a
+		var an := feld("b" + a, r, func() -> void: _warte = a; _warte_t = 6.0; Sfx.ui("befehl")); kasten(r, GOLD if an or w else Color(TEAL, 0.28), 2.0)
+		text(r.position + Vector2(16, 30), AKTION[a], 20, GOLD if an else BONE); draw_string(schrift, r.position + Vector2(200, 30), "Taste drücken …" if w else code_name(Game.belegt(a, pad), pad), HORIZONTAL_ALIGNMENT_RIGHT, 184, 20, GOLD if w or Game.eigene.get(a, [null, null])[1 if pad else 0] != null else TEAL)
+	_knopf("bz", Rect2(40, 146 + 9 * 52 + 8, 400, 44), "Zurück", func() -> void: _belegen = false; fokus = "tasten")
+	_knopf("bs", Rect2(460, 146 + 9 * 52 + 8, 400, 44), "Standard wiederherstellen", func() -> void: Game.tasten_zurueck(); melde("Standard wiederhergestellt"); Sfx.ui("befehl"))
+	if pad: absatz(Vector2(890, 146), "Bewegen und Zielen bleiben auf den Sticks, die Ultimative auf beiden Sticks zugleich. Rückseitentasten lassen sich in den Controller-Einstellungen von Steam zusätzlich belegen.", 17, MATT, size.x - 930)
+func _input(e: InputEvent) -> void:
+	if _warte == "" or not offen: return
+	var c: Variant = Game.code_von(e, Game.using_pad); if c == null: return
+	get_viewport().set_input_as_handled(); var a := _warte; _warte = ""; _eingabe_ab = Engine.get_process_frames() + 12
+	if not Game.gueltig(a, Game.using_pad, c): Sfx.ui("nein"); return
+	var t := Game.belege(a, Game.using_pad, c); Sfx.ui("befehl"); melde(AKTION[a] + (" getauscht mit " + AKTION[t] if t != "" else " neu belegt"))
+
 func _system() -> void:
+	if _belegen: _tasten(); return
 	var li := [["Weiterspielen", schliesse], ["Bilder pro Sekunde: " + ("40, spart Akku" if Engine.max_fps == 40 else "60"), func() -> void: Game.einstellen(Game.grafik, 0 if Engine.max_fps == 40 else 40, Game.zeige_leistung)], ["Grafik: " + Game.GRAFIK[Game.grafik], func() -> void: Game.einstellen((Game.grafik + 1) % 3, Engine.max_fps, Game.zeige_leistung)], ["Leistungsanzeige: " + ("an" if Game.zeige_leistung else "aus"), func() -> void: Game.einstellen(Game.grafik, Engine.max_fps, not Game.zeige_leistung)], ["Schwierigkeit: " + State.GRAD[State.grad], func() -> void: State.grad = (State.grad + 1) % 3; melde("Gilt für neu erscheinende Gegner")],
 		["Zum Titelbild", func() -> void: frage("Zum Titelbild? Nicht gespeicherter Fortschritt geht verloren.", func() -> void: schliesse(); Game.tactical = false; get_tree().change_scene_to_file("res://ui/title.tscn"))], ["Spiel beenden", func() -> void: frage("Spiel beenden? Nicht gespeicherter Fortschritt geht verloren.", func() -> void: get_tree().quit())]]
-	for i in li.size(): _knopf("y%d" % i, Rect2(40, 90 + i * 60, 400, 50), li[i][0], li[i][1])
-	text(Vector2(500, 112), "Spielstände", 24, GOLD); var geht: bool = not darf_speichern.is_valid() or darf_speichern.call()
+	for i in li.size(): _knopf("y%d" % i, Rect2(40, 84 + i * 52, 400, 44), li[i][0], li[i][1])
+	_regler("Musik", "Musik", 84 + 7 * 52); _regler("Klang", "Klänge", 84 + 8 * 52); _knopf("tasten", Rect2(40, 84 + 9 * 52, 400, 44), "Tasten belegen", func() -> void: _belegen = true; fokus = "b" + Game.BELEGBAR[0]; Sfx.ui("befehl"))
+	text(Vector2(500, 112), "Spielstände", 24, GOLD); text(Vector2(500, 634), {"y2": "Automatisch senkt nur bei Bedarf erst die Schärfe, dann Schatten.", "y1": "40 Bilder schonen den Akku deutlich."}.get(fokus, ""), 17, MATT); var geht: bool = not darf_speichern.is_valid() or darf_speichern.call()
 	if not geht: text(Vector2(660, 112), "Im Kampf lässt sich nicht speichern.", 17, RED)
 	for i in Save.PLAETZE.size():
 		var p: String = Save.PLAETZE[i]; var y := 130.0 + i * 118; if not _zeilen.has(p): _zeilen[p] = Save.zeile(p)

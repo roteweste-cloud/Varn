@@ -1,0 +1,32 @@
+# Das Rad, das den Wasserstand stellt
+@start
+{flag:pegel=0} erzaehler: Das Rad steht auf Ebbe. Der Grund des Beckens liegt frei und tropft.
+{flag:pegel=1} erzaehler: Das Rad steht in der Mitte. Unten am Steg liegen Flöße in einer Reihe.
+{flag:pegel=2} erzaehler: Das Rad steht auf Flut. Das Wasser reicht bis an die Kante des Lesesaals.
+{!flag:flutkurbel} erzaehler: Ganz nach oben lässt es sich nicht drehen. In der Nabe fehlt ein Stück, so lang wie ein Unterarm.
+> Auf Ebbe drehen. -> ebbe
+> Auf halbes Wasser drehen. -> halb
+{flag:flutkurbel} > Mit der Kurbel auf Flut drehen. -> flut
+{mit:dorrin} > Dorrin, was meinst du? -> dorrin
+> Stehen lassen. -> ende
+@ebbe
+{flag:pegel=0} erzaehler: Tiefer geht es nicht.
+{flag:pegel=0} -> ende
+! ereignis pegel0
+-> ende
+@halb
+{flag:pegel=1} erzaehler: Da steht es schon.
+{flag:pegel=1} -> ende
+! ereignis pegel1
+-> ende
+@flut
+{flag:pegel=2} erzaehler: Höher geht es nicht. Man möchte es auch nicht.
+{flag:pegel=2} -> ende
+! ereignis pegel2
+-> ende
+@dorrin
+{!flag:archivschluessel} dorrin: Halbes Wasser trägt die Flöße zum Kartenzimmer. Bibliothekare legen Schlüssel immer zu den Karten. Frag nicht, warum.
+{flag:archivschluessel & !flag:flutkurbel} dorrin: Ebbe. Das Magazin liegt auf dem Grund. Falls dort unten etwas schmatzt, bin ich ungern vorn.
+{flag:flutkurbel & !flag:kapelle_offen} dorrin: Die Kapelle will die Geschichte der Stadt hören. Erst Flut, dann Ebbe, dann Flut. „Zweimal kam das Meer.“ Es ist ein sehr einfaches Gedicht, und niemand hat es je gelesen.
+{flag:kapelle_offen} dorrin: Flut. Und dann wäre es mir recht, wenn wir langsam gingen.
+-> start

@@ -1,0 +1,9 @@
+# Ankunft am Fuss des Turms
+@start
+erzaehler: Der Glockenturm von Tiefvarn. Drei Terrassen, die nass glänzen, darüber ein halber Turmmantel und darin etwas Großes, das langsam schwingt.
+erzaehler: Weit draußen, dort, wo den ganzen Abend kein Meer war, liegt ein heller Strich. Er wird breiter.
+{mit:hedda} hedda: Das ist die Flut. Fünfter Schlag. Wir haben noch einen, und den brauchen wir für den Rückweg.
+{mit:dorrin} dorrin: Vierzehn Minuten früher als berechnet. Ich hasse es, wenn ich recht habe.
+{mit:iven} iven: Hier unten ist noch ein Platz für ein Feuer. Nutzt ihn. Oben gibt es keinen.
+{flag:sefka_voraus} erzaehler: Auf den nassen Stufen sind Fußabdrücke. Sie gehen nur nach oben.
+-> ende

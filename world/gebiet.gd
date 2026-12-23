@@ -8,6 +8,8 @@ var feld := Rect2(-15, -13, 45, 43)       # sichtbarer Boden (x, z)
 var grenze := Rect2(-13.2, -11, 28.4, 23.4)  # hier darf eine Figur aufgestellt werden
 var tore := {"": Vector3.ZERO}            # Eingang -> Startort
 var blick := 135.0
+var raster := 60.0 / 56.0                # Maschenweite des Bodens, feiner fuer scharfe Kanten
+var tiefste := 0.0                        # tiefer stehen Figuren und Beute nie
 var stufe_f := 1.0                        # Grundstaerke der Gegner im Gebiet
 var klang := "ambiente"
 var stille := ""                          # Meldung, wenn kein Gegner mehr lebt
@@ -23,6 +25,7 @@ var _npcs := {}
 func _einrichten() -> void: pass
 func _umwelt(_e: Environment, _mond: DirectionalLight3D) -> void: pass
 func hoehe(x: float, z: float) -> float: return _ground.get_noise_2d(x, z) * 0.16 + _ground.get_noise_2d(x * 5.0, z * 5.0) * 0.025
+func _grund(x: float, z: float) -> float: return maxf(hoehe(x, z), tiefste)
 func _boden() -> Material: return pflaster()
 func _bauen() -> void: pass
 func _inhalt() -> void: pass
@@ -43,17 +46,29 @@ func _ready() -> void:
 	_party(); _staerke_alt = _staerke(); _inhalt(); _nav.bake_navigation_mesh(false); _feinde()
 	var amb := AudioStreamPlayer.new(); var st: AudioStreamWAV = load("res://audio/%s.wav" % klang)
 	st.loop_mode = AudioStreamWAV.LOOP_FORWARD; st.loop_end = int(st.get_length() * st.mix_rate)
-	amb.stream = st; amb.volume_db = -14.0; amb.process_mode = Node.PROCESS_MODE_ALWAYS; add_child(amb); amb.play()
+	amb.stream = st; amb.volume_db = -17.0; amb.bus = "Klang"; amb.process_mode = Node.PROCESS_MODE_ALWAYS; add_child(amb); amb.play()
+	Musik.spiele("flucht" if id == "flut" else id)
 	Game.party_wiped.connect(func() -> void: _end("Die Flut nimmt euch", "Letzten Stand laden: "))
 	Game.vor_speichern = _merke
 	State.beitritt.connect(_kommt); State.abschied.connect(_geht); State.ereignis.connect(_melde_ereignis); State.held_neu.connect(_held_neu)
 	Game.message.emit(Gebiete.D[id].name, Hud.GOLD)
+	Game.bild_geaendert.connect(_schlank); _schlank()
 	_warm_up()
 	if State.platz.has("tor"): _ankunft.call_deferred()
 	var a := OS.get_cmdline_user_args()
 	if "--bilder" in a: add_child((load("res://tools/bilder.gd") as GDScript).new())
 	if "--ansicht" in a: add_child((load("res://tools/ansicht.gd") as GDScript).new())
 	if "--bot" in a: add_child((load("res://tools/%s.gd" % ("geschichte" if "--ziele" in a else "bot")) as GDScript).new())
+
+## Sparstufe der Grafik ein- oder ausschalten
+var _env: Environment
+var _nebel: Array[MeshInstance3D] = []
+func _schlank() -> void:
+	var s: bool = Game.ist_schlank(); _env.ssao_enabled = not s
+	for i in _nebel.size(): _nebel[i].visible = not s or i == 0
+	for l: OmniLight3D in find_children("*", "OmniLight3D", true, false):
+		if l.shadow_enabled and s: l.shadow_enabled = false; l.set_meta("schatten", true)
+		elif not s and l.has_meta("schatten"): l.shadow_enabled = true; l.remove_meta("schatten")
 
 func _ankunft() -> void: Game.speichere("auto")
 func _exit_tree() -> void: Game.vor_speichern = Callable(); Game.talking = false
@@ -81,7 +96,7 @@ func reise(ziel: String, tor: String) -> void:
 
 # --- Boden, Licht und Bauteile ---
 func _environment() -> void:
-	var e := Environment.new()
+	var e := Environment.new(); _env = e
 	e.background_mode = Environment.BG_COLOR; e.background_color = Color(0.012, 0.03, 0.038)
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = Color(0.24, 0.42, 0.48); e.ambient_light_energy = 0.42
 	e.tonemap_mode = Environment.TONE_MAPPER_AGX; e.tonemap_exposure = 1.25
@@ -100,7 +115,7 @@ func pflaster(schlick := 0.0) -> ShaderMaterial:
 
 func _terrain() -> void:
 	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); st.set_smooth_group(0)
-	var s := 60.0 / 56.0; var nx := ceili(feld.size.x / s); var nz := ceili(feld.size.y / s)
+	var s := raster; var nx := ceili(feld.size.x / s); var nz := ceili(feld.size.y / s)
 	for i in nx + 1: for j in nz + 1:
 		var x := feld.position.x + i * s; var z := feld.position.y + j * s
 		st.set_uv(Vector2(x, z) * 0.33); st.add_vertex(Vector3(x, hoehe(x, z), z))
@@ -111,16 +126,16 @@ func _terrain() -> void:
 	var mi := MeshInstance3D.new(); mi.mesh = st.commit(); mi.material_override = _boden(); _stat.add_child(mi)
 	var b := StaticBody3D.new(); var c := CollisionShape3D.new(); c.shape = mi.mesh.create_trimesh_shape(); b.add_child(c); _stat.add_child(b)
 
-func wasser(y: float, flach := Color(0.10, 0.27, 0.28), tief := Color(0.012, 0.045, 0.06)) -> void:
+func wasser(y: float, flach := Color(0.10, 0.27, 0.28), tief := Color(0.012, 0.045, 0.06)) -> MeshInstance3D:
 	var wa := MeshInstance3D.new(); var pm := PlaneMesh.new(); pm.size = feld.size + Vector2(30, 30); wa.mesh = pm; wa.position = Vector3(feld.get_center().x, y, feld.get_center().y)
 	var wm := ShaderMaterial.new(); wm.shader = load("res://art/shaders/ebb_water.gdshader"); wm.set_shader_parameter("noise_tex", Materials.noise()); wm.set_shader_parameter("shallow", flach); wm.set_shader_parameter("deep", tief)
-	wa.material_override = wm; wa.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(wa)
+	wa.material_override = wm; wa.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(wa); return wa
 
 func nebel(n: int, dichte: float, gr := 46.0) -> void:
 	for i in n:
 		var f := MeshInstance3D.new(); var pm := PlaneMesh.new(); pm.size = Vector2(gr, gr); f.mesh = pm; f.position = Vector3(feld.get_center().x + i * 3.0 - 3.0, 0.35 + i * 0.4, feld.get_center().y + i * 2.0 - 2.0)
 		var m := ShaderMaterial.new(); m.shader = load("res://art/shaders/fog_sheet.gdshader"); m.set_shader_parameter("noise_tex", Materials.noise()); m.set_shader_parameter("density", dichte * (1.0 - i * 0.2))
-		f.material_override = m; f.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(f)
+		f.material_override = m; f.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(f); _nebel.append(f)
 
 func _solid(at: Vector3, sz: Vector3, yaw := 0.0) -> StaticBody3D:
 	var b := StaticBody3D.new(); var c := CollisionShape3D.new(); var s := BoxShape3D.new(); s.size = sz; c.shape = s
@@ -172,6 +187,36 @@ func bohlen(r: Rect2, y: float, quer := true, luecken := 0.04) -> void:
 func mauer(p: Vector2, q: Vector2, h: float, dick := 0.8, y0 := -0.4) -> void:
 	var d := q - p; var l := d.length(); var yaw := -rad_to_deg(d.angle()); var c := (p + q) * 0.5; var m := stoff(STEIN, Color(0.50, 0.55, 0.55)); quader(Vector3(c.x, (h + y0) * 0.5, c.y), Vector3(l, h - y0, dick), m, yaw); _solid(Vector3(c.x, 2.0, c.y), Vector3(l, 6.0, dick), deg_to_rad(yaw))
 	var n := int(l / 1.3); for i in n: if randf() < 0.6: var t := p.lerp(q, (i + 0.5) / n); quader(Vector3(t.x, h + 0.12, t.y), Vector3(randf_range(0.6, 1.2), randf_range(0.25, 0.6), dick * 0.96), m, yaw)
+
+## Schraege oder ebene Platte von Punkt zu Punkt, begehbar: Rampen, Stege, Treppenlaeufe
+func rampe(a: Vector3, b: Vector3, breit: float, m: Material, dick := 0.3) -> StaticBody3D:
+	var v := b - a; var x := v.normalized(); var z := x.cross(Vector3.UP).normalized(); var y := z.cross(x).normalized()
+	var t := Transform3D(Basis(x, y, z), (a + b) * 0.5 - y * dick * 0.5); var s := Vector3(v.length() + 0.1, dick, breit)
+	var mi := MeshInstance3D.new(); var bm := BoxMesh.new(); bm.size = s; mi.mesh = bm; mi.material_override = m; _stat.add_child(mi); mi.transform = t
+	var k := StaticBody3D.new(); var c := CollisionShape3D.new(); var f := BoxShape3D.new(); f.size = s; c.shape = f; k.add_child(c); _stat.add_child(k); k.transform = t; return k
+
+## Viele gleiche Modelle in wenigen Zeichenaufrufen. orte = Transform3D-Liste
+func menge(path: String, orte: Array, opts := {}) -> void:
+	if orte.is_empty(): return
+	if not _scenes.has(path): _scenes[path] = load(P + path + ".gltf")
+	var n: Node3D = (_scenes[path] as PackedScene).instantiate(); var o := {"wetness": 0.6, "salt": 0.45, "tint": Color(0.78, 0.84, 0.84)}; o.merge(opts, true); Materials.apply(n, o)
+	for mi: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+		var eigen := Transform3D.IDENTITY; var q: Node = mi
+		while q != n and q is Node3D: eigen = (q as Node3D).transform * eigen; q = q.get_parent()
+		var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; var me := mi.mesh.duplicate() as Mesh; mm.mesh = me; mm.instance_count = orte.size()
+		for s in me.get_surface_count(): me.surface_set_material(s, mi.get_surface_override_material(s))
+		for i in orte.size(): mm.set_instance_transform(i, (orte[i] as Transform3D) * eigen)
+		var x := MultiMeshInstance3D.new(); x.multimesh = mm; _stat.add_child(x)
+	n.free()
+static func ort(p: Vector3, yaw := 0.0, sc := 1.0) -> Transform3D: return Transform3D(Basis(Vector3.UP, deg_to_rad(yaw)).scaled(Vector3.ONE * sc), p)
+
+## Glocke aus Rechnung, dreht sich um die Aufhaengung. at = Aufhaengung
+func glocke(at: Vector3, sc := 1.0, ton := Color(0.85, 0.66, 0.42)) -> Node3D:
+	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); var pr := [Vector2(0.0, 0.95), Vector2(0.20, 0.92), Vector2(0.28, 0.80), Vector2(0.31, 0.50), Vector2(0.38, 0.22), Vector2(0.52, 0.0), Vector2(0.44, 0.0), Vector2(0.28, 0.45)]; var n := 20 if sc < 2.0 else 40
+	for i in n: for j in pr.size() - 1:
+		var pk := func(k: int, m: int) -> Vector3: return Vector3(cos(TAU * k / n) * pr[m].x, pr[m].y - 1.0, sin(TAU * k / n) * pr[m].x) * sc
+		for q: Array in [[i, j], [i, j + 1], [i + 1, j], [i + 1, j], [i, j + 1], [i + 1, j + 1]]: st.set_uv(Vector2(float(q[0]) / n * 3.0, float(q[1]) * 0.3)); st.add_vertex(pk.call(q[0], q[1]))
+	st.index(); st.generate_normals(); st.generate_tangents(); var mi := MeshInstance3D.new(); mi.mesh = st.commit(); mi.material_override = Materials.make("MI_Trim_Metal", {"wetness": 0.7, "salt": 0.5, "tint": ton}); var o := Node3D.new(); o.position = at; o.add_child(mi); add_child(o); return o
 
 func quader(at: Vector3, sz: Vector3, m: Material, yaw := 0.0, fest := false, neig := Vector3.ZERO) -> MeshInstance3D:
 	var bm := BoxMesh.new(); bm.size = sz; var mi := MeshInstance3D.new(); mi.mesh = bm; mi.position = at; mi.rotation_degrees = Vector3(neig.x, yaw, neig.z); mi.material_override = m; _stat.add_child(mi)
@@ -273,7 +318,7 @@ func _party() -> void:
 ## Neue Figuren landen immer auf begehbarem Boden.
 func _stelle(u: String, at: Vector3, platz := -1) -> void:
 	var a := Actor.aus_held(State.helden[u]); a.add_to_group("team0"); a.facing = deg_to_rad(blick); var q := _boden_nahe(at)
-	a.position = Vector3(clampf(q.x, grenze.position.x, grenze.end.x), maxf(hoehe(q.x, q.z), 0.0) + 0.4, clampf(q.z, grenze.position.y, grenze.end.y)); add_child(a); a.hp = maxf(a.max_hp * State.helden[u].hp_anteil, 1.0)
+	a.position = Vector3(clampf(q.x, grenze.position.x, grenze.end.x), _grund(q.x, q.z) + 0.4, clampf(q.z, grenze.position.y, grenze.end.y)); add_child(a); a.hp = maxf(a.max_hp * State.helden[u].hp_anteil, 1.0)
 	if platz >= 0: party.tausche(platz, a)
 	else: party.add(a)
 
@@ -369,7 +414,7 @@ func _sichern() -> void:
 # --- Gegner ---
 ## Groessere Gruppen treffen auf zaehere Gegner, kleinere auf schwaechere. Gilt auch, wenn unterwegs jemand beitritt oder geht.
 const GRUPPE_F := [0.5, 0.5, 0.78, 1.0, 1.55, 2.1, 2.65]
-func _staerke() -> float: return float(State.GRAD_F[State.grad]) * float(GRUPPE_F[clampi(State.gruppe.size(), 0, 6)]) * stufe_f
+func _staerke() -> float: return float(State.GRAD_F[State.grad]) * float(GRUPPE_F[clampi(State.gruppe.size() - int("maren" in State.gruppe), 0, 6)]) * stufe_f
 var _staerke_alt := 1.0
 func _nachziehen() -> void:
 	var q := _staerke() / _staerke_alt; _staerke_alt = _staerke()
@@ -380,7 +425,7 @@ func _tot(nr: int) -> String: return "%s_tot%d" % [id, nr]
 func gruppe(ab: int, liste: Array, sicht := 8.0) -> void:
 	for i in liste.size():
 		var g: Array = liste[i]; if State.flags.has(_tot(ab + i)): continue
-		_spawn(g[0], Vector3(g[1], maxf(hoehe(g[1], g[2]), 0.0) + 0.3, g[2]), false, ab + i).sicht = sicht
+		_spawn(g[0], Vector3(g[1], _grund(g[1], g[2]) + 0.3, g[2]), false, ab + i).sicht = sicht
 
 var _fallen: Array = []
 ## Gegner, die erst aus dem Boden steigen, wenn jemand nahe kommt.
@@ -405,12 +450,12 @@ func _spawn(u: String, at: Vector3, rise: bool, nr := -1, f := 1.0) -> Actor:
 			Game.area_cleared.emit(); if stille != "": Game.message.emit(stille, Hud.GOLD)
 		_nach_kampf())
 	return a
-func _hirn(u: String) -> EnemyBrain: return BossBrain.new() if u == "zoellner" else EnemyBrain.new()
+func _hirn(u: String) -> EnemyBrain: return BossBrain.new() if u == "zoellner" else (StimmeBrain.new() if u == "stimme" else EnemyBrain.new())
 
 func _nach_kampf() -> void: await get_tree().create_timer(1.2).timeout; _sichern()
 
 func _beute(a: Actor, f: float) -> void:
-	var stark: bool = a.d.get("boss", false); var am := a.global_position; am.y = maxf(hoehe(am.x, am.z), 0.0) + 0.05; var fund := 0.0
+	var stark: bool = a.d.get("boss", false); var am := a.global_position; am.y = _grund(am.x, am.z) + 0.05; var fund := 0.0
 	for m in party.members: fund += m.hero.mod("fund")
 	for i in (3 if stark else (1 if State.rng.randf() < 0.28 * (1.0 + fund / 100.0) else 0)):
 		var w := TAU * i / 3.0 + 0.5; add_child.call_deferred(Loot.neu(am + Vector3(cos(w), 0, sin(w)) * (0.9 if stark else 0.2), party, Items.wuerfle(State.rng, State.held().stufe(), State.waffentypen(), fund, stark, State.einzelstuecke())))
@@ -426,7 +471,10 @@ func _end(title: String, h: String) -> void:
 func _process(d: float) -> void:
 	if party == null or party.members.is_empty(): return
 	_lamp.position = party.leader().global_position + Vector3(0.9, 2.3, 0.9)
-	if not get_tree().paused: State.zeit += d; _pruefe_fallen()
+	if not get_tree().paused:
+		State.zeit += d; _pruefe_fallen()
+		# Netz unter der Welt: wer durch den Boden rutscht, steht sofort wieder obenauf
+		for m in party.members: if m.global_position.y < hoehe(m.global_position.x, m.global_position.z) - 6.0: m.global_position = party.leader().global_position + Vector3(0.6, 0.6, 0.4) if m != party.leader() else Vector3(m.global_position.x, hoehe(m.global_position.x, m.global_position.z) + 0.6, m.global_position.z); m.velocity = Vector3.ZERO
 	_tick(d)
 	if hud and hud.banner != "" and Input.is_action_just_pressed("interact"):
 		if Save.laden("auto"): Gebiete.lade()

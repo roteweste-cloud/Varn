@@ -5,11 +5,15 @@ var me: Actor
 var party: Party
 var _think := randf() * 0.2
 var _target: Actor
+static var flucht := false            # nur noch laufen, nicht mehr kaempfen
+static var schutz: Array = []        # sichere Orte vor einem grossen Schlag
 
 func setup(a: Actor, p: Party) -> CompanionBrain: me = a; party = p; return self
 
 func think(delta: float) -> void:
 	me.aim = Vector3.ZERO; me.wish = Vector3.ZERO
+	if flucht: _follow(); return
+	if _in_schutz(): return
 	if run_queue(me): return
 	_think -= delta
 	if _think <= 0.0: _think = 0.18; _target = _choose()
@@ -25,6 +29,13 @@ func think(delta: float) -> void:
 		me.aim = to.normalized()
 		if me.d.range > 5.0 and dist < 4.0: me.wish = -to.normalized() * 0.8   # Fernkaempfer halten Abstand
 		if not _kern(dist): me.use("attack", _target)
+
+## Vor dem siebten Schlag laeuft jeder in den naechsten stillen Kreis und kaempft nur von dort.
+func _in_schutz() -> bool:
+	if schutz.is_empty() or me.state != Actor.S.FREE: return false
+	var o: Vector3 = schutz[0]; for q: Vector3 in schutz: if me.flach(q) < me.flach(o): o = q
+	if me.flach(o) < 1.5: return false
+	me.go_to(o, 1.2); return true
 
 func _skills(dist: float) -> bool:
 	if me.hero:

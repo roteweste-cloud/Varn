@@ -13,6 +13,7 @@ var _paused := false
 var _done := false
 var _taken := 0
 var _slow := PackedStringArray()
+static var _vorbereitet := false
 var _teile := [[], [], [], []]   # Grafik, Zeichenaufbau, Spiellogik, Physik je Bild in ms
 func _teiltext() -> String:
 	var o := []
@@ -28,6 +29,8 @@ func _ready() -> void:
 	if a.size() > i + 2 and a[i + 2] != "-": _shots = Array(a[i + 2].split(",")).map(func(s: String) -> float: return float(s))
 	if a.size() > i + 3: limit = float(a[i + 3])
 	Game.area_cleared.connect(_geraeumt)
+	if _vorbereitet: a = PackedStringArray()   # nur im ersten Gebiet
+	_vorbereitet = true
 	if "--alle" in a:
 		for u: String in ["iven", "dorrin"]: State.aufnehmen(u); var g: Actor = m.party.members[-1]; g.global_position = m.party.leader().global_position + Vector3(-1.0, 0.1, 1.4 if u == "iven" else 0.4)
 	# Fertiger Aufbau zum Pruefen spaeter Stufen: --stufe 6 verteilt alle Punkte Richtung Endfaehigkeit eines Pfads.

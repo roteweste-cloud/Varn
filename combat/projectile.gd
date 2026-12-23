@@ -11,7 +11,7 @@ func setup(who: Actor, ab: Dictionary, st: Dictionary, direction: Vector3) -> vo
 	by = who; a = ab; step = st; dir = direction; _left = ab.reach
 	position = who.global_position + Vector3.UP * 1.25 + direction * 0.6
 
-const ORB := {"glut": Color(1.0, 0.5, 0.18), "licht": Color(1.0, 0.88, 0.55), "wasser": Color(0.35, 0.72, 1.0), "eis": Color(0.7, 0.85, 1.0)}
+const ORB := {"glut": Color(1.0, 0.5, 0.18), "licht": Color(1.0, 0.88, 0.55), "wasser": Color(0.35, 0.72, 1.0), "eis": Color(0.7, 0.85, 1.0), "tinte": Color(0.45, 0.32, 1.0), "klang": Color(0.42, 0.95, 0.88)}
 func _ready() -> void:
 	var look: String = a.get("look", "harpune"); var piv := Node3D.new(); add_child(piv); piv.rotation.y = atan2(dir.x, dir.z)
 	var t := Trail3D.new(); t.material_mode = 1; t.mesh_alignment = 1

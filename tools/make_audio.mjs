@@ -52,4 +52,19 @@ make("ambiente_watt", 20, (a, n) => {
   for (const [f, g] of [[49, .05], [73.5, .025]]) for (let i = 0; i < n; i++) a[i] += Math.sin(2 * Math.PI * Math.round(f * 20) / 20 * i / SR) * g;
   for (let k = 0; k < 9; k++) { const t = 0.9 + k * 2.05 + rnd() * 0.5, f = 170 + Math.abs(rnd()) * 150; tone(a, t, 0.13, f, f * 2.1, 5, 0.07); tone(a, t + 0.1, 0.09, f * 1.4, f * 2.6, 6, 0.04); }
 }, 0.6);
+// Klangring der Stimmgeberin: zwei fast gleiche Toene, die gegeneinander schweben
+make("ton", 1.4, a => { for (const [f, g] of [[392, 1], [396, .9], [784, .35], [1181, .2]]) tone(a, 0, 1.35, f, f * 0.996, 3, g); noise(a, 0, 0.5, 600, 2400, 0.3, bell, 0.35); }, 0.55);
+make("glocke_gross", 5.5, a => { for (const [f, g, d] of [[49, 1.2, 2.2], [98, 1, 2.6], [117, .8, 3], [147, .6, 3.4], [196, .5, 4], [262, .35, 5], [393, .25, 7]]) tone(a, 0, 5.4, f, f * 0.998, d, g); noise(a, 0, 0.6, 1400, 80, 0.35, hit(6), 1.1); }, 0.95);
+make("flut", 4.0, a => { noise(a, 0, 4.0, 140, 420, 0.25, bell, 1.2); noise(a, 0.3, 3.4, 900, 2200, 0.12, bell, 0.5); tone(a, 0, 3.8, 38, 52, 0.4, 0.4); }, 0.8);
+// Archiv: hohler Raum, einzelne Tropfen mit Nachhall, Papier
+make("ambiente_archiv", 20, (a, n) => {
+  const w = new Float64Array(n + SR * 2); noise(w, 0, 22, 190, 200, 0.14, t => 0.6 + 0.4 * Math.sin(t * 22 * Math.PI / 5), 0.13); noise(w, 0, 22, 2100, 2200, 0.04, t => Math.sin(t * 22 * Math.PI / 11) ** 8, 0.03); naht(a, n, w);
+  for (const [f, g] of [[55, .04], [82.4, .03], [123.5, .012]]) for (let i = 0; i < n; i++) a[i] += Math.sin(2 * Math.PI * Math.round(f * 20) / 20 * i / SR) * g * (0.75 + 0.25 * Math.sin(2 * Math.PI * 2 * i / n));
+  for (let k = 0; k < 11; k++) { const t = 0.6 + k * 1.65 + rnd() * 0.4, f = 1100 + Math.abs(rnd()) * 900; for (let e = 0; e < 4; e++) tone(a, t + e * 0.19, 0.16, f, f * 1.25, 6, 0.075 * 0.5 ** e); }
+}, 0.6);
+// Turm: Wind durch Fensterboegen, weit unten Brandung, ein stehender Glockenton
+make("ambiente_turm", 20, (a, n) => {
+  const w = new Float64Array(n + SR * 2); noise(w, 0, 22, 380, 420, 0.07, t => 0.4 + 0.6 * Math.sin(t * 22 * Math.PI / 5.5) ** 2, 0.12); noise(w, 0, 22, 820, 860, 0.03, t => Math.sin(t * 22 * Math.PI / 11 + 0.6) ** 4, 0.05); noise(w, 0, 22, 120, 125, 0.2, t => 0.7, 0.14); naht(a, n, w);
+  for (const [f, g] of [[98, .03], [98.35, .03], [147, .012], [196, .01]]) for (let i = 0; i < n; i++) a[i] += Math.sin(2 * Math.PI * Math.round(f * 20) / 20 * i / SR) * g * (0.6 + 0.4 * Math.sin(2 * Math.PI * 3 * i / n));
+}, 0.6);
 console.log("Klaenge fertig");

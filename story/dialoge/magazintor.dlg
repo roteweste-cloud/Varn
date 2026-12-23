@@ -1,0 +1,10 @@
+# Tor zum Magazin auf dem Beckengrund
+@start
+{!flag:archivschluessel} erzaehler: Ein Gitter, dahinter Regale voller Schlick. Das Schloss ist unversehrt. Irgendwo muss es einen Schlüssel geben.
+{!flag:archivschluessel} -> ende
+erzaehler: Der Schlüssel passt. Auf der anderen Seite hört etwas auf zu kauen.
+> Aufschließen. -> auf
+> Noch nicht. -> ende
+@auf
+! ereignis magazin_auf
+-> ende

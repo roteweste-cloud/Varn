@@ -1,0 +1,7 @@
+# Beginn der Flucht
+@start
+{flag:ausgang=1} erzaehler: Hinter euch bricht der Turm in sich zusammen, und dann bricht das Meer herein. Beides klingt gleich.
+{flag:ausgang=2} erzaehler: Hinter euch läutet es. Ein Schlag, ruhig und fest, und das Meer kommt eine Spur langsamer, als es wollte. Es kommt trotzdem.
+{flag:ausgang=3} erzaehler: Hinter euch schlägt die Glocke zum sechsten Mal und dann nie wieder. Das Meer hat nichts mehr zu fordern. Es kommt einfach nach Hause.
+maren: Zur Treppe! Nicht umdrehen, das habe ich schon einmal versucht!
+-> ende

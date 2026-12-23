@@ -1,0 +1,19 @@
+# Fach ohne Nummer: Spur von Sefkas Mutter
+@start
+erzaehler: Ein Fach ohne Nummer. Darin liegt eine Harpune, sauber geölt, in ein Kindertuch gewickelt. In den Schaft ist ein S geschnitzt.
+{mit:sefka} sefka: Das ist mein Tuch.
+{mit:sefka} erzaehler: Sie sagt eine ganze Weile nichts mehr.
+erzaehler: Auf dem Zettel daneben steht nur: „Maren, vom Steg. Nicht verblieben. Hinterlegt an der Glocke, bis zur nächsten Ebbe.“
+{mit:dorrin} dorrin: Hinterlegt. So schreibt man über Pfand.
+{mit:dorrin & gespuer>=3} erzaehler: Dorrin sieht dabei niemanden an, schon gar nicht Sefka.
+{mit:sefka} > Sie ist nicht ertrunken, Sefka. -> lebt ! zust sefka 6
+> Bis zur nächsten Ebbe. Das ist heute. -> heute
+@lebt
+sefka: Nein. Sie ist verpfändet. Ich weiß noch nicht, ob das besser ist.
+-> nehmen
+@heute
+{mit:sefka} sefka: Dann gehen wir jetzt schneller.
+-> nehmen
+@nehmen
+! flag maren_spur; item mutters_eisen; quest mutter 1; xp 15
+-> ende

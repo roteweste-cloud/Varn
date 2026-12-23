@@ -123,6 +123,24 @@ const BASE := {
 		{"clip": "OverhandThrow", "speed": 0.42, "hits": [0.42], "end": 0.95, "dmg": 0.8, "poise": 12, "lunge": 0.0, "push": -9.0, "heavy": true, "warn": true, "color": Color(1.0, 0.72, 0.32)}]},
 	"flutmarke": {"name": "Steigendes Wasser", "tags": ["wasser"], "kind": "zone", "reach": 20.0, "radius": 2.3, "t": 1.35, "erst": 1.15, "takt": 9.0, "status": ["nass", 5.0], "chain": [
 		{"clip": "Spell_Simple_Shoot", "speed": 1.0, "hits": [0.12], "end": 0.45, "dmg": 1.25, "poise": 18, "lunge": 0.0, "push": 1.0, "color": Color(0.25, 0.75, 1.0)}]},
+	# Archiv und Turm
+	"tintenwurf": {"name": "Tintenwurf", "grund": true, "tags": ["fluch"], "kind": "shot", "look": "tinte", "reach": 11.0, "cd": 2.5, "status": ["schwach", 3.0], "chain": [
+		{"clip": "OverhandThrow", "speed": 0.95, "hits": [0.42], "end": 0.95, "dmg": 0.85, "poise": 7, "lunge": 0.0, "vel": 12.0}]},
+	"tintenlache": {"name": "Tintenlache", "tags": ["fluch"], "kind": "zone", "reach": 9.0, "radius": 2.1, "cd": 9, "t": 4.0, "erst": 1.1, "takt": 0.8, "status": ["kaelte", 1.5], "chain": [
+		{"clip": "Spell_Simple_Shoot", "speed": 0.7, "hits": [0.12], "end": 0.45, "dmg": 0.35, "poise": 3, "lunge": 0.0, "push": 0.0, "color": Color(0.45, 0.30, 0.95)}]},
+	"klagelaut": {"name": "Klagelaut", "grund": true, "tags": ["ruf"], "kind": "shot", "look": "klang", "reach": 12.0, "cd": 2.8, "pierce": true, "chain": [
+		{"clip": "Spell_Simple_Shoot", "speed": 0.6, "hits": [0.12], "end": 0.45, "dmg": 0.9, "poise": 10, "lunge": 0.0, "vel": 9.0}]},
+	"choral": {"name": "Choral", "tags": ["ruf"], "kind": "burst", "reach": 6.0, "arc": 360, "cd": 11, "heil": 3.2, "chain": [
+		{"clip": "Sword_Block", "speed": 0.5, "hits": [0.55], "end": 0.9, "dmg": 0.5, "poise": 10, "lunge": 0.0, "push": 3.0, "warn": true, "color": Color(0.42, 0.95, 0.88)}]},
+	"nachhall": {"name": "Nachhall", "grund": true, "tags": ["klinge"], "kind": "melee", "reach": 2.1, "arc": 110, "cd": 1.4, "far": 5.0, "chain": [
+		{"clip": "Sword_Dash", "speed": 1.0, "hits": [0.33], "end": 0.80, "dmg": 0.85, "poise": 9, "lunge": 3.6, "side": -1}]},
+	"schwengel": {"name": "Schwengel", "grund": true, "kind": "burst", "reach": 3.6, "arc": 360, "cd": 3.2, "chain": [
+		{"clip": "Sword_Regular_C", "speed": 0.58, "hits": [0.65], "end": 1.5, "dmg": 1.5, "poise": 28, "lunge": 0.6, "heavy": true, "warn": true, "color": Color(1.0, 0.6, 0.25)}]},
+	"stimmgabel": {"name": "Gabelhieb", "grund": true, "kind": "melee", "reach": 3.4, "arc": 200, "cd": 2.3, "chain": [
+		{"clip": "Sword_Attack", "speed": 0.62, "hits": [0.38], "end": 1.05, "dmg": 1.2, "poise": 22, "lunge": 1.6, "side": 1, "heavy": true},
+		{"clip": "Sword_Regular_Combo", "speed": 0.85, "hits": [0.27, 0.73], "end": 1.3, "dmg": 0.8, "poise": 14, "lunge": 1.6, "side": -1, "heavy": true}]},
+	"dissonanz": {"name": "Dissonanz", "kind": "linie", "tags": ["ruf"], "reach": 12.0, "breite": 1.2, "cd": 6.5, "far": 11.0, "chain": [
+		{"clip": "OverhandThrow", "speed": 0.42, "hits": [0.42], "end": 0.95, "dmg": 1.35, "poise": 26, "lunge": 0.0, "push": 5.0, "heavy": true, "warn": true, "color": Color(0.42, 0.95, 0.88)}]},
 }
 const UNITS := {
 	"held": {"name": "Joris", "team": 0, "look": "held", "hp": 220, "base": 13, "armor": 20, "poise": 60, "speed": 5.2, "idle": "Sword_Idle", "slots": {"attack": "hieb", "core": "gezeitenschnitt"}, "range": 1.9, "ai": "aggressiv"},
@@ -139,6 +157,13 @@ const UNITS := {
 	"karsk_klinge": {"name": "Karsks Klinge", "team": 1, "xp": 12, "look": "karsk_klinge", "hp": 150, "base": 22, "armor": 15, "poise": 46, "speed": 4.6, "idle": "Sword_Idle", "slots": {"attack": "saebel"}, "range": 1.6},
 	"karsk_speer": {"name": "Karsks Werfer", "team": 1, "xp": 12, "look": "karsk_speer", "hp": 110, "base": 20, "armor": 5, "poise": 34, "speed": 4.4, "idle": "Idle", "slots": {"attack": "speerwurf"}, "range": 8.0},
 	"bente": {"name": "Bente Karsk", "team": 1, "xp": 50, "look": "bente", "hp": 620, "base": 27, "armor": 25, "poise": 130, "speed": 5.0, "idle": "Sword_Idle", "slots": {"attack": "doppelhieb", "skill1": "ansturm"}, "range": 1.7, "boss": true},
+	"maren": {"name": "Maren", "team": 0, "look": "maren", "hp": 185, "base": 14, "armor": 10, "poise": 50, "speed": 5.3, "idle": "Idle", "slots": {"attack": "harpune", "core": "widerhaken"}, "range": 8.5, "ai": "aggressiv"},
+	"schreiber": {"name": "Schreiber", "team": 1, "xp": 13, "look": "schreiber", "hp": 120, "base": 23, "armor": 0, "poise": 34, "speed": 3.4, "idle": "Idle", "slots": {"attack": "tintenwurf", "skill1": "tintenlache"}, "range": 8.0},
+	"aktenfresser": {"name": "Aktenfresser", "team": 1, "xp": 60, "look": "aktenfresser", "hp": 1500, "base": 38, "armor": 20, "poise": 240, "speed": 4.0, "idle": "Zombie_Idle", "walk": "Walk", "walk_speed": 1.04, "radius": 0.75, "slots": {"attack": "wuchtschlag", "skill1": "walze"}, "range": 2.3, "boss": true},
+	"chor": {"name": "Chorsängerin", "team": 1, "xp": 15, "look": "chor", "hp": 130, "base": 24, "armor": 0, "poise": 36, "speed": 3.2, "idle": "Idle", "slots": {"attack": "klagelaut", "skill1": "choral"}, "range": 8.5},
+	"echo": {"name": "Echo", "team": 1, "xp": 14, "look": "echo", "hp": 135, "base": 24, "armor": 5, "poise": 40, "speed": 5.4, "idle": "Sword_Idle", "slots": {"attack": "nachhall"}, "range": 2.6},
+	"glockenwaechter": {"name": "Glockenwächter", "team": 1, "xp": 26, "look": "glockenwaechter", "hp": 420, "base": 30, "armor": 45, "poise": 130, "speed": 3.0, "idle": "Idle_Shield", "radius": 0.5, "slots": {"attack": "schwengel", "skill1": "ansturm"}, "range": 2.2},
+	"stimme": {"name": "Die Stimmgeberin", "team": 1, "xp": 0, "look": "stimme", "hp": 6200, "base": 36, "armor": 30, "poise": 320, "speed": 3.6, "idle": "Idle", "radius": 0.55, "slots": {"attack": "stimmgabel", "skill1": "dissonanz"}, "range": 2.6, "boss": true},
 	"zoellner": {"name": "Der Zöllner von Tiefvarn", "team": 1, "xp": 140, "look": "zoellner", "hp": 3400, "base": 38, "armor": 35, "poise": 300, "speed": 3.1, "idle": "Idle_Shield", "radius": 0.6, "slots": {"attack": "zollhammer", "skill1": "zollkette"}, "range": 2.2, "boss": true},
 }
 
@@ -153,4 +178,5 @@ const GEFAEHRTEN := {
 	"sefka": {"klasse": "netzfaengerin", "waffe": "harpune", "attr": {"kraft": 2, "gewandt": 4, "geist": 1, "zaeh": 2, "gespuer": 3}, "vorschlag": ["fangnetz", "sog"]},
 	"iven": {"klasse": "kerzenmoench", "waffe": "stab", "attr": {"kraft": 1, "gewandt": 1, "geist": 5, "zaeh": 3, "gespuer": 2}, "vorschlag": ["kerzenlicht", "lichtkreis"]},
 	"dorrin": {"klasse": "gezeitengelehrter", "waffe": "stab", "attr": {"kraft": 1, "gewandt": 2, "geist": 5, "zaeh": 1, "gespuer": 3}, "vorschlag": ["flutwelle", "tiefendruck"]},
+	"maren": {"klasse": "netzfaengerin", "waffe": "harpune", "attr": {"kraft": 3, "gewandt": 4, "geist": 1, "zaeh": 3, "gespuer": 3}, "vorschlag": ["fangnetz", "sog"]},
 }
