@@ -16,6 +16,7 @@ const HART := ["Diese Seite gehört", "Ist er heute Nacht dabei", "Ich sehe mir 
 const WUNSCH := ["Hinunter ins Archiv", "Aufschließen", "Ihr vertraut mir", "Klärt das oben", "Aldis. Ich bin wach", "Marken", "Hinauf.", "nicht vor zu sterben", "Gespür", "Vier davon", "Alle Toten", "Streichen Sie", "Ist er heute Nacht dabei", "Ich sehe mir Pells", "Ich kümmere mich", "Öl für", "Es ist für Neles", "zehn Gold", "Oben drehen", "Im Vorbeigehen", "Mutter Harm ein Zeichen", "vorn steht", "den Weg kennt", "Einverstanden", "Komm mit", "Dann eben mit uns", "Hinunter", "Wunden", "Willkommen", "Dann kommt er mit", "bringen", "Du hilfst uns", "Hedda", "Kraft", "Gewandtheit", "Geist", "Schlüssel", "Riegel", "Fünfzig Gold", "Was kostet", "Mein Name", "Hindurch", "Nimm sie", "Dann hilft es", "Nur ausruhen", "Ich brauche nichts", "Nichts weiter"]
 static var art := 0
 static var ges := 0.0
+var _puls := 5.0 if "--spur" in OS.get_cmdline_user_args() else 30.0
 static var _versatz := 0
 static var _summe := 0.0
 static var tode := 0
@@ -56,7 +57,7 @@ func _gegner(l: Actor) -> Array: return l.foes().filter(func(e: Actor) -> bool: 
 func _klasse() -> String: var a := OS.get_cmdline_user_args(); var i := a.find("--klasse"); return a[i + 1] if i >= 0 else ["klingenwacht", "schattengaenger", "glutweber"][art]
 func _process(d: float) -> void:
 	if _done: return
-	if int(ges / 30.0) != int((ges + d) / 30.0): print("PULS %d s, echt %d s, %s Ziel %d, Figur %s, Kampf %s, redet %s, Bild %.1f ms, Physik %.1f ms, Knoten %d" % [ges, Time.get_ticks_msec() / 1000, m.id, _i, m.party.leader().global_position.snapped(Vector3.ONE * 0.1), m.party.in_fight(), Game.talking, Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0, Performance.get_monitor(Performance.OBJECT_NODE_COUNT)])
+	if int(ges / _puls) != int((ges + d) / _puls): print("PULS %d s, echt %d s, %s Ziel %d, Figur %s, Kampf %s, redet %s, Bild %.1f ms, Physik %.1f ms, Knoten %d, Musik %s" % [ges, Time.get_ticks_msec() / 1000, m.id, _i, m.party.leader().global_position.snapped(Vector3.ONE * 0.1), m.party.in_fight(), Game.talking, Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0, Performance.get_monitor(Performance.OBJECT_NODE_COUNT), "%s %d %s" % [Musik.jetzt, Musik.lage, Musik._db.map(func(x: float) -> int: return roundi(x))]])
 	ges += d; _miss(m.party, d); super(d)
 	if ges > limit and not _done: _aus("ZEIT UM bei %s" % str(ZIELE[m.id][mini(_i, ZIELE[m.id].size() - 1)]))
 	if m.hud.banner != "" and not _done:

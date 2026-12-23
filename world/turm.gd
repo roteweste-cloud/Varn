@@ -123,6 +123,7 @@ func _tick(_d: float) -> void:
 	if boss and is_instance_valid(boss) and not boss.alert and not _angesprochen and not Game.talking and not _over and not party.in_fight() and party.leader().flach(MITTE) < 11.0:
 		_angesprochen = true; _rede("stimme", null); party.redet_mit = boss
 
+func _exit_tree() -> void: super(); CompanionBrain.schutz = []
 func _kampf() -> void:
 	_schranke(true); boss.invuln = 0.0; boss.alert = true; Sfx.play("glocke_gross", GLOCKE)
 	if State.flags.has("aldis_erkannt"): boss.hp *= 0.9; boss.brich(); Game.message.emit("Für einen Moment vergisst sie das Lied", Hud.TEAL)
