@@ -121,11 +121,11 @@ func _draw() -> void:
 			_umriss(auf(k.pos) + Vector2(-140, -gg - 6), nm, gr, Color(1.0, 0.90, 0.66) if id in h.baum else Color(0.80, 0.80, 0.74), 280)
 	for i in t.pfade.size():
 		var w := TAU * i / t.pfade.size() - PI * 0.5; var p := auf(Vector2.from_angle(w) * 1112.0) + Vector2(cos(w) * 74.0, sin(w) * 30.0 + (4.0 if sin(w) > -0.2 else -12.0)); var gr := int(clampf(31.0 * zoom, 18, 31)); var kl := maxi(int(gr * 0.66), 17)
-		var hw := schrift.get_string_size(t.pfade[i].text, 0, -1, kl).x * 0.5 + 10.0; if b.has_point(p): p.x = clampf(p.x, hw, b.size.x - hw)
+		var hw := schrift.get_string_size(t.pfade[i].text, 0, -1, kl).x * 0.5 + 10.0; if b.has_point(p): p.x = clampf(p.x, hw, b.size.x - hw); p.y = clampf(p.y, 38.0, b.size.y - 22.0)
 		_umriss(p - Vector2(200, 0), t.pfade[i].name, gr, t.pfade[i].farbe.lightened(0.15), 400, titelschrift)
 		if zoom > 0.42: _umriss(p + Vector2(-200, gr * 0.9), t.pfade[i].text, kl, BONE, 400, kursiv)
 	var zp := auf(t.nodes[ziel].pos); draw_arc(zp, (_gr(t.nodes[ziel].art) + 7.0) * zoom + 3.0 + sin(_puls * 5.0) * 1.5, 0, TAU, 32, BONE, 2.5)
-	Stil.neun(self, "leiste", Rect2(-10, -10, b.size.x + 14, size.y + 20), 16.0, Color(0.85, 0.85, 0.85), false); Stil.flaeche(self, "schiefer", Rect2(b.size.x + 2, 0, size.x - b.size.x, size.y), Color(0.9, 0.9, 0.9)); kasten(Rect2(b.size.x + 4, 2, size.x - b.size.x - 12, size.y - 6))
+	Stil.leiste(self, Rect2(-6, 0, b.size.x + 6, size.y), Color(0.85, 0.85, 0.85)); Stil.flaeche(self, "schiefer", Rect2(b.size.x + 2, 0, size.x - b.size.x, size.y)); kasten(Rect2(b.size.x + 4, 2, size.x - b.size.x - 12, size.y - 6))
 	_erklaerung(t, Rect2(b.size.x + 24, 16, 324, size.y))
 
 func _umriss(p: Vector2, s: String, gr: int, c: Color, w: float, f: Font = null) -> void:
@@ -136,26 +136,28 @@ static func _gr(art: String) -> float: return {"klein": 11.0, "mittel": 17.0, "g
 const MASS := {"klein": [29, 0], "mittel": [44, 27], "attribut": [48, 28], "gross": [62, 34], "regel": [86, 34], "synergie": [72, 34], "skill": [76, 48], "ult": [102, 58], "start": [104, 0]}
 
 ## Innenmass, Ecken und Drehung fuer gemalte Bilder im Medaillon
-const FORM := {"gross": [0.415, 6, PI / 6.0], "regel": [0.315, 4, 0.0], "synergie": [0.325, 32, 0.0], "skill": [0.500, 4, PI / 4.0], "ult": [0.372, 8, PI / 8.0]}
+const FORM := {"gross": [0.440, 6, PI / 6.0], "regel": [0.390, 4, 0.0], "synergie": [0.440, 32, 0.0], "skill": [0.620, 4, PI / 4.0], "ult": [0.405, 16, 0.0]}
 ## Medaillon mit Symbol. Gelernt leuchtet es, auf dem geplanten Weg traegt es einen Ring.
 func _knoten(t: SkillTree, id: String, plan: bool, reicht: bool) -> void:
 	var k: Dictionary = t.nodes[id]; var p := auf(k.pos); var art: String = "ult" if k.skill != "" and Abilities.D[k.skill].has("ult") else k.art; var m: Array = MASS[art]; var g: float = m[0] * zoom
 	if not bild().grow(g).has_point(p): return
 	var hat: bool = id in h.baum; var f := t.farbe(id); var gr := Vector2(g, g)
 	if hat and art != "klein": draw_texture_rect(Stil.bild("fuellschein"), Rect2(p - gr * 1.05, gr * 2.1), false, Color(f, 0.55))
+	# Erst das Bild, dann der Rahmen: sein Schatten liegt ueber dem Bild
+	var n := "" if art == "klein" else (str(h.belegung.attack) if art == "start" else Stil.knoten(k, t.klasse)); var ton := Color.WHITE if hat else Color(0.80, 0.80, 0.82); var gemalt := n != "" and g > 15.0 and Stil._da("kachel/" + n)
+	if not gemalt: draw_circle(p, g * (0.44 if art == "klein" else 0.38), Color(0.055, 0.042, 0.036).lerp(f, 0.0 if g > 15.0 else 0.34 if hat else 0.16), true, -1.0, true)
+	elif art == "start": Stil.kachel_form(self, n, p, g * 0.375, 40, 0.0)
+	else: Stil.kachel_form(self, n, p, g * float(FORM[art][0]), FORM[art][1], FORM[art][2], ton)
 	var mb := Stil.bild("k_" + art + ("_an" if hat else "")); var mg := Vector2(g, g * mb.get_height() / mb.get_width()); draw_texture_rect(mb, Rect2(p - mg * 0.5, mg), false, Color.WHITE.lerp(f, 0.22) if hat else Color(0.66, 0.66, 0.66).lerp(f, 0.20))
 	if plan and not hat: draw_arc(p, g * 0.55, 0, TAU, 28, GOLD if reicht else RED, 2.4, true)
 	if art == "klein": draw_circle(p, g * 0.17, f.lightened(0.3) if hat else Color(f, 0.55), true, -1.0, true); return
 	if art == "start":
-		if Stil._da("kachel/" + str(h.belegung.attack)): Stil.kachel_form(self, h.belegung.attack, p, g * 0.320, 40, 0.0)
-		else: symbol(h.belegung.attack, p, 56.0 * zoom)
+		if not gemalt: symbol(n, p, 56.0 * zoom)
 		return
 	if art == "synergie" and k.has("paar"):
 		for i in 2: draw_arc(p, g * 0.52, PI * (0.5 + i), PI * (1.5 + i), 18, Color(t.pfade[k.paar[i]].farbe, 1.0 if hat else 0.6), 3.0 * maxf(zoom, 0.5), true)
-	var n := Stil.knoten(k, t.klasse); var ton := Color.WHITE if hat else Color(0.80, 0.80, 0.82)
-	if g <= 15.0: return
-	if Stil._da("kachel/" + n): Stil.kachel_form(self, n, p, g * float(FORM[art][0]), FORM[art][1], FORM[art][2], ton)
-	else: Stil.symbol(self, n, p, m[1] * zoom, Color.WHITE if hat else Color(0.72, 0.72, 0.74, 0.85))
+	if g <= 15.0 or gemalt: return
+	Stil.symbol(self, n, p, m[1] * zoom, Color.WHITE if hat else Color(0.72, 0.72, 0.74, 0.85))
 
 const ART := {"start": "Ursprung", "klein": "Kleiner Knoten", "mittel": "Pfadwissen", "gross": "Großer Knoten", "regel": "Wesenszug, ändert die Regeln", "skill": "Schaltet eine Fähigkeit frei", "synergie": "Synergie zweier Pfade", "attribut": "Attribut"}
 func _erklaerung(t: SkillTree, r: Rect2) -> void:

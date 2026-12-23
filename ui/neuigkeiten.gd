@@ -27,7 +27,7 @@ static func gestalte(s: String) -> String:
 static func verlauf() -> String: return FileAccess.get_file_as_string("res://CHANGELOG.md")
 func _process(delta: float) -> void:
 	if not offen: return
-	size = get_viewport_rect().size; _blatt.position = Vector2(592, 92); _blatt.size = size - Vector2(700, 214); queue_redraw()
+	size = get_viewport_rect().size; global_position = Vector2.ZERO; _blatt.position = Vector2(592, 92); _blatt.size = size - Vector2(700, 214); queue_redraw()
 	var s: String = Update.neu.get("version", "-"); if s != _stand: _stand = s; _blatt.text = gestalte((Update.neu.notizen + "\n\n" if not Update.neu.is_empty() else "") + verlauf())
 	if Engine.get_process_frames() < _ab: return
 	var bar := _blatt.get_v_scroll_bar(); bar.value += Input.get_axis("aim_up", "aim_down") * 900.0 * delta

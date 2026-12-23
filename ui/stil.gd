@@ -43,6 +43,8 @@ static func drei(ci: CanvasItem, n: String, r: Rect2, ende: float, f := Color.WH
 	var g := t.get_size(); var e := minf(ende * r.size.y / g.y, r.size.x * 0.5)
 	for q: Array in [[r.position.x, e, 0.0, ende], [r.position.x + e, r.size.x - 2.0 * e, ende, g.x - 2.0 * ende], [r.end.x - e, e, g.x - ende, ende]]:
 		if q[1] > 0.01: ci.draw_texture_rect_region(t, Rect2(q[0], r.position.y, q[1], r.size.y), Rect2(q[2], 0, q[3], g.y), f)
+## Geschnitzte Leiste um eine Tafel, r ist die Tafel ohne den Ueberstand. Die Kerben der Kanten werden aneinandergereiht
+static func leiste(ci: CanvasItem, r: Rect2, f := Color.WHITE) -> void: neun(ci, "leiste", r.grow(6), 32.0, f, false, 0.5, true)
 ## Gekachelte Flaeche aus Schiefer, Leder oder Pergament
 static func flaeche(ci: CanvasItem, n: String, r: Rect2, f := Color.WHITE) -> void: ci.draw_texture_rect_region(bild(n), r, Rect2(r.position * 2.0, r.size * 2.0), f)
 static func symbol(ci: CanvasItem, n: String, c: Vector2, gr: float, f := Color.WHITE) -> void:
@@ -67,7 +69,7 @@ static func fuellend(ci: CanvasItem, n: String, r: Rect2, f := Color.WHITE, oben
 ## Ausschnitt aus einem Portraet rund ums Gesicht. breit = gezeigter Anteil der Bildbreite
 static func gesicht(ci: CanvasItem, wer: String, r: Rect2, breit: float, f := Color.WHITE) -> void:
 	var t := bild("portraet/" + wer); if t == null: return
-	var g := t.get_size(); var q := Vector2(g.x * breit, g.x * breit * r.size.y / r.size.x); var o := Vector2(clampf(g.x * 0.47 - q.x * 0.5, 0.0, g.x - q.x), clampf(g.y * 0.30 - q.y * 0.46, 0.0, g.y - q.y)); ci.draw_texture_rect_region(t, r, Rect2(o, q), f)
+	var g := t.get_size(); var q := Vector2(g.x * breit, g.x * breit * r.size.y / r.size.x); var o := Vector2(clampf(g.x * 0.47 - q.x * 0.5, 0.0, g.x - q.x), clampf(g.y * 0.43 - q.y * 0.46, 0.0, g.y - q.y)); ci.draw_texture_rect_region(t, r, Rect2(o, q), f)
 
 # --- Zuordnung ---
 static func ding(it: Dictionary) -> String:

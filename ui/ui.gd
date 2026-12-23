@@ -2,6 +2,7 @@ class_name Ui
 extends Control
 ## Gemeinsame Grundlage aller Fenster: Zeichnen, Beschriftung der Tasten, Auswahl mit Stick, Kreuz und Maus.
 const GOLD := Color(0.93, 0.74, 0.42)
+const STAHL := Color(0.66, 0.78, 0.90)       # Ueberschriften
 const BONE := Color(0.90, 0.89, 0.82)
 const MATT := Color(0.62, 0.68, 0.66)
 const INK := Color(0.03, 0.055, 0.065, 0.92)
@@ -45,7 +46,7 @@ func text(p: Vector2, s: String, gr: int, c := BONE, mitte := 0.0, f: Font = nul
 ## Rechtsbuendig, p ist das rechte Ende
 func rechts(p: Vector2, s: String, gr: int, c := BONE, f: Font = null) -> void: text(p - Vector2(breite(s, gr, f), 0), s, gr, c, 0.0, f)
 ## Ueberschrift in Versalschrift mit dunkler Kante
-func titel_(p: Vector2, s: String, gr: int, c := GOLD, mitte := 0.0) -> void:
+func titel_(p: Vector2, s: String, gr: int, c := STAHL, mitte := 0.0) -> void:
 	var a := HORIZONTAL_ALIGNMENT_CENTER if mitte > 0.0 else HORIZONTAL_ALIGNMENT_LEFT; var w := mitte if mitte > 0.0 else -1.0
 	draw_string_outline(titelschrift, p + Vector2(0, 1.5), s, a, w, gr, maxi(gr / 7, 3), Color(0.01, 0.015, 0.02, 0.85 * c.a)); draw_string(titelschrift, p, s, a, w, gr, c)
 func kurz(p: Vector2, s: String, gr: int, c: Color, w: float) -> void:
@@ -61,21 +62,34 @@ func absatzhoehe(s: String, gr: int, w: float, f: Font = null) -> float: return 
 
 # --- Baukasten ---
 func symbol(n: String, c: Vector2, gr: float, f := Color.WHITE) -> void: Stil.symbol(self, n, c, gr, f)
+## Breite Bildschirme: Der Inhalt rueckt nach innen, in den Rand kommen Saeulen aus Wurzelwerk. Bei 1280 Breite bleibt alles beim Alten
+var saum := 0.0
+func _spalte() -> void:
+	var v := get_viewport_rect().size; saum = clampf((v.x - 1290.0) * 0.5, 0.0, 80.0); if saum < 24.0: saum = 0.0
+	position = Vector2(saum, 0); size = Vector2(v.x - saum * 2.0, v.y)
 ## Hintergrund eines ganzen Fensters
 func grund(dunkel := 0.0) -> void:
 	Stil.flaeche(self, "schiefer", Rect2(Vector2.ZERO, size)); if dunkel > 0.0: draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, dunkel))
+	if saum > 0.0: for x: float in [-saum, size.x]: draw_texture_rect_region(Stil.bild("saeule"), Rect2(x, 0, saum, size.y), Rect2(0, 0, 160, size.y * 160.0 / saum))
 	for q: Array in [[Rect2(0, 0, size.x, 150), true], [Rect2(0, size.y - 150, size.x, 150), false]]:
 		var r: Rect2 = q[0]; var a := Color(0, 0, 0, 0.55); var b := Color(0, 0, 0, 0); var o := a if q[1] else b; var u := b if q[1] else a
 		draw_polygon(PackedVector2Array([r.position, r.position + Vector2(r.size.x, 0), r.end, r.position + Vector2(0, r.size.y)]), PackedColorArray([o, o, u, u]))
 ## Grosse Tafel mit Tau, Bronze und Windrosen
-func tafel(r: Rect2, stoff := "dunkel") -> void: Stil.flaeche(self, stoff, r.grow(-12)); Stil.neun(self, "tafel", r, 60.0, Color.WHITE, false, 0.5, true)
-## Kleine Tafel: dunkles Pergament im Bronzerahmen
-func kasten(r: Rect2, rand := Color(TEAL, 0.3), _dick := 1.5) -> void:
-	Stil.flaeche(self, "dunkel", r.grow(-2)); Stil.neun(self, "leiste", r, 16.0, Color(1.25, 1.18, 1.0) if rand == GOLD else Color(0.82, 0.82, 0.82))
-## Seite aus hellem Pergament fuer lange Texte
+func tafel(r: Rect2, stoff := "dunkel") -> void: Stil.flaeche(self, stoff, r.grow(-12)); Stil.neun(self, "tafel", r, 66.0, Color.WHITE, false, 0.5, true)
+## Rahmen aus Wurzelwerk um den ganzen Bildschirm
+func bildrahmen(a := 1.0) -> void: Stil.neun(self, "tafel", Rect2(Vector2.ZERO, size), 66.0, Color(1, 1, 1, a), false, 0.5, true)
+## Waagerechte Ranke ueber die ganze Fensterbreite, y = Mitte
+func ranke(y: float) -> void:
+	draw_texture_rect_region(Stil.bild("ranke"), Rect2(0, y - 7, size.x, 14), Rect2(0, 0, size.x * 40.0 / 14.0, 40))
+	if saum > 0.0: for x: float in [0.0, size.x]: juwel(Vector2(x, y), 34.0)
+func juwel(c: Vector2, gr: float, n := "feuer") -> void: draw_texture_rect(Stil.bild("juwel_" + n), Rect2(c - Vector2(gr, gr) * 0.5, Vector2(gr, gr)), false)
+## Kleine Tafel: dunkle Mulde im geschnitzten Rahmen
+func kasten(r: Rect2, rand_ := Color(TEAL, 0.3), _dick := 1.5) -> void:
+	Stil.flaeche(self, "dunkel", r.grow(-2)); Stil.leiste(self, r, Color(1.08, 1.02, 0.92) if rand_ == GOLD else Color(0.84, 0.84, 0.84))
+## Seite aus hellem Pergament fuer lange Texte, liegt auf dunklem Leder im Wurzelrahmen
 func seite(r: Rect2) -> void:
 	if Stil._da("seite"): 
-		var t := Stil.bild("seite"); var q := r.grow(8)
+		kasten(r, GOLD); var t := Stil.bild("seite"); var q := r.grow(-9)
 		if q.size.x > q.size.y: draw_set_transform_matrix(Transform2D(Vector2(0, 1), Vector2(1, 0), q.position)); draw_texture_rect(t, Rect2(Vector2.ZERO, Vector2(q.size.y, q.size.x)), false); draw_set_transform(Vector2.ZERO)   # breite Seite: Bild liegt quer
 		else: draw_texture_rect(t, q, false)
 		return
@@ -87,40 +101,42 @@ func schein(r: Rect2, c := Color(1.0, 0.76, 0.36), st := 1.0) -> void: Stil.neun
 ## Listenzeile aus Leder
 func reihe(r: Rect2, an: bool, wahl := false) -> void:
 	if an: schein(r)
-	Stil.neun(self, "reihe_an" if an else ("reihe_wahl" if wahl else "reihe"), r, minf(24.0, r.size.y * 0.5))
+	Stil.drei(self, "reihe_an" if an else ("reihe_wahl" if wahl else "reihe"), r, 146.0)
 func stein(r: Rect2, an: bool) -> void:
 	if an: schein(r.grow(-2))
-	Stil.drei(self, "knopf_an" if an else "knopf", r, 66.0)
+	Stil.drei(self, "knopf_an" if an else "knopf", r, 148.0)
 ## Knopf mit Aufschrift. Gibt zurueck, ob er gewaehlt ist
 func knopf(id: String, r: Rect2, s: String, tun: Callable, x := Callable(), y := Callable(), gr := 20, c := BONE) -> bool:
-	var an := feld(id, r, tun, x, y); stein(r, an); while gr > 14 and breite(s, gr) > r.size.x - 34.0: gr -= 1
+	var an := feld(id, r, tun, x, y); stein(r, an); while gr > 14 and breite(s, gr) > r.size.x - r.size.y * 1.1: gr -= 1
 	text(r.position + Vector2(0, r.size.y * 0.5 + Stil.px(gr) * 0.31), s, gr, Color(1.0, 0.90, 0.66) if an else c, r.size.x); return an
 ## Gerahmter Balken, r ist die Fuellung ohne Rahmen
 func balken(r: Rect2, v: float, c: Color, geist := -1.0) -> void:
-	var d := r.size.y * 0.5 + 0.4; Stil.drei(self, "balken", r.grow(d), 20.0); var t := Stil.bild("fuellung")
+	draw_rect(r, Color(0.02, 0.016, 0.014, 0.9)); var t := Stil.bild("fuellung")
 	if geist > v: draw_texture_rect(t, Rect2(r.position, Vector2(r.size.x * minf(geist, 1.0), r.size.y)), false, Color(1.0, 0.92, 0.72, 0.75))
 	if v > 0.0: draw_texture_rect(t, Rect2(r.position, Vector2(r.size.x * clampf(v, 0, 1), r.size.y)), false, Color(c.r * 1.45, c.g * 1.45, c.b * 1.45, c.a))
-func trenner(p: Vector2, w: float, a := 0.9) -> void:    # Raute in der Mitte bleibt, die Arme dehnen sich
-	var t := Stil.bild("trenner"); var g := t.get_size(); var h := 22.0; var m := 90.0; var b := m * h / g.y; var s := (g.x - m) * 0.5; var l := (w - b) * 0.5
+	Stil.drei(self, "balken", r.grow(r.size.y * 0.78), 34.0)
+func trenner(p: Vector2, w: float, a := 0.9) -> void:    # Edelstein in der Mitte bleibt, die Arme dehnen sich
+	var t := Stil.bild("trenner"); var g := t.get_size(); var h := 24.0; var m := 176.0; var b := m * h / g.y; var s := (g.x - m) * 0.5; var l := (w - b) * 0.5
 	for q: Array in [[0.0, l, 0.0, s], [l, b, s, m], [l + b, l, s + m, s]]: draw_texture_rect_region(t, Rect2(p.x + q[0], p.y - h * 0.5, q[1], h), Rect2(q[2], 0, q[3], g.y), Color(1, 1, 1, a))
 ## Vertiefter Platz, rar -1 = ohne Seltenheit
 func platz(r: Rect2, rar := -1, an := false, f := Color.WHITE) -> void:
 	if an: schein(r)
-	Stil.neun(self, "platz" if rar < 0 else "platz_%d" % rar, r, 14.0, f)
+	Stil.neun(self, "platz" if rar < 0 else "platz_%d" % rar, r, 17.0, f)
 func ding(r: Rect2, it: Dictionary, an := false, matt := false) -> void:
 	platz(r, int(it.rar), an, Color(0.66, 0.66, 0.66) if matt else Color.WHITE); var k := r.grow(-r.size.x * 0.10); draw_texture_rect(Stil.bild(Stil.ding(it)), k, false, Color(0.62, 0.62, 0.66, 0.85) if matt else Color.WHITE)
 ## Portraet im Rahmen. schaden faerbt es von oben rot
 func portraet(r: Rect2, wer: String, an := false, schaden := 0.0, tot := false) -> void:
 	if an: schein(r)
-	Stil.gesicht(self, wer, r.grow(-1.5), 0.70 if r.size.x < 130 else 0.98, Color(0.34, 0.34, 0.38) if tot else Color.WHITE)
+	Stil.gesicht(self, wer, r.grow(-1.5), 0.94 if r.size.x < 130 else 0.98, Color(0.34, 0.34, 0.38) if tot else Color.WHITE)
 	if schaden > 0.0 and not tot: draw_rect(Rect2(r.position + Vector2(1.5, 1.5), Vector2(r.size.x - 3.0, (r.size.y - 3.0) * minf(schaden, 1.0))), Color(0.62, 0.04, 0.02, 0.50))
-	Stil.neun(self, "rahmen_klein" if r.size.x < 130 else "rahmen_gross", r.grow(2.5 if r.size.x < 130 else 13.0), 10.0 if r.size.x < 130 else 30.0, Color(1.25, 1.12, 0.85) if an else Color(0.92, 0.92, 0.92), true, 0.5 if r.size.x < 130 else 0.32)
+	if r.size.x < 130: Stil.neun(self, "rahmen_klein", r.grow(4.0), 19.0, Color(1.30, 1.14, 0.84) if an else Color(0.92, 0.92, 0.92))
+	else: draw_texture_rect(Stil.bild("rahmen_gross"), r.grow_individual(r.size.x * 0.133, r.size.y * 0.104, r.size.x * 0.133, r.size.y * 0.104), false)
 ## Gezeichnete Taste, gibt ihre Breite zurueck. p = linke obere Ecke, h = Hoehe
 const PADFARBE := {"A": Color(0.50, 0.86, 0.44), "B": Color(0.95, 0.42, 0.34), "X": Color(0.42, 0.68, 1.0), "Y": Color(0.98, 0.82, 0.34)}
 func taste_(p: Vector2, t: String, h := 27.0) -> float:
 	var gr := int(h * 0.60); var kreuz := t in ["◀", "▶", "▲", "▼"] or t == "▲▼"
 	if Game.using_pad and (PADFARBE.has(t) or kreuz):
-		draw_texture_rect(Stil.bild("kreuz" if kreuz else "knauf"), Rect2(p, Vector2(h, h)).grow(h * 0.08 if kreuz else 0.0), false, Color(1.7, 1.7, 1.7) if kreuz else Color.WHITE)
+		draw_texture_rect(Stil.bild("kreuz" if kreuz else "knauf"), Rect2(p, Vector2(h, h)).grow(h * 0.08 if kreuz else 0.0), false, Color(1.15, 1.15, 1.15) if kreuz else Color.WHITE)
 		if kreuz:
 			for z: String in t: var v: Vector2 = {"◀": Vector2.LEFT, "▶": Vector2.RIGHT, "▲": Vector2.UP, "▼": Vector2.DOWN}[z]; var m := p + Vector2(h, h) * 0.5 + v * h * 0.29; var q := v.orthogonal() * h * 0.13; draw_colored_polygon(PackedVector2Array([m + v * h * 0.12, m + q - v * h * 0.05, m - q - v * h * 0.05]), GOLD)
 		else: draw_string(Stil.schrift("fett"), p + Vector2(0, h * 0.70), t, HORIZONTAL_ALIGNMENT_CENTER, h, gr, PADFARBE[t])

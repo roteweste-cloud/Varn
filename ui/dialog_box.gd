@@ -73,7 +73,7 @@ func _draw() -> void:
 	if fertig: for i in _wahl.size(): hoch.append(maxf(absatzhoehe(Dialog.fuelle(_wahl[i].text), 20, tw - 60) + 12.0, 40.0)); ah += hoch[i] + 6.0
 	var hoehe := (62.0 if nm != "" else 34.0) + th + (ah + 26.0 if ah > 0.0 else 46.0); var y := size.y - hoehe - 22.0
 	_verlauf(Rect2(0, 0, size.x, 110), 0.75, 0.0); _verlauf(Rect2(0, y - 90, size.x, 90), 0.0, 0.6); draw_rect(Rect2(0, y, size.x, size.y - y), Color(0, 0, 0, 0.6)); kasten(Rect2(x, y, w, hoehe), GOLD)
-	if mit: portraet(Rect2(x + 20, size.y - 22.0 - 20.0 - 256.0, 196, 256), kopf, false)
+	if mit: portraet(Rect2(x + 28, size.y - 26.0 - 26.0 - 236.0, 180, 236), kopf, false)
 	var ty := y + 22
 	if nm != "": titel_(Vector2(tx, y + 38), nm, 24, FARBE.get(wer, GOLD)); ty = y + 54
 	absatz(Vector2(tx, ty), str(_z.get("text", "")).left(int(_lauf)), gr, BONE if wer != "erzaehler" else Color(0.80, 0.84, 0.78), tw, kursiv if wer == "erzaehler" else null)

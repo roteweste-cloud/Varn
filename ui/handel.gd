@@ -23,7 +23,7 @@ func schliesse() -> void: offen = false; visible = false; Game.menu_open = false
 
 func _process(delta: float) -> void:
 	if not offen: return
-	size = get_viewport_rect().size; queue_redraw()
+	_spalte(); queue_redraw()
 	if Engine.get_process_frames() < _ab: return
 	if Input.is_action_just_pressed("dodge") or Input.is_action_just_pressed("menu"): schliesse(); return
 	bediene(delta)
@@ -51,7 +51,7 @@ func _reihe(id_: String, r: Rect2, it: Dictionary, g: int, tun: Callable, geht: 
 const OBEN := 194.0
 func _draw() -> void:
 	hots.clear(); if not offen: return
-	grund(0.15); Stil.fuellend(self, "gemaelde/" + State.gebiet, Rect2(0, 0, size.x, 176), Color(0.55, 0.55, 0.58), 0.55); draw_rect(Rect2(0, 0, size.x, 176), Color(0, 0, 0, 0.35)); draw_rect(Rect2(0, 175, size.x, 2.5), Color(0.55, 0.41, 0.23))
+	grund(0.15); Stil.fuellend(self, "gemaelde/" + State.gebiet, Rect2(0, 0, size.x, 176), Color(0.55, 0.55, 0.58), 0.55); draw_rect(Rect2(0, 0, size.x, 176), Color(0, 0, 0, 0.35)); ranke(176.0)
 	portraet(Rect2(44, 22, 114, 146), Stil.sprecher(wer)); titel_(Vector2(186, 84), LEUTE[wer][0], 36); text(Vector2(186, 118), LEUTE[wer][1], 21, BONE, 0.0, kursiv)
 	symbol("gold", Vector2(size.x - 54, 74), 40); rechts(Vector2(size.x - 80, 82), str(State.gold), 26, GOLD); symbol("trank", Vector2(size.x - 54, 120), 40); rechts(Vector2(size.x - 80, 128), str(State.traenke), 24, BONE)
 	var br := (size.x - 100.0) / 3.0; var li: Array = State.waren[wer]; var wahl := {}; titel_(Vector2(40, OBEN + 20), "Angebot", 20); titel_(Vector2(50 + br, OBEN + 20), "Dein Beutel", 20); rechts(Vector2(46 + br * 2.0, OBEN + 20), "%d / %d" % [State.beutel.size(), State.BEUTEL_MAX], 17, MATT); var y := OBEN + 32

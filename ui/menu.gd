@@ -39,7 +39,7 @@ func melde(s: String) -> void: _nachricht = s; _nachricht_t = 2.5
 
 func _process(delta: float) -> void:
 	if not offen or _news.offen: return
-	size = get_viewport_rect().size
+	_spalte()
 	_nachricht_t -= delta
 	baum.visible = reiter == 0 and _frage == ""; baum.position = Vector2(0, 106); baum.size = size - Vector2(0, 156); baum.am_lager = am_lager; baum.zeige(h())
 	_k.visible = reiter == KARTE and _frage == "" and karte != null; if _k.visible: _stelle_karte(delta)
@@ -63,21 +63,21 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 func _reiter_r(i: int) -> Rect2: return Rect2(58 + i * 149, 6, 147, 46)
-func _figur_r(i: int) -> Rect2: return Rect2(70 + i * 158, 56, 150, 44)
+func _figur_r(i: int) -> Rect2: return Rect2(70 + i * 158, 59, 150, 44)
 
 func _draw() -> void:
 	hots.clear(); grund(0.10)
-	draw_rect(Rect2(0, 50, size.x, 2.5), Color(0.55, 0.41, 0.23)); draw_rect(Rect2(0, 52.5, size.x, 2), Color(0.02, 0.02, 0.02, 0.8))
 	taste_(Vector2(14, 15), taste("tab_l")); taste_(Vector2(58 + REITER.size() * 149 + 6, 15), taste("tab_r"))
 	for i in REITER.size():
-		var r := _reiter_r(i); var an := i == reiter; Stil.neun(self, "reiter_an" if an else "reiter", r, 18.0); var b := titelschrift.get_string_size(REITER[i], 0, -1, 14).x; var x := r.position.x + (r.size.x - b - 27) * 0.5
+		var r := _reiter_r(i); var an := i == reiter; Stil.drei(self, "reiter_an" if an else "reiter", r, 62.0); var b := titelschrift.get_string_size(REITER[i], 0, -1, 14).x; var x := r.position.x + (r.size.x - b - 27) * 0.5
 		symbol(BILD[i], Vector2(x + 11, r.position.y + 25), 27, Color.WHITE if an else Color(0.92, 0.92, 0.92)); draw_string(titelschrift, Vector2(x + 27, r.position.y + 30), REITER[i], 0, -1, 14, Color(1.0, 0.90, 0.66) if an else Color(0.80, 0.77, 0.68))
-	symbol("gold", Vector2(size.x - 24, 29), 32); rechts(Vector2(size.x - 44, 35), str(State.gold), 20, GOLD)
+	ranke(51.0)
+	symbol("gold", Vector2(size.x - 24, 26), 32); rechts(Vector2(size.x - 44, 32), str(State.gold), 20, GOLD)
 	if reiter < 4:
 		taste_(Vector2(20, 66), taste("fig_l"), 26 if Game.using_pad else 21); taste_(Vector2(70 + State.gruppe.size() * 158 + 6, 66), taste("fig_r"), 26 if Game.using_pad else 21)
 		for i in State.gruppe.size():
-			var r := _figur_r(i); var q: Hero = State.helden[State.gruppe[i]]; Stil.neun(self, "reihe_an" if i == wer else "reihe", r, 14.0)
-			Stil.gesicht(self, Stil.figur(q), Rect2(r.position + Vector2(5, 5), Vector2(34, 34)), 0.52, Color.WHITE if i == wer else Color(0.65, 0.65, 0.65)); draw_rect(Rect2(r.position + Vector2(5, 5), Vector2(34, 34)), Color(0.55, 0.41, 0.23), false, 1.5)
+			var r := _figur_r(i); var q: Hero = State.helden[State.gruppe[i]]; Stil.drei(self, "reihe_an" if i == wer else "reihe", r, 146.0)
+			Stil.gesicht(self, Stil.figur(q), Rect2(r.position + Vector2(5, 5), Vector2(34, 34)), 0.74, Color.WHITE if i == wer else Color(0.65, 0.65, 0.65)); draw_rect(Rect2(r.position + Vector2(5, 5), Vector2(34, 34)), Color(0.50, 0.42, 0.31), false, 1.5)
 			kurz(r.position + Vector2(46, 28), q.name, 18, Color(1.0, 0.90, 0.66) if i == wer else MATT, 78); if q.punkte_frei() + q.attr_frei > 0: symbol("punkt", r.position + Vector2(136, 22), 20)
 	match reiter:
 		1: _faehigkeiten()
@@ -86,13 +86,13 @@ func _draw() -> void:
 		4: _auftraege()
 		KARTE: _karte()
 		SYSTEM: _system()
-	draw_rect(Rect2(0, size.y - 50, size.x, 2), Color(0.55, 0.41, 0.23, 0.9)); draw_rect(Rect2(0, size.y - 48, size.x, 48), Color(0, 0, 0, 0.35))
+	draw_rect(Rect2(0, size.y - 48, size.x, 48), Color(0, 0, 0, 0.35)); ranke(size.y - 50.0)
 	var hin: Array = [[["interact", "Lernen"], ["m_x", "Belegen"], ["m_y", "Vergessen" + ("" if am_lager else " (5 Gold)")], ["RS" if Game.using_pad else "Rad", "Zoom"]], [["interact", "Wählen"]], [["interact", "Anlegen"], ["m_x", "Zu Gold machen"]], [["interact", "Weiter"], ["m_x", "Zurück"], ["m_y", "Regel löschen"]], [], [["LS" if Game.using_pad else "WASD", "Verschieben"], ["RS" if Game.using_pad else "Rad", "Zoom"]], [["interact", "Wählen"]]][reiter]
 	if fokus in ["vMusik", "vKlang"]: hin = [["interact", "Lauter"], ["m_x", "Leiser"]]
 	hinweise(Vector2(24, size.y - 18), hin + [["dodge" if Game.using_pad else "menu", "Schließen"]])
 	if _nachricht_t > 0.0: rechts(Vector2(size.x - 24, size.y - 18), _nachricht, 19, GOLD)
 	if _frage != "":
-		hots.clear(); draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, 0.66)); var k := Rect2(size.x * 0.5 - 330, size.y * 0.32, 660, 240); tafel(k)
+		hots.clear(); draw_rect(Rect2(-saum, 0, size.x + saum * 2.0, size.y), Color(0, 0, 0, 0.66)); var k := Rect2(size.x * 0.5 - 330, size.y * 0.32, 660, 240); tafel(k)
 		draw_multiline_string(schrift, k.position + Vector2(56, 82), _frage, HORIZONTAL_ALIGNMENT_CENTER, 548, Stil.px(21), 2, BONE)
 		for i in 2: var r := Rect2(k.position + Vector2(70 + i * 270, 150), Vector2(250, 48)); knopf("f%d" % i, r, ["Abbrechen", "Ja"][i], (func() -> void: _frage = ""; fokus = "") if i == 0 else (func() -> void: _frage = ""; fokus = ""; _frage_tun.call()))
 
@@ -144,7 +144,7 @@ func _faehigkeiten() -> void:
 const ORT := {"waffe": Vector2(18, 138), "talisman": Vector2(18, 34), "ruestung": Vector2(320, 34), "ring": Vector2(320, 138), "stiefel": Vector2(320, 242)}
 func _ausruestung() -> void:
 	var q := h(); var b := q.blatt(); var zeig := {}; var alt := {}; var t := Rect2(24, 112, 410, 344); kasten(t)
-	Stil.fuellend(self, "gemaelde/" + State.gebiet, t.grow(-7), Color(0.42, 0.42, 0.46), 0.7); draw_circle(Vector2(t.get_center().x, t.end.y - 26), 74, Color(0, 0, 0, 0.0), true, -1.0, true); var fb := Stil.bild("figur/" + Stil.figur(q)); draw_texture_rect(fb, Rect2(t.get_center().x - 102, t.position.y + 9, 204, 326), false); Stil.neun(self, "leiste", t, 16.0, Color(0.9, 0.9, 0.9), false)
+	Stil.fuellend(self, "gemaelde/" + State.gebiet, t.grow(-7), Color(0.42, 0.42, 0.46), 0.7); draw_circle(Vector2(t.get_center().x, t.end.y - 26), 74, Color(0, 0, 0, 0.0), true, -1.0, true); var fb := Stil.bild("figur/" + Stil.figur(q)); draw_texture_rect(fb, Rect2(t.get_center().x - 102, t.position.y + 9, 204, 326), false); Stil.leiste(self, t)
 	for s: String in Items.SLOTS:
 		var it: Dictionary = q.ausr.get(s, {}); var r := Rect2(t.position + ORT[s], Vector2(72, 72)); var an := feld("s" + s, r, func() -> void: if State.ablegen(h(), s): Sfx.ui("zurueck"))
 		if it.is_empty(): platz(r, -1, an); symbol("p_" + s, r.get_center(), 48, Color(0.55, 0.55, 0.55, 0.35))

@@ -1,5 +1,6 @@
 """Porträts, Ganzfiguren und Gemälde nach art/ui/. Liegt ein Bild aus Gemini vor (art_raw/gemini/fertig/<id>.png), nimmt es Vorrang,
-sonst entsteht ein Ersatz aus dem Render (art_raw/render) mit Malfilter. Aufruf: python tools/ui/bilder.py [ids ...]"""
+sonst entsteht ein Ersatz aus dem Render (art_raw/render) mit Malfilter. Aufruf: python tools/ui/bilder.py [ids ...]
+Achtung: Die Portraets im Spiel kommen aus gemaltes.py. Danach dieses laufen lassen, sonst liegt wieder die alte Fassung im Spiel."""
 import sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path

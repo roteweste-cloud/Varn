@@ -65,7 +65,7 @@ func _draw() -> void:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(0.008, 0.016, 0.02, fade)); var b := "gemaelde/" + (gemaelde if gemaelde != "" else State.gebiet)
 		if Stil.gibt(b): Stil.fuellend(self, b, Rect2(Vector2.ZERO, size), Color(0.80, 0.80, 0.80, fade), 0.6)
 		var h := size.y * 0.66; draw_polygon(PackedVector2Array([Vector2(0, h - 170), Vector2(size.x, h - 170), Vector2(size.x, h - 20), Vector2(0, h - 20)]), PackedColorArray([Color(0, 0, 0, 0), Color(0, 0, 0, 0), Color(0, 0, 0, 0.78 * fade), Color(0, 0, 0, 0.78 * fade)])); draw_rect(Rect2(0, h - 20, size.x, size.y - h + 20), Color(0, 0, 0, 0.78 * fade))
-		titel_(Vector2(0, h + 40), titel, 58, Color(GOLD, fade), size.x); trenner(Vector2(size.x * 0.5 - 240, h + 66), 480, fade); text(Vector2(0, h + 104), untertitel, 23, Color(BONE, fade * 0.9), size.x, kursiv)
+		titel_(Vector2(0, h + 40), titel, 58, Color(GOLD, fade), size.x); trenner(Vector2(size.x * 0.5 - 240, h + 66), 480, fade); text(Vector2(0, h + 104), untertitel, 23, Color(BONE, fade * 0.9), size.x, kursiv); bildrahmen(fade)
 
 func _paint() -> void:
 	var sz := size
@@ -75,7 +75,7 @@ func _paint() -> void:
 	if Game.zeige_leistung:
 		var bs := maxf(Engine.get_frames_per_second(), 1.0); _text(Vector2(112, sz.y - 36), "%d Bilder/s  %.1f ms" % [bs, 1000.0 / bs], 15, BONE); _text(Vector2(112, sz.y - 15), "%d Zeichenaufrufe" % RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), 15, BONE)
 	if banner != "":
-		draw_rect(Rect2(Vector2.ZERO, sz), Color(0.05, 0.0, 0.0, 0.45)); var r := Rect2(sz.x * 0.5 - 380, sz.y * 0.34, 760, 216); tafel(r); symbol("gefallen", Vector2(sz.x * 0.5, r.position.y + 14), 84)
+		draw_rect(Rect2(Vector2.ZERO, sz), Color(0.05, 0.0, 0.0, 0.45)); var r := Rect2(sz.x * 0.5 - 380, sz.y * 0.34, 760, 226); tafel(r); symbol("gefallen", Vector2(sz.x * 0.5, r.position.y + 14), 84)
 		titel_(r.position + Vector2(0, 104), banner, 38, GOLD, r.size.x); trenner(r.position + Vector2(140, 128), 480); text(r.position + Vector2(0, 168), hint, 21, BONE, r.size.x)
 
 const HOCH := 104.0
@@ -83,7 +83,7 @@ const HOCH := 104.0
 ## Was aus der Welt ins Bild gezeichnet wird, laesst die Minimap frei
 func _unter_karte(p: Vector2) -> bool: return _mini.visible and p.distance_to(Vector2(size.x - 137, 137)) < 140.0
 func _portraits(sz: Vector2) -> void:
-	var n := party.members.size(); var y := sz.y - 16.0 - n * HOCH
+	var n := party.members.size(); var y := sz.y - 16.0 - n * HOCH; var sp := Rect2(-12, y - 20, 106, sz.y - y + 34); Stil.flaeche(self, "schiefer", sp.grow(-2)); Stil.leiste(self, sp)   # Steinsaeule hinter den Portraets
 	for i in n:
 		var m := party.members[i]; var on := i == party.active; var r := Rect2(20 if on else 16, y + i * HOCH, 62, 78); var v := m.hp / m.max_hp; _shown[m] = maxf(v, lerpf(_shown.get(m, v), v, 0.06))
 		if m.guard > 0.0: schein(r, Color(1.0, 0.45, 0.2))
@@ -91,7 +91,7 @@ func _portraits(sz: Vector2) -> void:
 		if m.is_dead(): symbol("gefallen", r.get_center(), 46)
 		if m.absorb > 0.0: draw_rect(r.grow(-1), Color(0.80, 0.92, 1.0, 0.22)); symbol("st_schild", r.position + Vector2(8, 66), 24)
 		balken(Rect2(r.position + Vector2(2, 83), Vector2(58, 5)), v, Color(0.70, 0.17, 0.13) if v > 0.3 else Color(1.0, 0.36, 0.18), _shown[m]); balken(Rect2(r.position + Vector2(2, 93), Vector2(58, 3.4)), m.power / 100.0, Color(0.22, 0.66, 0.64))
-		var x := r.end.x + 9.0
+		var x := 106.0
 		if on: _text(Vector2(x, r.position.y + 17), m.d.name, 19, Color(1.0, 0.88, 0.62))
 		if not Game.using_pad: _text(Vector2(x, r.position.y + (37 if on else 17)), "F%d" % (i + 1), 15, Color(BONE, 0.65))
 		elif on and n > 1: taste_(Vector2(x, r.position.y + 24), "▲▼", 20)
@@ -104,8 +104,8 @@ func _taste(p: Vector2, g: String) -> void:
 
 func _skills(sz: Vector2) -> void:
 	var l := party.leader(); var x := maxf(sz.x * 0.5 - 300.0, 330.0); var y := sz.y - 98.0; var i := 0
-	var br := Rect2(x - 24, y - 17, 650, 98); Stil.flaeche(self, "schiefer", br.grow(-6), Color(0.8, 0.8, 0.8)); Stil.neun(self, "leiste", br, 16.0)
-	for q: float in [br.position.x, br.end.x]: draw_texture_rect(Stil.bild("knauf"), Rect2(q - 11, br.get_center().y - 11, 22, 22), false)
+	var br := Rect2(x - 24, y - 17, 650, 98); Stil.flaeche(self, "schiefer", br.grow(-2)); Stil.leiste(self, br)
+	for q: float in [br.position.x, br.end.x]: juwel(Vector2(q, br.get_center().y), 34.0, "meer")
 	for s: String in ["attack", "core", "skill1", "skill2", "skill3", "ult", "dodge", "trank"]:
 		var r := Rect2(x + i * 75 + (8 if i > 5 else 0), y - 3, 66, 66); i += 1; var fest := s in ["dodge", "trank"]
 		var a := l.ability(s) if not fest else {}; var cd := l.cd_left(s); var total := maxf(a.get("cd", 1.0), 0.1); var ok := not a.is_empty() and l.ready_for(s)
@@ -129,8 +129,8 @@ func _skills(sz: Vector2) -> void:
 ## Benutzen-Hinweis und Erinnerung an freie Punkte
 func _hinweis(sz: Vector2) -> void:
 	if party.nah and is_instance_valid(party.nah) and not party.cam.is_position_behind(party.nah.global_position):
-		var p := party.cam.unproject_position(party.nah.global_position + Vector3.UP * 2.1); var w := breite(party.nah.text, 20) + 74; var r := Rect2(p.x - w * 0.5, p.y - 24, w, 42)
-		Stil.drei(self, "knopf", r, 52.0); _taste(r.position + Vector2(32, 9), glyph("interact")); text(r.position + Vector2(52, 28), party.nah.text, 20, BONE)
+		var p := party.cam.unproject_position(party.nah.global_position + Vector3.UP * 2.1); var w := breite(party.nah.text, 20) + 116; var r := Rect2(p.x - w * 0.5, p.y - 24, w, 42)
+		Stil.drei(self, "knopf", r, 148.0); _taste(r.position + Vector2(48, 9), glyph("interact")); text(r.position + Vector2(68, 28), party.nah.text, 20, BONE)
 	if party.in_fight() or Game.tactical: return
 	var l := party.leader().hero; var frei := l.punkte_frei()
 	if frei + l.attr_frei > 0:
@@ -163,8 +163,9 @@ func _enemies() -> void:
 		var p := party.cam.unproject_position(e.global_position + Vector3.UP * (2.15 if not e.d.get("boss", false) else 2.0))
 		if e.d.get("boss", false):
 			var w := 460.0; var r := Rect2(size.x * 0.5 - w * 0.5, 50, w, 19); titel_(Vector2(r.position.x - 60, 34), e.d.name, 24, Color(1.0, 0.90, 0.68), w + 120)
-			_shown[e] = lerpf(_shown.get(e, 1.0), e.hp / e.max_hp, 0.05); Stil.drei(self, "boss", Rect2(r.position.x - 34, r.position.y - 16, w + 68, 51), 134.0)
+			_shown[e] = lerpf(_shown.get(e, 1.0), e.hp / e.max_hp, 0.05); draw_rect(r, Color(0.02, 0.016, 0.014, 0.9))
 			var t := Stil.bild("fuellung"); for q: Array in [[_shown[e], Color(1.0, 0.92, 0.72, 0.7)], [e.hp / e.max_hp, Color(1.12, 0.26, 0.20)]]: draw_texture_rect(t, Rect2(r.position, Vector2(w * clampf(q[0], 0, 1), 19)), false, q[1])
+			Stil.drei(self, "boss", Rect2(r.position.x - 53, r.position.y - 34, w + 107, 76), 240.0)
 			balken(Rect2(r.position + Vector2(40, 32), Vector2(w - 80, 5)), e.poise / e.d.poise if not e.is_broken() else 1.0, GOLD if not e.is_broken() else Color(1, 0.95, 0.8)); var bx := size.x * 0.5 - (e.zust.size() - 1) * 13.0
 			for z: String in e.zust: symbol("st_" + z, Vector2(bx, 104), 26); bx += 26.0
 		elif (e.hp < e.max_hp or e == foc) and not _unter_karte(p):
@@ -207,7 +208,7 @@ func _messages(sz: Vector2) -> void:
 
 func _tactics(sz: Vector2) -> void:
 	draw_rect(Rect2(Vector2.ZERO, sz), Color(0.02, 0.07, 0.09, 0.30))
-	Stil.neun(self, "leiste", Rect2(Vector2.ZERO, sz).grow(3), 16.0, Color(0.6, 1.0, 0.95)); titel_(Vector2(0, 134), "Taktische Pause", 28, Color(0.62, 0.94, 0.88), sz.x)
+	Stil.leiste(self, Rect2(Vector2.ZERO, sz).grow(-2), Color(0.72, 1.0, 0.96)); titel_(Vector2(0, 134), "Taktische Pause", 28, Color(0.62, 0.94, 0.88), sz.x)
 	var ziele := {}
 	for m in party.members:
 		var from := party.cam.unproject_position(m.global_position + Vector3.UP * 0.1)

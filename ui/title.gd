@@ -62,7 +62,7 @@ func _draw() -> void:
 			var s: String = _zeile.get_or_add(p, Save.zeile(p)); if s.ends_with("leer"): continue
 			knopf("l" + p, Rect2(m - 430, size.y * 0.28 + n * 66, 860, 56), s, func() -> void: if Save.laden(p): _los()); n += 1
 	if _stufe == 0:
-		var g: Array = _ausg; if not g.is_empty(): text(Vector2(0, size.y - 62), "Ausgänge gesehen: %d von 3" % g.size(), 18, BONE, m * 2.0)
-		rechts(Vector2(size.x - 24, size.y - 22), "Version " + Update.version(), 17, BONE)
-	hinweise(Vector2(24, size.y - 22), [["interact", "Lauter"], ["m_x", "Leiser"]] + [["dodge" if Game.using_pad else "menu", "Zurück"]] if fokus in ["vMusik", "vKlang"] else [["interact", "Wählen"]] + ([["dodge" if Game.using_pad else "menu", "Zurück"]] if _stufe > 0 else []))
+		var g: Array = _ausg; if not g.is_empty(): text(Vector2(0, size.y - 82), "Ausgänge gesehen: %d von 3" % g.size(), 18, BONE, m * 2.0)
+		rechts(Vector2(size.x - 62, size.y - 52), "Version " + Update.version(), 17, BONE)
+	bildrahmen(); hinweise(Vector2(62, size.y - 52), [["interact", "Lauter"], ["m_x", "Leiser"]] + [["dodge" if Game.using_pad else "menu", "Zurück"]] if fokus in ["vMusik", "vKlang"] else [["interact", "Wählen"]] + ([["dodge" if Game.using_pad else "menu", "Zurück"]] if _stufe > 0 else []))
 var _zeile := {}
