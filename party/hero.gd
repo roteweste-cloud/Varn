@@ -20,6 +20,8 @@ var verhalten := "aggressiv"
 var regeln: Array = []
 var nur_befehl: Array = []         # Plaetze, die der Gefaehrte nie von sich aus nutzt
 var hp_anteil := 1.0
+const WAFFENTEIL := 6.0            # so viel vom Grundschaden einer Figur steckt in ihrer Waffe
+const FAUST := [2.0, 4.0]
 var _m := {}
 var _extra := {"bei": [], "gegen": [], "regel": {}}
 var _alt := true
@@ -103,6 +105,31 @@ func _aufraeumen() -> void:
 
 func geaendert() -> void: _alt = true
 
+# --- Ausruestung ---
+## Schlichte Stuecke fuer alle freien Plaetze
+func starte_ausruestung() -> void:
+	for id: String in Items.Dinge.START[klasse]:
+		var it := Items.schlicht(id); var p := Items.plaetze(it, self); var zwei: bool = int(ausr.get("haupthand", {}).get("haende", 0)) == 2
+		for s: String in p: if not ausr.has(s) and not (s == "nebenhand" and zwei) and not (int(it.haende) == 2 and ausr.has("nebenhand")): lege_an(it, s); break
+## Legt an und gibt zurueck, was dafuer weichen muss: das alte Stueck, bei Zweihandwaffen auch die andere Hand.
+func lege_an(it: Dictionary, wo: String) -> Array:
+	if wo == "nebenhand" and it.slot == "waffe" and int(ausr.get("haupthand", {}).get("haende", 2)) == 2: wo = "haupthand"
+	var weg := []; var leer := [wo]
+	if wo == "haupthand" and int(it.haende) == 2: leer.append("nebenhand")
+	elif wo == "nebenhand" and int(ausr.get("haupthand", {}).get("haende", 0)) == 2: leer.append("haupthand")
+	for s: String in leer: if ausr.has(s): weg.append(ausr[s]); ausr.erase(s)
+	ausr[wo] = it; _alt = true; return weg
+## Fluechtige Kopie fuer Anproben, teilt alles ausser der Ausruestung
+func kopie() -> Hero:
+	var h := Hero.new()
+	for k: String in ["unit", "klasse", "name", "gestalt", "xp", "bonus_punkte", "attr", "attr_frei", "baum", "belegung", "verhalten"]: h.set(k, get(k))
+	h.ausr = ausr.duplicate(); return h
+func kampfstil() -> String:
+	var n: Dictionary = ausr.get("nebenhand", {})
+	if int(ausr.get("haupthand", {}).get("haende", 0)) == 2: return "zweihand"
+	if n.is_empty(): return "einhand"
+	return {"schild": "schild", "fokus": "fokus", "laterne": "fokus", "netz": "netz"}.get(n.typ, "zwei_waffen" if ausr.has("haupthand") else "einhand")
+
 func _rechne() -> void:
 	if not _alt: return
 	_alt = false; _m = {}; _extra = {"bei": [], "gegen": [], "regel": {}}
@@ -112,17 +139,18 @@ func _rechne() -> void:
 	for s: String in ausr:
 		var it: Dictionary = ausr[s]
 		if not it.is_empty(): _dazu(it.mods); _mehr(Items.extra(it))
+	if ausr.has("haupthand") or ausr.has("nebenhand"): _dazu(Items.STIL[kampfstil()][1])
 	var a := {}
 	for k: String in attr: a[k] = attr[k] + _m.get(k, 0)
 	var kr: float = a.kraft * 3.0; var ge: float = a.geist * 3.0
 	_dazu({"s_klinge": kr, "s_wucht": kr, "s_wurf": kr, "s_sturm": kr, "krit": a.gewandt, "tempo": a.gewandt, "leben_p": a.zaeh * 4.0, "abkling": a.gespuer * 2.0, "gewinn": a.gespuer * 3.0, "heilung": ge})
-	for z: String in ["feuer", "blitz", "licht", "wasser", "frost", "fluch", "zeit"]: _dazu({"s_" + z: ge})
+	for z: String in ZAUBER: _dazu({"s_" + z: ge})
 	for z: String in ["schatten", "gift", "falle", "blut"]: _dazu({"s_" + z: maxf(kr, a.gewandt * 3.0)})
 
 func _dazu(m: Dictionary) -> void: for k: String in m: _m[k] = _m.get(k, 0.0) + float(m[k])
 func _mehr(x: Dictionary) -> void:
 	_extra.bei.append_array(x.get("bei", [])); _extra.gegen.append_array(x.get("gegen", []))
-	if x.has("regel"): _extra.regel[x.regel] = true
+	for r: String in ([x.regel] if x.get("regel") is String else x.get("regel", [])): _extra.regel[r] = true
 
 func mod(k: String) -> float: _rechne(); return _m.get(k, 0.0)
 func mods() -> Dictionary: _rechne(); return _m
@@ -136,8 +164,15 @@ func blatt() -> Dictionary:
 	var s := stufe() - 1
 	d.name = name; d.ai = verhalten
 	if gestalt != "": d.look = str(d.look) + "_" + gestalt
-	var wa: Dictionary = ausr.get("waffe", {})
-	d.base = (float(g.base) + float(wa.get("wucht", 0.0))) * (1.0 + 0.07 * s)
+	# Grundschaden je Hand als Spanne, base ist der Mittelwert ueber alle Haende
+	var wu := []; var ma := 0.0
+	for p: String in ["haupthand", "nebenhand"]: if ausr.has(p) and ausr[p].spanne.size() == 2: wu.append(ausr[p].spanne)
+	if wu.is_empty(): wu = [FAUST]
+	d.wuerfe = wu.map(func(q: Array) -> Array: return q.map(func(v: float) -> float: return maxf(float(g.base) - WAFFENTEIL + v * maxf(1.0 + mod("waffe") / 100.0, 0.2) + mod("grund"), 1.0) * (1.0 + 0.07 * s)))
+	d.base_min = INF; d.base_max = 0.0
+	for q: Array in d.wuerfe: d.base_min = minf(d.base_min, q[0]); d.base_max = maxf(d.base_max, q[1]); ma += (q[0] + q[1]) * 0.5
+	d.base = ma / wu.size()
+	if float(d.range) > 5.0: d.range = float(d.range) * clampf(1.0 + mod("reichweite") / 100.0, 0.5, 1.6)
 	d.hp = maxf(roundf((float(g.hp) + mod("leben")) * (1.0 + 0.08 * s) * maxf(1.0 + mod("leben_p") / 100.0, 0.2)), 10.0)
 	d.armor = maxf(float(g.armor) + mod("ruestung"), 0.0)
 	d.poise = float(g.poise) * maxf(1.0 + mod("haltung_p") / 100.0, 0.3)
@@ -145,12 +180,14 @@ func blatt() -> Dictionary:
 	d.slots = belegung.duplicate()
 	return d
 
+const ZAUBER := ["feuer", "blitz", "licht", "wasser", "frost", "fluch", "zeit"]
 ## Faehigkeit mit allen festen Boni der Figur eingerechnet
 func wirksam(id: String) -> Dictionary:
 	_rechne()
 	var a: Dictionary = Abilities.D[id].duplicate(true)
 	var fl := maxf(1.0 + mod("flaeche") / 100.0, 0.4); var sch := mod("schaden")
 	for t: String in a.tags: sch += mod("s_" + t)
+	if a.tags.any(func(t: String) -> bool: return t in ZAUBER): sch += mod("zauber")
 	var f := maxf(1.0 + sch / 100.0, 0.1) * maxf(1.0 + mod("mehr") / 100.0, 0.1); var at := clampf(1.0 + mod("angriff_tempo") / 100.0, 0.5, 2.0)
 	for st: Dictionary in a.chain:
 		st.dmg *= f; st.poise *= 1.0 + mod("haltungsschaden") / 100.0; st.speed *= at
@@ -161,7 +198,9 @@ func wirksam(id: String) -> Dictionary:
 	elif a.kind in ["burst", "melee"]: a.reach *= sqrt(fl)
 	if a.has("breite"): a.breite *= fl
 	if a.has("platzt"): a.platzt *= fl
-	if a.has("status"): a.status[1] *= maxf(1.0 + mod("dauer") / 100.0, 0.2)
+	if a.has("status"): a.status[1] *= maxf(1.0 + (mod("dauer") + (mod("netzhalt") if a.status[0] == "netz" else 0.0)) / 100.0, 0.2)
+	if a.has("halt"): a.halt *= maxf(1.0 + mod("netzhalt") / 100.0, 0.2)
+	if a.kind in ["shot", "kette", "linie", "zone"]: a.reach *= clampf(1.0 + mod("reichweite") / 100.0, 0.5, 1.6)
 	if a.has("buff"): a.buff.t *= maxf(1.0 + mod("dauer") / 100.0, 0.2)
 	if a.has("heil"): a.heil *= maxf(1.0 + mod("heilung") / 100.0, 0.0)
 	if a.has("schild"): a.schild *= maxf(1.0 + mod("heilung") / 200.0, 0.2)

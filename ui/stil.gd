@@ -73,9 +73,11 @@ static func gesicht(ci: CanvasItem, wer: String, r: Rect2, breit: float, f := Co
 
 # --- Zuordnung ---
 static func ding(it: Dictionary) -> String:
-	if it.has("einzel"): return "ding/" + str(it.einzel)
-	var n := str(it.name).to_lower().replace("ä", "ae").replace("ö", "oe").replace("ü", "ue").replace("ß", "ss").get_slice(" ", 0)
-	return "ding/" + n if gibt("ding/" + n) else "symbol/p_" + str(it.slot)
+	var n := "ding/" + Items.bild(it)
+	return n if _da(n) else platzsymbol(str(it.get("slot", "")))
+## Zeichen fuer einen leeren Platz oder ein Ding ohne Gemaelde. s = Art oder Platz
+const PLATZSYMBOL := {"waffe": "p_waffe", "haupthand": "p_waffe", "nebenhand": "schutz", "helm": "regel", "ruestung": "p_ruestung", "umhang": "schleier", "handschuhe": "kraft", "guertel": "m_beute", "stiefel": "p_stiefel", "amulett": "p_talisman", "ring": "p_ring", "ring1": "p_ring", "ring2": "p_ring", "relikt": "geist"}
+static func platzsymbol(s: String) -> String: return "symbol/" + str(PLATZSYMBOL.get(s, "gross"))
 const KOPF := {"grete": "bergerin"}
 static func sprecher(wer: String) -> String:
 	if wer == "held": return figur(State.held())

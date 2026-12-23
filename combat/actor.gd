@@ -105,6 +105,13 @@ func dauer() -> float: return maxf(1.0 + (hero.mod("dauer") if hero else 0.0) / 
 func radius() -> float: return d.get("radius", 0.36)
 func flach(p: Vector3) -> float: return Vector2(global_position.x - p.x, global_position.z - p.z).length()
 func friends() -> Array: return get_tree().get_nodes_in_group("team%d" % team).filter(func(e: Actor) -> bool: return not e.is_dead())
+## Grundschaden eines Treffers: jede Hand hat ihre Spanne, Glueck wuerfelt zweimal und nimmt den besseren Wurf, Pech den schlechteren.
+func wurf() -> float:
+	if hero == null: return d.base
+	var q: Array = d.wuerfe[randi() % d.wuerfe.size()]; var r := randf(); var g := mod("glueck")
+	if g > 0.0: r = maxf(r, randf())
+	elif g < 0.0: r = minf(r, randf())
+	return lerpf(q[0], q[1], r)
 func rollen_max() -> float: return maxf(2.0 + mod("rollen"), 1.0)
 
 func hat(n: String) -> bool:
@@ -129,6 +136,7 @@ func heile(v: float, von: Actor) -> void:
 const DOT := {"brand": [0.36, "feuer"], "gift": [0.20, "gift"], "blutung": [0.32, "blut"]}
 func setze(n: String, t: float, by: Actor) -> void:
 	if is_dead() or t <= 0.0: return
+	if hero: t *= clampf(1.0 - mod("abwehr") / 100.0, 0.2, 2.0)
 	if n == "netz":
 		if _netz_ruhe > 0.0 and netted <= 0.0: return
 		netted = maxf(netted, t * (0.6 if d.get("boss", false) else 1.0)); _netz_ruhe = netted + (5.0 if d.get("boss", false) else 1.5); return
@@ -145,8 +153,13 @@ func leide(v: float, by: Actor, art: String) -> void:
 	if is_dead() or v < 0.5: return
 	alert = true
 	if absorb > 0.0: var ab := minf(absorb, v); absorb -= ab; v -= ab
-	hp = maxf(hp - v, max_hp * boden); Game.damage_shown.emit(global_position + Vector3.UP * 1.7, roundi(v), art)
+	hp = maxf(hp - v, max_hp * boden); _rettung(); Game.damage_shown.emit(global_position + Vector3.UP * 1.7, roundi(v), art)
 	if hp <= 0.0: _gestorben(by, Vector3.ZERO)
+
+## Sonderregel: ein toedlicher Treffer laesst einen Rest Leben
+func _rettung() -> void:
+	if hp > 0.0 or hero == null or not hero.extra().regel.has("zaehes_leben") or icd.get("rettung", 0.0) > 0.0: return
+	icd["rettung"] = 90.0; hp = max_hp * 0.1; invuln = maxf(invuln, 1.0); Fx.ring(get_parent(), global_position, 2.0, Color(1.0, 0.85, 0.5)); Sfx.play("glocke", global_position)
 
 func _gestorben(by: Actor, dir: Vector3) -> void:
 	if by and is_instance_valid(by) and by.hero: Effects.fire(by, "toetung", [], self)
@@ -157,7 +170,8 @@ func _zustaende(delta: float) -> void:
 	for n: String in buffs.keys(): buffs[n].t -= delta; if buffs[n].t <= 0.0: buffs.erase(n)
 	_netz_ruhe = maxf(_netz_ruhe - delta, 0.0)
 	if absorb > 0.0: absorb = maxf(absorb - max_hp * 0.012 * delta, 0.0)
-	var rg := bmod("regen"); if rg > 0.0 and not is_dead(): hp = minf(hp + max_hp * rg / 100.0 * delta, max_hp)
+	if hero and not is_dead(): power = clampf(power + mod("kraftfluss") * delta, 0.0, 100.0)
+	var rg := mod("regen"); if rg > 0.0 and not is_dead(): hp = minf(hp + max_hp * rg / 100.0 * delta, max_hp)
 	_dot -= delta; var tick := _dot <= 0.0
 	if tick: _dot = 0.5
 	for n: String in zust.keys():
@@ -451,6 +465,8 @@ func take_hit(by: Actor, a: Dictionary, step: Dictionary) -> bool:
 	if is_dead(): return false
 	if invuln > 0.0:
 		Game.damage_shown.emit(global_position + Vector3.UP * 1.9, 0, "ausgewichen"); return false
+	if hero and step.dmg > 0.0 and randf() * 100.0 < minf(mod("entgehen"), 50.0): Game.damage_shown.emit(global_position + Vector3.UP * 1.9, 0, "ausgewichen"); return false
+	var block: bool = hero != null and step.dmg > 0.0 and state != S.STAGGER and randf() * 100.0 < minf(mod("block"), 60.0)
 	alert = true
 	var cb: String = a.get("combo", ""); var proc: bool = a.get("proc", false); var tags: Array = a.get("tags", [])
 	var combo := cb != "" and hat(cb)
@@ -464,15 +480,16 @@ func take_hit(by: Actor, a: Dictionary, step: Dictionary) -> bool:
 			var g := 0.0; var weit := flach(by.global_position)
 			for q: Array in by.hero.extra().gegen: if (weit > 6.0 if q[0] == "fern" else (weit < 3.5 if q[0] == "nah" else hat(q[0]))): g += float(q[1])
 			f *= maxf(1.0 + g / 100.0, 0.1)
-		dmg = Rules.damage(by.d.base, step.dmg, float(d.armor) + (120.0 if guard > 0.0 else 0.0), is_broken(), combo, crit, f, by.mod("kritschaden") / 100.0)
+		if block: f *= 0.4
+		dmg = Rules.damage(by.wurf(), step.dmg, float(d.armor) + (120.0 if guard > 0.0 else 0.0), is_broken(), combo, crit, f, by.mod("kritschaden") / 100.0)
 	if combo:
 		Fx.burst(get_parent(), global_position + Vector3.UP, Texts.STATUS_FARBE[cb], 26)
 		if cb == "netz": netted = 0.0
 		else: zust.erase(cb)
 	var rest := float(dmg)
 	if absorb > 0.0: var ab := minf(absorb, rest); absorb -= ab; rest -= ab
-	hp = maxf(hp - rest, max_hp * boden); _flash = 0.9
-	if a.has("status"): setze(a.status[0], a.status[1], by)
+	hp = maxf(hp - rest, max_hp * boden); _rettung(); _flash = 0.9
+	if a.has("status") and not block: setze(a.status[0], a.status[1], by)
 	if by.hero and dmg > 0:
 		var lr := by.mod("lebensraub"); if lr > 0.0: by.heile(dmg * lr / 100.0, null)
 	if by.hero and not proc:
@@ -488,9 +505,10 @@ func take_hit(by: Actor, a: Dictionary, step: Dictionary) -> bool:
 	if hp <= 0.0: _gestorben(by, dir); return true
 	if hero:
 		Effects.fire(self, "getroffen", [], by)
+		if block: Game.damage_shown.emit(global_position + Vector3.UP * 2.3, 0, "geblockt"); Sfx.play("schild", global_position); Effects.fire(self, "block", [], by)
 		var dorn := mod("dornen"); if dorn > 0.0 and by.flach(global_position) < 4.5: by.leide(float(d.base) * dorn / 100.0, self, "zustand")
 	if state != S.STAGGER:
-		var r := Rules.poise_hit(poise, step.poise); poise = r[0]
+		var r := Rules.poise_hit(poise, step.poise * (0.3 if block else 1.0)); poise = r[0]
 		if r[1]:
 			state = S.STAGGER; _t = 2.6 if team == 1 else 0.9
 			play("Hit_Knockback" if team == 0 else "Idle_Shield_Break", 1.0 if team == 0 else 0.55, 0.0, 0.06)

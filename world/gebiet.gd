@@ -463,11 +463,11 @@ func _hirn(u: String) -> EnemyBrain: return BossBrain.new() if u == "zoellner" e
 func _nach_kampf() -> void: await get_tree().create_timer(1.2).timeout; _sichern()
 
 func _beute(a: Actor, f: float) -> void:
-	var stark: bool = a.d.get("boss", false); var am := a.global_position; am.y = _grund(am.x, am.z) + 0.05; var fund := 0.0
-	for m in party.members: fund += m.hero.mod("fund")
-	for i in (3 if stark else (1 if State.rng.randf() < 0.28 * (1.0 + fund / 100.0) else 0)):
-		var w := TAU * i / 3.0 + 0.5; add_child.call_deferred(Loot.neu(am + Vector3(cos(w), 0, sin(w)) * (0.9 if stark else 0.2), party, Items.wuerfle(State.rng, State.held().stufe(), State.waffentypen(), fund, stark, State.einzelstuecke())))
-	if stark or State.rng.randf() < 0.4: add_child.call_deferred(Loot.neu(am + Vector3(0.4, 0, -0.4), party, {}, roundi(State.rng.randf_range(3, 8) * f * (5.0 if stark else 1.0))))
+	var stark: bool = a.d.get("boss", false); var am := a.global_position; am.y = _grund(am.x, am.z) + 0.05; var fund := 0.0; var gf := 1.0
+	for m in party.members: fund += m.hero.mod("fund"); gf += m.hero.mod("gold") / 100.0
+	for i in (6 if stark else (1 if State.rng.randf() < 0.58 * (1.0 + fund / 100.0) else 0)):
+		var w := TAU * i / 6.0 + 0.5; add_child.call_deferred(Loot.neu(am + Vector3(cos(w), 0, sin(w)) * (1.3 if stark else 0.2), party, Items.wuerfle(State.rng, State.held().stufe(), State.waffentypen(), fund, stark, State.einzelstuecke())))
+	if stark or State.rng.randf() < 0.4: add_child.call_deferred(Loot.neu(am + Vector3(0.4, 0, -0.4), party, {}, roundi(State.rng.randf_range(3, 8) * f * gf * (5.0 if stark else 1.0))))
 
 func _end(title: String, h: String) -> void:
 	if _over: return

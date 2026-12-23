@@ -6,10 +6,10 @@ signal ereignis(name: String)
 signal beitritt(unit: String)
 signal abschied(unit: String)
 signal held_neu
-const VERSION := 2
+const VERSION := 3
 const GRAD := ["Erzählung", "Abenteuer", "Tiefsee"]
 const GRAD_F := [0.72, 1.0, 1.35]
-const BEUTEL_MAX := 60
+const BEUTEL_MAX := 120
 var helden := {}
 var gruppe: Array = []
 var gold := 0
@@ -49,13 +49,14 @@ func neigung() -> String:
 
 ## Klasse festlegen: Name, Gestalt und Erfahrung bleiben, Attribute aus den Antworten kommen dazu.
 func setze_klasse(k: String) -> void:
-	var alt: Hero = helden.held; var h := Hero.neu("held", k); h.name = alt.name; h.gestalt = alt.gestalt; h.gib_xp(alt.xp)
+	var alt: Hero = helden.held; var h := Hero.neu("held", k); h.name = alt.name; h.gestalt = alt.gestalt; h.gib_xp(alt.xp); h.starte_ausruestung()
+	for s: String in alt.ausr: if alt.ausr[s] != Items.schlicht(str(alt.ausr[s].basis) if str(alt.ausr[s].basis) != "" else "deichschwert"): beutel.append(alt.ausr[s])   # Gefundenes geht nicht verloren
 	for a: String in SkillTree.ATTR: h.attr[a] += int(flags.get("plus_" + a, 0))
 	helden.held = h; held_neu.emit(); geaendert.emit()
 
 func aufnehmen(u: String, klasse := "") -> void:
 	if not helden.has(u):
-		var h := Hero.neu(u, klasse); helden[u] = h
+		var h := Hero.neu(u, klasse); h.starte_ausruestung(); helden[u] = h
 		if helden.has("held") and u != "held": h.xp = helden.held.xp; h.attr_frei = h.stufe() - 1
 		if u != "held": h.starte_mit_vorschlag(); zustimmung[u] = zustimmung.get(u, 0)
 	if not u in gruppe and gruppe.size() < Party.MAX_SIZE: gruppe.append(u); beitritt.emit(u)
@@ -67,7 +68,10 @@ func entlassen(u: String) -> void:
 
 func held() -> Hero: return helden.held
 func mitglieder() -> Array: return gruppe.map(func(u: String) -> Hero: return helden[u])
-func waffentypen() -> Array: return mitglieder().map(func(h: Hero) -> String: return h.waffentyp())
+## Alle Waffen- und Nebenhandtypen der Gruppe, je Figur einmal: was viele tragen koennen, faellt oefter
+func waffentypen() -> Array:
+	var o := []; for h: Hero in mitglieder(): o.append_array(Items.darf(h))
+	return o
 
 func gib_xp(n: int) -> void:
 	var melden := {"stufen": 0, "punkte": 0}
@@ -83,7 +87,7 @@ func gib_punkt(n: int) -> void:
 	geaendert.emit()
 
 func gib_item(it: Dictionary) -> bool:
-	if beutel.size() >= BEUTEL_MAX: gold += int(it.wert); Game.message.emit("Beutel voll: %s wird zu %d Gold" % [it.name, it.wert], Color(0.8, 0.8, 0.74)); return false
+	if beutel.size() >= BEUTEL_MAX: gold += erloes(it); Game.message.emit("Beutel voll: %s wird zu %d Gold" % [it.name, erloes(it)], Color(0.8, 0.8, 0.74)); return false
 	beutel.append(it); Game.message.emit(it.name, Items.RAR_FARBE[int(it.rar)]); return true
 
 func einzelstuecke() -> Array:
@@ -92,19 +96,23 @@ func einzelstuecke() -> Array:
 	for h: Hero in helden.values(): for s: String in h.ausr: if h.ausr[s].has("einzel"): o.append(h.ausr[s].einzel)
 	return o
 
-func anlegen(h: Hero, i: int) -> bool:
+## Ohne Platz gilt der erste freie. Abgelehnt wird, was nicht passt oder den Beutel sprengt.
+func anlegen(h: Hero, i: int, wo := "") -> bool:
+	if i < 0 or i >= beutel.size(): return false
 	var it: Dictionary = beutel[i]
-	if not Items.passt(it, h): return false
-	var alt: Dictionary = h.ausr.get(it.slot, {})
-	beutel.remove_at(i); h.ausr[it.slot] = it
-	if not alt.is_empty(): beutel.insert(i, alt)
-	h.geaendert(); geaendert.emit(); return true
+	if wo == "": wo = Items.platz_fuer(it, h)
+	if not wo in Items.plaetze(it, h): return false
+	if beutel.size() - 1 + h.kopie().lege_an(it, wo).size() > BEUTEL_MAX: return false
+	var weg := h.lege_an(it, wo); beutel.remove_at(i)
+	for k in weg.size(): beutel.insert(i + k, weg[k])
+	geaendert.emit(); return true
 
 func ablegen(h: Hero, slot: String) -> bool:
 	if not h.ausr.has(slot) or beutel.size() >= BEUTEL_MAX: return false
 	beutel.append(h.ausr[slot]); h.ausr.erase(slot); h.geaendert(); geaendert.emit(); return true
 
-func zerlegen(i: int) -> void: gold += int(beutel[i].wert); beutel.remove_at(i); geaendert.emit()
+static func erloes(it: Dictionary) -> int: return maxi(roundi(float(it.wert) * 0.4), 1)
+func zerlegen(i: int) -> void: gold += erloes(beutel[i]); beutel.remove_at(i); geaendert.emit()
 
 func quest(id: String, stufe: int) -> void:
 	if stufe <= int(quests.get(id, 0)): return
@@ -131,6 +139,7 @@ func to_dict() -> Dictionary:
 
 func from_dict(d: Dictionary) -> bool:
 	if int(d.get("version", 0)) > VERSION or not d.has("helden") or not d.helden.has("held"): return false
+	if int(d.version) < 3: d = _von_version_2(d)
 	helden = {}
 	for u: String in d.helden: helden[u] = Hero.from_dict(d.helden[u])
 	gruppe = d.gruppe; gold = int(d.gold); beutel = d.beutel; traenke = int(d.traenke); flags = d.flags; zustimmung = {}; quests = {}
@@ -138,8 +147,19 @@ func from_dict(d: Dictionary) -> bool:
 	for k: String in d.zustimmung: zustimmung[k] = int(d.zustimmung[k])
 	grad = int(d.grad); zeit = d.zeit; platz = d.platz; gebiet = d.get("gebiet", "markt"); waren = d.get("waren", {}); erkundet = d.get("erkundet", {}); rng.randomize()
 	if not Gebiete.D.has(gebiet): return false
+	if int(d.version) < 3: for h: Hero in helden.values(): h.starte_ausruestung()
 	if int(d.version) < 2: _von_version_1()
 	return true
+
+## Bis 1.2.0 gab es fuenf Plaetze: Waffe, Talisman, Ring und die alten Gegenstaende ziehen um. Leere Plaetze bekommen schlichte Stuecke.
+func _von_version_2(alt: Dictionary) -> Dictionary:
+	var d := alt.duplicate(true); d.beutel = d.get("beutel", []).map(Items.wandle)
+	for w: String in d.get("waren", {}): d.waren[w] = d.waren[w].map(Items.wandle)
+	for u: String in d.helden:
+		var neu := {}; var a: Dictionary = d.helden[u].get("ausr", {})
+		for s: String in a: if not a[s].is_empty(): neu[{"waffe": "haupthand", "ring": "ring1", "talisman": "relikt"}.get(s, s)] = Items.wandle(a[s])
+		d.helden[u].ausr = neu
+	return d
 
 ## Staende aus 0.2.0 kannten nur den kleineren Markt: seine Gegner stehen wieder, alles andere bleibt.
 func _von_version_1() -> void:

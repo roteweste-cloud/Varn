@@ -25,7 +25,15 @@ static func _tun(who: Actor, t: Dictionary, ziel: Actor) -> void:
 	if t.has("buff"):
 		var bw: Array = who.friends() if t.buff.get("wen", "") == "gruppe" else ([ziel] if t.buff.get("wen", "") == "ziel" and ziel else [who])
 		for a: Actor in bw: a.staerke("t%d" % hash(t), t.buff.mods, float(t.buff.t) * who.dauer())
+	if t.has("lache"): lache.call_deferred(who, who.global_position, t.lache)
 	if t.has("welle"): welle(who, ziel.global_position if ziel and t.bei != "getroffen" and t.bei != "einsatz" else who.global_position, t.welle)
+
+## Flaeche am Boden, die eine Weile weiter schadet. Wie die Druckwelle ohne eigene Treffer-Ausloeser.
+static func lache(who: Actor, at: Vector3, l: Dictionary) -> void:
+	if not is_instance_valid(who) or not who.is_inside_tree(): return
+	var a := {"proc": true, "tags": [l.tag], "kind": "zone", "radius": float(l.r), "t": float(l.t), "takt": 0.5}
+	if l.has("status"): a["status"] = l.status
+	var z := Zone.new(); z.setup(who, a, {"dmg": float(l.dmg) * maxf(1.0 + (who.mod("schaden") + who.mod("s_" + str(l.tag))) / 100.0, 0.2), "poise": 0.0, "push": 0.0, "color": Texts.STATUS_FARBE.get("brand" if l.tag == "feuer" else str(l.tag), Color(0.5, 0.8, 1.0))}, at); who.get_parent().add_child(z)
 
 ## Druckwelle aus einem Ausloeser. Loest selbst keine weiteren Treffer-Ausloeser aus.
 static func welle(who: Actor, at: Vector3, w: Dictionary) -> void:
