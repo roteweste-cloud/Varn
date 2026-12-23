@@ -75,9 +75,10 @@ func grund(dunkel := 0.0) -> void:
 		var r: Rect2 = q[0]; var a := Color(0, 0, 0, 0.55); var b := Color(0, 0, 0, 0); var o := a if q[1] else b; var u := b if q[1] else a
 		draw_polygon(PackedVector2Array([r.position, r.position + Vector2(r.size.x, 0), r.end, r.position + Vector2(0, r.size.y)]), PackedColorArray([o, o, u, u]))
 ## Grosse Tafel mit Tau, Bronze und Windrosen
-func tafel(r: Rect2, stoff := "dunkel") -> void: Stil.flaeche(self, stoff, r.grow(-12)); Stil.neun(self, "tafel", r, 66.0, Color.WHITE, false, 0.5, true)
+func tafel(r: Rect2, stoff := "dunkel") -> void: Stil.flaeche(self, stoff, r.grow(-7)); Stil.neun(self, "tafel", r, 34.0, Color.WHITE, false, 0.5, true)
+func tafelrand(r: Rect2) -> void: Stil.neun(self, "tafel", r.grow(5), 34.0, Color.WHITE, false, 0.5, true)
 ## Rahmen aus Wurzelwerk um den ganzen Bildschirm
-func bildrahmen(a := 1.0) -> void: Stil.neun(self, "tafel", Rect2(Vector2.ZERO, size), 66.0, Color(1, 1, 1, a), false, 0.5, true)
+func bildrahmen(a := 1.0) -> void: Stil.neun(self, "tafel", Rect2(Vector2.ZERO, size), 34.0, Color(1, 1, 1, a), false, 0.5, true)
 ## Waagerechte Ranke ueber die ganze Fensterbreite, y = Mitte
 func ranke(y: float) -> void:
 	draw_texture_rect_region(Stil.bild("ranke"), Rect2(0, y - 7, size.x, 14), Rect2(0, 0, size.x * 40.0 / 14.0, 40))
@@ -129,8 +130,8 @@ func portraet(r: Rect2, wer: String, an := false, schaden := 0.0, tot := false) 
 	if an: schein(r)
 	Stil.gesicht(self, wer, r.grow(-1.5), 0.94 if r.size.x < 130 else 0.98, Color(0.34, 0.34, 0.38) if tot else Color.WHITE)
 	if schaden > 0.0 and not tot: draw_rect(Rect2(r.position + Vector2(1.5, 1.5), Vector2(r.size.x - 3.0, (r.size.y - 3.0) * minf(schaden, 1.0))), Color(0.62, 0.04, 0.02, 0.50))
-	if r.size.x < 130: Stil.neun(self, "rahmen_klein", r.grow(4.0), 19.0, Color(1.30, 1.14, 0.84) if an else Color(0.92, 0.92, 0.92))
-	else: draw_texture_rect(Stil.bild("rahmen_gross"), r.grow_individual(r.size.x * 0.133, r.size.y * 0.104, r.size.x * 0.133, r.size.y * 0.104), false)
+	if r.size.x < 130: Stil.neun(self, "rahmen_klein", r.grow(2.5), 13.0, Color(1.30, 1.14, 0.84) if an else Color(0.92, 0.92, 0.92))
+	else: Stil.neun(self, "rahmen_gross", r.grow(11.0), 24.0, Color.WHITE, false, 0.5, true)
 ## Gezeichnete Taste, gibt ihre Breite zurueck. p = linke obere Ecke, h = Hoehe
 const PADFARBE := {"A": Color(0.50, 0.86, 0.44), "B": Color(0.95, 0.42, 0.34), "X": Color(0.42, 0.68, 1.0), "Y": Color(0.98, 0.82, 0.34)}
 func taste_(p: Vector2, t: String, h := 27.0) -> float:

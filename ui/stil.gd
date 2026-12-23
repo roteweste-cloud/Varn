@@ -44,7 +44,7 @@ static func drei(ci: CanvasItem, n: String, r: Rect2, ende: float, f := Color.WH
 	for q: Array in [[r.position.x, e, 0.0, ende], [r.position.x + e, r.size.x - 2.0 * e, ende, g.x - 2.0 * ende], [r.end.x - e, e, g.x - ende, ende]]:
 		if q[1] > 0.01: ci.draw_texture_rect_region(t, Rect2(q[0], r.position.y, q[1], r.size.y), Rect2(q[2], 0, q[3], g.y), f)
 ## Geschnitzte Leiste um eine Tafel, r ist die Tafel ohne den Ueberstand. Die Kerben der Kanten werden aneinandergereiht
-static func leiste(ci: CanvasItem, r: Rect2, f := Color.WHITE) -> void: neun(ci, "leiste", r.grow(6), 32.0, f, false, 0.5, true)
+static func leiste(ci: CanvasItem, r: Rect2, f := Color.WHITE) -> void: neun(ci, "leiste", r.grow(3), 18.0, f, false, 0.5, true)
 ## Gekachelte Flaeche aus Schiefer, Leder oder Pergament
 static func flaeche(ci: CanvasItem, n: String, r: Rect2, f := Color.WHITE) -> void: ci.draw_texture_rect_region(bild(n), r, Rect2(r.position * 2.0, r.size * 2.0), f)
 static func symbol(ci: CanvasItem, n: String, c: Vector2, gr: float, f := Color.WHITE) -> void:
@@ -70,6 +70,16 @@ static func fuellend(ci: CanvasItem, n: String, r: Rect2, f := Color.WHITE, oben
 static func gesicht(ci: CanvasItem, wer: String, r: Rect2, breit: float, f := Color.WHITE) -> void:
 	var t := bild("portraet/" + wer); if t == null: return
 	var g := t.get_size(); var q := Vector2(g.x * breit, g.x * breit * r.size.y / r.size.x); var o := Vector2(clampf(g.x * 0.47 - q.x * 0.5, 0.0, g.x - q.x), clampf(g.y * 0.43 - q.y * 0.46, 0.0, g.y - q.y)); ci.draw_texture_rect_region(t, r, Rect2(o, q), f)
+
+## Bild, dessen Raender sich in den Untergrund aufloesen. aus = Breite des Verlaufs links, oben, rechts, unten in Anteilen des Feldes
+static func weich(ci: CanvasItem, t: Texture2D, r: Rect2, quelle: Rect2, aus: Vector4, f := Color.WHITE) -> void:
+	const N := 16
+	var p := PackedVector2Array(); var c := PackedColorArray(); var uv := PackedVector2Array(); var ix := PackedInt32Array(); var g := t.get_size()
+	var a := func(v: float, von: float, bis: float) -> float: return (smoothstep(0.0, von, v) if von > 0.0 else 1.0) * (smoothstep(0.0, bis, 1.0 - v) if bis > 0.0 else 1.0)
+	for j in N + 1: for i in N + 1:
+		var u := Vector2(i, j) / N; p.append(r.position + r.size * u); uv.append((quelle.position + quelle.size * u) / g); c.append(Color(f, f.a * a.call(u.x, aus.x, aus.z) * a.call(u.y, aus.y, aus.w)))
+		if i < N and j < N: var k := j * (N + 1) + i; ix.append_array([k, k + 1, k + N + 2, k, k + N + 2, k + N + 1])
+	RenderingServer.canvas_item_add_triangle_array(ci.get_canvas_item(), ix, p, c, uv, PackedInt32Array(), PackedFloat32Array(), t.get_rid())
 
 # --- Zuordnung ---
 static func ding(it: Dictionary) -> String:

@@ -23,7 +23,7 @@ var gemaelde := ""         # Bild hinter dem Gebietsnamen
 var lehre := ""            # Einfuehrung: Tasten stehen als {aktion} im Text
 
 func _ready() -> void:
-	super(); _font = schrift; _mini.rund = 92.0; _mini.visible = false; _mini.show_behind_parent = true; add_child(_mini)
+	super(); _font = schrift; _mini.rund = 110.0; _mini.visible = false; _mini.show_behind_parent = true; add_child(_mini)
 	menu = Menu.new(); dialog = DialogBox.new(); handel = Handel.new(); lizenz = Lizenz.new()
 	(func() -> void: for u: Ui in [dialog, handel, lizenz, menu]: get_parent().add_child(u)).call_deferred()
 	Game.leer.connect(func(x: String) -> void: _leer[x] = 0.5)

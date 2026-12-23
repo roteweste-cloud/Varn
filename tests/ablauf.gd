@@ -54,7 +54,7 @@ func _rede(wunsch: Array) -> int:
 	var b: DialogBox = szene().hud.dialog; var n := 0
 	while b.d != null and n < 80:
 		n += 1
-		if not b._wahl.is_empty() and b._lauf >= str(b._z.text).length():
+		if not b._wahl.is_empty():
 			for k in b._wahl.size(): if wunsch.any(func(s: String) -> bool: return s in b._wahl[k].text): ok(await _zu(b, "a%d" % k), "Antwort %d waehlbar" % k); break
 		await _knopf(JOY_BUTTON_A)
 	return n

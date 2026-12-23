@@ -47,7 +47,7 @@ func _draw() -> void:
 	var l := p.leader(); var v := l.forward(); var r := Vector2(Vector2(v.x, v.z).dot(Karte.RECHTS), Vector2(v.x, v.z).dot(Karte.UNTEN)).normalized(); var o := auf(l.global_position); var s := 1.0 if not namen else 1.35
 	for q: Array in [[11.5, Color(0.03, 0.03, 0.03)], [8.6, Color(1.0, 0.84, 0.46)]]: var w: float = q[0] * s; draw_colored_polygon(PackedVector2Array([o + r * w * 1.15, o - r * w * 0.8 + r.orthogonal() * w * 0.82, o - r * w * 0.30, o - r * w * 0.8 - r.orthogonal() * w * 0.82]), q[1])
 	for n: Array in namen_: _namen(n[0], n[1], n[2])
-	if rund <= 0.0: Stil.neun(self, "tafel", Rect2(Vector2.ZERO, size).grow(20), 66.0, Color.WHITE, false, 0.5, true); return
-	draw_texture_rect(Stil.bild("ring"), Rect2(size * 0.5 - Vector2(1.37, 1.37) * rund, Vector2(2.74, 2.74) * rund), false)
+	if rund <= 0.0: Stil.neun(self, "tafel", Rect2(Vector2.ZERO, size).grow(11), 34.0, Color.WHITE, false, 0.5, true); return
+	draw_texture_rect(Stil.bild("ring"), Rect2(size * 0.5 - Vector2(1.124, 1.124) * rund, Vector2(2.248, 2.248) * rund), false)
 	# Norden liegt oben rechts, weil die Kamera schraeg steht
-	var n := size * 0.5 + Vector2(0.70711, -0.70711) * rund * 1.175; draw_texture_rect(Stil.bild("knauf"), Rect2(n - Vector2(13, 13), Vector2(26, 26)), false); draw_string(titelschrift, n + Vector2(-13, 5.5), "N", HORIZONTAL_ALIGNMENT_CENTER, 26, 15, GOLD)
+	var n := size * 0.5 + Vector2(0.70711, -0.70711) * rund * 1.05; draw_texture_rect(Stil.bild("knauf"), Rect2(n - Vector2(11, 11), Vector2(22, 22)), false); draw_string(titelschrift, n + Vector2(-11, 5), "N", HORIZONTAL_ALIGNMENT_CENTER, 22, 13, GOLD)

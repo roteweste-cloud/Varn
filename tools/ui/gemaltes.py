@@ -73,16 +73,23 @@ def schlinge(t, p, e):
 
 # --- Rahmen ---
 def fenster(): return stueck('rahmen', 20, 20, 782, 782)
-def tafel(z): t = mal(fenster(), 1.2); q = 132; sichern(z, 'tafel', rahmen(t, q, q * 2 + 440, q * 2 + 440, 96))
-def rahmen_gross(z): t = mal(fenster(), .80); sichern(z, 'rahmen_gross', offen(rahmen(t, 92, 456, 552, 62, 18), 9))
+def tafel(z): t = mal(fenster(), .62); q = 68; sichern(z, 'tafel', rahmen(t, q, q * 2 + 440, q * 2 + 440, 50, 14))
+def rahmen_gross(z): t = mal(fenster(), .44); sichern(z, 'rahmen_gross', offen(rahmen(t, 48, 336, 336, 36, 10), 8))
 def fach(gold=False): t = stueck('faecher', *((441, 60, 762, 345) if gold else (40, 60, 361, 345))); return t
 def ohne_mulde(t, i=30, eck=62):
     """Fach ohne Boden: Rahmen und Ranken in den Ecken bleiben, der Grund wird durchsichtig"""
     h, b = t.shape[:2]; y, x = np.mgrid[:h, :b]; ex, ey = np.minimum(x, b - 1 - x), np.minimum(y, h - 1 - y); d = np.minimum(ex, ey); l = t[..., :3].max(2); a = stufe(i + 1.5, i - 1.5, d); ranke = stufe(.30, .44, cv2.GaussianBlur(l, (0, 0), .6)) * (np.maximum(ex, ey) < eck) * (ex + ey < i * 2 + 30); return t * np.maximum(a, ranke)[..., None].astype(np.float32)
 def gleich(t): h = t.shape[0] // 2; return np.concatenate([t[:h], t[:t.shape[0] - h][::-1]])   # unten wie oben: in der hellen Mulde unten rechts laesst sich die Ranke nicht vom Grund trennen
-def leiste(z): t = mal(gleich(ohne_mulde(fach())), .96); sichern(z, 'leiste', offen(rahmen(t, 64, 272, 272, 62, 14), 8, .7))
-def rahmen_klein(z): t = mal(gleich(ohne_mulde(fach(True), 30)), .60); sichern(z, 'rahmen_klein', offen(rahmen(t, 38, 132, 168, 38, 10), 5))
-def ring(z): t = stueck('ring', 10, 10, 792, 792); sichern(z, 'ring', offen(t, 12, .7))
+def leiste(z): t = mal(gleich(ohne_mulde(fach())), .54); sichern(z, 'leiste', offen(rahmen(t, 36, 236, 236, 34, 8), 6, .7))
+def rahmen_klein(z): t = mal(gleich(ohne_mulde(fach(True), 30)), .40); sichern(z, 'rahmen_klein', offen(rahmen(t, 26, 132, 168, 26, 7), 4))
+def ring(z):
+    """Schmaler Ring: die geflochtene Ranke zum Kreis gebogen, vier Steine in den Himmelsrichtungen"""
+    n = 1040; ra, dick = 506.0, 46.0; r = stueck('leisten', 90, 640, 712, 730)[:, 6:-6]; p = takt(r, 150, 420); b = schlinge(r, p, 12); b = mal(b, dick / b.shape[0]); mal_ = max(round(2 * np.pi * (ra - dick / 2) / b.shape[1] / 4) * 4, 4); b = np.concatenate([b] * mal_, 1); b = np.concatenate([b, b[:, :4]], 1)
+    y, x = np.mgrid[:n, :n].astype(np.float32); x -= n / 2 - .5; y -= n / 2 - .5; d = np.hypot(x, y); w = (np.arctan2(y, x) / (2 * np.pi)) % 1.0
+    t = cv2.remap(b, (w * (b.shape[1] - 4)).astype(np.float32), (ra - d).astype(np.float32), cv2.INTER_CUBIC, borderMode=cv2.BORDER_CONSTANT, borderValue=(0, 0, 0, 0)); t = np.clip(t, 0, 1)
+    for a, f in ((0, 'feuer'), (1, 'meer'), (2, 'feuer'), (3, 'meer')):
+        j = np.asarray(Image.open(Z / f'juwel_{f}.png').convert('RGBA'), np.float32) / 255; j[..., :3] *= j[..., 3:4]; j = gross(j, 72, 72); cx, cy = (round(n / 2 + (ra - dick / 2) * v - 36) for v in (np.cos(a * np.pi / 2), np.sin(a * np.pi / 2))); cx, cy = np.clip(cx, 0, n - 72), np.clip(cy, 0, n - 72); t[cy:cy + 72, cx:cx + 72] = ueber(t[cy:cy + 72, cx:cx + 72], j)
+    sichern(z, 'ring', offen(t, 10, .6))
 # --- Knoepfe, Zeilen, Faecher ---
 def platte(i): return stueck('knoepfe', 40, (85, 245, 410, 565)[i], 762, (242, 402, 560, 720)[i])
 def knoepfe(z):

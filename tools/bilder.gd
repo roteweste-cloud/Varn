@@ -22,9 +22,9 @@ func _lauf() -> void:
 	me.wer = 3; await _w(3); me.baum.zoom = TreeView.MIN; await _w(60); await _foto("baum_iven"); me.wer = 0
 	for q: Array in [[1, "skills", "pcore"], [2, "beutel", "i17"], [3, "taktik", "d0"], [4, "auftraege", ""], [6, "system", ""]]: me.reiter = q[0]; me.fokus = q[2]; if q[0] == 3: me.wer = 2
 	me.reiter = 1; me.wer = 0; me.fokus = "pcore"; await _foto("skills"); me.reiter = 2; await _w(4); me.fokus = "i%d" % (State.beutel.size() - 1); await _foto("beutel"); me.reiter = 3; me.wer = 2; await _w(4); me.fokus = "d0"; await _foto("taktik"); me.reiter = 4; await _w(4); me.fokus = "qlichter"; await _foto("auftraege"); me.reiter = Menu.KARTE; me.fokus = ""; await _w(20); await _foto("karte"); me.reiter = Menu.SYSTEM; me.fokus = ""; await _foto("system"); me.schliesse()
-	await _w(10); m._rede("kiste", null); await _w(120); for i in 3: m.hud.dialog._lauf = 9999.0; await _w(2); if m.hud.dialog._wahl.is_empty(): m.hud.dialog._weiter()
+	await _w(10); m._rede("kiste", null); await _w(120); for i in 3: await _w(2); if m.hud.dialog._wahl.is_empty(): m.hud.dialog._weiter()
 	for i in 4: if m.hud.dialog._wahl.is_empty(): m.hud.dialog._weiter()
-	m.hud.dialog._lauf = 9999.0; await _w(60); await _foto("gespraech"); Save.probe_weg(); get_tree().quit()
+	await _w(60); await _foto("gespraech"); Save.probe_weg(); get_tree().quit()
 func _weitere() -> void:
 	await _w(5); Game.tactical = true; await _w(20); await _foto("taktikpause"); Game.tactical = false
 	for e: Actor in m.party.leader().foes(): if e.d.get("boss", false):
