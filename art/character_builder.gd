@@ -73,6 +73,7 @@ static func build(look: String) -> Node3D:
 		var o := opts.duplicate()
 		if d.has("scene"): o.skin = d.skin
 		else: o.tint = Color(0.62, 0.78, 0.76) if drowned else Color.WHITE
+		if "brow" in mi.name.to_lower(): o.tint = Color(0.20, 0.30, 0.29) if drowned else Color(0.30, 0.24, 0.20)
 		if d.get("head_only", false) and "superhero" in mi.name.to_lower(): mi.mesh = _head_only(mi.mesh, mi.skin, skel, d.get("hands", false), d.get("parts", []).any(func(p: String) -> bool: return "Hood" in p))
 		_dress(mi, o)
 	for p: String in d.get("parts", []):

@@ -1,7 +1,7 @@
 extends "res://tests/pruefer.gd"
 ## Baum, Fortschritt, Beute, Speichern, Gespraeche. Ohne Szene.
 func _ready() -> void:
-	await get_tree().process_frame; Save.probe_ordner(); baeume(); held(); beute(); speichern(); anfang(); gespraeche(); dabei(); tasten(); ausgaenge(); updates(); Save.probe_weg(); fertig("SYSTEME")
+	await get_tree().process_frame; Save.probe_ordner(); baeume(); held(); beute(); speichern(); anfang(); gespraeche(); dabei(); tasten(); ausgaenge(); updates(); oberflaeche(); karte(); Save.probe_weg(); fertig("SYSTEME")
 
 func baeume() -> void:
 	for k: String in PathsHero.D.keys() + PathsParty.D.keys():
@@ -161,3 +161,38 @@ func updates() -> void:
 	# Ein Ordner auf dem Platz der gesicherten Datei laesst das Umbenennen mitten im Tausch scheitern
 	DirAccess.make_dir_recursive_absolute(o + "/ziel/Varn.pck" + Update.ALT + "/x"); ok(not Update.tausche(o + "/neu", o + "/ziel"), "Tausch scheitert"); ok(FileAccess.get_file_as_string(o + "/ziel/Varn.exe") == "alt" and FileAccess.get_file_as_string(o + "/ziel/Varn.pck") == "alt", "Alter Stand ist zurueck"); Update.leere(o + "/ziel/Varn.pck" + Update.ALT)
 	ok(Update.tausche(o + "/neu", o + "/ziel"), "Tausch klappt"); ok(FileAccess.get_file_as_string(o + "/ziel/Varn.exe") == "Varn/Varn.exe" and FileAccess.get_file_as_string(o + "/ziel/eigenes.txt") == "alt", "Neue Dateien da, fremde unberuehrt"); Update.leere(o)
+
+## Zu allem, was im Spiel vorkommt, gibt es ein Bild, und die Schrift kennt jedes Zeichen.
+func oberflaeche() -> void:
+	var f := {"dodge": 1}; f.erase("dodge")
+	for k: String in PathsHero.D.keys() + PathsParty.D.keys():
+		var t := SkillTree.fuer(k)
+		for id: String in t.nodes: if t.nodes[id].art != "start": ok(Stil.gibt("symbol/" + Stil.knoten(t.nodes[id])), "%s %s: Symbol %s" % [k, id, Stil.knoten(t.nodes[id])])
+		for id: String in t.nodes: if t.nodes[id].art in ["gross", "regel", "synergie"]: ok(Stil.gibt("kachel/%s_%s" % [t.klasse, id]), "Gemaltes Bild %s %s" % [t.klasse, id])
+		for p: Dictionary in SkillTree.quelle(k).pfade: for a: Array in p.skills: f[a[0]] = 1
+	for k: String in Abilities.KLASSEN: for a: String in Abilities.KLASSEN[k].slots.values(): if a != "": f[a] = 1
+	for u: String in ["held", "hedda", "sefka", "iven", "dorrin", "maren"]: if Abilities.UNITS.has(u): for a: String in Abilities.UNITS[u].slots.values(): if a != "": f[a] = 1
+	for a: String in f: ok(Stil.gibt("symbol/" + a), "Symbol fuer Faehigkeit " + a)
+	for a: String in Abilities.D: if Abilities.D[a].has("status"): ok(Stil.gibt("symbol/st_" + str(Abilities.D[a].status[0])), "Symbol fuer Zustand " + str(Abilities.D[a].status[0]))
+	var rng := RandomNumberGenerator.new(); rng.seed = 11
+	for i in 1500: var it := Items.wuerfle(rng, 1 + i % 6, Items.BASIS.waffe.keys(), 80.0); if not Stil.ding(it).begins_with("ding/"): ok(false, "Bild fuer " + it.name)
+	for a: String in f.keys() + ["leer", "gesperrt", "trank", "ausweichen"]: ok(Stil.gibt("kachel/" + a), "Gemaltes Bild " + a)
+	var bv := TreeView.new(); bv.zeige(State.held()); bv.ziel = "a5_l7"; bv.zeige(State.helden.hedda); ok(State.helden.hedda.tree().nodes.has(bv.ziel), "Baum: Auswahl passt nach dem Figurenwechsel"); bv.free()
+	for e: String in Items.EINZEL: ok(Stil.gibt("ding/" + e), "Bild fuer Einzelstueck " + e)
+	for w: String in Dialog.SPRECHER: if w != "held" and Dialog.SPRECHER[w] != "": ok(Stil.gibt("portraet/" + Stil.sprecher(w)), "Portraet von " + w)
+	for w: String in Handel.LEUTE: ok(Stil.gibt("portraet/" + Stil.sprecher(w)), "Portraet von " + w)
+	for k: String in Abilities.KLASSEN: for g: String in ["", "w"]: var h := Hero.neu("held", k); h.gestalt = g; ok(Stil.gibt("portraet/" + Stil.figur(h)) and Stil.gibt("figur/" + Stil.figur(h)), "Bilder fuer " + Stil.figur(h))
+	for u: String in ["hedda", "sefka", "iven", "dorrin"]: ok(Stil.gibt("portraet/" + u) and Stil.gibt("figur/" + u), "Bilder fuer " + u)
+	for g: String in Gebiete.D.keys() + ["titel"]: ok(Stil.gibt("gemaelde/" + g), "Gemaelde " + g)
+	for z: Array in Menu.ZEICHEN: ok(Stil.gibt("symbol/" + Kartenansicht.symbolname(z[0])), "Kartenzeichen " + z[0])
+	var zeichen := {}; var ordner := ["res://ui", "res://data", "res://core", "res://party", "res://story", "res://story/dialoge", "res://world", "res://combat"]
+	for o: String in ordner: for n: String in DirAccess.get_files_at(o): if n.get_extension() in ["gd", "dlg"]: for c: String in FileAccess.get_file_as_string(o + "/" + n): zeichen[c] = n
+	for c: String in Neuigkeiten.verlauf(): zeichen[c] = "CHANGELOG"
+	for c: String in zeichen: if c.unicode_at(0) > 32 and not c in ["☰", "⧉"]: for a: String in ["text", "fett", "kursiv", "titel"]: ok(Stil.schrift(a).has_char(c.unicode_at(0)), "Zeichen %s aus %s in Schrift %s" % [c, zeichen[c], a])
+
+func karte() -> void:
+	var z := PackedByteArray(); z.resize(1003); for i in z.size(): z[i] = 255 if (i * 7) % 5 < 2 else 0
+	ok(Karte.lies(Karte.schreib(z), z.size()) == z, "Erkundetes bleibt gleich"); ok(Karte.lies("", 50).count(0) == 50, "Neues Gebiet ist verdeckt"); ok(Karte.lies(Karte.schreib(z), 2000).count(0) == 2000, "Falsche Groesse wird verworfen")
+	State.neues_spiel("klingenwacht", 1, true); ok(State.erkundet.is_empty(), "Neues Spiel ohne Karte"); State.erkundet["kai"] = Karte.schreib(z); ok(Save.schreiben("2"), "schreiben"); State.neues_spiel("glutweber"); ok(Save.laden("2") and Karte.lies(State.erkundet.get("kai", ""), z.size()) == z, "Karte uebersteht Speichern und Laden")
+	# Spielstand aus 1.1.0: kennt den Schluessel noch nicht
+	var d := State.to_dict(); d.erase("erkundet"); ok(State.from_dict(JSON.parse_string(JSON.stringify(d))) and State.erkundet.is_empty(), "Alter Spielstand laedt")

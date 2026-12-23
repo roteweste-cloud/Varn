@@ -51,6 +51,10 @@ func _ready() -> void:
 		_i = ZIELE.markt.find("!zoellner"); State.gib_xp(560); var n := 0
 		for f: Actor in m.party.members: f.global_position = Vector3(23.0 + n % 3, 0.4, 2.0 + n / 3); n += 1
 		m.party._cam_at = m.party.leader().global_position
+	if "--boss" in a and m.id == "turm":   # gleich zur Stimmgeberin
+		_i = ZIELE.turm.size() - 1; var n := 0
+		for f: Actor in m.party.members: f.global_position = m.MITTE + Vector3(7.0 + n % 3, 0.4, 7.0 + n / 3); n += 1
+		m.party._cam_at = m.party.leader().global_position
 	bericht.append("%s ab %.0f s, Stufe %d, Gruppe %d, Gold %d" % [m.id, ges, State.held().stufe(), State.gruppe.size(), State.gold])
 func _geraeumt() -> void: pass
 func _gegner(l: Actor) -> Array: return l.foes().filter(func(e: Actor) -> bool: return e.alert and e.invuln < 100.0)

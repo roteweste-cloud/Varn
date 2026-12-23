@@ -3,6 +3,7 @@ extends Node
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS; var a := OS.get_cmdline_user_args(); var i := a.find("--ansicht"); var m: Gebiet = get_parent(); get_window().size = Vector2i(1280, 800); Game.using_pad = true
 	for k in 70: await get_tree().process_frame
+	if "--tief" in a: await _tief(m, a[i + 1], a[i + 2]); return
 	var t := PackedInt32Array()
 	for e: Actor in get_tree().get_nodes_in_group("team1"): e.sicht = 0.0; e.alert = false
 	for q: String in a[i + 2].split(","):
@@ -14,6 +15,17 @@ func _ready() -> void:
 		await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_jpg("%s/%s_%s.jpg" % [a[i + 1], m.id, q.replace(":", "_")], 0.86); t.append(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1000)
 	if "--zerlege" in a: await _zerlege(m)
 	print("ANSICHT ", m.id, " Dreiecke in Tausend ", t); Save.probe_weg(); get_tree().quit()
+
+## Gemaelde-Vorlagen: tiefe Kamera ohne Figuren und Anzeigen. Orte als x:z:blick:hoehe:neigung:oeffnung
+func _tief(m: Gebiet, ordner: String, orte: String) -> void:
+	get_window().size = Vector2i(1920, 1200); for l: CanvasLayer in get_tree().root.find_children("*", "CanvasLayer", true, false): l.visible = false
+	m.set_process(false); Game.talking = true; var c := Camera3D.new(); add_child(c); var n := 0
+	for f: Node3D in get_tree().get_nodes_in_group("team0") + get_tree().get_nodes_in_group("team1"): f.visible = false
+	for q: String in orte.split(","):
+		var p := q.split_floats(":"); c.position = Vector3(p[0], p[3], p[1]); c.rotation_degrees = Vector3(p[4], p[2], 0); c.fov = p[5]; c.make_current(); m._lamp.position = c.position - c.basis.z * 7.0; n += 1
+		for k in 40: await get_tree().process_frame
+		await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_png("%s/%s_%d.png" % [ordner, m.id, n])
+	Save.probe_weg(); get_tree().quit()
 
 ## Was kostet die Grafik am letzten Ort? Schaltet Teile einzeln ab und misst die Grafikzeit.
 func _zerlege(m: Gebiet) -> void:

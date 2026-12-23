@@ -21,6 +21,9 @@ var _ground := FastNoiseLite.new()
 var _over := false
 var _lamp: OmniLight3D
 var _npcs := {}
+var karte: Karte
+## Gespraeche, die in ein anderes Gebiet fuehren
+const AUSGANG := {"treppe": "watt", "watt_zurueck": "kai", "watt_tor": "markt", "markt_zurueck": "watt", "archiv": "archiv", "archiv_zurueck": "markt", "turmtreppe": "turm", "turm_zurueck": "archiv"}
 
 func _einrichten() -> void: pass
 func _umwelt(_e: Environment, _mond: DirectionalLight3D) -> void: pass
@@ -44,12 +47,13 @@ func _ready() -> void:
 	nm.agent_radius = 0.5; nm.agent_height = 1.75; nm.agent_max_climb = 0.25; nm.cell_size = 0.25; nm.cell_height = 0.25
 	_nav.navigation_mesh = nm
 	_party(); _staerke_alt = _staerke(); _inhalt(); _nav.bake_navigation_mesh(false); _feinde()
+	karte = Karte.new(self); add_child(karte); hud.karte = karte
 	var amb := AudioStreamPlayer.new(); var st: AudioStreamWAV = load("res://audio/%s.wav" % klang)
 	st.loop_mode = AudioStreamWAV.LOOP_FORWARD; st.loop_end = int(st.get_length() * st.mix_rate)
 	amb.stream = st; amb.volume_db = -17.0; amb.bus = "Klang"; amb.process_mode = Node.PROCESS_MODE_ALWAYS; add_child(amb); amb.play()
 	Musik.spiele("flucht" if id == "flut" else id)
 	Game.party_wiped.connect(func() -> void: _end("Die Flut nimmt euch", "Letzten Stand laden: "))
-	Game.vor_speichern = _merke
+	Game.vor_speichern = func() -> void: _merke(); karte.sichere()
 	State.beitritt.connect(_kommt); State.abschied.connect(_geht); State.ereignis.connect(_melde_ereignis); State.held_neu.connect(_held_neu)
 	Game.message.emit(Gebiete.D[id].name, Hud.GOLD)
 	Game.bild_geaendert.connect(_schlank); _schlank()
@@ -58,6 +62,7 @@ func _ready() -> void:
 	var a := OS.get_cmdline_user_args()
 	if "--bilder" in a: add_child((load("res://tools/bilder.gd") as GDScript).new())
 	if "--ansicht" in a: add_child((load("res://tools/ansicht.gd") as GDScript).new())
+	if "--karten" in a: add_child((load("res://tools/karten.gd") as GDScript).new())
 	if "--bot" in a: add_child((load("res://tools/%s.gd" % ("geschichte" if "--ziele" in a else "bot")) as GDScript).new())
 
 ## Sparstufe der Grafik ein- oder ausschalten
@@ -77,18 +82,19 @@ func _exit_tree() -> void: Game.vor_speichern = Callable(); Game.talking = false
 func _warm_up() -> void:
 	hud.fade = 1.0; hud.titel = Gebiete.D[id].name; hud.untertitel = Gebiete.D[id].unter
 	var at := party.leader().global_position + Vector3(1.5, 0, -1.5)
+	karte.backe()
 	for i in 3: await get_tree().process_frame
 	Fx.ring(self, at, 1.0, Color.WHITE); Fx.zone(self, at, 1.0, Color.WHITE, 0.3, true); Fx.slash(self, party.leader(), 1.5, 2.0, 1, Color.WHITE); Fx.burst(self, at + Vector3.UP, Color.WHITE, 4)
 	var h := CharacterBuilder.harpoon(); var t := Trail3D.new(); t.material_mode = 1; t.mesh_alignment = 1; h.add_child(t); add_child(h); h.global_position = at + Vector3.UP
 	for i in 24: h.position.x += 0.05; await get_tree().process_frame
-	h.queue_free(); create_tween().tween_property(hud, "fade", 0.0, 0.8)
+	h.queue_free(); create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS).tween_property(hud, "fade", 0.0, 0.8)   # auch wenn das Spiel beim Laden den Fokus verliert
 
 # --- Reisen ---
 func reise(ziel: String, tor: String) -> void:
 	if _over: return
 	_over = true; Game.tactical = false; Game.talking = true
 	for m in party.members: if m.is_dead(): m.revive(0.3)
-	_merke(); State.gebiet = ziel; State.platz = {"tor": tor}; Sfx.ui("befehl")
+	_merke(); karte.sichere(); State.gebiet = ziel; State.platz = {"tor": tor}; Sfx.ui("befehl")
 	hud.titel = Gebiete.D[ziel].name; hud.untertitel = Gebiete.D[ziel].unter
 	await create_tween().tween_property(hud, "fade", 1.0, 0.5).finished
 	for i in 3: await get_tree().process_frame
@@ -346,12 +352,14 @@ func _held_neu() -> void:
 
 # --- Figuren und Gespraeche ---
 func _npc(wer: String, look: String, at: Vector3, yaw: float, d: String, t: String, ruhe: String, vor := Vector3.ZERO) -> Npc:
-	var n := Npc.neu(look, at, yaw, ruhe); add_child(n); var i := Interact.neu(at + vor, t, _rede.bind(d, n)); add_child(i); _npcs[wer] = [n, i]; return n
+	var n := Npc.neu(look, at, yaw, ruhe); add_child(n); var i := Interact.neu(at + vor, t, _rede.bind(d, n)); i.zeichen = "haendler" if Handel.LEUTE.has(wer) else "person"; add_child(i); _npcs[wer] = [n, i]; return n
 func npc_weg(wer: String) -> void:
 	if _npcs.has(wer): for q: Node in _npcs[wer]: q.queue_free()
 	_npcs.erase(wer)
 ## Benutzbares ohne Figur: oeffnet ein Gespraech
-func ding(at: Vector3, t: String, d: String, wenn := Callable(), weite := 0.0) -> void: add_child(Interact.neu(at, t, _rede.bind(d, null), wenn, weite))
+func ding(at: Vector3, t: String, d: String, wenn := Callable(), weite := 0.0) -> void:
+	var i := Interact.neu(at, t, _rede.bind(d, null), wenn, weite); add_child(i)
+	if AUSGANG.has(d): i.zeichen = "ausgang"; i.ziel = AUSGANG[d]
 
 func _rede(d: String, n: Npc) -> void:
 	if Game.talking or _over: return
@@ -383,7 +391,7 @@ func oeffne_sperre(n: String) -> void:
 
 # --- Lager ---
 func lager(at: Vector3) -> void:
-	_feuer(at); add_child(Interact.neu(at, "Rasten", _rasten, Callable(), 0.8))
+	_feuer(at); var i := Interact.neu(at, "Rasten", _rasten, Callable(), 0.8); i.zeichen = "lager"; add_child(i)
 	for q: Array in [[Vector3(-1.3, 0, 0.3), 30.0], [Vector3(1.0, 0, 0.9), 120.0]]: put("props/Bench", at + q[0], q[1], 0.9, Vector3.ZERO, false)
 
 func _flamme(at: Vector3) -> void:

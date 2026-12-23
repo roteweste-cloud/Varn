@@ -44,6 +44,7 @@ Ab Version 1.1.0 aktualisiert sich Varn selbst. Beim Start fragt das Spiel bei G
 | Steuerkreuz hoch / runter | F1 bis F6 | Figur wechseln |
 | Steuerkreuz rechts / links | Q / G | Heiltrank / Formation |
 | Ansicht-Taste | C | Gruppenmenü |
+| Gruppenmenü, Reiter „Karte“ | M | Karte des Gebiets |
 | Menü-Taste | Esc | Menü mit Speichern |
 
 Alle Tasten außer den Sticks lassen sich ändern: **Menü → System → Tasten belegen**. Ist die neue Taste schon vergeben, tauschen beide.

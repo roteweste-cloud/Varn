@@ -14,7 +14,7 @@ const ACTIONS := {
 	"skill1": [KEY_1, JOY_BUTTON_RIGHT_SHOULDER], "skill2": [KEY_2, "RT"], "skill3": [KEY_3, "LT"], "ult": [KEY_4], "tactical": [KEY_SPACE, JOY_BUTTON_LEFT_SHOULDER],
 	"target_next": [KEY_TAB, JOY_BUTTON_RIGHT_STICK], "member1": [KEY_F1], "member2": [KEY_F2], "member3": [KEY_F3], "member4": [KEY_F4], "member5": [KEY_F5], "member6": [KEY_F6],
 	"member_prev": [null, JOY_BUTTON_DPAD_UP], "member_next": [null, JOY_BUTTON_DPAD_DOWN], "trank": [KEY_Q, JOY_BUTTON_DPAD_RIGHT], "formation": [KEY_G, JOY_BUTTON_DPAD_LEFT], "menu": [KEY_ESCAPE, JOY_BUTTON_START],
-	"m_klick": ["M1"], "stats": [KEY_F10], "gruppe": [KEY_C, JOY_BUTTON_BACK],
+	"m_klick": ["M1"], "stats": [KEY_F10], "karte": [KEY_M], "gruppe": [KEY_C, JOY_BUTTON_BACK],
 	"tab_l": [KEY_Q, JOY_BUTTON_LEFT_SHOULDER], "tab_r": [KEY_E, JOY_BUTTON_RIGHT_SHOULDER], "fig_l": [KEY_PAGEUP, "LT"], "fig_r": [KEY_PAGEDOWN, "RT"], "m_x": [KEY_X, JOY_BUTTON_X], "m_y": [KEY_V, JOY_BUTTON_Y],
 	"ui_l": [KEY_LEFT, JOY_BUTTON_DPAD_LEFT], "ui_r": [KEY_RIGHT, JOY_BUTTON_DPAD_RIGHT], "ui_o": [KEY_UP, JOY_BUTTON_DPAD_UP], "ui_u": [KEY_DOWN, JOY_BUTTON_DPAD_DOWN],
 }
@@ -40,8 +40,8 @@ func _enter_tree() -> void:
 	_lies_tasten(); wende_tasten_an()
 
 ## Frei belegbar. ult am Controller bleibt auf beiden Sticks, die Laufrichtung dort auf dem linken Stick.
-const BELEGBAR := ["attack", "core", "skill1", "skill2", "skill3", "ult", "dodge", "tactical", "interact", "target_next", "trank", "formation", "gruppe", "menu", "move_up", "move_down", "move_left", "move_right"]
-const NUR_TASTATUR := ["ult", "move_up", "move_down", "move_left", "move_right"]
+const BELEGBAR := ["attack", "core", "skill1", "skill2", "skill3", "ult", "dodge", "tactical", "interact", "target_next", "trank", "formation", "gruppe", "karte", "menu", "move_up", "move_down", "move_left", "move_right"]
+const NUR_TASTATUR := ["ult", "karte", "move_up", "move_down", "move_left", "move_right"]
 ## Eigene Belegung: Aktion -> [Taste oder null, Knopf oder null]. Nur Abweichungen vom Standard stehen hier.
 var eigene := {}
 func belegt(a: String, pad: bool) -> Variant:

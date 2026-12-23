@@ -7,7 +7,7 @@ var _ausg := []
 var _news := Neuigkeiten.new()
 func _ready() -> void:
 	super(); mouse_filter = MOUSE_FILTER_IGNORE; Game.menu_open = false; Game.talking = false; get_tree().paused = false
-	var a := OS.get_cmdline_user_args(); var i := a.find("--klasse")
+	var a := OS.get_cmdline_user_args(); var i := a.find("--klasse") if not get_tree().root.has_node("Bilder") else -1
 	if "--bot" in a or i >= 0: Save.probe_ordner()
 	var gr := int(a[a.find("--grad") + 1]) if "--grad" in a else 1
 	if "--geschichte" in a: State.neuer_anfang(gr); _los.call_deferred()
@@ -27,44 +27,42 @@ func _process(delta: float) -> void:
 	if _stufe > 0 and (Input.is_action_just_pressed("dodge") or Input.is_action_just_pressed("menu")): _stufe = 0; fokus = ""; Sfx.ui("zurueck")
 	else: bediene(delta)
 	queue_redraw()
-func _knopf(id: String, r: Rect2, s: String, tun: Callable) -> bool:
-	var an := feld(id, r, tun); kasten(r, GOLD if an else Color(TEAL, 0.28), 2.0); text(r.position + Vector2(0, r.size.y * 0.5 + 8), s, 23, GOLD if an else BONE, r.size.x); return an
 func _zu(s: int) -> void: _stufe = s; fokus = ""; Sfx.ui("befehl")
 func _draw() -> void:
-	hots.clear(); draw_rect(Rect2(Vector2.ZERO, size), Color(0.012, 0.03, 0.038)); var m := size.x * 0.5
-	# Ruhige Wellenlinien: das Meer kommt zurueck
-	for z in 9:
-		var pts := PackedVector2Array(); var y0 := size.y * (0.60 + z * 0.05)
-		for k in 41: var x := size.x * k / 40.0; pts.append(Vector2(x, y0 + sin(x * 0.006 + _t * (0.35 + z * 0.04) + z * 1.7) * (6 + z * 2.2)))
-		draw_polyline(pts, Color(TEAL, 0.05 + z * 0.014), 2.0, true)
+	hots.clear(); var m := size.x * 0.5; var atem := 1.03 + 0.02 * sin(_t * 0.13); Stil.fuellend(self, "gemaelde/titel", Rect2(size * 0.5 - size * atem * 0.5, size * atem), Color.WHITE if _stufe == 0 else Color(0.55, 0.55, 0.58))
+	if _stufe == 0:   # links bleibt Platz fuer das Menue, die Reisegruppe steht rechts davon
+		m = clampf(size.x * 0.20, 250.0, 420.0); draw_polygon(PackedVector2Array([Vector2.ZERO, Vector2(m * 2.3, 0), Vector2(m * 2.3, size.y), Vector2(0, size.y)]), PackedColorArray([Color(0, 0, 0, 0.72), Color(0, 0, 0, 0), Color(0, 0, 0, 0), Color(0, 0, 0, 0.72)]))
+	else:
+		draw_polygon(PackedVector2Array([Vector2(m - 420, 0), Vector2(m, 0), Vector2(m, size.y), Vector2(m - 420, size.y)]), PackedColorArray([Color(0, 0, 0, 0), Color(0, 0, 0, 0.62), Color(0, 0, 0, 0.62), Color(0, 0, 0, 0)]))
+		draw_polygon(PackedVector2Array([Vector2(m, 0), Vector2(m + 420, 0), Vector2(m + 420, size.y), Vector2(m, size.y)]), PackedColorArray([Color(0, 0, 0, 0.62), Color(0, 0, 0, 0), Color(0, 0, 0, 0), Color(0, 0, 0, 0.62)]))
 	if _stufe == 0:
-		text(Vector2(0, size.y * 0.27), "VARN", 104, GOLD, size.x); text(Vector2(0, size.y * 0.27 + 42), "Die Lange Ebbe", 26, BONE, size.x); var y := size.y * 0.42
+		titel_(Vector2(0, size.y * 0.26), "VARN", 124, Color(1.0, 0.82, 0.50), m * 2.0); trenner(Vector2(m - 200, size.y * 0.26 + 22), 400); text(Vector2(0, size.y * 0.26 + 56), "Die Lange Ebbe", 28, BONE, m * 2.0, kursiv); var y := size.y * 0.42
 		var li := []
 		if _neu != "": li.append(["Fortsetzen", func() -> void: if Save.laden(_neu): _los()])
 		li.append(["Neues Spiel", _zu.bind(1)]); if _neu != "": li.append(["Laden", _zu.bind(2)])
 		li.append(["Einstellungen", _zu.bind(3)])
 		li.append([Neuigkeiten.aufschrift(), _news.oeffne])
 		li.append(["Beenden", func() -> void: get_tree().quit()])
-		for i in li.size(): _knopf("t%d" % i, Rect2(m - 170, y + i * 62, 340, 52), li[i][0], li[i][1])
+		for i in li.size(): knopf("t%d" % i, Rect2(m - 170, y + i * 62, 340, 52), li[i][0], li[i][1])
 	elif _stufe == 1:
-		text(Vector2(0, size.y * 0.25), "Wie tief?", 38, GOLD, size.x); var tx := ["Die Geschichte zählt. Gegner sind schwächer.", "So ist Varn gedacht.", "Gegner halten mehr aus und schlagen härter."]
-		for i in 3: _knopf("g%d" % i, Rect2(m - 230, size.y * 0.34 + i * 108, 460, 54), State.GRAD[i], func() -> void: State.neuer_anfang(i); Sfx.ui("befehl"); _los()); text(Vector2(0, size.y * 0.34 + i * 108 + 78), tx[i], 18, MATT, size.x)
+		titel_(Vector2(0, size.y * 0.25), "Wie tief?", 42, GOLD, size.x); var tx := ["Die Geschichte zählt. Gegner sind schwächer.", "So ist Varn gedacht.", "Gegner halten mehr aus und schlagen härter."]
+		for i in 3: knopf("g%d" % i, Rect2(m - 230, size.y * 0.34 + i * 108, 460, 54), State.GRAD[i], func() -> void: State.neuer_anfang(i); Sfx.ui("befehl"); _los()); text(Vector2(0, size.y * 0.34 + i * 108 + 78), tx[i], 19, BONE, size.x)
 		if fokus == "": fokus = "g1"
 	elif _stufe == 3:
-		text(Vector2(0, size.y * 0.25), "Einstellungen", 38, GOLD, size.x); var y := size.y * 0.34
+		titel_(Vector2(0, size.y * 0.25), "Einstellungen", 42, GOLD, size.x); var y := size.y * 0.34
 		regler("Musik", "Musik", Rect2(m - 230, y, 460, 52)); regler("Klang", "Klänge", Rect2(m - 230, y + 66, 460, 52))
-		_knopf("fps", Rect2(m - 230, y + 132, 460, 52), "Bilder pro Sekunde: " + ("40, spart Akku" if Engine.max_fps == 40 else "60"), func() -> void: Game.einstellen(Game.grafik, 0 if Engine.max_fps == 40 else 40, Game.zeige_leistung))
-		_knopf("grafik", Rect2(m - 230, y + 198, 460, 52), "Grafik: " + Game.GRAFIK[Game.grafik], func() -> void: Game.einstellen((Game.grafik + 1) % 3, Engine.max_fps, Game.zeige_leistung))
+		knopf("fps", Rect2(m - 230, y + 132, 460, 52), "Bilder pro Sekunde: " + ("40, spart Akku" if Engine.max_fps == 40 else "60"), func() -> void: Game.einstellen(Game.grafik, 0 if Engine.max_fps == 40 else 40, Game.zeige_leistung))
+		knopf("grafik", Rect2(m - 230, y + 198, 460, 52), "Grafik: " + Game.GRAFIK[Game.grafik], func() -> void: Game.einstellen((Game.grafik + 1) % 3, Engine.max_fps, Game.zeige_leistung))
 		var fe := Game.fenster_waehlbar()
-		if fe: _knopf("vollbild", Rect2(m - 230, y + 264, 460, 52), "Vollbild: " + ("an" if Game.vollbild else "aus"), func() -> void: Game.stelle_vollbild(not Game.vollbild))
-		_knopf("zurueck", Rect2(m - 230, y + (330 if fe else 264), 460, 52), "Zurück", _zu.bind(0))
+		if fe: knopf("vollbild", Rect2(m - 230, y + 264, 460, 52), "Vollbild: " + ("an" if Game.vollbild else "aus"), func() -> void: Game.stelle_vollbild(not Game.vollbild))
+		knopf("zurueck", Rect2(m - 230, y + (330 if fe else 264), 460, 52), "Zurück", _zu.bind(0))
 	else:
-		text(Vector2(0, size.y * 0.2), "Spielstände", 38, GOLD, size.x); var n := 0
+		titel_(Vector2(0, size.y * 0.2), "Spielstände", 42, GOLD, size.x); var n := 0
 		for p: String in Save.PLAETZE:
 			var s: String = _zeile.get_or_add(p, Save.zeile(p)); if s.ends_with("leer"): continue
-			_knopf("l" + p, Rect2(m - 430, size.y * 0.28 + n * 66, 860, 56), s, func() -> void: if Save.laden(p): _los()); n += 1
+			knopf("l" + p, Rect2(m - 430, size.y * 0.28 + n * 66, 860, 56), s, func() -> void: if Save.laden(p): _los()); n += 1
 	if _stufe == 0:
-		var g: Array = _ausg; if not g.is_empty(): text(Vector2(0, size.y - 62), "Ausgänge gesehen: %d von 3" % g.size(), 18, MATT, size.x)
-		draw_string(schrift, Vector2(size.x - 224, size.y - 22), "Version " + Update.version(), HORIZONTAL_ALIGNMENT_RIGHT, 200, 18, MATT)
+		var g: Array = _ausg; if not g.is_empty(): text(Vector2(0, size.y - 62), "Ausgänge gesehen: %d von 3" % g.size(), 18, BONE, m * 2.0)
+		rechts(Vector2(size.x - 24, size.y - 22), "Version " + Update.version(), 17, BONE)
 	hinweise(Vector2(24, size.y - 22), [["interact", "Lauter"], ["m_x", "Leiser"]] + [["dodge" if Game.using_pad else "menu", "Zurück"]] if fokus in ["vMusik", "vKlang"] else [["interact", "Wählen"]] + ([["dodge" if Game.using_pad else "menu", "Zurück"]] if _stufe > 0 else []))
 var _zeile := {}

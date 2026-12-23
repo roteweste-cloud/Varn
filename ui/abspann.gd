@@ -1,5 +1,7 @@
 extends Ui
 ## Abspann: was aus allen wurde. Die Seiten entstehen aus den Entscheidungen, am Ende steht, welcher der drei Ausgaenge es war.
+## Gemaelde hinter den Seiten
+const BILDER := ["flut", "watt", "kai", "markt", "turm", "kai", "titel"]
 const TITEL := ["", "Die Glocke schweigt", "Jemand muss läuten", "Ohne Namen"]
 ## [Bedingung, Text]. Aufeinanderfolgende Zeilen einer Gruppe bilden eine Seite.
 const SEITEN := [
@@ -55,22 +57,18 @@ func _process(delta: float) -> void:
 	size = get_viewport_rect().size; _t += delta
 	if Engine.get_process_frames() > _ab: bediene(delta)
 	queue_redraw()
-func _knopf(id: String, r: Rect2, s: String, tun: Callable) -> void: var an := feld(id, r, tun); kasten(r, GOLD if an else Color(TEAL, 0.28), 2.0); text(r.position + Vector2(0, r.size.y * 0.5 + 8), s, 22, GOLD if an else BONE, r.size.x)
 func _draw() -> void:
-	hots.clear(); draw_rect(Rect2(Vector2.ZERO, size), Color(0.012, 0.03, 0.038)); var hell := clampf(float(_i) / _s.size(), 0.0, 1.0)
-	var li := Color(0.95, 0.62, 0.34, hell * 0.26); var aus := Color(li, 0.0); var h0 := size.y * 0.66   # der Morgen am Horizont
-	for q: Array in [[size.y * 0.30, h0, aus, li], [h0, size.y, li, aus]]: draw_polygon(PackedVector2Array([Vector2(0, q[0]), Vector2(size.x, q[0]), Vector2(size.x, q[1]), Vector2(0, q[1])]), PackedColorArray([q[2], q[2], q[3], q[3]]))
-	for z in 9:
-		var pts := PackedVector2Array(); var y0 := size.y * (0.66 + z * 0.045); for k in 41: var x := size.x * k / 40.0; pts.append(Vector2(x, y0 + sin(x * 0.006 + _t * (0.3 + z * 0.04) + z * 1.7) * (5 + z * 2.0)))
-		draw_polyline(pts, Color(TEAL.lerp(GOLD, hell * 0.6), 0.06 + z * 0.014), 2.0, true)
+	hots.clear(); var hell := clampf(float(_i) / _s.size(), 0.0, 1.0); var alt: String = BILDER[clampi(_i - 1, 0, BILDER.size() - 1)]; var neu: String = BILDER[mini(_i, BILDER.size() - 1)]; var u := clampf(_t * 0.8, 0.0, 1.0)
+	draw_rect(Rect2(Vector2.ZERO, size), Color.BLACK); var ton := Color(0.36, 0.37, 0.42).lerp(Color(0.56, 0.47, 0.38), hell); var gross := Rect2(-size * 0.02, size * 1.04); Stil.fuellend(self, "gemaelde/" + alt, gross, ton); if u > 0.0 and neu != alt: Stil.fuellend(self, "gemaelde/" + neu, gross, Color(ton, u))
+	draw_rect(Rect2(Vector2.ZERO, size), Color(0.0, 0.0, 0.0, 0.30))
 	var a := clampf(_t * 1.6, 0.0, 1.0); var br := minf(820.0, size.x - 120.0); var x0 := (size.x - br) * 0.5
 	if _i < _s.size():
-		var h := schrift.get_multiline_string_size(_s[_i], HORIZONTAL_ALIGNMENT_LEFT, br, 24).y; absatz(Vector2(x0, maxf(size.y * 0.40 - h * 0.5, 50.0)), _s[_i], 24, Color(BONE, a), br)
-		_knopf("weiter", Rect2(size.x * 0.5 - 110, size.y - 104, 220, 48), "Weiter", _weiter); return
+		var h := absatzhoehe(_s[_i], 24, br); tafel(Rect2(x0 - 60, maxf(size.y * 0.40 - h * 0.5, 50.0) - 52, br + 120, h + 108)); absatz(Vector2(x0, maxf(size.y * 0.40 - h * 0.5, 50.0)), _s[_i], 24, Color(BONE, a), br)
+		knopf("weiter", Rect2(size.x * 0.5 - 110, size.y - 104, 220, 48), "Weiter", _weiter); return
 	var n := int(State.flags.get("ausgang", 1)); var g := gesehen()
-	text(Vector2(0, size.y * 0.17), "Ausgang %d von 3" % n, 22, Color(MATT, a), size.x); text(Vector2(0, size.y * 0.17 + 56), TITEL[n], 48, Color(GOLD, a), size.x)
+	text(Vector2(0, size.y * 0.17), "Ausgang %d von 3" % n, 22, Color(MATT, a), size.x); titel_(Vector2(0, size.y * 0.17 + 56), TITEL[n], 48, Color(GOLD, a), size.x)
 	text(Vector2(0, size.y * 0.17 + 100), "%s, Stufe %d  ·  %s  ·  %d:%02d Stunden" % [State.held().name, State.held().stufe(), State.GRAD[State.grad], int(State.zeit) / 3600, int(State.zeit) / 60 % 60], 20, Color(BONE, a), size.x)
 	for k in 3: var da := (k + 1) in g; text(Vector2(0, size.y * 0.17 + 146 + k * 28), TITEL[k + 1] if da else "· · ·", 19, TEAL if da else MATT, size.x)
-	var y := size.y * 0.17 + 262; for q: Array in [["VARN: Die Lange Ebbe", 24, BONE], ["Geschichte, Welt, Klänge und Musik sind eigens für dieses Spiel entstanden.", 18, MATT], ["Figuren und Bauteile: Quaternius (CC0)  ·  Oberflächen: Poly Haven (CC0)  ·  Godot Engine (MIT)", 18, MATT], ["Danke fürs Spielen.", 20, GOLD]]: text(Vector2(0, y), q[0], q[1], Color(q[2], a), size.x); y += 34
-	if not Save.daten("wende").is_empty(): _knopf("wende", Rect2(size.x * 0.5 - 410, size.y - 104, 400, 48), "Vor der Glocke neu entscheiden", func() -> void: if Save.laden("wende"): Gebiete.lade())
-	_knopf("ende", Rect2(size.x * 0.5 + 10, size.y - 104, 330, 48), "Zum Titelbild", func() -> void: get_tree().change_scene_to_file("res://ui/title.tscn"))
+	var y := size.y * 0.17 + 262; for q: Array in [["VARN: Die Lange Ebbe", 24, BONE], ["Geschichte, Welt, Klänge und Musik sind eigens für dieses Spiel entstanden.", 18, MATT], ["Porträts, Gemälde, Fähigkeiten und Rahmen: gemalt mit Google Gemini", 17, MATT], ["Schriften: Alegreya, Cinzel (OFL)  ·  Figuren und Bauteile: Quaternius (CC0)  ·  Oberflächen: Poly Haven (CC0)  ·  Godot Engine (MIT)", 17, MATT], ["Danke fürs Spielen.", 20, GOLD]]: text(Vector2(0, y), q[0], q[1], Color(q[2], a), size.x); y += 34
+	if not Save.daten("wende").is_empty(): knopf("wende", Rect2(size.x * 0.5 - 410, size.y - 104, 400, 48), "Vor der Glocke neu entscheiden", func() -> void: if Save.laden("wende"): Gebiete.lade())
+	knopf("ende", Rect2(size.x * 0.5 + 10, size.y - 104, 330, 48), "Zum Titelbild", func() -> void: get_tree().change_scene_to_file("res://ui/title.tscn"))

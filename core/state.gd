@@ -22,6 +22,7 @@ var grad := 1
 var zeit := 0.0
 var platz := {}            # Position der Gruppe beim Speichern, nach einer Reise stattdessen {"tor": Eingang}
 var gebiet := "markt"
+var erkundet := {}         # Gebiet -> aufgedeckte Karte, ein Bit je Meterfeld
 var waren := {}            # Haendler -> Gegenstaende im Angebot
 var rng := RandomNumberGenerator.new()
 
@@ -37,7 +38,7 @@ func neuer_anfang(schwierigkeit := 1) -> void:
 	_leer(schwierigkeit); gebiet = "kai"; aufnehmen("held", "klingenwacht")
 
 func _leer(schwierigkeit: int) -> void:
-	helden = {}; gruppe = []; gold = 15; beutel = []; traenke = 3; flags = {}; quests = {}; zustimmung = {}; grad = schwierigkeit; zeit = 0.0; platz = {}; waren = {}
+	helden = {}; gruppe = []; gold = 15; beutel = []; traenke = 3; flags = {}; quests = {}; zustimmung = {}; grad = schwierigkeit; zeit = 0.0; platz = {}; waren = {}; erkundet = {}
 	rng.randomize()
 
 ## Neigung aus den Antworten im Lizenzamt. Gleichstand entscheidet die Reihenfolge der Klassen.
@@ -126,7 +127,7 @@ func stimme(u: String, n: int) -> void:
 func to_dict() -> Dictionary:
 	var h := {}
 	for u: String in helden: h[u] = helden[u].to_dict()
-	return {"version": VERSION, "helden": h, "gruppe": gruppe, "gold": gold, "beutel": beutel, "traenke": traenke, "flags": flags, "quests": quests, "zustimmung": zustimmung, "grad": grad, "zeit": zeit, "platz": platz, "gebiet": gebiet, "waren": waren, "wann": Time.get_datetime_string_from_system(false, true)}
+	return {"version": VERSION, "helden": h, "gruppe": gruppe, "gold": gold, "beutel": beutel, "traenke": traenke, "flags": flags, "quests": quests, "zustimmung": zustimmung, "grad": grad, "zeit": zeit, "platz": platz, "gebiet": gebiet, "waren": waren, "erkundet": erkundet, "wann": Time.get_datetime_string_from_system(false, true)}
 
 func from_dict(d: Dictionary) -> bool:
 	if int(d.get("version", 0)) > VERSION or not d.has("helden") or not d.helden.has("held"): return false
@@ -135,7 +136,7 @@ func from_dict(d: Dictionary) -> bool:
 	gruppe = d.gruppe; gold = int(d.gold); beutel = d.beutel; traenke = int(d.traenke); flags = d.flags; zustimmung = {}; quests = {}
 	for k: String in d.quests: quests[k] = int(d.quests[k])
 	for k: String in d.zustimmung: zustimmung[k] = int(d.zustimmung[k])
-	grad = int(d.grad); zeit = d.zeit; platz = d.platz; gebiet = d.get("gebiet", "markt"); waren = d.get("waren", {}); rng.randomize()
+	grad = int(d.grad); zeit = d.zeit; platz = d.platz; gebiet = d.get("gebiet", "markt"); waren = d.get("waren", {}); erkundet = d.get("erkundet", {}); rng.randomize()
 	if not Gebiete.D.has(gebiet): return false
 	if int(d.version) < 2: _von_version_1()
 	return true

@@ -30,7 +30,7 @@ func _process(delta: float) -> void:
 	# Der eigene Beutel rollt mit der Auswahl
 	if fokus.begins_with("v"): var i := int(fokus.substr(1)); _roll = clampi(_roll, maxi(i - _zeilen() + 1, 0), i)
 
-func _zeilen() -> int: return maxi(int((size.y - 200.0) / 52.0), 4)
+func _zeilen() -> int: return maxi(int((size.y - 262.0) / 58.0), 4)
 func kaufe(i: int) -> void:
 	var li: Array = State.waren[wer]; var it: Dictionary = li[i]
 	if State.gold < preis(it) or State.beutel.size() >= State.BEUTEL_MAX: Sfx.ui("nein"); return
@@ -43,27 +43,33 @@ func verkaufe(i: int) -> void:
 	State.gold += ankauf(State.beutel[i]); State.beutel.remove_at(i); Sfx.ui("befehl")
 	fokus = "t" if State.beutel.is_empty() else "v%d" % mini(i, State.beutel.size() - 1)
 
-func _reihe(id_: String, r: Rect2, s: String, c: Color, g: int, tun: Callable, geht: bool) -> bool:
-	var an := feld(id_, r, tun); kasten(r, GOLD if an else Color(TEAL, 0.22), 2.0 if an else 1.0); kurz(r.position + Vector2(14, 30), s, 19, c, r.size.x - 130)
-	draw_string(schrift, r.position + Vector2(0, 30), "%d Gold" % g, HORIZONTAL_ALIGNMENT_RIGHT, r.size.x - 14, 18, GOLD if geht else RED); return an
+func _reihe(id_: String, r: Rect2, it: Dictionary, g: int, tun: Callable, geht: bool) -> bool:
+	var an := feld(id_, r, tun); reihe(r, an); var m := Rect2(r.position + Vector2(7, 4), Vector2(44, 44)); var c := BONE
+	if it.is_empty(): platz(m); symbol("trank", m.get_center(), 40)
+	else: ding(m, it); c = Items.RAR_FARBE[int(it.rar)]
+	kurz(r.position + Vector2(62, 33), "Heiltrank" if it.is_empty() else it.name, 19, c, r.size.x - 146); symbol("gold", r.end + Vector2(-24, -26), 26, Color.WHITE if geht else Color(1.0, 0.45, 0.4)); rechts(r.end + Vector2(-42, -19), str(g), 19, GOLD if geht else RED); return an
+const OBEN := 194.0
 func _draw() -> void:
 	hots.clear(); if not offen: return
-	draw_rect(Rect2(Vector2.ZERO, size), Color(0.014, 0.03, 0.037, 0.97)); text(Vector2(40, 50), LEUTE[wer][0], 32, GOLD); text(Vector2(40, 78), LEUTE[wer][1], 18, MATT)
-	draw_string(schrift, Vector2(size.x - 440, 50), "%d Gold  ·  %d Heiltränke" % [State.gold, State.traenke], HORIZONTAL_ALIGNMENT_RIGHT, 400, 22, GOLD)
-	var br := (size.x - 100.0) / 3.0; text(Vector2(40, 118), "Angebot", 20, TEAL); text(Vector2(50 + br, 118), "Dein Beutel (%d)" % State.beutel.size(), 20, TEAL); var li: Array = State.waren[wer]; var wahl := {}; var y := 130.0
-	_reihe("t", Rect2(40, y, br, 46), "Heiltrank", BONE, TRANK, trank, State.gold >= TRANK); y += 52
-	for i in li.size(): if _reihe("k%d" % i, Rect2(40, y + i * 52, br, 46), li[i].name, Items.RAR_FARBE[int(li[i].rar)], preis(li[i]), kaufe.bind(i), State.gold >= preis(li[i])): wahl = li[i]
+	grund(0.15); Stil.fuellend(self, "gemaelde/" + State.gebiet, Rect2(0, 0, size.x, 176), Color(0.55, 0.55, 0.58), 0.55); draw_rect(Rect2(0, 0, size.x, 176), Color(0, 0, 0, 0.35)); draw_rect(Rect2(0, 175, size.x, 2.5), Color(0.55, 0.41, 0.23))
+	portraet(Rect2(44, 22, 114, 146), Stil.sprecher(wer)); titel_(Vector2(186, 84), LEUTE[wer][0], 36); text(Vector2(186, 118), LEUTE[wer][1], 21, BONE, 0.0, kursiv)
+	symbol("gold", Vector2(size.x - 54, 74), 40); rechts(Vector2(size.x - 80, 82), str(State.gold), 26, GOLD); symbol("trank", Vector2(size.x - 54, 120), 40); rechts(Vector2(size.x - 80, 128), str(State.traenke), 24, BONE)
+	var br := (size.x - 100.0) / 3.0; var li: Array = State.waren[wer]; var wahl := {}; titel_(Vector2(40, OBEN + 20), "Angebot", 20); titel_(Vector2(50 + br, OBEN + 20), "Dein Beutel", 20); rechts(Vector2(46 + br * 2.0, OBEN + 20), "%d / %d" % [State.beutel.size(), State.BEUTEL_MAX], 17, MATT); var y := OBEN + 32
+	_reihe("t", Rect2(40, y, br, 52), {}, TRANK, trank, State.gold >= TRANK); y += 58
+	for i in li.size(): if _reihe("k%d" % i, Rect2(40, y + i * 58, br, 52), li[i], preis(li[i]), kaufe.bind(i), State.gold >= preis(li[i])): wahl = li[i]
 	for k in _zeilen():
 		var i := k + _roll; if i >= State.beutel.size(): break
-		var it: Dictionary = State.beutel[i]; if _reihe("v%d" % i, Rect2(50 + br, 130 + k * 52, br, 46), it.name, Items.RAR_FARBE[int(it.rar)], ankauf(it), verkaufe.bind(i), true): wahl = it
+		if _reihe("v%d" % i, Rect2(50 + br, OBEN + 32 + k * 58, br, 52), State.beutel[i], ankauf(State.beutel[i]), verkaufe.bind(i), true): wahl = State.beutel[i]
+	if State.beutel.is_empty(): text(Vector2(56 + br, OBEN + 62), "Leer.", 19, MATT)
 	if State.beutel.size() > _roll + _zeilen(): _reihe_mehr(br)
-	var x := 60 + br * 2.0; var ry := 130.0; kasten(Rect2(x, ry, br, size.y - 210)); if fokus == "t": absatz(Vector2(x + 18, ry + 14), "Heilt 35 % des Lebens, danach noch eine Weile etwas mehr. Drei gibt es bei jeder Rast umsonst.", 18, BONE, br - 36)
+	var x := 62 + br * 2.0; var ry := OBEN + 22.0; var w := br - 48.0; kasten(Rect2(x, OBEN, br, size.y - OBEN - 60)); x += 24
+	if fokus == "t": platz(Rect2(x, ry, 84, 84)); symbol("trank", Vector2(x + 42, ry + 42), 74); titel_(Vector2(x + 100, ry + 50), "Heiltrank", 22); ry += 100; absatz(Vector2(x, ry), "Heilt 35 % des Lebens, danach noch eine Weile etwas mehr. Drei gibt es bei jeder Rast umsonst.", 19, BONE, w)
 	if not wahl.is_empty():
-		ry += 16 + absatz(Vector2(x + 18, ry + 14), wahl.name, 23, Items.RAR_FARBE[int(wahl.rar)], br - 36); text(Vector2(x + 18, ry + 14), "%s, %s" % [Items.SLOT_NAME[wahl.slot], Items.RAR[int(wahl.rar)]], 16, MATT); ry += 26
-		for s: String in Items.text(wahl): ry += absatz(Vector2(x + 18, ry), s, 18, BONE, br - 36)
-		if Items.spruch(wahl) != "": ry += absatz(Vector2(x + 18, ry + 6), Items.spruch(wahl), 17, MATT, br - 36) + 6
-		var traegt := State.mitglieder().filter(func(h: Hero) -> bool: return Items.passt(wahl, h)).map(func(h: Hero) -> String: return h.name); absatz(Vector2(x + 18, ry + 10), "Passt zu: " + ", ".join(traegt) if not traegt.is_empty() else "Passt zu niemandem in der Gruppe", 17, TEAL, br - 36)
-		for h: Hero in State.mitglieder(): if h.ausr.has(wahl.slot) and Items.passt(wahl, h): ry += 24; absatz(Vector2(x + 18, ry + 10), "%s trägt: %s" % [h.name, h.ausr[wahl.slot].name], 16, MATT, br - 36)
-	hinweise(Vector2(24, size.y - 22), [["interact", "Kaufen" if not fokus.begins_with("v") else "Verkaufen"], ["dodge" if Game.using_pad else "menu", "Gehen"]])
+		ding(Rect2(x, ry, 84, 84), wahl); var hh := absatz(Vector2(x + 98, ry), wahl.name, 21, Items.RAR_FARBE[int(wahl.rar)], w - 98); hh += absatz(Vector2(x + 98, ry + hh), "%s, %s" % [Items.RAR[int(wahl.rar)], Items.SLOT_NAME[wahl.slot]], 16, MATT, w - 98); ry += maxf(hh, 84) + 10
+		for s: String in Items.text(wahl): ry += absatz(Vector2(x, ry), s, 18, BONE, w)
+		if Items.spruch(wahl) != "": ry += absatz(Vector2(x, ry + 6), "„" + Items.spruch(wahl) + "“", 17, Color(GOLD, 0.85), w, kursiv) + 6
+		trenner(Vector2(x, ry + 12), w); ry += 20; var traegt := State.mitglieder().filter(func(h: Hero) -> bool: return Items.passt(wahl, h)).map(func(h: Hero) -> String: return h.name); ry += absatz(Vector2(x, ry), "Passt zu: " + ", ".join(traegt) if not traegt.is_empty() else "Passt zu niemandem in der Gruppe", 17, TEAL if not traegt.is_empty() else RED, w)
+		for h: Hero in State.mitglieder(): if h.ausr.has(wahl.slot) and Items.passt(wahl, h): ry += absatz(Vector2(x, ry), "%s trägt: %s" % [h.name, h.ausr[wahl.slot].name], 16, MATT, w)
+	hinweise(Vector2(24, size.y - 18), [["interact", "Kaufen" if not fokus.begins_with("v") else "Verkaufen"], ["dodge" if Game.using_pad else "menu", "Gehen"]])
 ## Unsichtbares Feld unter der Liste, damit die Auswahl weiterrollt
-func _reihe_mehr(br: float) -> void: var i := _roll + _zeilen(); feld("v%d" % i, Rect2(50 + br, 130 + _zeilen() * 52, br, 20)); text(Vector2(50 + br, 130 + _zeilen() * 52 + 16), "▼", 16, MATT, br)
+func _reihe_mehr(br: float) -> void: var i := _roll + _zeilen(); var y := OBEN + 32 + _zeilen() * 58; feld("v%d" % i, Rect2(50 + br, y, br, 16)); text(Vector2(50 + br, y + 10), "▼", 16, GOLD, br)

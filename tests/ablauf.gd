@@ -98,8 +98,8 @@ func _lauf() -> void:
 	# Rasten oeffnet das Lager
 	ok(await _gehe("Rasten"), "Weg zum Lager"); await _knopf(JOY_BUTTON_A); await _w(5); n = await _rede(["ausruhen"]); await _w(10); ok(n < 80 and me.offen and me.am_lager, "Nach der Rast geht das Lagermenue auf")
 	# Speichern auf Platz 1
-	for i in 5: await _knopf(JOY_BUTTON_RIGHT_SHOULDER)
-	ok(me.reiter == 5, "Reiter System"); await _w(5); ok(await _zu(me, "sp1"), "Speichern waehlbar"); await _knopf(JOY_BUTTON_A); await _foto("gespeichert")
+	for i in 6: await _knopf(JOY_BUTTON_RIGHT_SHOULDER)
+	ok(me.reiter == Menu.SYSTEM, "Reiter System"); await _w(5); ok(await _zu(me, "sp1"), "Speichern waehlbar"); await _knopf(JOY_BUTTON_A); await _foto("gespeichert")
 	ok(not Save.daten("1").is_empty(), "Platz 1 geschrieben"); await _knopf(JOY_BUTTON_A); ok(me._frage != "", "Ueberschreiben fragt nach"); await _foto("frage"); await _knopf(JOY_BUTTON_B); ok(me._frage == "" and me.offen, "B bricht die Frage ab")
 	var vor := State.to_dict(); var ort: Vector3 = szene().party.leader().global_position
 	await _w(3); ok(await _zu(me, "y5"), "Zum Titelbild waehlbar"); await _knopf(JOY_BUTTON_A); await _w(3); await _ja(me)
@@ -124,7 +124,7 @@ func _neuigkeiten(u: Ui, id: String) -> void:
 	await _knopf(JOY_BUTTON_B); await _w(3); ok(not ne.offen, "B schliesst die Neuigkeiten")
 ## Lautstaerke und Tastenbelegung nur mit dem Controller
 func _einstellungen() -> void:
-	var me: Menu = szene().hud.menu; await _knopf(JOY_BUTTON_START); await _w(5); ok(me.offen and me.reiter == 5, "Menuetaste oeffnet System"); await _foto("system"); await _neuigkeiten(me, "news"); ok(me.offen, "Menue bleibt nach den Neuigkeiten offen")
+	var me: Menu = szene().hud.menu; await _knopf(JOY_BUTTON_START); await _w(5); ok(me.offen and me.reiter == Menu.SYSTEM, "Menuetaste oeffnet System"); await _foto("system"); await _neuigkeiten(me, "news"); ok(me.offen, "Menue bleibt nach den Neuigkeiten offen")
 	var v: int = Game.laut.Musik; ok(await _zu(me, "vMusik"), "Musikregler waehlbar"); await _knopf(JOY_BUTTON_X); ok(Game.laut.Musik == v - 1, "Leiser"); await _knopf(JOY_BUTTON_A); ok(Game.laut.Musik == v, "Lauter")
 	ok(await _zu(me, "tasten"), "Tasten waehlbar"); await _knopf(JOY_BUTTON_A); await _w(3); ok(me._belegen, "Belegung offen"); await _foto("tasten"); ok(await _zu(me, "bdodge"), "Ausweichen waehlbar"); await _knopf(JOY_BUTTON_A); ok(me._warte == "dodge", "Wartet auf Taste"); await _knopf(JOY_BUTTON_Y); await _w(15)
 	ok(Game.belegt("dodge", true) == JOY_BUTTON_Y and Game.belegt("core", true) == JOY_BUTTON_B and Ui.taste("dodge") == "Y", "Ausweichen und Kernfaehigkeit getauscht"); await _foto("tasten_neu"); ok(me.offen and me._belegen, "Neue Taste loest nichts aus")

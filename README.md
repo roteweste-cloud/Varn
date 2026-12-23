@@ -19,12 +19,14 @@ Entpacken, `Varn.exe` starten, fertig. Ab Version 1.1.0 aktualisiert sich das Sp
 - Der ganze Prolog mit fünf Gebieten, drei Bosskämpfen und drei Ausgängen
 - Drei Klassen mit je einem radialen Fähigkeitenbaum aus 337 Knoten
 - Vier Gefährten mit eigenen Bäumen, eigener Meinung und einstellbaren Taktiken
+- Minimap und Gebietskarte, die sich beim Erkunden aufdeckt
 - Controller, Maus und Tastatur, alle Tasten frei belegbar
 - Sprache: Deutsch
 
 | | |
 |---|---|
 | ![Die Stimmgeberin](docs/stimmgeberin.jpg) | ![Fähigkeitenbaum](docs/baum.jpg) |
+| ![Ausrüstung](docs/ausruestung.jpg) | ![Gespräch](docs/gespraech.jpg) |
 
 ## Selbst bauen
 Varn ist mit Godot 4.8 in GDScript geschrieben. Projekt in Godot öffnen und starten genügt zum Spielen. `tools/export.sh` baut alle Pakete, `tools/tests.sh` prüft die Regeln. Die Pfade zu Godot in `tools/godot.sh` und zu den Exportvorlagen in `export_presets.cfg` müssen an den eigenen Rechner angepasst werden.

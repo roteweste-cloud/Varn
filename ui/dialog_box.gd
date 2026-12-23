@@ -58,17 +58,28 @@ func _process(delta: float) -> void:
 	elif not _wahl.is_empty(): bediene(delta)
 	elif druck: Sfx.ui("wahl"); _weiter()
 
+## Zifferntasten waehlen die Antwort direkt
+func _unhandled_key_input(e: InputEvent) -> void:
+	if d == null or not e.pressed or e.echo or Engine.get_process_frames() < _ab or _lauf < str(_z.get("text", "")).length(): return
+	var i: int = e.physical_keycode - KEY_1; if i >= 0 and i < _wahl.size(): waehle(i)
+
+func _verlauf(r: Rect2, o: float, u: float) -> void: draw_polygon(PackedVector2Array([r.position, r.position + Vector2(r.size.x, 0), r.end, r.position + Vector2(0, r.size.y)]), PackedColorArray([Color(0, 0, 0, o), Color(0, 0, 0, o), Color(0, 0, 0, u), Color(0, 0, 0, u)]))
 func _draw() -> void:
 	hots.clear(); if d == null: return
-	var w := minf(size.x - 120, 1040.0); var x := (size.x - w) * 0.5; var fertig: bool = _lauf >= str(_z.get("text", "")).length()
-	var hoehe := 150.0 + (_wahl.size() * 46.0 + 8.0 if fertig else 0.0); var y := size.y - hoehe - 26.0
-	draw_rect(Rect2(0, 0, size.x, 58), Color(0.01, 0.02, 0.025, 0.9)); draw_rect(Rect2(x, y, w, hoehe), Color(0.02, 0.042, 0.05, 0.94)); draw_rect(Rect2(x, y, w, 2), GOLD)
 	var wer: String = _z.get("wer", ""); var nm: String = Dialog.SPRECHER.get(wer, ""); if wer == "held": nm = State.held().name
-	var ty := y + 18
-	if nm != "": text(Vector2(x + 28, y + 36), nm, 23, FARBE.get(wer, GOLD)); ty = y + 48
-	absatz(Vector2(x + 28, ty), str(_z.get("text", "")).left(int(_lauf)), 22, BONE if wer != "erzaehler" else Color(0.74, 0.82, 0.80), w - 56)
+	var kopf := Stil.sprecher(wer); var mit := nm != "" and Stil.gibt("portraet/" + kopf); var fertig: bool = _lauf >= str(_z.get("text", "")).length(); var gr := 22
+	var w := minf(size.x - 80, 1160.0); var x := (size.x - w) * 0.5; var tx := x + (246.0 if mit else 44.0); var tw := x + w - 40.0 - tx
+	var th := maxf(absatzhoehe(str(_z.get("text", "")), gr, tw), 62.0); var hoch: Array[float] = []; var ah := 0.0
+	if fertig: for i in _wahl.size(): hoch.append(maxf(absatzhoehe(Dialog.fuelle(_wahl[i].text), 20, tw - 60) + 12.0, 40.0)); ah += hoch[i] + 6.0
+	var hoehe := (62.0 if nm != "" else 34.0) + th + (ah + 26.0 if ah > 0.0 else 46.0); var y := size.y - hoehe - 22.0
+	_verlauf(Rect2(0, 0, size.x, 110), 0.75, 0.0); _verlauf(Rect2(0, y - 90, size.x, 90), 0.0, 0.6); draw_rect(Rect2(0, y, size.x, size.y - y), Color(0, 0, 0, 0.6)); kasten(Rect2(x, y, w, hoehe), GOLD)
+	if mit: portraet(Rect2(x + 20, size.y - 22.0 - 20.0 - 256.0, 196, 256), kopf, false)
+	var ty := y + 22
+	if nm != "": titel_(Vector2(tx, y + 38), nm, 24, FARBE.get(wer, GOLD)); ty = y + 54
+	absatz(Vector2(tx, ty), str(_z.get("text", "")).left(int(_lauf)), gr, BONE if wer != "erzaehler" else Color(0.80, 0.84, 0.78), tw, kursiv if wer == "erzaehler" else null)
 	if not fertig: return
-	if _wahl.is_empty(): draw_string(schrift, Vector2(x, y + hoehe - 14), taste("interact") + "  Weiter", HORIZONTAL_ALIGNMENT_RIGHT, w - 24, 17, MATT)
+	if _wahl.is_empty(): var bw := breite("Weiter", 18); text(Vector2(x + w - 34 - bw, y + hoehe - 18), "Weiter", 18, MATT); taste_(Vector2(x + w - 74 - bw, y + hoehe - 38), taste("interact")); return
+	var ay := ty + th + 10.0; trenner(Vector2(tx - 10, ay - 2), tw + 20, 0.7); ay += 6.0
 	for i in _wahl.size():
-		var r := Rect2(x + 20, y + 142 + i * 46, w - 40, 40); var an := feld("a%d" % i, r, waehle.bind(i)); if an: draw_rect(r, Color(TEAL, 0.16)); draw_rect(Rect2(r.position, Vector2(3, 40)), GOLD)
-		kurz(r.position + Vector2(18, 27), Dialog.fuelle(_wahl[i].text), 21, GOLD if an else BONE, w - 80)
+		var r := Rect2(tx - 12, ay, tw + 24, hoch[i]); var an := feld("a%d" % i, r, waehle.bind(i)); if an: reihe(r, true)
+		var f := Color(1.0, 0.90, 0.66) if an else BONE; text(r.position + Vector2(16, 27), "%d." % (i + 1), 20, GOLD, 0.0, Stil.schrift("fett")); absatz(r.position + Vector2(46, 6), Dialog.fuelle(_wahl[i].text), 20, f, tw - 60); ay += hoch[i] + 6.0

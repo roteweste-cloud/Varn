@@ -16,10 +16,14 @@ var handel: Handel
 var lizenz: Lizenz
 var titel := ""            # Gebietsname auf dunklem Bild
 var untertitel := ""
+var karte: Karte
+var _lehre_h := 0.0
+var _mini := Kartenansicht.new()
+var gemaelde := ""         # Bild hinter dem Gebietsnamen
 var lehre := ""            # Einfuehrung: Tasten stehen als {aktion} im Text
 
 func _ready() -> void:
-	super(); _font = schrift
+	super(); _font = schrift; _mini.rund = 92.0; _mini.visible = false; _mini.show_behind_parent = true; add_child(_mini)
 	menu = Menu.new(); dialog = DialogBox.new(); handel = Handel.new(); lizenz = Lizenz.new()
 	(func() -> void: for u: Ui in [dialog, handel, lizenz, menu]: get_parent().add_child(u)).call_deferred()
 	Game.leer.connect(func(x: String) -> void: _leer[x] = 0.5)
@@ -40,29 +44,28 @@ func _process(delta: float) -> void:
 	_msgs = _msgs.filter(func(m: Dictionary) -> bool: return m.a > 0.0)
 	for k: String in _leer: _leer[k] = maxf(_leer[k] - delta, 0.0)
 	if not Game.menu_open and not Game.talking and banner == "" and Engine.get_process_frames() > menu._zu:
-		if Input.is_action_just_pressed("menu"): menu.oeffne(5)
-		elif Input.is_action_just_pressed("gruppe"): menu.oeffne(mini(menu.reiter, 4), menu.am_lager, party.active)
+		if Input.is_action_just_pressed("menu"): menu.oeffne(Menu.SYSTEM)
+		elif Input.is_action_just_pressed("karte"): menu.oeffne(Menu.KARTE)
+		elif Input.is_action_just_pressed("gruppe"): menu.oeffne(mini(menu.reiter, Menu.KARTE), menu.am_lager, party.active)
 	if Input.is_action_just_pressed("stats"): Game.zeige_leistung = not Game.zeige_leistung
 	size = get_viewport_rect().size
+	menu.karte = karte; _mini.visible = karte != null and not Game.menu_open and not Game.talking and banner == "" and fade < 1.0 and party != null and not party.members.is_empty()
+	if _mini.visible: var l := party.leader().global_position; _mini.mitte = Vector2(l.x, l.z); _mini.zeige(karte, Rect2(size.x - 262, 12, 250, 250))
 	queue_redraw()
 
-func _text(p: Vector2, s: String, size_px: int, c: Color, align := HORIZONTAL_ALIGNMENT_LEFT, w := -1.0) -> void:
-	draw_string_outline(_font, p, s, align, w, size_px, 5, Color(0.01, 0.02, 0.03, 0.9 * c.a))
-	draw_string(_font, p, s, align, w, size_px, c)
-
-func _bar(r: Rect2, v: float, c: Color, ghost := -1.0) -> void:
-	draw_rect(r.grow(2), INK)
-	if ghost > v: draw_rect(Rect2(r.position, Vector2(r.size.x * ghost, r.size.y)), Color(0.95, 0.88, 0.7, 0.75))
-	draw_rect(Rect2(r.position, Vector2(r.size.x * clampf(v, 0, 1), r.size.y)), c)
-	draw_rect(Rect2(r.position, Vector2(r.size.x * clampf(v, 0, 1), r.size.y * 0.35)), Color(1, 1, 1, 0.13))
+func _text(p: Vector2, s: String, size_px: int, c: Color, align := HORIZONTAL_ALIGNMENT_LEFT, w := -1.0, f: Font = null) -> void:
+	var g := Stil.px(size_px); var t := f if f else _font
+	draw_string_outline(t, p, s, align, w, g, 6, Color(0.01, 0.015, 0.02, 0.92 * c.a)); draw_string(t, p, s, align, w, g, c)
 
 func _draw() -> void:
 	if party == null or party.cam == null: return
 	if Game.menu_open: return
 	_paint()
 	if fade > 0.0:
-		draw_rect(Rect2(Vector2.ZERO, size), Color(0.008, 0.016, 0.02, fade))
-		text(Vector2(0, size.y * 0.48), titel, 52, Color(GOLD, fade), size.x); text(Vector2(0, size.y * 0.48 + 40), untertitel, 22, Color(BONE, fade * 0.85), size.x)
+		draw_rect(Rect2(Vector2.ZERO, size), Color(0.008, 0.016, 0.02, fade)); var b := "gemaelde/" + (gemaelde if gemaelde != "" else State.gebiet)
+		if Stil.gibt(b): Stil.fuellend(self, b, Rect2(Vector2.ZERO, size), Color(0.80, 0.80, 0.80, fade), 0.6)
+		var h := size.y * 0.66; draw_polygon(PackedVector2Array([Vector2(0, h - 170), Vector2(size.x, h - 170), Vector2(size.x, h - 20), Vector2(0, h - 20)]), PackedColorArray([Color(0, 0, 0, 0), Color(0, 0, 0, 0), Color(0, 0, 0, 0.78 * fade), Color(0, 0, 0, 0.78 * fade)])); draw_rect(Rect2(0, h - 20, size.x, size.y - h + 20), Color(0, 0, 0, 0.78 * fade))
+		titel_(Vector2(0, h + 40), titel, 58, Color(GOLD, fade), size.x); trenner(Vector2(size.x * 0.5 - 240, h + 66), 480, fade); text(Vector2(0, h + 104), untertitel, 23, Color(BONE, fade * 0.9), size.x, kursiv)
 
 func _paint() -> void:
 	var sz := size
@@ -70,83 +73,88 @@ func _paint() -> void:
 	if Game.tactical: _tactics(sz)
 	_beute(); _enemies(); _numbers(); _portraits(sz); _skills(sz); _messages(sz); _hinweis(sz); _ziele(sz); _lehre(sz)
 	if Game.zeige_leistung:
-		_text(Vector2(sz.x - 330, 34), "%d Bilder/s   %.1f ms   %d Zeichenaufrufe" % [Engine.get_frames_per_second(), 1000.0 / maxf(Engine.get_frames_per_second(), 1.0), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)], 16, BONE)
+		var bs := maxf(Engine.get_frames_per_second(), 1.0); _text(Vector2(112, sz.y - 36), "%d Bilder/s  %.1f ms" % [bs, 1000.0 / bs], 15, BONE); _text(Vector2(112, sz.y - 15), "%d Zeichenaufrufe" % RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), 15, BONE)
 	if banner != "":
-		draw_rect(Rect2(0, sz.y * 0.36, sz.x, 130), Color(0.02, 0.04, 0.05, 0.82))
-		draw_rect(Rect2(0, sz.y * 0.36, sz.x, 2), GOLD); draw_rect(Rect2(0, sz.y * 0.36 + 128, sz.x, 2), GOLD)
-		_text(Vector2(0, sz.y * 0.36 + 60), banner, 40, GOLD, HORIZONTAL_ALIGNMENT_CENTER, sz.x)
-		_text(Vector2(0, sz.y * 0.36 + 100), hint, 22, BONE, HORIZONTAL_ALIGNMENT_CENTER, sz.x)
+		draw_rect(Rect2(Vector2.ZERO, sz), Color(0.05, 0.0, 0.0, 0.45)); var r := Rect2(sz.x * 0.5 - 380, sz.y * 0.34, 760, 216); tafel(r); symbol("gefallen", Vector2(sz.x * 0.5, r.position.y + 14), 84)
+		titel_(r.position + Vector2(0, 104), banner, 38, GOLD, r.size.x); trenner(r.position + Vector2(140, 128), 480); text(r.position + Vector2(0, 168), hint, 21, BONE, r.size.x)
 
+const HOCH := 104.0
+## Portraets links: Schaden faerbt das Bild von oben rot, darunter Leben und Kraft
+## Was aus der Welt ins Bild gezeichnet wird, laesst die Minimap frei
+func _unter_karte(p: Vector2) -> bool: return _mini.visible and p.distance_to(Vector2(size.x - 137, 137)) < 140.0
 func _portraits(sz: Vector2) -> void:
-	var n := party.members.size(); var hz := 66.0 if n <= 4 else 58.0; var y := sz.y - 30.0 - n * hz
+	var n := party.members.size(); var y := sz.y - 16.0 - n * HOCH
 	for i in n:
-		var m := party.members[i]; var on := i == party.active
-		var r := Rect2(24, y + i * hz, 250 if on else 226, hz - 8)
-		draw_rect(r, INK); draw_rect(Rect2(r.position, Vector2(5, r.size.y)), GOLD if on else Color(0.3, 0.42, 0.42))
-		if on: draw_rect(r, Color(GOLD, 0.55), false, 1.5)
-		_text(r.position + Vector2(18, 22), m.d.name, 20 if hz > 60 else 18, BONE if not m.is_dead() else Color(0.6, 0.35, 0.3))
-		if not Game.using_pad: _text(r.position + Vector2(r.size.x - 42, 22), "F%d" % (i + 1), 16, Color(BONE, 0.6))
-		elif on and n > 1: _text(r.position + Vector2(r.size.x - 44, 22), "▲▼", 15, Color(BONE, 0.6))
-		var sx := r.position.x + r.size.x - 58.0
-		for z: String in m.zust: draw_circle(Vector2(sx, r.position.y + 16), 5, Texts.STATUS_FARBE[z]); sx -= 14.0
-		var v := m.hp / m.max_hp; _shown[m] = maxf(v, lerpf(_shown.get(m, v), v, 0.06)); var by := r.size.y - (27.0 if hz > 60 else 21.0)
-		var br := Rect2(r.position + Vector2(18, by), Vector2(r.size.x - 34, 10 if hz > 60 else 8)); _bar(br, v, Color(0.72, 0.24, 0.19) if v > 0.3 else Color(0.95, 0.35, 0.2), _shown[m])
-		if m.absorb > 0.0: draw_rect(Rect2(br.position + Vector2(0, -2), Vector2(br.size.x * minf(m.absorb / m.max_hp, 1.0), 4)), Color(0.92, 0.95, 1.0, 0.9))
-		_bar(Rect2(r.position + Vector2(18, by + (15 if hz > 60 else 12)), Vector2(r.size.x - 34, 5)), m.power / 100.0, TEAL)
-		for q in m.queue.items.size(): draw_circle(r.position + Vector2(r.size.x + 14 + q * 16, 29), 5, GOLD)
-		if m.guard > 0.0: draw_rect(r.grow(2), Color(1.0, 0.5, 0.25, 0.7), false, 2.0)
+		var m := party.members[i]; var on := i == party.active; var r := Rect2(20 if on else 16, y + i * HOCH, 62, 78); var v := m.hp / m.max_hp; _shown[m] = maxf(v, lerpf(_shown.get(m, v), v, 0.06))
+		if m.guard > 0.0: schein(r, Color(1.0, 0.45, 0.2))
+		portraet(r, m.d.look, on, 1.0 - v, m.is_dead())
+		if m.is_dead(): symbol("gefallen", r.get_center(), 46)
+		if m.absorb > 0.0: draw_rect(r.grow(-1), Color(0.80, 0.92, 1.0, 0.22)); symbol("st_schild", r.position + Vector2(8, 66), 24)
+		balken(Rect2(r.position + Vector2(2, 83), Vector2(58, 5)), v, Color(0.70, 0.17, 0.13) if v > 0.3 else Color(1.0, 0.36, 0.18), _shown[m]); balken(Rect2(r.position + Vector2(2, 93), Vector2(58, 3.4)), m.power / 100.0, Color(0.22, 0.66, 0.64))
+		var x := r.end.x + 9.0
+		if on: _text(Vector2(x, r.position.y + 17), m.d.name, 19, Color(1.0, 0.88, 0.62))
+		if not Game.using_pad: _text(Vector2(x, r.position.y + (37 if on else 17)), "F%d" % (i + 1), 15, Color(BONE, 0.65))
+		elif on and n > 1: taste_(Vector2(x, r.position.y + 24), "▲▼", 20)
+		var sx := x + 9.0
+		for z: String in m.zust: symbol("st_" + z, Vector2(sx, r.position.y + 58), 22); sx += 21.0
+		for q in m.queue.items.size(): symbol("punkt", Vector2(x + 8 + q * 18, r.position.y + 78), 18)
 
 func _taste(p: Vector2, g: String) -> void:
-	var w := maxf(28.0, _font.get_string_size(g, 0, -1, 16).x + 12); var q := Rect2(p.x - w * 0.5, p.y, w, 24)
-	draw_rect(q, Color(0.08, 0.12, 0.13)); draw_rect(q, Color(BONE, 0.5), false, 1.0); _text(Vector2(q.position.x, q.position.y + 18), g, 16, BONE, HORIZONTAL_ALIGNMENT_CENTER, w)
+	var w := maxf(24.0, Stil.schrift("fett").get_string_size(g, 0, -1, 14).x + 13.0) if not (Game.using_pad and (PADFARBE.has(g) or g in ["◀", "▶"])) else 24.0; taste_(Vector2(p.x - w * 0.5, p.y), g, 24)
 
 func _skills(sz: Vector2) -> void:
-	var l := party.leader(); var x := maxf(sz.x * 0.5 - 266.0, 330.0); var y := sz.y - 98.0; var i := 0
+	var l := party.leader(); var x := maxf(sz.x * 0.5 - 300.0, 330.0); var y := sz.y - 98.0; var i := 0
+	var br := Rect2(x - 24, y - 17, 650, 98); Stil.flaeche(self, "schiefer", br.grow(-6), Color(0.8, 0.8, 0.8)); Stil.neun(self, "leiste", br, 16.0)
+	for q: float in [br.position.x, br.end.x]: draw_texture_rect(Stil.bild("knauf"), Rect2(q - 11, br.get_center().y - 11, 22, 22), false)
 	for s: String in ["attack", "core", "skill1", "skill2", "skill3", "ult", "dodge", "trank"]:
-		var r := Rect2(x + i * 74 + (10 if i > 5 else 0), y, 64, 64); i += 1
-		var a := l.ability(s) if not s in ["dodge", "trank"] else {}; var cd := l.cd_left(s); var total := maxf(a.get("cd", 1.0), 0.1); var ok := not a.is_empty() and l.ready_for(s)
-		draw_rect(r, Color(INK, 0.86) if not a.is_empty() or s in ["dodge", "trank"] else Color(INK, 0.5))
+		var r := Rect2(x + i * 75 + (8 if i > 5 else 0), y - 3, 66, 66); i += 1; var fest := s in ["dodge", "trank"]
+		var a := l.ability(s) if not fest else {}; var cd := l.cd_left(s); var total := maxf(a.get("cd", 1.0), 0.1); var ok := not a.is_empty() and l.ready_for(s)
 		if s == "dodge": ok = l.dodges >= 1.0
 		if s == "trank": ok = State.traenke > 0
-		var c := (GOLD if s in ["core", "ult"] else TEAL) if ok else Color(0.35, 0.42, 0.42)
-		if s == "trank": draw_circle(r.position + Vector2(32, 38), 13, Color(0.85, 0.3, 0.24) if ok else c); draw_rect(Rect2(r.position + Vector2(27, 14), Vector2(10, 14)), c); _text(r.position + Vector2(42, 56), str(State.traenke), 20, BONE)
-		elif s == "dodge" or not a.is_empty(): Icons.zeichne(self, r.get_center() + Vector2(0, -3), a, c, 0.95)
+		if s == "ult" and ok: schein(r)
+		platz(r, 2 if s == "ult" and not a.is_empty() else -1); var f := Color.WHITE if ok else Color(0.60, 0.62, 0.66); var m := r.get_center()
+		if s == "trank":
+			if not Stil.kachel(self, "trank", m, 54, f): symbol("trank", m + Vector2(0, -2), 58, f)
+			_text(r.position + Vector2(40, 56), str(State.traenke), 21, BONE)
+		elif s == "dodge":
+			if not Stil.kachel(self, "ausweichen", m, 54, f): symbol("tempo", m + Vector2(0, -5), 54, f)
+		elif not a.is_empty(): Icons.zeichne(self, m, a, f, 1.18)
+		else: Stil.kachel(self, "leer", m, 54, Color(0.7, 0.7, 0.7))
 		if cd > 0.0 and s != "attack":
-			draw_rect(Rect2(r.position, Vector2(64, 64.0 * minf(cd / total, 1.0))), Color(0, 0, 0, 0.62)); _text(r.position + Vector2(0, 42), "%d" % ceili(cd), 26, BONE, HORIZONTAL_ALIGNMENT_CENTER, 64)
-		if s == "dodge": var mx := int(l.rollen_max()); for k in mx: draw_circle(r.position + Vector2(32 + (k - (mx - 1) * 0.5) * 13, 56), 4, TEAL if l.dodges >= k + 1 else Color(0.2, 0.28, 0.28))
-		draw_rect(r, RED if _leer.get(s, 0.0) > 0.0 else Color(c, 0.85 if not a.is_empty() or s in ["dodge", "trank"] else 0.25), false, 3.0 if s == "ult" and ok else 2.0)
-		if not a.is_empty() or s in ["dodge", "trank"]: _taste(Vector2(r.get_center().x, r.end.y - 5), glyph(s))
+			var k := r.grow(-4); draw_rect(Rect2(k.position, Vector2(k.size.x, k.size.y * minf(cd / total, 1.0))), Color(0.01, 0.02, 0.03, 0.62)); _text(r.position + Vector2(0, 43), "%d" % ceili(cd), 27, BONE, HORIZONTAL_ALIGNMENT_CENTER, 66)
+		if s == "dodge": var mx := int(l.rollen_max()); for k in mx: var p := r.position + Vector2(33 + (k - (mx - 1) * 0.5) * 14, 52); draw_circle(p, 5.5, Color(0.02, 0.03, 0.03), true, -1.0, true); draw_circle(p, 4, Color(0.42, 0.92, 0.84) if l.dodges >= k + 1 else Color(0.20, 0.26, 0.26), true, -1.0, true)
+		if _leer.get(s, 0.0) > 0.0: schein(r, Color(1.0, 0.2, 0.12), 1.2)
+		if not a.is_empty() or fest: _taste(Vector2(r.get_center().x, r.end.y - 7), glyph(s))
 
 ## Benutzen-Hinweis und Erinnerung an freie Punkte
 func _hinweis(sz: Vector2) -> void:
 	if party.nah and is_instance_valid(party.nah) and not party.cam.is_position_behind(party.nah.global_position):
-		var p := party.cam.unproject_position(party.nah.global_position + Vector3.UP * 2.1); var w := _font.get_string_size(party.nah.text, 0, -1, 20).x + 56
-		draw_rect(Rect2(p.x - w * 0.5, p.y - 20, w, 34), INK); draw_rect(Rect2(p.x - w * 0.5, p.y - 20, w, 34), Color(GOLD, 0.7), false, 1.5); _taste(p + Vector2(-w * 0.5 + 22, -15), glyph("interact")); _text(p + Vector2(-w * 0.5 + 44, 4), party.nah.text, 20, BONE)
+		var p := party.cam.unproject_position(party.nah.global_position + Vector3.UP * 2.1); var w := breite(party.nah.text, 20) + 74; var r := Rect2(p.x - w * 0.5, p.y - 24, w, 42)
+		Stil.drei(self, "knopf", r, 52.0); _taste(r.position + Vector2(32, 9), glyph("interact")); text(r.position + Vector2(52, 28), party.nah.text, 20, BONE)
 	if party.in_fight() or Game.tactical: return
 	var l := party.leader().hero; var frei := l.punkte_frei()
 	if frei + l.attr_frei > 0:
 		var t := "%d Baumpunkte frei" % frei if frei > 0 else "%d Attributpunkte frei" % l.attr_frei; if frei == 1: t = "1 Baumpunkt frei"
-		_text(Vector2(sz.x - 330, sz.y - 40), t, 20, GOLD, HORIZONTAL_ALIGNMENT_RIGHT, 270); _taste(Vector2(sz.x - 36, sz.y - 58), glyph("gruppe"))
+		symbol("punkt", Vector2(sz.x - 84 - breite(t, 19), sz.y - 38), 30); _text(Vector2(sz.x - 66 - breite(t, 19), sz.y - 31), t, 19, GOLD); _taste(Vector2(sz.x - 36, sz.y - 50), glyph("gruppe"))
 
-## Laufende Auftraege oben rechts, der wichtigste zuerst. Im Kampf bleibt das Bild frei.
+## Laufende Auftraege unter der Karte, der wichtigste zuerst. Im Kampf bleibt das Bild frei.
 func _ziele(sz: Vector2) -> void:
-	if party.in_fight() or Game.tactical or Game.zeige_leistung: return
-	var y := 34.0; var n := 0
+	if party.in_fight() or Game.tactical: return
+	var y := 284.0; var n := 0
 	for id: String in Quests.D:
 		var st := int(State.quests.get(id, 0)); if st < 1 or st > Quests.D[id].kurz.size() or n >= 3: continue
-		n += 1; _text(Vector2(sz.x - 424, y), Quests.D[id].name, 18, GOLD, HORIZONTAL_ALIGNMENT_RIGHT, 400); _text(Vector2(sz.x - 624, y + 21), Quests.D[id].kurz[st - 1], 17, BONE, HORIZONTAL_ALIGNMENT_RIGHT, 600); y += 50.0
+		n += 1; var b := breite(Quests.D[id].name, 18); symbol("m_auftrag", Vector2(sz.x - 34 - b, y - 7), 24); _text(Vector2(sz.x - 20 - b, y), Quests.D[id].name, 18, GOLD); _text(Vector2(sz.x - 420, y + 21), Quests.D[id].kurz[st - 1], 16, BONE, HORIZONTAL_ALIGNMENT_RIGHT, 400); y += 52.0
 
-## Einfuehrung in Kaesten oben links, Tasten je nach Eingabegeraet
+## Einfuehrung oben links, Tasten je nach Eingabegeraet
 func _lehre(_sz: Vector2) -> void:
 	if lehre == "": return
-	var s := lehre; for a: String in Ui.PAD: s = s.replace("{" + a + "}", "[" + glyph(a) + "]")
-	var h := _font.get_multiline_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, 372, 20).y; var r := Rect2(24, 24, 404, h + 26)
-	draw_rect(r, INK); draw_rect(Rect2(r.position, Vector2(4, r.size.y)), GOLD); draw_multiline_string(_font, r.position + Vector2(18, 32), s, HORIZONTAL_ALIGNMENT_LEFT, 372, 20, -1, BONE)
+	var s := lehre; for a: String in Ui.PAD: s = s.replace("{" + a + "}", "[" + str({"☰": "Menü", "⧉": "Ansicht"}.get(glyph(a), glyph(a))) + "]")
+	var h := absatzhoehe(s, 19, 384); var r := Rect2(112, 18, 428, h + 38); _lehre_h = h + 38; kasten(r, GOLD); absatz(r.position + Vector2(24, 16), s, 19, BONE, 384)
 
 func _beute() -> void:
 	for l: Loot in get_tree().get_nodes_in_group("beute"):
 		if l.it.is_empty() or party.cam.is_position_behind(l.global_position): continue
-		var p := party.cam.unproject_position(l.global_position + Vector3.UP * 0.5); if int(l.it.rar) > 0: _text(p - Vector2(150, 0), l.it.name, 17, Items.RAR_FARBE[int(l.it.rar)], HORIZONTAL_ALIGNMENT_CENTER, 300)
+		var p := party.cam.unproject_position(l.global_position + Vector3.UP * 0.5); if int(l.it.rar) > 0 and not _unter_karte(p): _text(p - Vector2(150, 0), l.it.name, 17, Items.RAR_FARBE[int(l.it.rar)], HORIZONTAL_ALIGNMENT_CENTER, 300)
 
 func _enemies() -> void:
 	var foc := party.focus if party.focus else null
@@ -154,24 +162,25 @@ func _enemies() -> void:
 		if not e.alert or party.cam.is_position_behind(e.global_position): continue
 		var p := party.cam.unproject_position(e.global_position + Vector3.UP * (2.15 if not e.d.get("boss", false) else 2.0))
 		if e.d.get("boss", false):
-			var w := 460.0; var r := Rect2(size.x * 0.5 - w * 0.5, 54, w, 14)
-			_text(Vector2(r.position.x, 44), e.d.name, 24, BONE, HORIZONTAL_ALIGNMENT_CENTER, w)
-			_shown[e] = lerpf(_shown.get(e, 1.0), e.hp / e.max_hp, 0.05); _bar(r, e.hp / e.max_hp, RED, _shown[e])
-			_bar(Rect2(r.position + Vector2(0, 20), Vector2(w, 6)), e.poise / e.d.poise if not e.is_broken() else 1.0, GOLD if not e.is_broken() else Color(1, 0.95, 0.8))
-		elif e.hp < e.max_hp or e == foc:
-			_bar(Rect2(p - Vector2(32, 0), Vector2(64, 6)), e.hp / e.max_hp, RED); _bar(Rect2(p + Vector2(-32, 9), Vector2(64, 3)), e.poise / e.d.poise, GOLD)
-			var zx := p.x - 28.0
+			var w := 460.0; var r := Rect2(size.x * 0.5 - w * 0.5, 50, w, 19); titel_(Vector2(r.position.x - 60, 34), e.d.name, 24, Color(1.0, 0.90, 0.68), w + 120)
+			_shown[e] = lerpf(_shown.get(e, 1.0), e.hp / e.max_hp, 0.05); Stil.drei(self, "boss", Rect2(r.position.x - 34, r.position.y - 16, w + 68, 51), 134.0)
+			var t := Stil.bild("fuellung"); for q: Array in [[_shown[e], Color(1.0, 0.92, 0.72, 0.7)], [e.hp / e.max_hp, Color(1.12, 0.26, 0.20)]]: draw_texture_rect(t, Rect2(r.position, Vector2(w * clampf(q[0], 0, 1), 19)), false, q[1])
+			balken(Rect2(r.position + Vector2(40, 32), Vector2(w - 80, 5)), e.poise / e.d.poise if not e.is_broken() else 1.0, GOLD if not e.is_broken() else Color(1, 0.95, 0.8)); var bx := size.x * 0.5 - (e.zust.size() - 1) * 13.0
+			for z: String in e.zust: symbol("st_" + z, Vector2(bx, 104), 26); bx += 26.0
+		elif (e.hp < e.max_hp or e == foc) and not _unter_karte(p):
+			balken(Rect2(p - Vector2(32, 0), Vector2(64, 6)), e.hp / e.max_hp, RED); balken(Rect2(p + Vector2(-28, 11), Vector2(56, 2.6)), e.poise / e.d.poise, GOLD)
+			var zx := p.x - 26.0
 			for z: String in e.zust.keys() + (["netz"] if e.netted > 0.0 else []):
-				draw_circle(Vector2(zx, p.y - 9), 5.5, INK); draw_circle(Vector2(zx, p.y - 9), 4, Texts.STATUS_FARBE[z])
-				if z == "gift" and e.zust[z].n > 1: _text(Vector2(zx + 3, p.y - 11), str(e.zust[z].n), 13, BONE)
-				zx += 13.0
-		if e == foc: draw_polyline([p + Vector2(-9, -20), p + Vector2(0, -9), p + Vector2(9, -20)], GOLD, 4)
+				symbol("st_" + z, Vector2(zx, p.y - 13), 20)
+				if z == "gift" and e.zust[z].n > 1: _text(Vector2(zx + 3, p.y - 8), str(e.zust[z].n), 13, BONE)
+				zx += 20.0
+		if e == foc: draw_colored_polygon(PackedVector2Array([p + Vector2(-12, -35), p + Vector2(0, -20), p + Vector2(12, -35), p + Vector2(0, -30)]), Color(0.03, 0.03, 0.03)); draw_colored_polygon(PackedVector2Array([p + Vector2(-9, -33), p + Vector2(0, -22), p + Vector2(9, -33), p + Vector2(0, -29)]), GOLD)
 
 func _numbers() -> void:
-	var tief := 0.0; for e: Actor in party.leader().foes(): if e.alert and e.d.get("boss", false): tief = 112.0   # Leiste des Bosses bleibt frei
+	var tief := 0.0; for e: Actor in party.leader().foes(): if e.alert and e.d.get("boss", false): tief = 124.0   # Leiste des Bosses bleibt frei
 	for n in _nums:
 		if party.cam.is_position_behind(n.p): continue
-		var t: float = n.t; var p := party.cam.unproject_position(n.p) + Vector2(0, -46.0 * (1.0 - pow(1.0 - t, 3.0))); p.y = maxf(p.y, tief)
+		var t: float = n.t; var p := party.cam.unproject_position(n.p) + Vector2(0, -46.0 * (1.0 - pow(1.0 - t, 3.0))); p.y = maxf(p.y, tief); if _unter_karte(p): continue
 		var a := clampf((0.95 - t) * 3.0, 0, 1); var s := 24; var c := BONE; var txt := str(n.n)
 		match n.k:
 			"krit": s = 36; c = GOLD
@@ -193,13 +202,12 @@ func _melde(t: String, c: Color) -> void:
 	_msgs.append({"t": t, "roh": t, "n": 1, "c": c, "a": 3.0})
 
 func _messages(sz: Vector2) -> void:
-	var y := 164.0 if Game.tactical else 130.0
+	var y := 172.0 if Game.tactical else (144.0 if lehre == "" or Game.talking else maxf(144.0, _lehre_h + 48.0))
 	for m: Dictionary in _msgs.slice(0, 4): _text(Vector2(0, y), m.t, 24, Color(m.c, minf(m.a, 1.0)), HORIZONTAL_ALIGNMENT_CENTER, sz.x); y += 32
 
 func _tactics(sz: Vector2) -> void:
 	draw_rect(Rect2(Vector2.ZERO, sz), Color(0.02, 0.07, 0.09, 0.30))
-	for e in 3: draw_rect(Rect2(Vector2.ZERO, sz).grow(-e * 2.0), Color(TEAL, 0.5 - e * 0.15), false, 2.0)
-	_text(Vector2(0, 122), "Taktische Pause", 30, TEAL, HORIZONTAL_ALIGNMENT_CENTER, sz.x)
+	Stil.neun(self, "leiste", Rect2(Vector2.ZERO, sz).grow(3), 16.0, Color(0.6, 1.0, 0.95)); titel_(Vector2(0, 134), "Taktische Pause", 28, Color(0.62, 0.94, 0.88), sz.x)
 	var ziele := {}
 	for m in party.members:
 		var from := party.cam.unproject_position(m.global_position + Vector3.UP * 0.1)
@@ -208,7 +216,7 @@ func _tactics(sz: Vector2) -> void:
 			var q := m.queue.items[i]
 			if q.has("target") and not is_instance_valid(q.target): continue
 			var to := party.cam.unproject_position((q.target.global_position if q.has("target") else q.point) + Vector3.UP * 0.1)
-			draw_dashed_line(from, to, c, 2.5, 9.0); draw_circle(to, 13, INK); draw_arc(to, 13, 0, TAU, 20, c, 2.5)
+			draw_dashed_line(from, to, c, 2.5, 9.0); draw_circle(to, 13, INK, true, -1.0, true); draw_arc(to, 13, 0, TAU, 20, c, 2.5)
 			_text(to + Vector2(-13, 6), str(i + 1), 16, BONE, HORIZONTAL_ALIGNMENT_CENTER, 26)
 			# Mehrere Befehle auf dasselbe Ziel: Namen untereinander
 			var zk: Variant = q.target if q.has("target") else q.point; var zn: int = ziele.get(zk, 0); ziele[zk] = zn + 1
@@ -219,10 +227,9 @@ func _tactics(sz: Vector2) -> void:
 	for k in 4: draw_line(cp + Vector2.from_angle(k * PI * 0.5) * 20, cp + Vector2.from_angle(k * PI * 0.5) * 29, GOLD if party.hover else BONE, 3)
 	if party.freund: _text(cp + Vector2(34, -8), party.freund.d.name, 20, TEAL)
 	if party.hover: _text(cp + Vector2(34, -8), "%s  %d/%d" % [party.hover.d.name, party.hover.hp, party.hover.max_hp], 20, BONE)
-	var l := party.leader(); var r := Rect2(sz.x - 372, sz.y - 442, 348, 330); draw_rect(r, INK); draw_rect(r, Color(TEAL, 0.5), false, 1.5)
-	_text(r.position + Vector2(16, 30), "Befehle für " + str(l.d.name), 22, GOLD)
+	var l := party.leader(); var r := Rect2(sz.x - 384, sz.y - 486, 364, 368); kasten(r, GOLD); titel_(r.position + Vector2(22, 40), str(l.d.name), 21); trenner(r.position + Vector2(18, 56), 328)
 	var rows := []
 	for s: String in Hero.SLOTS: if not l.ability(s).is_empty(): rows.append([glyph(s), l.ability(s).name])
 	rows.append([glyph("interact"), "Dorthin gehen"]); rows.append([glyph("dodge"), "Letzten Befehl löschen"]); rows.append([glyph("tactical"), "Weiter"])
 	for i in rows.size():
-		_text(r.position + Vector2(16, 62 + i * 30), rows[i][0], 18, TEAL); _text(r.position + Vector2(92, 62 + i * 30), rows[i][1], 19, BONE)
+		taste_(r.position + Vector2(22, 68 + i * 31), rows[i][0], 25); text(r.position + Vector2(100, 87 + i * 31), rows[i][1], 19, BONE)
