@@ -61,7 +61,8 @@ func _rede(wunsch: Array) -> int:
 func _lauf() -> void:
 	if "ende" in OS.get_cmdline_user_args(): State.neues_spiel("schattengaenger", 1); Gebiete.lade(); await _da("markt"); await _einstellungen(); await _finale(); Save.probe_weg(); fertig("ENDE"); return
 	get_tree().change_scene_to_file("res://ui/title.tscn"); await _w(10)
-	ok(szene() is Ui and szene().hots.size() == 3, "Titel ohne Spielstand: Neues Spiel, Einstellungen, Beenden"); await _foto("titel")
+	ok(szene() is Ui and szene().hots.size() == 4, "Titel ohne Spielstand: Neues Spiel, Einstellungen, Neuigkeiten, Beenden"); await _foto("titel"); await _neuigkeiten(szene(), "t2")
+	ok(await _zu(szene(), "t0"), "Neues Spiel waehlbar")
 	await _knopf(JOY_BUTTON_A); await _foto("grad"); ok(szene()._stufe == 1 and szene().fokus == "g1", "Schwierigkeit offen, Mitte gewaehlt"); await _knopf(JOY_BUTTON_A)
 	ok(await _da("kai"), "Kai geladen"); ok(State.gruppe == ["held"] and State.held().name != "", "Start allein am Kai")
 	ok(await _bis(func() -> bool: return Game.talking, 400), "Ankunft beginnt von selbst"); await _foto("ankunft"); var n := await _rede([]); ok(n < 80 and State.quests.get("abstieg", 0) == 1, "Auftrag Lange Ebbe")
@@ -102,7 +103,7 @@ func _lauf() -> void:
 	ok(not Save.daten("1").is_empty(), "Platz 1 geschrieben"); await _knopf(JOY_BUTTON_A); ok(me._frage != "", "Ueberschreiben fragt nach"); await _foto("frage"); await _knopf(JOY_BUTTON_B); ok(me._frage == "" and me.offen, "B bricht die Frage ab")
 	var vor := State.to_dict(); var ort: Vector3 = szene().party.leader().global_position
 	await _w(3); ok(await _zu(me, "y5"), "Zum Titelbild waehlbar"); await _knopf(JOY_BUTTON_A); await _w(3); await _ja(me)
-	ok(await _bis(func() -> bool: return szene() is Ui, 300), "Zurueck am Titel"); await _w(10); ok(szene().hots.size() == 5, "Titel mit Fortsetzen und Laden"); await _foto("titel2")
+	ok(await _bis(func() -> bool: return szene() is Ui, 300), "Zurueck am Titel"); await _w(10); ok(szene().hots.size() == 6, "Titel mit Fortsetzen und Laden"); await _foto("titel2")
 	State.neues_spiel("glutweber"); ok(await _zu(szene(), "t2"), "Laden waehlbar"); await _knopf(JOY_BUTTON_A); await _w(5); await _foto("laden"); ok(await _zu(szene(), "l1"), "Platz 1 waehlbar"); await _knopf(JOY_BUTTON_A)
 	ok(await _da("markt"), "Markt aus Spielstand"); await _w(60)
 	var nach := State.to_dict(); for k: String in ["gruppe", "gold", "quests", "zustimmung", "grad"]: ok(JSON.stringify(vor[k]) == JSON.stringify(nach[k]), "Gleich nach dem Laden: %s" % k)
@@ -114,9 +115,16 @@ func _lauf() -> void:
 	ok(await _bis(func() -> bool: return szene().hud.banner != "", 400), "Tafel nach der Niederlage"); await _foto("niederlage"); await _knopf(JOY_BUTTON_A); await _w(5); ok(await _da(stand), "Letzter Stand geladen"); ok(szene().party.members.all(func(m: Actor) -> bool: return not m.is_dead()), "Alle stehen wieder")
 	await _einstellungen(); await _finale()
 	Save.probe_weg(); fertig("ABLAUF")
+## Versionsverlauf oeffnen, angebotenes Update zeigen, blaettern, schliessen
+func _neuigkeiten(u: Ui, id: String) -> void:
+	var ne: Neuigkeiten = u._news; ok(await _zu(u, id), "Neuigkeiten waehlbar"); await _knopf(JOY_BUTTON_A); await _w(5); ok(ne.offen and Update.version() in ne._blatt.get_parsed_text(), "Neuigkeiten offen, aktuelle Version steht drin"); await _foto("neuigkeiten_" + id)
+	Update.neu = {"version": "9.9.9", "notizen": "## 9.9.9\n- **Probe** [b]", "url": "", "groesse": 118000000, "summe": ""}; Update.zustand = Update.NEUES; await _w(5)
+	ok("• Probe [b]" in ne._blatt.get_parsed_text(), "Angebotene Version steht oben"); ok(ne.hots.any(func(h: Dictionary) -> bool: return h.id == "laden") != ne.im_spiel, "Installieren nur im Titelbild"); await _foto("update_" + id)
+	Update.zustand = Update.FEHLER; Update.meldung = "Das Herunterladen hat nicht geklappt. Prüfe Verbindung und Speicherplatz und versuch es noch einmal."; await _foto("fehler_" + id); Update.zustand = Update.RUHE; Update.neu = {}
+	await _knopf(JOY_BUTTON_B); await _w(3); ok(not ne.offen, "B schliesst die Neuigkeiten")
 ## Lautstaerke und Tastenbelegung nur mit dem Controller
 func _einstellungen() -> void:
-	var me: Menu = szene().hud.menu; await _knopf(JOY_BUTTON_START); await _w(5); ok(me.offen and me.reiter == 5, "Menuetaste oeffnet System"); await _foto("system")
+	var me: Menu = szene().hud.menu; await _knopf(JOY_BUTTON_START); await _w(5); ok(me.offen and me.reiter == 5, "Menuetaste oeffnet System"); await _foto("system"); await _neuigkeiten(me, "news"); ok(me.offen, "Menue bleibt nach den Neuigkeiten offen")
 	var v: int = Game.laut.Musik; ok(await _zu(me, "vMusik"), "Musikregler waehlbar"); await _knopf(JOY_BUTTON_X); ok(Game.laut.Musik == v - 1, "Leiser"); await _knopf(JOY_BUTTON_A); ok(Game.laut.Musik == v, "Lauter")
 	ok(await _zu(me, "tasten"), "Tasten waehlbar"); await _knopf(JOY_BUTTON_A); await _w(3); ok(me._belegen, "Belegung offen"); await _foto("tasten"); ok(await _zu(me, "bdodge"), "Ausweichen waehlbar"); await _knopf(JOY_BUTTON_A); ok(me._warte == "dodge", "Wartet auf Taste"); await _knopf(JOY_BUTTON_Y); await _w(15)
 	ok(Game.belegt("dodge", true) == JOY_BUTTON_Y and Game.belegt("core", true) == JOY_BUTTON_B and Ui.taste("dodge") == "Y", "Ausweichen und Kernfaehigkeit getauscht"); await _foto("tasten_neu"); ok(me.offen and me._belegen, "Neue Taste loest nichts aus")

@@ -9,6 +9,7 @@ var offen := false
 var am_lager := false
 var darf_speichern := Callable()
 var baum: TreeView
+var _news := Neuigkeiten.new()
 var _slot := "attack"
 var _roll := 0
 var _frage := ""
@@ -18,7 +19,7 @@ var _nachricht := ""
 var _nachricht_t := 0.0
 
 func _ready() -> void:
-	super(); visible = false; baum = TreeView.new(); add_child(baum); baum.visible = false
+	super(); visible = false; baum = TreeView.new(); add_child(baum); baum.visible = false; _news.im_spiel = true; add_child(_news)
 
 func oeffne(r: int, lager := false, figur := -1) -> void:
 	reiter = r; am_lager = lager; offen = true; visible = true; Game.menu_open = true; fokus = ""; _frage = ""; wer = clampi(wer if figur < 0 else figur, 0, State.gruppe.size() - 1); Sfx.ui("pause")
@@ -30,7 +31,7 @@ func h() -> Hero: return State.helden[State.gruppe[clampi(wer, 0, State.gruppe.s
 func melde(s: String) -> void: _nachricht = s; _nachricht_t = 2.5
 
 func _process(delta: float) -> void:
-	if not offen: return
+	if not offen or _news.offen: return
 	size = get_viewport_rect().size
 	_nachricht_t -= delta
 	baum.visible = reiter == 0 and _frage == ""; baum.position = Vector2(0, 104); baum.size = size - Vector2(0, 154); baum.am_lager = am_lager; baum.zeige(h())
@@ -244,6 +245,7 @@ func _system() -> void:
 	for i in li.size(): _knopf("y%d" % i, Rect2(40, 84 + i * 52, 400, 44), li[i][0], li[i][1])
 	regler("Musik", "Musik", Rect2(40, 84 + 7 * 52, 400, 44)); regler("Klang", "Klänge", Rect2(40, 84 + 8 * 52, 400, 44)); _knopf("tasten", Rect2(40, 84 + 9 * 52, 400, 44), "Tasten belegen", func() -> void: _belegen = true; fokus = "b" + Game.BELEGBAR[0]; Sfx.ui("befehl"))
 	if Game.fenster_waehlbar(): _knopf("vollbild", Rect2(40, 84 + 10 * 52, 400, 44), "Vollbild: " + ("an" if Game.vollbild else "aus"), func() -> void: Game.stelle_vollbild(not Game.vollbild))
+	_knopf("news", Rect2(40, 84 + (11 if Game.fenster_waehlbar() else 10) * 52, 400, 44), Neuigkeiten.aufschrift(), _news.oeffne)
 	text(Vector2(500, 112), "Spielstände", 24, GOLD); text(Vector2(500, 634), {"y2": "Automatisch senkt nur bei Bedarf erst die Schärfe, dann Schatten.", "y1": "40 Bilder schonen den Akku deutlich."}.get(fokus, ""), 17, MATT); var geht: bool = not darf_speichern.is_valid() or darf_speichern.call()
 	if not geht: text(Vector2(660, 112), "Im Kampf lässt sich nicht speichern.", 17, RED)
 	for i in Save.PLAETZE.size():

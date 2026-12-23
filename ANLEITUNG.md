@@ -1,4 +1,4 @@
-# Varn 1.0.0 – Die Lange Ebbe
+# Varn 1.1.0 – Die Lange Ebbe
 
 Der ganze Prolog am Stück: **Laternenkai**, **Das Watt**, **Ertrunkener Markt**, **Gezeitenarchiv** und **Glockenturm**. Drei Klassen, vier Gefährten und ein Gast, zwölf Aufträge, drei Bosskämpfe, drei Ausgänge.
 
@@ -14,7 +14,14 @@ Das Spiel startet im Vollbild. **F11** oder **Alt + Eingabe** schaltet auf ein F
 2. Den alten Ordner `Varn` löschen, dann Rechtsklick → **Hier entpacken**. Liegt der neue Ordner an derselben Stelle, bleibt der Eintrag in Steam gültig. Spielstände liegen woanders und bleiben erhalten.
 3. Beim ersten Mal in Steam: **Spiele → Steam-fremdes Spiel hinzufügen → Durchsuchen** und `Varn/Varn.x86_64` wählen. Controller-Vorlage **Gamepad mit Maus-Trackpad**, dann zeigt das rechte Trackpad wie eine Maus.
 
-## Was neu ist
+## Aktualisieren
+Ab Version 1.1.0 aktualisiert sich Varn selbst. Beim Start fragt das Spiel bei GitHub nach der neuesten Version. Gibt es eine, steht im Titelbild **„Update auf … verfügbar“**. Dort **Jetzt aktualisieren** wählen: Varn lädt das Paket, prüft es, startet neu und zeigt, was sich geändert hat. Spielstände bleiben erhalten.
+
+- **Von 1.0.0 auf 1.1.0** geht es noch einmal von Hand: neues Paket herunterladen und den alten Ordner ersetzen.
+- Die Suche beim Start lässt sich unter **Neuigkeiten → Beim Start suchen** abschalten. Übertragen wird nur die Anfrage an GitHub, keine Spieldaten.
+- Den Versionsverlauf findest du im Titelbild unter **Neuigkeiten** und im Spiel unter **Menü → System**.
+
+## Was in 1.0.0 dazukam
 - **Gezeitenarchiv:** Ein Rad stellt den Wasserstand. Was bei Ebbe trocken liegt, ist bei Flut ein Weg, und umgekehrt.
 - **Das Taufbuch** beantwortet, wer du bist. Danach streiten zwei Gefährten, und du entscheidest, wie es ausgeht.
 - **Glockenturm:** der Kampf gegen die Stimmgeberin, danach die Entscheidung an der Glocke.

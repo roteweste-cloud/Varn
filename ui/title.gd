@@ -4,6 +4,7 @@ var _stufe := 0
 var _neu := ""
 var _t := 0.0
 var _ausg := []
+var _news := Neuigkeiten.new()
 func _ready() -> void:
 	super(); mouse_filter = MOUSE_FILTER_IGNORE; Game.menu_open = false; Game.talking = false; get_tree().paused = false
 	var a := OS.get_cmdline_user_args(); var i := a.find("--klasse")
@@ -14,10 +15,15 @@ func _ready() -> void:
 		State.neues_spiel(a[i + 1] if i >= 0 else "klingenwacht", gr, true); var g := a.find("--gebiet"); if g >= 0: State.gebiet = a[g + 1]
 		if "--flag" in a: for f: String in a[a.find("--flag") + 1].split(","): State.flags[f.get_slice("=", 0)] = int(f.get_slice("=", 1)) if "=" in f else 1
 		_los.call_deferred()
+	add_child(_news)
+	if "--aktualisiert" in a and not Update.gemeldet: _news.oeffne.call_deferred("Update fertig. Varn ist jetzt auf Version %s." % Update.version())
+	elif "--update-fehler" in a and not Update.gemeldet: _news.oeffne.call_deferred("Das Update hat nicht geklappt, die bisherige Version ist unverändert. Läuft Varn vielleicht noch ein zweites Mal?")
+	Update.gemeldet = true
 	_neu = Save.neuester(); Musik.spiele("titel"); _ausg = (load("res://ui/abspann.gd") as GDScript).gesehen()
 func _los() -> void: Gebiete.lade()
 func _process(delta: float) -> void:
 	_t += delta; size = get_viewport_rect().size
+	if _news.offen: return
 	if _stufe > 0 and (Input.is_action_just_pressed("dodge") or Input.is_action_just_pressed("menu")): _stufe = 0; fokus = ""; Sfx.ui("zurueck")
 	else: bediene(delta)
 	queue_redraw()
@@ -37,6 +43,7 @@ func _draw() -> void:
 		if _neu != "": li.append(["Fortsetzen", func() -> void: if Save.laden(_neu): _los()])
 		li.append(["Neues Spiel", _zu.bind(1)]); if _neu != "": li.append(["Laden", _zu.bind(2)])
 		li.append(["Einstellungen", _zu.bind(3)])
+		li.append([Neuigkeiten.aufschrift(), _news.oeffne])
 		li.append(["Beenden", func() -> void: get_tree().quit()])
 		for i in li.size(): _knopf("t%d" % i, Rect2(m - 170, y + i * 62, 340, 52), li[i][0], li[i][1])
 	elif _stufe == 1:
@@ -58,5 +65,6 @@ func _draw() -> void:
 			_knopf("l" + p, Rect2(m - 430, size.y * 0.28 + n * 66, 860, 56), s, func() -> void: if Save.laden(p): _los()); n += 1
 	if _stufe == 0:
 		var g: Array = _ausg; if not g.is_empty(): text(Vector2(0, size.y - 62), "Ausgänge gesehen: %d von 3" % g.size(), 18, MATT, size.x)
+		draw_string(schrift, Vector2(size.x - 224, size.y - 22), "Version " + Update.version(), HORIZONTAL_ALIGNMENT_RIGHT, 200, 18, MATT)
 	hinweise(Vector2(24, size.y - 22), [["interact", "Lauter"], ["m_x", "Leiser"]] + [["dodge" if Game.using_pad else "menu", "Zurück"]] if fokus in ["vMusik", "vKlang"] else [["interact", "Wählen"]] + ([["dodge" if Game.using_pad else "menu", "Zurück"]] if _stufe > 0 else []))
 var _zeile := {}

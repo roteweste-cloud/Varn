@@ -14,6 +14,12 @@ for d in deck windows windows-x64; do cp ANLEITUNG.md LIZENZEN.md build/GODOT-LI
 printf '#!/bin/sh\ncd "$(dirname "$0")" && ./Varn.x86_64 -- --bot "" - 75 --alle --gebiet markt --boss --ziele 0\n' > build/deck/Leistungslauf.sh
 tar -C build --transform 's,^deck,Varn,' --owner=0 --group=0 --mode='u=rwX,go=rX' --exclude='*.x86_64' --exclude='*.sh' -cf build/v.tar deck
 tar -C build --transform 's,^deck,Varn,' --owner=0 --group=0 --mode='0755' -rf build/v.tar deck/Varn.x86_64 deck/Leistungslauf.sh
-gzip -c build/v.tar > build/Varn-SteamDeck.tar.gz; rm build/v.tar; echo "Archiv: $(du -m build/Varn-SteamDeck.tar.gz | cut -f1) MB"
-
-python tools/packe_windows.py build/windows build/Varn-Windows-ARM64.zip && python tools/packe_windows.py build/windows-x64 build/Varn-Windows-x64.zip
+# Die drei Archive sind unabhaengig voneinander und werden gleichzeitig gepackt
+gzip -c build/v.tar > build/Varn-SteamDeck.tar.gz & a=$!
+python tools/packe_windows.py build/windows build/Varn-Windows-ARM64.zip & b=$!
+python tools/packe_windows.py build/windows-x64 build/Varn-Windows-x64.zip & c=$!
+wait $a || bad=1; wait $b || bad=1; wait $c || bad=1
+rm build/v.tar; echo "Archiv: $(du -m build/Varn-SteamDeck.tar.gz | cut -f1) MB"
+# Text der Veroeffentlichung: oberster Abschnitt aus CHANGELOG.md. Das Spiel zeigt davon alles vor "## Herunterladen".
+python tools/notizen.py > build/NOTIZEN.md || bad=1
+exit $bad

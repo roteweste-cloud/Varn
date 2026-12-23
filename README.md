@@ -13,7 +13,7 @@ Die fertigen Pakete liegen unter **[Releases](../../releases/latest)**:
 | Windows mit Intel oder AMD | `Varn-Windows-x64.zip` |
 | Steam Deck | `Varn-SteamDeck.tar.gz` |
 
-Entpacken, `Varn.exe` starten, fertig. Einzelheiten, Steuerung und Tipps stehen in der [Anleitung](ANLEITUNG.md).
+Entpacken, `Varn.exe` starten, fertig. Ab Version 1.1.0 aktualisiert sich das Spiel auf Knopfdruck selbst, was neu ist, steht im [Changelog](CHANGELOG.md). Einzelheiten, Steuerung und Tipps stehen in der [Anleitung](ANLEITUNG.md).
 
 ## Was drin ist
 - Der ganze Prolog mit fünf Gebieten, drei Bosskämpfen und drei Ausgängen

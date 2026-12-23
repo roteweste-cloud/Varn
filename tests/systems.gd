@@ -1,7 +1,7 @@
 extends "res://tests/pruefer.gd"
 ## Baum, Fortschritt, Beute, Speichern, Gespraeche. Ohne Szene.
 func _ready() -> void:
-	await get_tree().process_frame; Save.probe_ordner(); baeume(); held(); beute(); speichern(); anfang(); gespraeche(); dabei(); tasten(); ausgaenge(); Save.probe_weg(); fertig("SYSTEME")
+	await get_tree().process_frame; Save.probe_ordner(); baeume(); held(); beute(); speichern(); anfang(); gespraeche(); dabei(); tasten(); ausgaenge(); updates(); Save.probe_weg(); fertig("SYSTEME")
 
 func baeume() -> void:
 	for k: String in PathsHero.D.keys() + PathsParty.D.keys():
@@ -141,3 +141,23 @@ func ausgaenge() -> void:
 			for u: String in ["iven", "dorrin"]: if randf() < 0.5: State.aufnehmen(u)
 			for x: String in ["marken_hedda", "hedda_frei", "einig", "weg_dorrin", "konflikt", "kailicht", "tote_frei", "bente_tot", "grete_verraten", "grete_gerettet"]: if randf() < 0.5: State.flags[x] = 1
 			var ab: Control = (load("res://ui/abspann.tscn") as PackedScene).instantiate(); add_child(ab); ok(ab._s.size() >= 5, "Abspann %d hat nur %d Seiten" % [a, ab._s.size()]); ok(a in ab.gesehen(), "Ausgang gemerkt"); ab.free()
+
+## Versionsvergleich, Antwort von GitHub, Entpacken und Dateitausch samt Rueckweg
+func updates() -> void:
+	for q: Array in [["v1.1.0", "1.0.0", true], ["1.0.0", "1.0.0", false], ["1.10.0", "1.9.9", true], ["1.0", "1.0.0", false], ["1.0.1", "1.0", true], ["0.9.9", "1.0.0", false]]: ok(Update.neuer(q[0], q[1]) == q[2], "Version %s neuer als %s: %s" % q)
+	ok(Update.teile("v1.x").is_empty() and Update.teile("").is_empty(), "Keine Version")
+	var p := {"name": "Varn-Windows-x64.zip", "browser_download_url": Update.PAKETE + "v2.0.0/Varn-Windows-x64.zip", "digest": "sha256:" + "a".repeat(64), "size": 5}
+	var a := {"tag_name": "v2.0.0", "body": "## 2.0.0\r\n- Neu\r\n\r\n## Herunterladen\r\n| x |", "assets": [p]}; var r := Update.lies(a, "Varn-Windows-x64.zip")
+	ok(r.get("version") == "2.0.0" and r.get("notizen") == "## 2.0.0\n- Neu", "Angebot gelesen"); ok(Update.lies(a, "Varn-SteamDeck.tar.gz").is_empty(), "Paket fehlt")
+	for q: Array in [["browser_download_url", "https://example.com/x.zip"], ["digest", ""], ["size", 0]]: var k := p.duplicate(); k[q[0]] = q[1]; ok(Update.lies({"tag_name": "v2.0.0", "assets": [k]}, p.name).is_empty(), "Abgelehnt bei falschem Feld " + q[0])
+	ok("## " + Update.version() in Neuigkeiten.verlauf().get_slice("\n## ", 0) + "\n## " + Neuigkeiten.verlauf().get_slice("\n## ", 1), "CHANGELOG.md beginnt mit der aktuellen Version")
+	var o := Save.ordner + "update"; DirAccess.make_dir_recursive_absolute(o + "/ziel"); DirAccess.make_dir_recursive_absolute(o + "/boese")
+	for boese: bool in [false, true]:
+		var z := ZIPPacker.new(); z.open(o + "/p.zip"); for n: String in ["Varn/Varn.exe", "Varn/Varn.pck"] + (["Varn/../boese.txt"] if boese else []): z.start_file(n); z.write_file(n.to_utf8_buffer()); z.close_file()
+		z.close(); var s := FileAccess.get_sha256(o + "/p.zip"); var f := Update._pruefe_und_entpacke(o + "/p.zip", s, o + ("/boese" if boese else "/neu"), true, "Varn.exe"); ok((f != "") == boese, "ZIP entpackt: %s" % f)
+	ok(not FileAccess.file_exists(o + "/boese.txt"), "Kein Ausbruch aus dem Ordner"); ok(Update._pruefe_und_entpacke(o + "/p.zip", "0", o + "/neu", true, "Varn.exe") != "", "Falsche Pruefsumme abgelehnt")
+	ok(FileAccess.get_file_as_string(o + "/neu/Varn.pck") == "Varn/Varn.pck", "Inhalt stimmt")
+	for n: String in ["Varn.exe", "Varn.pck", "eigenes.txt"]: Update._schreibe(o + "/ziel/" + n, "alt".to_utf8_buffer())
+	# Ein Ordner auf dem Platz der gesicherten Datei laesst das Umbenennen mitten im Tausch scheitern
+	DirAccess.make_dir_recursive_absolute(o + "/ziel/Varn.pck" + Update.ALT + "/x"); ok(not Update.tausche(o + "/neu", o + "/ziel"), "Tausch scheitert"); ok(FileAccess.get_file_as_string(o + "/ziel/Varn.exe") == "alt" and FileAccess.get_file_as_string(o + "/ziel/Varn.pck") == "alt", "Alter Stand ist zurueck"); Update.leere(o + "/ziel/Varn.pck" + Update.ALT)
+	ok(Update.tausche(o + "/neu", o + "/ziel"), "Tausch klappt"); ok(FileAccess.get_file_as_string(o + "/ziel/Varn.exe") == "Varn/Varn.exe" and FileAccess.get_file_as_string(o + "/ziel/eigenes.txt") == "alt", "Neue Dateien da, fremde unberuehrt"); Update.leere(o)

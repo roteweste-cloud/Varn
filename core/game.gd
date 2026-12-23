@@ -122,11 +122,13 @@ func _fenster_an() -> void:
 	if w.mode != Window.MODE_FULLSCREEN: return
 	w.mode = Window.MODE_WINDOWED; var platz := DisplayServer.screen_get_usable_rect(w.current_screen)
 	w.size = Vector2i(Vector2(1280, 800) * minf(1.0, minf(platz.size.x * 0.95 / 1280.0, platz.size.y * 0.9 / 800.0))); w.position = platz.position + (platz.size - w.size) / 2
+## Beim Start nach einer neuen Version sehen (core/update.gd)
+var update_suchen := true
 var _gpu: Array[float] = []
 func _ready() -> void:
 	var c := ConfigFile.new()
 	if c.load("user://einstellungen.cfg") == OK and not "--bot" in OS.get_cmdline_user_args():
-		grafik = clampi(int(c.get_value("bild", "grafik", 0)), 0, 2); Engine.max_fps = 40 if int(c.get_value("bild", "fps", 0)) == 40 else 0; zeige_leistung = bool(c.get_value("bild", "anzeige", false)); vollbild = bool(c.get_value("bild", "vollbild", true))
+		grafik = clampi(int(c.get_value("bild", "grafik", 0)), 0, 2); Engine.max_fps = 40 if int(c.get_value("bild", "fps", 0)) == 40 else 0; zeige_leistung = bool(c.get_value("bild", "anzeige", false)); vollbild = bool(c.get_value("bild", "vollbild", true)); update_suchen = bool(c.get_value("update", "suchen", true))
 		for b: String in laut: laut[b] = clampi(int(c.get_value("ton", b, laut[b])), 0, 10)
 	_laut_an.call_deferred()
 	if _echt() and OS.has_feature("template"): _fenster_an()
@@ -143,7 +145,7 @@ func einstellen(g: int, fps: int, anzeige: bool) -> void:
 	grafik = g; Engine.max_fps = fps; zeige_leistung = anzeige; gesenkt = false; schlank = false; _gpu.clear(); bild_anpassen(); sichere()
 func sichere() -> void:
 	if not _echt(): return   # Tests und Bot lassen die echten Einstellungen in Ruhe
-	var c := ConfigFile.new(); c.set_value("bild", "grafik", grafik); c.set_value("bild", "fps", Engine.max_fps); c.set_value("bild", "anzeige", zeige_leistung); c.set_value("bild", "vollbild", vollbild)
+	var c := ConfigFile.new(); c.set_value("bild", "grafik", grafik); c.set_value("bild", "fps", Engine.max_fps); c.set_value("bild", "anzeige", zeige_leistung); c.set_value("bild", "vollbild", vollbild); c.set_value("update", "suchen", update_suchen)
 	for b: String in laut: c.set_value("ton", b, laut[b])
 	for a: String in eigene: c.set_value("tasten", a, eigene[a])
 	c.save("user://einstellungen.cfg")

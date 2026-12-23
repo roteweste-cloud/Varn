@@ -2,7 +2,7 @@ config_version=5
 
 [application]
 config/name="Varn"
-config/version="1.0.0"
+config/version="1.1.0"
 config/icon="res://art/icon.png"
 config/windows_native_icon="res://art/icon.ico"
 run/main_scene="res://ui/title.tscn"
@@ -14,6 +14,7 @@ boot_splash/show_image=false
 Game="*res://core/game.gd"
 State="*res://core/state.gd"
 Musik="*res://core/musik.gd"
+Update="*res://core/update.gd"
 
 [display]
 window/size/viewport_width=1280
