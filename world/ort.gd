@@ -25,7 +25,7 @@ func _einrichten() -> void:
 	_rechne(); for n: String in tore: tore[n].y = hoehe(tore[n].x, tore[n].z) + 0.3
 
 ## Wer allein geht, wird nicht geschont wie im Prolog: Kein Gefaehrte faengt Treffer ab, aber auch keiner im Weg
-func _staerke() -> float: return super() * (1.1 if State.gruppe.size() < 2 else 1.0)
+func _staerke() -> float: return super() * (0.85 if State.gruppe.size() < 2 else 1.0)
 
 func _formen() -> Array:
 	var a := []

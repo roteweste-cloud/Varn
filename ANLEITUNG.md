@@ -1,4 +1,4 @@
-# Varn 3.1.0 – Die Lange Ebbe
+# Varn 4.0.0 – Die Lange Ebbe
 
 Der ganze Prolog am Stück: **Laternenkai**, **Das Watt**, **Ertrunkener Markt**, **Gezeitenarchiv** und **Glockenturm**. Sieben Klassen, eine Begleiterin, vier Versprechen, drei große Bosskämpfe und ein offenes Ende. Der Prolog ist der Auftakt, spätere Kapitel bauen auf deinen Entscheidungen auf.
 

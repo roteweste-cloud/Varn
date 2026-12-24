@@ -50,12 +50,15 @@ func _antworte() -> void:
 	for i in b._wahl.size():
 		var x: Dictionary = b._wahl[i]; var k: String = b.d.id + "|" + str(x.text); var w := float(_wahl.get(k, 0)) * 100.0 + (40.0 if str(x.ziel) == "ende" and x.get("tun", []).is_empty() else 0.0)
 		w += float(i) if art == 0 else (float(b._wahl.size() - i) if art == 1 else randf() * 8.0)
+		if "reserve " in str(x.get("tun", [])) and not str(b.d.id).begins_with("f_"): w += 5000.0   # Gefaehrten nicht aus Neugier an Bord schicken
+		if "\"reserve\"" in str(x.get("tun", [])) and not str(b.d.id).begins_with("f_"): w += 5000.0
 		if w < wert: wert = w; beste = i
 	var t: String = b.d.id + "|" + str(b._wahl[beste].text); _wahl[t] = _wahl.get(t, 0) + 1; antworten += 1; b.waehle(beste)
 
 func _ziel(l: Actor) -> void:
 	_such -= get_process_delta_time(); _z += get_process_delta_time()
 	if not is_instance_valid(_it) or not _it.bereit() or _such <= 0.0: _it = _naechster(l); _such = 1.2
+	if _it and _z > 45.0 and not m.party.in_fight(): var h := _key(_it); print("HAENGT %s: %s bei %s" % [m.id, _it.text, l.global_position.snapped(Vector3.ONE * 0.1)]); _war[h] = [int(_war.get(h, [0, 0])[0]) + 3, _stand()]; _it = _naechster(l); _z = 0.0
 	var wo := Vector3.INF
 	var feind: Actor = null
 	for e: Actor in l.foes(): if e.invuln < 100.0 and (feind == null or l.flach(e.global_position) < l.flach(feind.global_position)): feind = e

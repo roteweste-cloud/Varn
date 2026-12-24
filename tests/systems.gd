@@ -346,7 +346,7 @@ func kampagne() -> void:
 		for i in 3: ok("teil %s %d" % [k, i + 1] in text or Kampagne.PLAN.values().any(func(p: Dictionary) -> bool: return p.get("funde", []).any(func(q: Array) -> bool: return q[3] == "teil %s %d" % [k, i + 1])), "Werkstueck %s: Teil %d liegt nirgends" % [k, i + 1])
 		for q: Array in Kampagne.WERKE[k].fassungen: ok(Items.gibt_es(q[0]), "Werkstueck %s: Fassung %s" % [k, q[0]])
 	for w: String in Items.Dinge.WAREN: for x: String in Items.Dinge.WAREN[w]: ok(Items.gibt_es(x), w + ": Ware " + x)
-	for q: String in Quests.D: if q[0] in "ktsuzaf" and q.contains("_") and Kampagne.PLAN.size() > 0 and "quest %s 1" % q in text: for i in Quests.D[q].stufen.size(): ok("quest %s %d" % [q, i + 1] in text, "Auftrag %s: Stufe %d wird nie gesetzt" % [q, i + 1])
+	for q: String in Quests.D: if q[0] in "ktsuzaf" and q.contains("_") and Kampagne.PLAN.size() > 0 and "quest %s 1" % q in text: for i in Quests.D[q].stufen.size(): ok("quest %s %d" % [q, i + 1] in text or (i + 1 == Quests.D[q].stufen.size() and "versprechen %s " % q in text), "Auftrag %s: Stufe %d wird nie gesetzt" % [q, i + 1])
 	for d: String in Dialog._buch(): ok(benutzt.has(d) or "rede " + d in text or d.begins_with("schiff_") or d.begins_with("gef_") or d == "posten", "Gespraech %s wird nirgends benutzt" % d)
 
 ## Jedes Skript des Spiels muss sich uebersetzen lassen, auch die der Gebiete, die sonst kein Test laedt
@@ -473,7 +473,7 @@ func oberflaeche() -> void:
 	for w: String in Handel.LEUTE: ok(Stil.gibt("portraet/" + Stil.sprecher(w)), "Portraet von " + w)
 	for k: String in Abilities.KLASSEN: for g: String in ["", "w"]: var h := Hero.neu("held", k); h.gestalt = g; ok(Stil.gibt("portraet/" + Stil.figur(h)) and Stil.gibt("figur/" + Stil.figur(h)), "Bilder fuer " + Stil.figur(h))
 	for u: String in ["hedda", "sefka", "iven", "dorrin"]: ok(Stil.gibt("portraet/" + u) and Stil.gibt("figur/" + u), "Bilder fuer " + u)
-	for g: String in Gebiete.D.keys() + ["titel"]: ok(Stil.gibt("gemaelde/" + g), "Gemaelde " + g)
+	for g: String in Gebiete.D.keys() + ["titel"]: ok(Stil.gibt("gemaelde/" + g if g == "titel" else Gebiete.gemaelde(g)), "Gemaelde " + g)
 	for z: Array in Menu.ZEICHEN: ok(Stil.gibt("symbol/" + Kartenansicht.symbolname(z[0])), "Kartenzeichen " + z[0])
 	var zeichen := {}; var ordner := ["res://ui", "res://data", "res://core", "res://party", "res://story", "res://story/dialoge", "res://world", "res://combat"]
 	for o: String in ordner: for n: String in DirAccess.get_files_at(o): if n.get_extension() in ["gd", "dlg"]: for c: String in FileAccess.get_file_as_string(o + "/" + n): zeichen[c] = n

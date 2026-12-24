@@ -1,5 +1,18 @@
 # Neuigkeiten
 
+## 4.0.0 – 24.12.2026
+Nach dem Prolog geht es weiter: **die ganze Kampagne bis zum Schluss.** Spielstände ab 3.0.0 laufen weiter.
+- **Acht Kapitel:** Der Anfang und das Ende stehen fest. Dazwischen liegen drei Orte, deren Reihenfolge du bestimmst.
+- **Reisen:** Du suchst dein Ziel auf gemalten Karten aus. Unterwegs gibt es keine Überfälle vom Fließband. Wenn etwas passiert, hat es eine Geschichte.
+- **Ein eigenes Schiff** als Lager. Du nimmst vier Gefährten mit, die anderen warten an Bord und steigen mit dir auf.
+- **Neue Gefährten** mit eigenem Willen, eigenen Aufträgen und eigener Meinung zu dem, was du tust.
+- **Zuneigung:** Manche Gefährten können dir näherkommen. Jeder hat dabei eigene Vorlieben.
+- **Entscheidungen mit Folgen:** Was du zusagst, verschweigst oder verschenkst, kommt wieder. Das Nachspiel erzählt, was daraus wurde.
+- **Werkstücke:** Seltene Teile liegen über mehrere Orte verstreut und lassen sich an Bord zusammensetzen, jeweils in einer von zwei Fassungen.
+- **Dein Build wird fertig:** Mit Kapitel 6 hast du alle 170 Punkte. Danach kommt nichts Neues mehr dazu, das letzte Stück spielst du mit der fertigen Figur.
+- **Schwere Brocken:** Neun freiwillige Gegner, vorher angekündigt und ohne Nachteil auslassbar.
+- **Neue Gemälde, Porträts und Musik** für jeden Ort.
+
 ## 3.1.0 – 24.12.2026
 Du baust deine Figur jetzt selbst. **Spielstände aus 3.0.0 laufen weiter:** Du verteilst die Werte einmal neu, und Sefka bekommt ihre Talentpunkte zurück.
 - **Charakterbau vor dem Spiel:** Klasse, Werte, Vergangenheit, Gestalt, Porträt und Name. Den ganzen Talentbaum kannst du dir vorher ansehen. Wer nicht basteln will, nimmt die fertige Figur.
