@@ -1,10 +1,16 @@
 # Das Stadttor von Tiefvarn
 @start
 {flag:tiefvarn} -> wahl
-erzaehler: Das Stadttor von Tiefvarn. Die Flügel stehen offen, als wäre gerade noch jemand hindurchgegangen.
-erzaehler: Über dem Bogen steht etwas, das der Tang fast verdeckt: „Alles wird gezählt.“
-{mit:hedda} hedda: Weiter als bis hier sind wir damals nicht gekommen.
-{mit:sefka} sefka: Sie schon.
+{!flag:feuer_watt} erzaehler: Das Stadttor steht offen. Du bist schon fast unter dem Bogen, als die Schnur an der Marke straff wird. Sefka ist stehen geblieben.
+{!flag:feuer_watt} sefka: Nicht da durch. Nicht, bevor ich dir etwas gesagt habe. Komm mit zum Feuer.
+{!flag:feuer_watt} ! ereignis feuer
+{!flag:feuer_watt} -> ende
+erzaehler: Das Stadttor von Tiefvarn. Über dem Bogen steht etwas, das der Tang fast verdeckt: „Alles wird gezählt.“
+sefka: Bis hierher habe ich sie mir vorgestellt. Wie sie geht, wie sie sich umdreht. Dahinter habe ich mir nie etwas vorgestellt.
+> Dann sehen wir nach. -> wahl
+> Willst du zuerst? -> zuerst ! zust sefka 2
+@zuerst
+sefka: Zusammen. Die Schnur ist zu kurz für alles andere.
 -> wahl
 @wahl
 > Hindurchgehen. -> ja ! flag tiefvarn

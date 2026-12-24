@@ -2,6 +2,7 @@ extends Gebiet
 ## Ertrunkener Markt: offener Marktplatz, dazu Salzsteg und Zollhof. Zwei Wege fuehren zum Zoellner.
 const LATERNEN := [Vector3(-5.6, 0, -0.8), Vector3(3.6, 0, 4.4), Vector3(10.6, 0, -1.2)]
 const LAGER := Vector3(-8.2, 0, 11.0)
+const SALZLING := Vector3(-11.6, 0, -1.8)
 const TOR := Vector3(18.6, 0, -3.0)
 const BRETTER := Vector3(-10.6, 0, 13.3)
 const ZOLL := Vector3(33.0, 0.3, -5.6)
@@ -77,10 +78,11 @@ func _zollhof() -> void:
 	_omni(Vector3(31.2, 2.0, -12.4), Color(0.34, 0.92, 0.86), 2.8 if offen else 0.6, 7.0, false); _solid(Vector3(31.2, 2, -11.9), Vector3(3.4, 5, 0.6))
 
 func _inhalt() -> void:
-	if State.quests.has("abstieg"): State.quest("abstieg", 5)
+	if State.quests.has("abstieg"): State.quest("abstieg", 4)
 	State.quest("markt", 1); var f := State.flags
-	if not "iven" in State.gruppe and not f.has("weg_iven"): _npc("iven", "iven", Vector3(-5.6, 0, 10.0), 200, "iven", "Mit dem Mönch sprechen", "Idle")
-	if not "dorrin" in State.gruppe and not f.has("weg_dorrin"): _npc("dorrin", "dorrin", Vector3(0.0, 0, -10.6), 10, "dorrin", "Den Fremden ansprechen", "Idle_FoldArms")
+	_npc("iven", "iven", LAGER + Vector3(1.9, 0, -0.6), 250, "iven", "Mit dem Mönch sprechen", "Sitting_Idle")
+	if not f.has("konflikt"): _npc("dorrin", "dorrin", Vector3(0.0, 0, -10.6), 10, "dorrin", "Den Fremden ansprechen", "Idle_FoldArms")
+	if not f.has("salzling_zertreten"): _npc("salzling", "salzling", SALZLING, 60, "salzling", "Was macht er da?", "Idle")
 	if not f.has("grete_gerettet") or f.has("grete_verraten"): _npc("grete", "bergerin", Vector3(14.2, 0, -8.6), 250, "grete", "Mit der Bergerin sprechen", "Crouch_Idle")
 	if f.has("bente_verschont"): _npc("bente", "bente", Vector3(-11.2, 0, 10.4), 110, "bente_markt", "Mit Bente Karsk sprechen", "Idle_FoldArms")
 	if f.has("bente_hilft"): f["steg_offen"] = 1
@@ -88,9 +90,9 @@ func _inhalt() -> void:
 	for i in 3:
 		put("props/CandleStick_Stand", LATERNEN[i], 0, 1.25, Vector3.ZERO, false); var n := "licht%d" % (i + 1)
 		if f.has(n): _flamme(LATERNEN[i])
-		else: add_child(Interact.neu(LATERNEN[i], "Laterne anzünden", _anzuenden.bind(i), func() -> bool: return State.quests.get("lichter", 0) >= 1 and not State.flags.has(n)))
+		else: add_child(Interact.neu(LATERNEN[i], "Laterne anzünden", _rede.bind("laterne%d" % (i + 1), null), func() -> bool: return State.quests.get("lichter", 0) >= 1 and not State.flags.has(n)))
 	var k := put("props/Chest_Wood", Vector3(5.4, 0, -10.4), 0, 1.15, Vector3.ZERO, true, {"tint": Color(0.7, 0.62, 0.5)}); k.name = "Kiste"
-	ding(Vector3(5.4, 0, -9.6), "Versiegelte Kiste", "kiste", func() -> bool: return not State.erledigt("zollkiste"))
+	ding(Vector3(5.4, 0, -9.6), "Versiegelte Kiste", "kiste", func() -> bool: return not (State.flags.has("kiste_auf") or State.flags.has("kiste_leise") or State.flags.has("kiste_zu")))
 	# Uebungsglocke: beliebig viele, staerker werdende Wellen
 	_glocke(Vector3(1.4, 0, 11.4)); add_child(Interact.neu(Vector3(1.4, 0, 10.8), "Glocke läuten: Gegnerwelle", _laeuten, func() -> bool: return State.erledigt("markt")))
 	# Zwei Wege in den Zollhof
@@ -114,6 +116,7 @@ func _feinde() -> void:
 		zoellner = _spawn("zoellner", ZOLL, false, 20); zoellner.facing = PI * 1.15; zoellner.sicht = 0.0; zoellner.invuln = 9999.0; (zoellner.brain as BossBrain).phase.connect(_phase)
 
 func _tick(_d: float) -> void:
+	if not State.flags.has("feuer_markt") and hud.fade < 0.05 and not Game.talking and not _over and not party.in_fight(): _rede("iven", _npcs.iven[0])
 	if State.flags.has("marke_da") and State.quests.get("marke", 0) == 1: State.quest("marke", 2)
 	if zoellner and is_instance_valid(zoellner) and not zoellner.is_dead() and not zoellner.alert and not _angesprochen and not Game.talking and not _over and not party.in_fight() and party.leader().flach(ZOLL) < 8.0:
 		_angesprochen = true; _rede("zoellner", null); party.redet_mit = zoellner
@@ -148,7 +151,7 @@ func _schranke(zu: bool) -> void:
 func _phase(n: int) -> void:
 	match n:
 		2:
-			var wie_viele := clampi(2 + (1 if State.gruppe.size() >= 5 else 0) + (1 if State.flags.has("kiste_hedda") else 0) - (1 if State.flags.has("zoll_milde") else 0), 1, 4); var h: BossBrain = zoellner.brain
+			var wie_viele := clampi(2 + (1 if State.gruppe.size() >= 5 else 0) + (1 if State.flags.has("kiste_auf") else 0) - (1 if State.flags.has("zoll_milde") else 0), 1, 4); var h: BossBrain = zoellner.brain
 			for i in wie_viele: var w := TAU * i / wie_viele + 0.6; var p := _boden_nahe(ZOLL + Vector3(cos(w) * 5.0, 0, sin(w) * 4.0 + 2.0)); var b := _spawn("buettel", Vector3(p.x, 0.3, p.z), true); h.buettel.append(b)
 			Game.message.emit("Ein Siegel schützt ihn: Erst müssen die Büttel fallen!", Hud.GOLD)
 		3: Game.message.emit("Das Siegel bricht!", Hud.TEAL)
@@ -172,6 +175,8 @@ func _nachspiel() -> void:
 func _ereignis(n: String) -> void:
 	match n:
 		"zum_watt": await _ruhe(); reise("watt", "stadt")
+		"laterne1", "laterne2", "laterne3": _anzuenden(int(n.substr(7)) - 1)
+		"salzling_weg": npc_weg("salzling")
 		"steg_auf": oeffne_sperre("steg_offen")
 		"tor_auf": oeffne_sperre("tor_offen")
 		"zum_archiv": await _ruhe(); reise("archiv", "")

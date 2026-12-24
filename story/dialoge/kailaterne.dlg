@@ -1,14 +1,15 @@
 # Die grosse Laterne an der Kaiecke
 @start
-{!flag:oel} erzaehler: Die Kailaterne, doppelt mannshoch und kalt. Der Öltank ist trocken. Auf der Klappe steht: „Oben drehen.“
+{!flag:oel} erzaehler: Die Kailaterne, doppelt mannshoch und kalt. Der Tank ist trocken. Zwei Rädchen, eins oben, eins unten.
 {!flag:oel} -> ende
-erzaehler: Das Öl gluckert in den Tank. Zwei Rädchen, eines oben, eines unten.
+erzaehler: Das Öl gluckert in den Tank.
 > Oben drehen. -> an
 > Unten drehen. -> unten
 @unten
-erzaehler: Nichts. Irgendwo hinter dir seufzt ein Kind sehr laut.
+erzaehler: Nichts. Hinter dir seufzt ein Kind sehr laut.
 -> an
 @an
-erzaehler: Die Flamme steht auf wie jemand, der lange gesessen hat. Das Licht fällt über das Hafenbecken und weiter, bis hinaus in den Nebel.
+erzaehler: Das Licht fällt über das Hafenbecken und weiter, bis hinaus in den Nebel. Nele hält sich mit beiden Händen die Augen zu und lacht.
+erzaehler: Drüben bei den Fässern drehen sich Karsks Leute um. Einer hält die Hand über die Augen, sieht dem Licht nach und nickt.
 ! ereignis leuchtfeuer; flag kailicht; quest kerze 2
 -> ende

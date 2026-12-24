@@ -1,16 +1,17 @@
 # Bente am Lager, wenn sie verschont wurde
 @start
-{flag:bente_hilft} bente: Der Steg ist frei. Ich habe dabei eine Laterne gegen etwas verloren, das aussah wie eine Laterne. Wir sind quitt.
-{!flag:bente_hilft} bente: Glotz nicht. Ich ruhe mich aus. Meine Leute sind oben, und ich habe Sachen zu verkaufen, die sie nicht mehr tragen wollten.
+{flag:bente_hilft} bente: %name%. Der Steg ist offen. Es hat mich eine Laterne und einen Stiefel gekostet, das rechne ich dir nicht an. Wir sind quitt.
+{!flag:bente_hilft} bente: %name%. Sefka. Ich sitze hier nur. Meine Leute sind oben, und ich habe Sachen dabei, die sie nicht mehr tragen wollten.
 -> wahl
 @wahl
 > Zeig, was du hast. -> laden
-> Was weißt du über den Zollhof? -> zoll
+{!flag:bente_zoll} > Was weißt du über den Zollhof? -> zoll ! flag bente_zoll
 > Bis dann. -> ende
 @laden
 ! ereignis handel_bente
 -> ende
 @zoll
-bente: Da drin steht einer, der zählt. Wenn er in die Hände klatscht, kommen seine Büttel, und solange die stehen, kannst du auf ihn einschlagen, bis die Flut kommt.
-bente: Also zuerst die Büttel. Und wenn der Boden unter dir nass wird: weg da.
+bente: Da drin steht einer, der zählt. Wenn er in die Hände klatscht, kommen seine Büttel. Solange die stehen, kannst du auf ihn einschlagen, bis die Flut kommt. Erst die Büttel. Und wenn der Boden nass wird, dann weg da.
+sefka: Und das verrätst du uns umsonst?
+bente: Wenn er euch behält, kauft mir hier unten niemand mehr etwas ab.
 -> wahl

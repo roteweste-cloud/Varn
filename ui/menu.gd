@@ -291,15 +291,15 @@ func _taktik() -> void:
 const JOURNAL := "~journal"
 func _auftraege() -> void:
 	var ids := Quests.geordnet(); var x := size.x - 330.0; if _q != JOURNAL and not _q in ids: _q = ids[0] if not ids.is_empty() else JOURNAL
-	var gruppen := [["Hauptaufträge", ids.filter(func(q: String) -> bool: return not State.erledigt(q) and q in Quests.HAUPT)], ["Nebenaufträge", ids.filter(func(q: String) -> bool: return not State.erledigt(q) and not q in Quests.HAUPT)], ["Erledigt", ids.filter(func(q: String) -> bool: return State.erledigt(q))]].filter(func(g: Array) -> bool: return not g[1].is_empty())
+	var gruppen := [["Diese Nacht", ids.filter(func(q: String) -> bool: return not State.erledigt(q) and q in Quests.HAUPT)], ["Versprochen", ids.filter(func(q: String) -> bool: return not State.erledigt(q) and not q in Quests.HAUPT)], ["Vorbei", ids.filter(func(q: String) -> bool: return State.erledigt(q))]].filter(func(g: Array) -> bool: return not g[1].is_empty())
 	var hz := minf(50.0, (size.y - 206.0 - gruppen.size() * 34.0) / maxf(ids.size(), 1.0)); var y := 74.0
 	var zeile := func(y0: float, id: String, name_: String, bild: String, farbe: Color, h_: float) -> void:
 		var r := Rect2(24, y0, 356, h_ - 5); if feld("q" + id, r): _q = id
 		var an := fokus == "q" + id; reihe(r, an, id == _q); symbol(bild, r.position + Vector2(28, r.size.y * 0.5), minf(28.0, r.size.y)); kurz(r.position + Vector2(52, r.size.y * 0.5 + 7), name_, 19, Color(1.0, 0.90, 0.66) if an else farbe, 290)
 	zeile.call(y, JOURNAL, "Journal", "r_auftraege", BONE, 54.0); y += 64.0
 	for g: Array in gruppen:
-		titel_(Vector2(30, y + 20), g[0], 16, STAHL if g[0] != "Erledigt" else MATT); y += 30.0
-		for id: String in g[1]: var f := State.erledigt(id); zeile.call(y, id, Quests.D[id].name, "haken" if f else "m_auftrag", MATT if f else BONE, hz); y += hz
+		titel_(Vector2(30, y + 20), g[0], 16, STAHL if g[0] != "Vorbei" else MATT); y += 30.0
+		for id: String in g[1]: var f := State.erledigt(id); zeile.call(y, id, Quests.D[id].name, ("s_schatten" if Quests.ausgang(id) == "gebrochen" else "haken") if f else ("m_auftrag" if id in Quests.HAUPT else "m_person"), MATT if f else BONE, hz); y += hz
 		y += 4.0
 	var k := Rect2(384, 56, x - 392, size.y - 104); seite(k); _blatt.zeige(Rect2(k.position + Vector2(50, 40), k.size - Vector2(88, 78)), _q + str(State.journal.size() if _q == JOURNAL else 0), _journalseite() if _q == JOURNAL else _auftragsseite(_q), _q == JOURNAL)
 	kasten(Rect2(x, 74, 306, size.y - 140)); titel_(Vector2(x + 22, 108), "Gefährten", 20); trenner(Vector2(x + 16, 122), 274); var yy := 140.0
@@ -309,12 +309,21 @@ func _auftraege() -> void:
 		var br := 188.0; var m := x + 92 + br * 0.5; var l := br * 0.5 * z / 50.0; balken(Rect2(x + 92, yy + 54, br, 6), 0.0, TEAL); draw_texture_rect(Stil.bild("fuellung"), Rect2(minf(m, m + l), yy + 54, absf(l), 6), false, Color(0.45, 1.1, 1.0) if z >= 0 else Color(1.25, 0.4, 0.3)); draw_line(Vector2(m, yy + 51), Vector2(m, yy + 63), GOLD, 1.5); yy += 90
 
 func _auftragsseite(id: String) -> Array:
-	var d: Dictionary = Quests.D[id]; var st: int = State.quests[id]; var fertig := State.erledigt(id)
-	var b: Array = [[d.name, 24, TINTE_ROT, titelschrift, 0], [("Hauptauftrag" if id in Quests.HAUPT else "Nebenauftrag") + (", erledigt" if fertig else ""), 17, TINTE_MATT, kursiv, 22, 0, "", true]]
+	var d: Dictionary = Quests.D[id]; var st: int = State.quests[id]; var fertig := State.erledigt(id); if d.has("von"): return _versprechen(id, d, st, fertig)
+	var b: Array = [[d.name, 24, TINTE_ROT, titelschrift, 0], ["Diese Nacht" + (", vorbei" if fertig else ""), 17, TINTE_MATT, kursiv, 22, 0, "", true]]
 	if not fertig: b.append([d.kurz[st - 1], 20, TINTE_ROT, Stil.schrift("fett"), 10, 30, "m_auftrag"])
-	if id == "lichter" and st == 1: b.append(["Angezündet: %d von 3" % [1, 2, 3].filter(func(n: int) -> bool: return State.flags.has("licht%d" % n)).size(), 19, TINTE, schrift, 10, 30])
 	b.append([d.stufen[st - 1], 20, TINTE, schrift, 24]); if st > 1: b.append(["Bisher", 17, TINTE_MATT, titelschrift, 6])
 	for s in range(st - 1, 0, -1): b.append([d.stufen[s - 1], 18, TINTE_MATT, schrift, 12])
+	return b
+## Keine Aufgabe, sondern ein Gegenstand und eine Bitte in den Worten dessen, der sie ausgesprochen hat
+func _versprechen(id: String, d: Dictionary, st: int, fertig: bool) -> Array:
+	var wer: String = Dialog.SPRECHER[d.von].get_slice(",", 0); var wie := Quests.ausgang(id); var fett := Stil.schrift("fett")
+	var b: Array = [[d.name, 24, TINTE_ROT, titelschrift, 0], [("%s versprochen" % wer) + (", " + Quests.WORT.get(wie, "eingelöst") if fertig else ""), 17, TINTE_MATT, kursiv, 26, 0, "", true]]
+	b.append([d.pfand[0], 20, TINTE, fett, 0, 96, "ding/" + str(d.pfand[1])]); b.append([d.pfand[2], 18, TINTE_MATT, kursiv, 34, 96]); b.append(["„%s“" % d.worte, 21, TINTE, kursiv, 22, 18])
+	if fertig: b.append([d.ausgang[wie] if wie != "" else d.stufen[st - 1], 20, TINTE_ROT if wie == "gebrochen" else TINTE, fett, 22, 30, "s_schatten" if wie == "gebrochen" else "haken"])
+	else: b.append([d.kurz[st - 1], 20, TINTE_ROT, fett, 10, 30, "m_auftrag"])
+	if id == "lichter" and st == 1: b.append(["Es brennen: %d von 3" % [1, 2, 3].filter(func(n: int) -> bool: return State.flags.has("licht%d" % n)).size(), 19, TINTE, schrift, 10, 30])
+	for s in range(st - int(fertig), 0, -1): b.append([d.stufen[s - 1], 19 if s == st else 18, TINTE if s == st else TINTE_MATT, schrift, 12])
 	return b
 const EINTRAG := {"neu": "m_auftrag", "auftrag": "m_auftrag", "fertig": "haken", "kommt": "m_person", "geht": "m_person", "boss": "m_boss", "wahl": "m_person"}
 func _journalseite() -> Array:
@@ -386,6 +395,6 @@ func _system() -> void:
 			else: frage("Diesen Spielstand überschreiben?", tun))
 		if not leer: knopf("la" + p, Rect2(880, y + 62, 190, 40), "Laden", func() -> void: frage("Diesen Spielstand laden? Nicht gespeicherter Fortschritt geht verloren.", func() -> void:
 			if Save.laden(p): schliesse(); Game.tactical = false; Gebiete.lade()
-			else: melde("Dieser Spielstand ist nicht lesbar")))
+			else: melde("Ein Stand aus Version 2 lässt sich hier nicht fortsetzen" if Save.veraltet(Save.daten(p)) else "Dieser Spielstand ist nicht lesbar")))
 var _zeilen := {}
 var _orte := {}

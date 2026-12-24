@@ -1,6 +1,6 @@
 class_name Pergament
 extends Ui
-## Scrollbarer Text auf einer Pergamentseite. bloecke: [Text, Groesse, Farbe, Schrift, Abstand danach, Einzug, Symbol]
+## Scrollbarer Text auf einer Pergamentseite. bloecke: [Text, Groesse, Farbe, Schrift, Abstand danach, Einzug, Symbol oder ding/Bild]
 var bloecke: Array = []
 var y := 0.0                 # Verschiebung nach unten
 var hoch := 0.0              # Hoehe des ganzen Inhalts
@@ -31,7 +31,8 @@ func _draw() -> void:
 	for q: Array in bloecke:
 		var h := _h(q)
 		if o + h > 0.0 and o < size.y and q[0] != "":
-			var x := float(q[5] if q.size() > 5 else 0.0); if q.size() > 6 and q[6] != "": symbol(q[6], Vector2(x - 17.0, o + Stil.px(q[1]) * 0.62), 24)
+			var x := float(q[5] if q.size() > 5 else 0.0); if q.size() > 6 and str(q[6]).begins_with("ding/"): var bi := Stil.bild(q[6]); if bi: draw_texture_rect(bi, Rect2(4, o - 6.0, 76, 76), false)
+			if q.size() > 6 and q[6] != "" and not str(q[6]).begins_with("ding/"): symbol(q[6], Vector2(x - 17.0, o + Stil.px(q[1]) * 0.62), 24)
 			absatz(Vector2(x, o), q[0], q[1], q[2], _breite(q), q[3])
 		if q.size() > 7: draw_line(Vector2(0, o + h - float(q[4]) * 0.5), Vector2(size.x - 16, o + h - float(q[4]) * 0.5), Color(TINTE_MATT, 0.5), 1.2)
 		o += h

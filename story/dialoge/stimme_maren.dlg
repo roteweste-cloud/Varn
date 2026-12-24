@@ -1,14 +1,15 @@
 # Bei der Haelfte: Maren kommt frei
 @start
-erzaehler: Die Gabel trifft den Boden, und der Ton reißt. Für einen Atemzug ist es im ganzen Turm so still, dass man das Meer hört. Der Kristall um die Fischerin hat einen Sprung.
+erzaehler: Die Gabel trifft den Boden, und der Ton reißt. Für einen Atemzug ist es im ganzen Turm still. Der Kristall um die Fischerin hat einen Sprung.
 {mit:sefka} sefka: Mama! Augen zu!
-{flag:sefka_voraus & !mit:sefka} erzaehler: Von der Mauerkrone fliegt eine Harpune, sehr weit und sehr genau. Der Kristall zerspringt.
 {mit:sefka} erzaehler: Die Harpune fliegt quer durch den Turm. Der Kristall zerspringt.
-{!mit:sefka & !flag:sefka_voraus} erzaehler: Du wirfst, was du in der Hand hast. Der Kristall zerspringt.
-maren: Du bist aber groß geworden. Dich habe ich doch eben erst auf die Treppe gelegt.
-{mit:sefka} maren: Und du ... du hast meine Harpune. Du hältst sie besser als ich.
-{mit:sefka} sefka: Ich hatte Zeit zum Üben.
-stimme: ALLE GEHEN. ALLE GEHEN IMMER. DANN SCHLAGE ICH DEN SIEBTEN SELBST.
-maren: Wenn sie ausholt, sucht die Stellen, an denen es still ist. Nur dort trifft euch der Schlag nicht. Ich habe ihn dreiunddreißig Jahre lang gehört.
+{!mit:sefka} erzaehler: Von der Mauerkrone fliegt eine Harpune, sehr weit und sehr genau. Der Kristall zerspringt.
+{!mit:sefka} sefka: Augen zu, habe ich gesagt! Dir auch, %name%!
+{!mit:sefka} ! beitritt sefka; flag sefka_zurueck
+maren: Schon hell? Nein. Wer hat denn ... halt, das ist meine Harpune. Die wirft man nicht über Kopf, wer hat dir das beigebracht?
+sefka: Niemand.
+erzaehler: Maren sieht sie an, die Hände, die Schulter, das Gesicht. Dann lacht sie, viel zu laut, und hört mittendrin auf.
+stimme: ALLE GEHEN. IMMER GEHEN ALLE. DANN SCHLAGE ICH DEN SIEBTEN SELBST.
+maren: Der siebte! Wenn sie so ausholt, sucht euch eine Stelle, an der es still ist, da trifft er nicht. Ich habe ihn heute Nacht schon ein paar Mal gehört. Glaube ich. Welchen Tag haben wir?
 ! ereignis maren_frei
 -> ende

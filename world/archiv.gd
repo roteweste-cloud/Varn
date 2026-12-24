@@ -209,16 +209,22 @@ func _inhalt() -> void:
 	put("props/Table_Large", Vector3(29.6, -2.4, -5.4), 90, 1.0, Vector3.ZERO, true, {"salt": 0.6}); put("props/Book_7", Vector3(29.6, -1.53, -5.0), 30, 2.0, Vector3.ZERO, false); put("props/Key_Gold", Vector3(29.5, -1.55, -6.2), 30, 1.6, Vector3.ZERO, false)
 	ding(Vector3(28.7, -2.4, -4.7), "Register der letzten Ebbe", "register", func() -> bool: return pegel == 0, 0.0)
 	ding(Vector3(28.7, -2.4, -6.7), "Schwere Kurbel", "flutkurbel", func() -> bool: return pegel == 0 and not State.flags.has("flutkurbel"), 0.0)
-	ding(Vector3(27.8, -2.4, -8.6), "Fach ohne Nummer", "fach", func() -> bool: return pegel == 0 and not State.flags.has("maren_spur"), 0.0)
+	ding(Vector3(27.8, -2.4, -8.6), "Fach ohne Nummer", "fach", func() -> bool: return pegel == 0 and not State.flags.has("maren_spur") and "sefka" in State.gruppe, 0.0)
 	_omni(Vector3(28.4, -0.4, -5.4), Color(0.36, 0.92, 0.86), 2.2, 7.0, false)
 	# Taufkapelle
 	var kt := _gitter(KAPELLE + Vector3(0, 1.5, 0.3), 3.1, 3.0, false)
 	sperre("kapelle_offen", kt, KAPELLE + Vector3(0, 1.5, 0.3), Vector3(3.4, 5, 0.6), func(n: Node3D) -> void: n.create_tween().tween_property(n, "position:y", -2.2, 1.6))
 	ding(KAPELLE + Vector3(0, 0, 1.4), "Tor der Taufkapelle", "kapellentor", func() -> bool: return pegel == 2 and not State.flags.has("kapelle_offen"), 0.3)
 	ding(BUCH + Vector3(0, 0, 0.7), "Das Taufbuch", "taufbuch", Callable(), 0.3); ding(Vector3(14.0, 0, -19.4), "Stufen zum Glockenturm", "turmtreppe", Callable(), 0.4)
-	if not f.has("konflikt"):
-		if not "sefka" in State.gruppe: _npc("sefka", "sefka", Vector3(7.4, 0, -17.2), 60, "sefka_kapelle", "Mit Sefka sprechen", "Idle_FoldArms")
-		if not "dorrin" in State.gruppe: _npc("dorrin", "dorrin", Vector3(14.0, 0, -15.6), 250, "dorrin_kapelle", "Mit Dorrin sprechen", "Idle")
+	_haken()
+
+## Neunundzwanzig Haken an der Wand des Magazins, am letzten sitzt Harro
+func _haken() -> void:
+	var ei := Materials.make("MI_Trim_Metal", {"wetness": 0.6, "salt": 0.4, "tint": Color(0.70, 0.56, 0.36)}); var leer := State.flags.has("marken_da")
+	for i in 29:
+		var p := Vector3(31.2, -0.5 - 0.42 * (i / 10), -8.6 + 0.34 * (i % 10)); quader(p, Vector3(0.12, 0.05, 0.05), ei)
+		if not leer: quader(p + Vector3(-0.05, -0.15, 0), Vector3(0.03, 0.17, 0.13), ei)
+	if not State.flags.has("harro_gab") and not State.flags.has("harro_genommen"): var n := Npc.neu("ertrunkener", Vector3(30.2, -2.4, -5.0), 270, "Sitting_Idle"); add_child(n); _npcs["harro"] = [n]
 
 ## Grosse Karte der alten Stadt, aus Rauschen gezeichnet: Kueste, Tiefenlinien, Raster
 func _karte(at: Vector3) -> void:
@@ -275,7 +281,11 @@ func _ereignis(n: String) -> void:
 		"pegel2": _dreh(2)
 		"magazin_auf": oeffne_sperre("magazin_offen")
 		"kapelle_auf": oeffne_sperre("kapelle_offen"); _chor()
-		"konflikt": await _ruhe(); _rede("konflikt", null)
-		"kapelle_leer": for u: String in ["sefka", "dorrin"]: npc_weg(u)
+		"schlag4": await schlagkarte(4, "Der vierte Schlag", "Noch zwei, dann kommt das Wasser zurück", "archiv")
+		"harro_weg": npc_weg("harro")
+		"konflikt":
+			await _ruhe(); if not _npcs.has("dorrin"): var n := Npc.neu("dorrin", Vector3(14.0, 0, -15.6), 250); add_child(n); _npcs["dorrin"] = [n]
+			_rede("konflikt", _npcs.dorrin[0])
+		"kapelle_leer": await _ruhe(); npc_weg("dorrin")
 		"zum_markt": await _ruhe(); reise("markt", "archiv")
 		"zum_turm": await _ruhe(); reise("turm", "")

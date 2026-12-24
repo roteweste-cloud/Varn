@@ -1,44 +1,88 @@
-# Iven Tallow am Lagerplatz
+# Iven am Feuer auf dem Markt. Oeffnet den zweiten Platz
 @start
-{flag:iven_ab} iven: Ihr kommt zurück. Das tun die wenigsten.
-{flag:iven_ab} -> angebot
-erzaehler: Ein Mönch kniet zwischen kalten Kerzen. Er zündet sie nicht an. Er zählt sie.
-iven: Einundzwanzig. Oben waren es zweiundzwanzig. Eine habe ich dem Kind auf der Treppe gegeben. Das war vielleicht dumm.
-{mit:hedda} hedda: Ein Bruder. Hier unten. Der Orden hat für diese Ebbe keine Lizenz bekommen.
-iven: Der Orden nicht.
-{flag:kailicht} iven: Vorhin ist oben die große Laterne angegangen. Ich habe sie von hier gesehen. Wart ihr das?
--> fragen
-@fragen
-> Was macht ein Mönch in Tiefvarn? -> warum
-{geist>=4} > [Geist 4] Diese Kerzen sind für Tote, nicht für Lebende. -> tote ! zust iven 5
-> Wir könnten jemanden brauchen, der Wunden versorgt. -> angebot
-> Bleib, wo du bist. Hier ist es sicherer. -> ab
+{quest:lichter>=3} -> danach
+{quest:lichter=2} -> dritte
+{quest:lichter=1} iven: Sie brennt noch. Gut. Die zwei vorn zuerst, und dann ... ja. Dann die.
+{quest:lichter=1} -> ende
+{flag:feuer_markt} iven: Ihr habt es euch überlegt. Oder ihr wollt nur Kartoffeln. Beides ist ... beides ist recht.
+{flag:feuer_markt} -> bitte
+erzaehler: An einem kleinen Feuer sitzt ein Mönch und schält eine Kartoffel. Neben ihm liegen elf, die schon geschält sind.
+iven: Setzt euch. Ihr müsst nicht. Doch, setzt euch, ich habe für drei gekocht. Ich weiß nicht, warum.
+sefka: Hat der Orden eine Marke bekommen?
+iven: Der Orden nicht. Ich bin an Frau Rauk vorbeigegangen. Sie hat gefragt, wie viele wir sind. Ich habe gesagt, einer. Sie hat gefragt, wie viele wieder hochkommen, und da habe ich etwas zu lange überlegt.
+erzaehler: In deiner Tasche wird der Splitter warm. Du schließt die Hand darum, und deine Finger kennen einen Griff, den dir niemand gezeigt hat.
+iven: Hast du Schmerzen?
+> Nein. Mir ist nur etwas eingefallen. -> eingefallen
+> Hörst du das auch? -> hoeren ! flag glocke_iven
+@eingefallen
+iven: Das ist hier unten selten etwas Gutes.
+! flag feuer_markt; platz 2
+-> bitte
+@hoeren
+erzaehler: Das Messer hält an. Er sieht nicht auf deine Hand. Er sieht hinter dich.
+iven: Nein. Nein, ich höre nichts. Schon lange nicht.
+! flag feuer_markt; platz 2
+-> bitte
+@bitte
+iven: Am Markt stehen drei Laternen. Man zündet sie an für die, die nicht heimkommen, und man sagt den Namen dazu. Ich bin seit zwei Schlägen hier. Ich habe Kartoffeln geschält.
+> Warum zündest du sie nicht an? -> warum
+> Gib mir das Licht. Wir gehen sowieso dort entlang. -> ja ! quest lichter 1
+> Wenn du es nicht kannst, dann lass es. -> nein
 @warum
-iven: Vor dreiunddreißig Jahren sind hier Menschen geblieben, die niemand verabschiedet hat. Drei Laternen standen am Markt. Man zündete sie an, wenn jemand nicht heimkam.
-iven: Ich glaube nicht mehr, dass es ihnen hilft. Aber sie dunkel zu lassen, bringe ich auch nicht fertig.
--> fragen
-@tote
-iven: Ja.
-iven: Die meisten halten sie für Wegzeichen. Woher weißt du das?
-> Ich habe das Taufbuch gelesen. Ein wenig. -> taufbuch
-> Geraten. -> angebot
-@taufbuch
-iven: Dann weißt du auch, wessen Name darin steht. Ich frage nicht. Noch nicht.
--> angebot
-@angebot
-iven: Ich kann heilen. Das geht auch ohne Glauben, stellt sich heraus. Nehmt mich mit, wenn ihr mir drei Laternen lasst.
-> Einverstanden. Wir zünden sie an. -> ja ! quest lichter 1; zust iven 5
-> Du kommst mit. Über die Laternen reden wir später. -> ja_hart ! quest lichter 1
-> Nein. -> ab
+iven: Weil dann vielleicht niemand ... nein. Weil dann vielleicht jemand antwortet.
+sefka: Das wäre doch gut.
+iven: Das habe ich beim letzten Mal auch gedacht.
+> Dann gehen wir. Du schälst weiter. -> ja ! quest lichter 1; zust sefka 2
+> Dann lass sie dunkel. -> nein
 @ja
-iven: Danke. Und wer blutet, sagt Bescheid. Tapferkeit hält keinen Verband.
-! beitritt iven; platz 2
+erzaehler: Er gibt dir seine Kerze und behält die Hand um die Flamme, bis deine Hand darum liegt.
+iven: Die dritte zuletzt. Bitte.
 -> ende
-@ja_hart
-iven: Später. Ein großes Wort für eine Nacht mit sechs Stunden.
-! beitritt iven; platz 2
+@nein
+iven: Ja. Das ist vernünftig.
+erzaehler: Er nimmt die zwölfte Kartoffel. Sie ist schon geschält.
 -> ende
-@ab
-iven: Wie ihr meint. Ich bin hier, bis das Wasser kommt.
-! flag iven_ab
+@dritte
+iven: Alle drei. Man sieht sie von hier. War ... es heißt ja, manchmal kommt jemand.
+> Ansgar war da. Er steht noch dort. -> geht
+> Ansgar war da. Er hat gewusst, dass du kein Fieber hattest. -> bleibt
+> Niemand. -> luege
+@geht
+erzaehler: Die Kartoffel rollt ins Feuer.
+iven: Was sagt man denn da? Ich hatte mir etwas überlegt. Vor Jahren. Es war sehr gut.
+sefka: Seinen Namen.
+erzaehler: Er geht. Nach einer Weile hört man von der dritten Laterne zwei Stimmen. Dann eine, die lacht oder etwas Ähnliches tut. Dann nichts.
+erzaehler: Als er zurückkommt, ist seine Kutte bis zu den Knien nass.
+iven: Er sagt, das war nicht er. Der mir damals geantwortet hat.
+erzaehler: Er setzt sich so, dass er das Wasser im Blick hat.
+iven: Nehmt die hier. Ich brauche jetzt zwei Hände.
+! zust sefka 4; versprechen lichter gehalten
+-> ende
+@bleibt
+iven: Das hat er gesagt?
+> Und dass er auch so gegangen wäre. -> auch_so
+> Und dass nicht er dir geantwortet hat. -> geantwortet
+@auch_so
+erzaehler: Iven nickt sehr oft.
+iven: Ich bleibe hier. Ich glaube, wenn ich hingehe, entschuldige ich mich, und dann tröstet er mich. Das hat er schon einmal gemacht.
+-> bleibt_ende
+@geantwortet
+erzaehler: Iven legt das Messer hin, mit der Klinge von sich weg.
+iven: Nein. Das hatte ich ... nein. Das habe ich befürchtet.
+-> bleibt_ende
+@bleibt_ende
+iven: Nehmt die hier mit. Es ist die, die ich für ihn aufgehoben habe.
+! versprechen lichter anders
+-> ende
+@luege
+iven: Niemand. Gut. Das ist gut.
+erzaehler: Er sieht auf deinen Ärmel. Der ist nass, bis dahin, wo man eine Hand auf eine Schulter legt.
+iven: Hier. Eine habe ich noch übrig. Für wen auch immer.
+{mit:sefka} erzaehler: Sefka wartet, bis ihr zehn Schritte weg seid. Dann sagt sie trotzdem nichts.
+! zust sefka -6; versprechen lichter gebrochen
+-> ende
+@danach
+{flag:v_lichter=1} iven: Ich komme nach. Wenn sie ausgehen. Vorher möchte ich ... sie brennen gerade so schön.
+{flag:v_lichter=2} iven: Ich habe jetzt vierzig Kartoffeln. Falls doch noch jemand kommt.
+{flag:v_lichter=3} iven: Man sieht sie von hier sehr gut. Das reicht. Doch. Das reicht.
 -> ende

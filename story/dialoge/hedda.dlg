@@ -1,39 +1,38 @@
-# Hedda Rauk bei den Kisten am Kai
+# Hedda Rauk an der Treppe. Sie zaehlt
 @start
-{!flag:marke} hedda: Nein.
-{!flag:marke} hedda: Du wolltest fragen, ob ich dich mitnehme. Ohne Marke kommst du keine drei Stufen weit. Der Tisch steht da drüben, unter dem Banner.
+{!flag:marke} hedda: Marke? Nein. Also nein.
+{!flag:marke} hedda: Wo gibt es die? Unter dem Banner. Wie viele stehen vor dir? Eine, und die streitet schon den ganzen Abend mit Pell.
 {!flag:marke} -> ende
-{flag:hedda_ab} hedda: Du schon wieder. Hat sich an den Zahlen etwas geändert?
-{flag:hedda_ab} -> wahl
-hedda: Frische Tinte. Pell hat dich also durchgelassen. Lass mich raten: Er hat gesagt, ich sei frei.
-hedda: Hedda Rauk. Bergungsmeisterin. Beim letzten Mal bin ich mit sechs Leuten runter, in eine Springtide, die niemand Ebbe nennen wollte. Zwei kamen hoch. Ich war eine davon.
+{flag:hedda_kennt} hedda: Wie viele sind unten? Einundzwanzig ohne euch. Wie viele sind wieder oben? Noch keiner. Weitergehen.
+{flag:hedda_kennt} -> wahl
+hedda: Zwei auf einer Marke. Zeigt die Schnüre. Zu kurz? Ja. Gut so.
+! flag hedda_kennt
 -> wahl
 @wahl
-> Warum willst du trotzdem wieder hinunter? -> warum
-{geist>=3} > [Geist 3] Du zählst die Leute am Kai, nicht die Kisten. -> zaehlt ! zust hedda 5
-> Ich brauche jemanden, der den Weg kennt. -> ja ! zust hedda 3
-> Ich brauche jemanden, der vorn steht. -> ja
-> Ich überlege es mir. -> ab
+{!flag:hedda_warum} > Warum zählst du? -> warum ! flag hedda_warum
+{!flag:hedda_unten} > Du warst schon einmal unten. -> unten ! flag hedda_unten
+{flag:kassenbuch & !flag:hedda_vier} > Du zahlst für vier Tote. -> vier ! flag hedda_vier
+> Wir gehen dann. -> ende
 @warum
-hedda: Weil ich dem Amt mehr schulde, als ich über Wasser verdienen kann. Und weil da unten vier Leute liegen, die mir gefolgt sind.
-hedda: Such dir aus, welcher Grund dir besser gefällt. Beide stimmen.
+hedda: Weil es beim letzten Mal keiner getan hat. Wie viele gingen hinunter? Achtundfünfzig. Wie viele kamen herauf? Neunundzwanzig. Wann ist es aufgefallen? Beim Frühstück.
 -> wahl
-@zaehlt
-hedda: Siebenunddreißig. Bei der letzten Ebbe waren es über hundert.
-hedda: Du siehst hin. Das ist mehr, als ich heute erwartet habe.
+@unten
+hedda: Ja. Wie viele waren wir? Sechs. Wie viele kamen hoch? Zwei. Noch eine Frage?
+> Was ist passiert? -> seil
+> Nein. -> wahl
+@seil
+hedda: Ein Seil ist gerissen.
+erzaehler: Sie sieht dabei auf ihre Hände, erst auf die eine, dann auf die andere.
 -> wahl
-@ja
-hedda: Regeln. Ich gehe vor. Wenn ich „runter“ sage, fragst du nicht, warum. Und niemand bleibt unten, auch nicht aus Versehen.
-> Einverstanden. -> dabei
-> Ich habe die Lizenz. Ich gebe die Befehle. -> befehl ! zust hedda -3
-@befehl
-hedda: Du kannst alles befehlen. Ich sage dir dann, was davon wir überleben.
--> dabei
-@dabei
-{!mit:sefka} hedda: Am Steg sitzt übrigens ein Mädchen mit einer Harpune und wartet darauf, dass jemand fragt. Sie heißt Sefka. Sie ist kein Mädchen. Sag das nicht.
-! beitritt hedda
--> ende
-@ab
-hedda: Überleg schnell. Das Meer tut es auch.
-! flag hedda_ab
--> ende
+@vier
+hedda: Wo steht das? Im Kassenbuch. Wer liest fremde Kassenbücher? Du. Dann lies auch das Datum. Nie einen Tag zu spät.
+> Wenn ich ihre Marken finde, bringe ich sie dir. -> bringen ! flag hedda_marken; zust hedda 6
+> Das macht sie nicht wieder lebendig. -> lebendig
+@bringen
+hedda: Tomma. Bero. Ina. Jost.
+erzaehler: Sie sagt es wie eine Einkaufsliste, die sie auf keinen Fall vergessen darf.
+hedda: Was bringst du zuerst hoch? Dich. Was dann? Sie. Den Rest, wenn noch eine Hand frei ist.
+-> wahl
+@lebendig
+hedda: Nein. Aber jeden Monat muss jemand ihre Namen laut vorlesen, damit ich bezahlen kann. Was kostet das? Sechzehn Gold. Ist es das wert? Weitergehen.
+-> wahl

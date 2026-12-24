@@ -1,39 +1,71 @@
-# Nele, Tochter des Laternenwaerters
+# Nele auf der obersten Stufe
 @start
-{quest:kerze>=3 & flag:jonte_da} nele: Papa schläft. Er hat gesagt, er wollte nur kurz die Augen zumachen. Er schnarcht wie ein Schiff.
-{quest:kerze>=3} nele: Ich passe auf, dass sie nicht ausgeht. Das ist jetzt mein Amt.
-{quest:kerze>=3} -> ende
-{quest:kerze=2} -> fertig
-{quest:kerze=1} nele: Sie ist immer noch aus. Ollo hat Öl. Ollo hat immer alles.
+{quest:kerze>=3 & flag:jonte_da} nele: Er schläft. Ich halte ihn am Ärmel fest, falls er im Schlaf wieder losgeht.
+{quest:kerze>=3 & flag:jonte_da} -> ende
+{flag:jonte_tot & !flag:nele_weiss} -> frage
+{flag:nele_wahrheit} erzaehler: Der Platz auf der obersten Stufe ist leer. Jemand hat eine Decke hingelegt.
+{flag:nele_wahrheit} -> ende
+{flag:nele_luege} nele: Ich leuchte weiter. Hast du ja gesagt.
+{flag:nele_luege} -> ende
+{quest:kerze=2} nele: Jetzt sehe ich ihn von oben, wenn er kommt. Er hat Wattschuhe. In beiden steht „L“, weil er sich vertan hat.
+{quest:kerze=2} -> ende
+{quest:kerze=1} nele: Sie ist noch aus. Oben drehen, nicht unten.
 {quest:kerze=1} -> ende
-erzaehler: Ein Kind sitzt an der Ebbtreppe und hält beide Hände um eine Kerze.
-nele: Die hat mir ein Mönch gegeben. Er hat gesagt, ich soll sie brennen lassen, bis jemand kommt. Aber sie ist so klein.
-> Auf wen wartest du? -> papa
-> Geh nach Hause, es wird kalt. -> haus
-@haus
-nele: Zu Hause ist niemand. Deswegen sitze ich ja hier.
--> papa
-@papa
-nele: Papa ist Laternenwärter. Er ist mittags runter, die Wegzeichen prüfen, und er kommt zurück, wenn die große Laterne brennt. Aber die zündet sonst er an.
-> Ich kümmere mich um die Laterne. -> ja ! quest kerze 1; quest vater 1
-{mit:hedda} > Hedda, könnte er noch leben? -> hedda
-> Ich habe keine Zeit. -> nein ! zust sefka -3
-@hedda
-hedda: Mit Licht am Kai: ja. Ohne läuft man im Nebel im Kreis, bis man es nicht mehr tut.
-> Dann zünden wir sie an. -> ja ! quest kerze 1; quest vater 1; zust hedda 3
-> Wir müssen weiter. -> nein ! zust sefka -3
+erzaehler: Ein Kind sitzt auf der obersten Stufe und hält beide Hände um einen Kerzenstummel.
+nele: Nicht pusten.
+> Was machst du da? -> was
+> Du gehörst ins Bett. -> bett
+@bett
+nele: Da ist ja keiner.
+-> was
+@was
+nele: Ich bin die Laterne.
+erzaehler: Hinter ihr steht die große Kailaterne, doppelt mannshoch und dunkel.
+nele: Papa ist seit Mittag unten, die Wegzeichen prüfen. Er kommt zurück, wenn die Laterne brennt. Aber anzünden tut sie immer Papa.
+> Dann zünde ich sie an. -> ja
+> Er findet bestimmt auch so zurück. -> bestimmt
+{mit:sefka} > Sefka ansehen. -> sefka
+> Ich kann gerade nicht. -> nein
+@bestimmt
+nele: Weißt du das, oder sagst du das?
+> Das sage ich nur. -> gesagt
+> Ich zünde sie an. -> ja
+@gesagt
+nele: Dachte ich mir.
+-> nein
+@sefka
+erzaehler: Sefka hat sich schon auf die Stufe gesetzt, zwei Armlängen entfernt.
+sefka: Hast du gerufen?
+nele: Er hört mich doch nicht. Deswegen ja die Laterne.
+erzaehler: Sefka steht wieder auf und klopft sich die Hose ab, viel länger als nötig.
+sefka: Wir machen das. Jetzt gleich.
+! zust sefka 4
+-> ja
 @ja
-nele: Du musst Öl von Ollo holen. Und ganz oben drehen, nicht unten. Unten geht sie aus.
-{mit:sefka} sefka: Wir machen das jetzt sofort.
+nele: Du brauchst Öl. Ollo sagt immer, er hat keins, und dann hat er welches. Und oben drehen. Unten geht sie aus.
+erzaehler: Sie denkt nach. Dann hält sie dir den Kerzenstummel hin.
+nele: Den kriegst du. Zum Zurückgeben.
+! quest kerze 1
 -> ende
 @nein
-nele: Das sagen alle. Dann haben ja alle keine Zeit.
+nele: Dann musst du woanders stehen. Da ist mein Licht.
 -> ende
-@fertig
-nele: Man kann sie sehen. Man kann sie von überall sehen, oder?
-> Von ganz unten auch. -> lohn ! zust iven 2; zust sefka 4
-> Ich hoffe es. -> lohn
-@lohn
-nele: Dann kriegst du das hier. Das hat Papa im Watt gefunden. Er hat gesagt, es bringt Glück, aber er hat es nie mitgenommen.
-! item jontes_stiefel; quest kerze 3
+@frage
+nele: Hast du ihn gesehen? Er hat Wattschuhe, in beiden steht „L“.
+> Ja. Ich habe ihn gesehen. -> wahrheit ! flag nele_weiss; flag nele_wahrheit
+> Nein. -> luege ! flag nele_weiss; flag nele_luege
+@wahrheit
+erzaehler: Du sagst es ihr. Sie hört zu, bis du fertig bist.
+nele: Hat er im Dunkeln gesessen?
+{flag:jonte_licht} > Nein. Seine Laterne war an. -> an
+> Ja. -> dunkel
+@an
+nele: Dann ist gut.
+erzaehler: Sie pustet die Kerze aus. Es dauert zwei Versuche.
+-> ende
+@dunkel
+erzaehler: Sie sieht zu der großen Laterne hoch, dann zu dir. Sie sagt nichts mehr.
+-> ende
+@luege
+nele: Dann leuchte ich weiter.
 -> ende

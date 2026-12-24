@@ -1,34 +1,30 @@
 # Vor der Stimmgeberin
 @start
-erzaehler: An der Glocke steht eine Frau, höher als jede Tür. Salz ist an ihr hochgewachsen wie Efeu. Sie hält eine Stimmgabel, so lang wie ein Ruder, und summt.
-erzaehler: Hinter ihr, in einem Käfig aus Kristall, sitzt jemand mit geschlossenen Augen. Eine Fischerin. Sie ist jünger, als sie sein dürfte.
+erzaehler: An der Glocke steht eine Frau, höher als jede Tür. Salz ist an ihr hochgewachsen. Sie hält eine Stimmgabel, so lang wie ein Ruder, und summt.
+erzaehler: Hinter ihr, in einem Käfig aus Kristall, sitzt eine Fischerin mit geschlossenen Augen. Sie ist vielleicht dreißig.
 {mit:sefka} sefka: Mama.
-{mit:sefka} erzaehler: Es ist kein Ruf. Es ist eher, als hätte sie das Wort nur ausprobieren wollen.
+{mit:sefka} erzaehler: Sie sagt es so leise, als wollte sie erst einmal nur hören, ob es noch geht.
+{!mit:sefka} erzaehler: Oben auf der Mauerkrone, wo die Fußabdrücke aufhören, bewegt sich etwas.
 stimme: STILL. DAS KIND SCHLÄFT.
--> wahl
-@wahl
 > Aldis. Ich bin wach. -> wach
-{mit:iven} > Iven, kennst du das Lied? -> iven
-{mit:hedda} > Hedda? -> hedda
+> Die letzte Zeile mitsummen. -> summen
 > Gebt Maren frei. -> maren
-> Zu den Waffen. -> kampf
 @wach
-erzaehler: Das Summen bricht ab. Unter dem Salz bewegt sich ein Gesicht, als müsste es erst nachsehen, wie das geht.
+erzaehler: Das Summen bricht ab. Unter dem Salz bewegt sich ein Gesicht.
 stimme: ... %name% ...
-stimme: NEIN. SO GROSS WAR ES NICHT. DAS MEER LÜGT MIT DEINER STIMME.
+stimme: NEIN. SO GROSS WAR ES NICHT.
 ! flag aldis_erkannt
 -> kampf
-@iven
-iven: Ein Wiegenlied. Man singt es, solange das Kind noch nicht schläft. Sie ist nie fertig geworden.
--> wahl
-@hedda
-hedda: Ich kenne den Blick. So sehe ich aus, wenn mir jemand sagt, dass die Schuld getilgt ist.
-hedda: Sie wird uns nicht glauben. Halt dich bereit.
--> wahl
+@summen
+erzaehler: Eine Zeile lang summt ihr zu zweit. Dann hält sie inne und zählt an den Fingern etwas ab.
+stimme: WER KENNT DAS. DAS KENNT KEINER. DAS HABE ICH AUSGEDACHT.
+! flag aldis_erkannt
+-> kampf
 @maren
 stimme: PFAND. BIS DAS KIND ZURÜCK IST. ODER BIS DAS MEER ES HAT.
--> wahl
+> Das Kind ist zurück. -> wach
+> Dann holen wir sie uns. -> kampf
 @kampf
-stimme: DANN SINGE ICH LAUTER.
+stimme: SCHLAF. SCHLAF. SCHLAF.
 ! ereignis stimme_kampf
 -> ende

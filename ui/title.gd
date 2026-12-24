@@ -39,7 +39,7 @@ func _draw() -> void:
 		titel_(Vector2(0, size.y * 0.26), "VARN", 124, Color(1.0, 0.82, 0.50), m * 2.0); trenner(Vector2(m - 200, size.y * 0.26 + 22), 400); text(Vector2(0, size.y * 0.26 + 56), "Die Lange Ebbe", 28, BONE, m * 2.0, kursiv); var y := size.y * 0.42
 		var li := []
 		if _neu != "": li.append(["Fortsetzen", func() -> void: if Save.laden(_neu): _los()])
-		li.append(["Neues Spiel", _zu.bind(1)]); if _neu != "": li.append(["Laden", _zu.bind(2)])
+		li.append(["Neues Spiel", _zu.bind(1)]); if Save.PLAETZE.any(func(p: String) -> bool: return not Save.daten(p).is_empty()): li.append(["Laden", _zu.bind(2)])
 		li.append(["Einstellungen", _zu.bind(3)])
 		li.append([Neuigkeiten.aufschrift(), _news.oeffne])
 		li.append(["Beenden", func() -> void: get_tree().quit()])
@@ -60,7 +60,8 @@ func _draw() -> void:
 		titel_(Vector2(0, size.y * 0.2), "Spielstände", 42, GOLD, size.x); var n := 0
 		for p: String in Save.PLAETZE:
 			var s: String = _zeile.get_or_add(p, Save.zeile(p)); if s.ends_with("leer"): continue
-			knopf("l" + p, Rect2(m - 430, size.y * 0.28 + n * 66, 860, 56), s, func() -> void: if Save.laden(p): _los()); n += 1
+			knopf("l" + p, Rect2(m - 430, size.y * 0.28 + n * 66, 860, 56), s, func() -> void: if Save.laden(p): _los() 
+			else: Sfx.ui("nein")); n += 1
 	if _stufe == 0:
 		var g: Array = _ausg; if not g.is_empty(): text(Vector2(0, size.y - 82), "Ausgänge gesehen: %d von 3" % g.size(), 18, BONE, m * 2.0)
 		rechts(Vector2(size.x - 62, size.y - 52), "Version " + Update.version(), 17, BONE)

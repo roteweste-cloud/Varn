@@ -1,31 +1,30 @@
 # Die versiegelte Zollkiste
 @start
-erzaehler: Ein Kasten aus Bronze und Mooreiche. Das Siegel des alten Zolls ist unversehrt. Von innen klopft nichts. Das ist beruhigend.
-! quest zollkiste 1
-{mit:hedda} hedda: Ein Siegel. Weißt du, was das am Kai bringt? Die Hälfte dessen, was ich schulde. Die größere Hälfte.
-{mit:dorrin} dorrin: Der Zöllner von Tiefvarn hat jede Kiste gezählt. Ich vermute, er zählt noch.
-{mit:hedda} > Aufbrechen. Hedda, das ist deins. -> hedda ! zust hedda 12; zust dorrin -5; flag kiste_hedda
-{!mit:hedda} > Aufbrechen. -> gier ! zust dorrin -5; flag kiste_hedda
-{gewandt>=4} > [Gewandtheit 4] Das Schloss öffnen, ohne das Siegel zu brechen. -> leise ! zust dorrin 6; zust hedda 6; flag kiste_leise
-> Sie bleibt zu. -> zu ! zust dorrin 8; zust hedda -8; flag kiste_zu
-@hedda
-{flag:hedda_frei} hedda: Ich schulde niemandem mehr etwas. Das hier wäre das erste Geld seit Jahren, das mir gehört.
-{!flag:hedda_frei} hedda: Du überraschst mich. Das passiert mir selten.
-erzaehler: Gold, Siegelwachs und ein Schuldschein. Hedda liest den Namen darauf und steckt ihn ein, ohne ihn dir zu zeigen.
-! gold 35
--> fertig
-@gier
-erzaehler: Das Siegel bricht. Irgendwo jenseits der Mauer schlägt jemand ein Buch auf.
-! gold 45
--> fertig
+erzaehler: Ein Kasten aus Bronze und Mooreiche. Das Siegel des alten Zolls ist heil. Auf dem Deckel steht: „In Zahlung genommen.“
+sefka: Hier drin ist, was die Leute hatten, wenn sie kein Geld hatten.
+> Aufbrechen. -> auf ! flag kiste_auf
+{gewandt>=4} > [Gewandtheit 4] Das Schloss öffnen, ohne das Siegel zu brechen. -> leise ! flag kiste_leise
+> Zulassen. Das gehört uns nicht. -> zu ! flag kiste_zu
+@auf
+erzaehler: Das Siegel bricht. Jenseits der Mauer schlägt jemand ein Buch auf.
+erzaehler: Zwei Eheringe, ein Milchzahn in einem Tuch, ein Kinderschuh. An jedem Stück hängt ein Zettel mit einem Betrag. Darunter etwas Gold.
+sefka: Nimm das Gold. Den Rest lass liegen.
+! gold 30
+-> ende
 @leise
-erzaehler: Der Deckel hebt sich, das Siegel hält. Wer nachzählt, wird eine Kiste zählen.
-! gold 20
--> fertig
+erzaehler: Der Deckel hebt sich, das Siegel hält. Zwei Eheringe, ein Milchzahn in einem Tuch, ein Kinderschuh. Darunter etwas Gold.
+erzaehler: Sefka hält den Kinderschuh an ihre Handfläche, sieht auf den Namen am Zettel und legt ihn zurück.
+sefka: Nicht meiner.
+! gold 18
+-> ende
 @zu
-{!mit:hedda} erzaehler: Ihr lasst die Kiste, wie sie ist. Das Wachs glänzt, als wäre es zufrieden.
-{mit:hedda} hedda: Schön. Dann tragen wir eben Anstand nach oben. Mal sehen, was der wiegt.
--> fertig
-@fertig
-! quest zollkiste 2
+sefka: Und wenn etwas von ihr drin ist?
+> Dann finden wir sie. Nicht die Kiste. -> zu2 ! zust sefka 4
+> Dann ist sie wenigstens heil. -> zu3
+@zu2
+erzaehler: Sefka nimmt die Hand vom Deckel. Das Wachs hat den Abdruck behalten.
+-> ende
+@zu3
+sefka: Ja. Gut.
+erzaehler: Sie sieht sich noch einmal um, als ihr weitergeht.
 -> ende

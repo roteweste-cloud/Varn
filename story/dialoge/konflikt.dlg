@@ -1,58 +1,89 @@
-# Sefka gegen Dorrin: die herausgerissene Seite
+# Das Kind auf der Marke
 @start
-sefka: Elf Ebben. Bei der letzten hat dich jemand hinaufgetragen. Wer?
-erzaehler: Es ist sehr still. Dorrin zieht ein gefaltetes Blatt aus dem Mantel. Eine Kante ist frisch gerissen.
-dorrin: Aus dem Zollbuch. Ich war heute Mittag schon einmal hier unten. Ich wollte es sagen, sobald ich sicher bin.
-sefka: Lies.
-dorrin: „Für das Kind %name% bezahlt: Maren, Fischerin vom Steg, mit sich selbst. Gültig bis zur nächsten Ebbe.“
-{flag:maren_spur} sefka: Du standest neben mir, als ich das Tuch gefunden habe. Und hast „Pfand“ gesagt wie einer, der gerade darauf kommt.
-{!flag:maren_spur} sefka: Maren. Das ist meine Mutter. Du hast den ganzen Tag gewusst, wo meine Mutter ist.
-erzaehler: Sie hat die Harpune gehoben. Nicht hoch. Nur so weit, dass man es sieht.
-dorrin: Wenn sechs Schläge vorbei sind, läuft die Quittung ab. Dann nimmt die Glocke das Kind, oder sie behält Maren. Ich wollte nicht, dass eine von euch beiden Hälften das ausrechnet und allein losläuft.
-{mit:hedda} hedda: So klingt es also, wenn man Leuten die Rechnung verschweigt. Man meint es gut. Ich kenne das.
--> wahl
-@wahl
-{gespuer>=4} > [Gespür 4] Dorrin hatte Angst um dich, Sefka. Und du hast jetzt Angst um sie. Das ist dasselbe. -> einig ! zust sefka 8; zust dorrin 8
-{gespuer<=3 & zust:sefka>=12 & zust:dorrin>=8} > Ihr vertraut mir beide. Dann vertraut mir noch eine Stunde. -> einig ! zust sefka 5; zust dorrin 5
-> Sefka hat recht. Gib ihr die Seite, Dorrin, und geh. -> gegen_dorrin ! zust sefka 14; zust dorrin -12
-> Dorrin wollte uns schützen. Nimm die Harpune runter. -> gegen_sefka ! zust dorrin 14; zust sefka -16
-> Klärt das oben. Hier unten brauche ich euch beide. -> beide ! zust sefka -5; zust dorrin -5
-@einig
-erzaehler: Die Harpune sinkt. Es dauert, bis Sefka merkt, dass sie es selbst war.
-sefka: Wenn du mir noch einmal etwas verschweigst, Dorrin, dann weiß ich wenigstens, wie weit ich werfen muss.
-dorrin: Elf Schritte. Ich habe nachgemessen. Hier. Die Seite gehört euch. Beiden.
-erzaehler: Auf der Rückseite steht noch etwas, in der Hand der Glöcknerin: „Wer beide Zeilen löscht, dem gehört keiner mehr.“
-! flag seite_name; flag einig; beitritt sefka; beitritt dorrin
--> schluss
-@gegen_dorrin
-dorrin: Das ist vermutlich gerecht. Ich hatte gehofft, es wäre vorher vorbei.
-{kraft>=4} > [Kraft 4] Die Seite. Jetzt. -> seite_her ! flag seite_name
-> Geh einfach. -> ohne_seite
-@seite_her
-erzaehler: Er gibt sie dir, ohne zu widersprechen. Auf der Rückseite steht in der Hand der Glöcknerin: „Wer beide Zeilen löscht, dem gehört keiner mehr.“
-dorrin: Lies die Rückseite, bevor du oben etwas Edles tust. Bitte.
--> dorrin_weg
-@ohne_seite
-dorrin: Dann nehme ich sie mit. Ihr braucht sie nicht, um dort oben das Falsche zu tun. Nur für das Richtige.
--> dorrin_weg
-@dorrin_weg
-erzaehler: Er geht zwischen den Säulen davon. Seine Schritte machen kein Geräusch, obwohl der Boden nass ist.
-! flag weg_dorrin; abschied dorrin; beitritt sefka
-sefka: Zum Turm.
--> schluss
-@gegen_sefka
-sefka: Ich habe dreiunddreißig Jahre auf einem Steg gesessen, weil mir alle etwas verschwiegen haben, um mich zu schützen.
-sefka: Ich gehe vor. Du weißt ja, wo ihr mich findet. Diesmal weiß ich es auch.
-! flag weg_sefka; flag sefka_voraus; abschied sefka; beitritt dorrin
-dorrin: Sie hat recht, weißt du. Das macht es nicht leichter. Die Seite behalte ich noch. Wenn wir vor der Glocke stehen, gehört sie dir.
-! flag dorrin_seite
--> schluss
-@beide
-sefka: Gut. Ich brauche ihn, bis wir oben sind. Danach nicht mehr.
-dorrin: Das ist mehr, als ich ausgerechnet hatte. Die Seite bleibt bei mir, bis ihr beide wieder atmet.
-! flag dorrin_seite; beitritt sefka; beitritt dorrin
--> schluss
-@schluss
-{mit:iven} iven: Der Turm liegt hinter der Kapelle. Ich habe eben gezählt. Es waren vier Schläge.
-! quest mutter 2; flag konflikt; ereignis kapelle_leer
+erzaehler: Hinter dem Taufbecken räuspert sich jemand.
+dorrin: Ich möchte vorausschicken, dass ich es erklären wollte. In der Gasse, das war der eine Versuch, und dann noch einmal am Zollhof, aber da habt ihr gerade gekämpft.
+{flag:dorrin_papier} dorrin: Du hast es ja schon gesehen. Ich habe nicht einmal richtig zugeknöpft.
+erzaehler: Er hält ein gefaltetes Blatt hin. Eine Kante ist frisch gerissen. Er hält es genau in die Mitte, zwischen euch. Sefka nimmt es.
+sefka: „Für das Kind %name% bezahlt: Maren, Fischerin vom Steg, mit sich selbst. Gültig bis zur nächsten Ebbe.“
+dorrin: Das wäre, streng genommen, heute.
+erzaehler: Sefka zieht die Marke heraus und hält sie neben das Blatt. „Maren, Fischerin vom Steg, und ein Kind.“
+sefka: Sie hat die Marke vorher geholt. Bevor sie mir gesagt hat, sie ist zum Frühstück wieder da. Sie wusste, dass sie mit einem Kind zurückkommt.
+sefka: Elf Jahre lang habe ich Anträge geschrieben. „Das Kind bin ich.“ In Schönschrift.
+dorrin: Genau genommen steht da ja nicht, welches ...
+sefka: Nein.
+{flag:sefka_weiss} -> ehrlich
+-> verschwiegen
+@ehrlich
+erzaehler: Sie faltet das Blatt in der Mitte und dann noch einmal.
+sefka: Du hast es mir gesagt. Ich habe es nur nicht genommen.
+> Ich hätte mir gewünscht, dass du gemeint bist. -> gewuenscht ! zust sefka 4
+> Sie ist da oben. Du kannst sie fragen. -> fragen ! zust sefka 2
+> Nichts sagen. -> still
+@gewuenscht
+sefka: Ja. Ich auch.
+-> bleibt
+@fragen
+sefka: Mache ich. Ich frage sie, ob sie gefrühstückt hat.
+-> bleibt
+@still
+erzaehler: Die Schnur zwischen euch hängt durch. Sefka wickelt sie auf, bis sie wieder kurz ist.
+sefka: Du redest sonst mehr.
+-> bleibt
+@verschwiegen
+{flag:sefka_luege} sefka: Im Zollhof habe ich dich gefragt, was er gesagt hat. Du hast gesagt: „Nichts.“
+{!flag:sefka_luege} sefka: Im Zollhof hast du gesagt, du weißt nicht, was es heißt. Da steht, was es heißt. So schwer ist es nicht.
+> Dass sie für mich bezahlt hat. Ich wusste nicht, wie man so etwas sagt. -> gestehen
+> Ich wollte dich schonen. -> schonen
+> Hätte es etwas geändert? -> geaendert
+@gestehen
+{zust:sefka>=16} sefka: So. Genau so sagt man das.
+{zust:sefka>=16} erzaehler: Ihre Finger liegen schon am Knoten. Sie zieht ihn auf, überlegt und bindet ihn neu. Kürzer.
+{zust:sefka>=16} -> bleibt
+sefka: Jetzt weißt du es ja. Da steht es sogar aufgeschrieben.
+-> geht
+@schonen
+sefka: Suppe.
+erzaehler: Sie sagt es ganz ruhig.
+sefka: Ihr habt mir alle immer nur Suppe gegeben.
+-> geht
+@geaendert
+sefka: Ja. Ich hätte aufgehört, mich alle paar Minuten umzudrehen, ob dir etwas passiert.
+-> geht
+@bleibt
+erzaehler: Sie hält dir das Blatt hin.
+sefka: Da steht dein Name drauf. Nimm du es.
+! flag seite_name; flag einig
+-> dorrin
+@geht
+erzaehler: Sie löst ihren Knoten von der Marke. Er geht beim ersten Versuch auf.
+sefka: Zu zweit hinunter, zu zweit herauf. Ich gehe sie holen. Dann sind wir zwei.
+erzaehler: Das Blatt nimmt sie mit. In der Tür bleibt sie stehen. Dann geht sie, ohne sich umzudrehen.
+! flag sefka_voraus; abschied sefka
+-> dorrin
+@dorrin
+dorrin: Ich hatte es mir lauter vorgestellt.
+erzaehler: Hinter ihm steigt das Wasser über die erste Stufe. Er zieht die Schuhe aus und stellt sie ordentlich nebeneinander.
+dorrin: Eine Frage beantworte ich noch, bevor ich gehe. Ehrlich. Zwei wären bei mir nicht realistisch.
+> Die Glocke hier schweigt seit dreihundert Jahren. Was hat dann heute viermal geschlagen? -> glocken ! flag sechs_glocken
+> Wem hast du noch davon erzählt? -> wem ! flag dorrin_ertappt
+> Wie holen wir Maren da heraus? -> maren
+@glocken
+dorrin: Das hat mich noch nie jemand gefragt.
+dorrin: Vierzehn Minuten. So lange braucht ein Ton für hundertfünfundfünfzig Seemeilen über offenes Wasser. Der erste Schlag kam aus Westen. Der zweite aus Norden. Vier Schläge, vier Richtungen.
+> Und die, die ich nachts höre? -> nachts
+@nachts
+dorrin: Die kommt von oben. Aus dem Turm. Seit genau drei Wochen, und sie ist die einzige, die pünktlich ist.
+-> fort
+@wem
+dorrin: Niemandem.
+erzaehler: Er sieht dabei auf seine Schuhe.
+dorrin: Das ist eine gute Frage. Eine sehr gute Frage.
+erzaehler: Es ist das erste Mal, dass er mit dem Reden aufhört, bevor er fertig ist.
+-> fort
+@maren
+dorrin: Sagt „Aldis“. Nicht „Glöcknerin“, nicht „Ihr da oben“. In diesem ganzen Archiv nennt sie nach der ersten Seite niemand mehr beim Namen, dreihundert Jahre lang nur noch „die Stimme“. Ich glaube, das macht etwas mit einem.
+-> fort
+@fort
+erzaehler: Eine Lampe unter Wasser geht aus, und als du wieder hinsiehst, ist hinter dem Becken niemand. Die Schuhe stehen noch da.
+! flag konflikt; ereignis kapelle_leer
 -> ende

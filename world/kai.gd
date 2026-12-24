@@ -80,14 +80,13 @@ func _inhalt() -> void:
 	_npc("pell", "pell", AMT + Vector3(0, 0, -1.05), 0, "pell", "Am Lizenzamt vorsprechen", "Idle", Vector3(0, 0, 1.9))
 	_npc("harm", "harm", AMT + Vector3(2.8, 0, 1.6), 200, "harm", "Mit der alten Frau sprechen", "Idle_FoldArms")
 	_npc("ollo", "ollo", Vector3(-13.5, 0, -4.6), 90, "ollo", "Mit dem Händler sprechen", "Idle", Vector3(1.9, 0, 0))
-	_npc("wache", "wache", Vector3(12.6, 0, 7.5), 225, "treppe", "Mit der Treppenwache sprechen", "Idle_FoldArms")
 	_npc("nele", "nele", Vector3(7.0, 0, 7.5), 200, "nele", "Mit dem Kind sprechen", "Idle")
+	if not "sefka" in State.gruppe: _npc("sefka", "sefka", AMT + Vector3(1.1, 0, 1.0), 200, "pell", "Am Lizenzamt vorsprechen", "Idle_FoldArms")
 	if State.flags.has("jonte_da"): add_child(Npc.neu("jonte", Vector3(6.0, 0, 7.7), 170, "Sitting_Idle"))
-	if not "hedda" in State.gruppe and not State.flags.has("weg_hedda"): _npc("hedda", "hedda", Vector3(4.4, 0, 1.4), 250, "hedda", "Mit der Bergungsmeisterin sprechen", "Idle_FoldArms")
+	_npc("hedda", "hedda", Vector3(12.6, 0, 7.2), 225, "hedda", "Mit Hedda Rauk sprechen", "Idle_FoldArms")
 	if not State.flags.has("unten"):
-		if not "sefka" in State.gruppe: _npc("sefka", "sefka", Vector3(-7.0, 0.06, 15.6), 180, "sefka", "Mit der Frau am Steg sprechen", "Idle")
 		_npc("bente", "bente", Vector3(11.2, 0, -5.4), 250, "karsk", "Mit Bente Karsk sprechen", "Idle_FoldArms"); add_child(Npc.neu("karsk_klinge", Vector3(12.6, 0, -6.4), 230, "Idle_Talking")); add_child(Npc.neu("karsk_speer", Vector3(12.4, 0, -4.6), 260, "Idle"))
-	ding(AMT + Vector3(-3.4, 0, 1.4), "Kassenbuch", "kassenbuch", func() -> bool: return State.quests.get("sechs", 0) == 1)
+	ding(AMT + Vector3(-3.4, 0, 1.4), "Kassenbuch", "kassenbuch", func() -> bool: return State.flags.has("marke") and not State.flags.has("kassenbuch"))
 	ding(LATERNE + Vector3(-0.9, 0, -0.9), "Kailaterne", "kailaterne", func() -> bool: return not State.flags.has("kailicht"), 0.4)
 	ding(Vector3(9.9, 0, 7.6), "Die Ebbtreppe", "treppe", Callable(), 0.4)
 	if not State.flags.has("marke"): add_child(Lehre.neu(hud, [
@@ -97,7 +96,6 @@ func _inhalt() -> void:
 
 func _tick(_d: float) -> void:
 	if not _intro and hud.fade < 0.05: _intro = true; if not State.quests.has("abstieg"): _rede("ankunft", null)
-	if State.quests.get("abstieg", 0) == 2 and State.gruppe.size() > 1: State.quest("abstieg", 3)
 
 func _ereignis(n: String) -> void:
 	match n:

@@ -1,21 +1,74 @@
-# Register der letzten Langen Ebbe
+# Neunundzwanzig Haken, und einer ist besetzt
 @start
-{quest:register>=2} erzaehler: Dieselben Namen. Es werden nicht weniger, wenn man noch einmal hinsieht.
-{quest:register>=2} -> ende
-erzaehler: „Verblieben bei der Langen Ebbe.“ Eine Liste, neunundzwanzig Namen, jeder mit dem Fach, in dem seine Marke liegt.
-{mit:hedda} hedda: Tomma. Bero. Die lange Ina. Und Jost, der nicht schwimmen konnte und es erst unten gesagt hat.
-{mit:hedda} erzaehler: Hedda liest sie laut vor. Dann noch einmal, langsamer.
-{mit:hedda} hedda: Vier Marken. Ich habe dreiunddreißig ... nein. Ich habe lange genug für sie bezahlt. Jetzt nehme ich sie mit.
-{mit:iven} iven: Bei zweien steht kein Gebet. Ich hole das nach. Nur für den Fall.
-{mit:sefka} sefka: Eine Maren steht hier nicht. Neunundzwanzig Namen, und sie ist keiner davon.
-{mit:hedda} > Die Marken für Hedda mitnehmen. -> marken ! zust hedda 8; flag marken_hedda
-{!mit:hedda} > Die Marken mitnehmen. Oben wartet jemand darauf. -> marken ! zust iven 4; flag marken_hedda
-> Lasst sie hier. Hier gehören sie hin. -> lassen ! zust iven 3; zust hedda -3
-@marken
-erzaehler: Neunundzwanzig Marken wiegen fast nichts. Eine davon trägt den Namen Harm.
-! quest register 1; quest register 2
--> ende
-@lassen
-{mit:hedda} hedda: Vielleicht. Dann weiß ich wenigstens, wo hier ist.
-! quest register 1; quest register 2
+{flag:marken_da & flag:harro_bleibt} harro: Mach die Tür zu, es zieht! Und sag ihr, ich war das nicht mit dem Topf!
+{flag:marken_da & flag:harro_bleibt} -> ende
+{flag:marken_da} erzaehler: Neunundzwanzig leere Haken. Unter dem letzten ist eine nasse Stelle an der Wand, so breit wie ein Rücken.
+{flag:marken_da} -> ende
+{flag:harro_kennt} harro: Da sind sie ja wieder! Achtundzwanzig, hab ich gesagt!
+{flag:harro_kennt} -> wahl
+erzaehler: An der Wand sind neunundzwanzig Haken. An jedem hängt eine Marke, und unter jeder klebt ein Zettel, alle in derselben sauberen Schrift.
+{mit:sefka} sefka: Tomma. Bero. Ina. Jost. Das sind Heddas vier.
+{mit:sefka} erzaehler: Sie liest weiter, bis zum Ende der Reihe, und bewegt dabei die Lippen. Maren ist nicht dabei.
+erzaehler: Um den letzten Haken schließt sich eine Hand in einem grauen Fäustling.
+harro: DIE NICHT!
+erzaehler: Unter dem Haken sitzt ein Ertrunkener, breit wie ein Schrank, und hält sich an seiner eigenen Marke fest.
+harro: Achtundzwanzig könnt ihr haben! Die hier ist besetzt!
+! flag harro_kennt
+-> wahl
+@wahl
+{quest:marken>=1} > Harro. Harm schickt mich. Hier ist dein anderer Fäustling. -> faust
+{!flag:harro_warum} > Was willst du noch damit? -> warum ! flag harro_warum
+> Gut. Behalt sie. -> bleibt ! flag harro_bleibt; zust sefka 2
+> Die Finger aufbiegen und die Marke nehmen. -> nehmen ! flag harro_genommen; zust sefka -6
+> Wir kommen wieder. -> ende
+@warum
+harro: Da steht mein Name drauf! Tomma war bis gestern auch noch hier. Dann ist ihr die Marke vom Haken gefallen, und keiner hat's gemerkt. Und dann war sie weg! Mitten im Satz!
+{mit:sefka} sefka: Gestern?
+harro: Oder so! Seitdem halte ich fest!
+{quest:marken>=1} > Harm zahlt vier Gold im Monat, damit dein Name im Buch bleibt. -> zahlt
+> Und wenn ihn oben jemand weiß? -> oben
+@zahlt
+erzaehler: Zum ersten Mal ist er leise.
+harro: Vier Gold? Wir hatten nie vier Gold.
+-> wahl
+@oben
+harro: Wer denn? Die ist doch froh, dass mal Ruhe ist!
+-> wahl
+@faust
+erzaehler: Er sieht den Fäustling an. Dann lässt er den Haken los, um ihn anzuziehen. Es dauert, weil die Finger nicht mehr wollen, und als er sitzt, sitzt er.
+harro: Der hat gefehlt! Da zieht's nämlich rein! Hat sie den Daumen gestopft?
+> Jeden Winter. -> winter
+> Sie hat ihn in der Schürze. Immer. -> winter
+@winter
+harro: Am Daumen, ja. Der war gar nicht kaputt. Sie stopft, wenn sie nicht schlafen kann.
+harro: Und wer bist du?
+> Das Kind, das am Morgen danach auf der Treppe lag. -> kind
+> Sie hat mich großgezogen. In deinem Zimmer. -> zimmer
+@kind
+harro: Am Morgen danach. Dann war's ja nur die eine Nacht still bei ihr.
+-> gibt
+@zimmer
+harro: Das mit der Klappe im Boden? Hast du die gefunden?
+erzaehler: Du hast sie gefunden. Darin lagen elf Murmeln und ein Brief, der mit „Liebe Gesche“ anfängt und dann aufhört.
+harro: Nicht vorlesen!
+-> gibt
+@gibt
+erzaehler: Er dreht die Marke um, reibt mit dem Fäustling über seinen Namen und drückt sie dir in die Hand.
+harro: Sag ihr, ich war laut. Bis zum Schluss.
+erzaehler: Es wird sehr still im Magazin.
+! flag harro_gab; zust sefka 6; ereignis harro_weg
+-> mitnehmen
+@bleibt
+harro: Ha! Seht ihr! Geht doch!
+erzaehler: Er rückt sich an der Wand zurecht. Während die anderen Marken von den Haken in deinen Beutel wandern, liest er jeden Namen laut mit.
+-> mitnehmen
+@nehmen
+erzaehler: Er ist stark. Aber seine Finger sind seit dreiunddreißig Jahren im Wasser.
+harro: Du, da steht mein
+! ereignis harro_weg
+erzaehler: Es wird sehr still im Magazin.
+-> mitnehmen
+@mitnehmen
+! flag marken_da
+{quest:marken=1} ! quest marken 2
 -> ende

@@ -1,5 +1,7 @@
 # Aus dem Archiv zurueck zum Markt
 @start
+{flag:sefka_voraus & !mit:sefka} erzaehler: Die nassen Fußabdrücke führen in die andere Richtung.
+{flag:sefka_voraus & !mit:sefka} -> ende
 erzaehler: Oben liegt der leere Zollhof. Der Weg dorthin bleibt frei.
 > Zurück zum Markt. -> hoch
 > Hierbleiben. -> ende

@@ -62,13 +62,11 @@ func _wellenbild() -> Node3D:
 		var g := CPUParticles3D.new(); var sm := SphereMesh.new(); sm.radius = 0.5; sm.height = 0.8; sm.radial_segments = 6; sm.rings = 3; var mt := StandardMaterial3D.new(); mt.albedo_color = Color(0.42, 0.52, 0.50, 0.55); mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; mt.roughness = 1.0; sm.material = mt; g.mesh = sm; g.amount = q[1]; g.lifetime = 0.8; g.local_coords = false; g.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX; g.emission_box_extents = Vector3(0.3, 0.2, 12); g.position = Vector3(-0.5, q[0], 0); g.direction = Vector3(-1, 0.7, 0); g.spread = 35; g.initial_velocity_min = 2.0; g.initial_velocity_max = 6.0; g.gravity = Vector3(0, -9, 0); g.scale_amount_min = q[2] * 0.4; g.scale_amount_max = q[2]; o.add_child(g)
 	return o
 
-func _party() -> void:
-	super(); if int(State.flags.get("ausgang", 1)) == 2: party.entferne("held")
 func _ready() -> void:
 	super(); CompanionBrain.flucht = true
 func _exit_tree() -> void: super(); CompanionBrain.flucht = false
 func _inhalt() -> void:
-	State.quest("glocke", 4); add_child(Lehre.neu(hud, [["flut", "Lauf nach links oben, zur Treppe! Alles andere ist jetzt egal. {dodge} bringt dich schneller vom Fleck.", func() -> bool: return hud.fade < 0.05, func() -> bool: return party.leader().global_position.x < -26.0]]))
+	_wartende(); State.quest("glocke", 4); add_child(Lehre.neu(hud, [["flut", "Lauf nach links oben, zur Treppe! Alles andere ist jetzt egal. {dodge} bringt dich schneller vom Fleck.", func() -> bool: return hud.fade < 0.05, func() -> bool: return party.leader().global_position.x < -26.0]]))
 func _feinde() -> void:
 	gruppe(0, [["ertrunkener", -38.0, 3.6], ["wattling", -70.0, -3.8], ["wattling", -72.0, -4.4], ["ertrunkener", -104.0, 4.0], ["wattling", -137.0, -3.6], ["wattling", -139.0, 3.8], ["ertrunkener", -171.0, 3.6]], 4.0)
 func _sichern() -> void: pass
@@ -95,5 +93,14 @@ func _oben() -> void:
 	for m in party.members: if m.is_dead(): m.revive(0.5)
 	for e: Actor in get_tree().get_nodes_in_group("team1"): e.queue_free()
 	await get_tree().create_timer(0.8).timeout; await _rede("flut_ende", null)
+## Wer oben wartet. Sie stehen mit dem Ruecken zum Morgen
+func _wartende() -> void:
+	var f := State.flags; put("props/Table_Large", Vector3(-238.6, 5.47, -2.6), 90, 1.0, Vector3.ZERO, true)
+	var li := [["hedda", -233.6, 2.9, "Idle_FoldArms"], ["pell", -239.8, -2.6, "Idle"], ["harm", -236.6, -1.2, "Idle_FoldArms"], ["nele", -235.4, 3.6, "Idle"]]
+	if f.has("jonte_da") or f.has("kailicht"): li.append(["jonte", -236.4, 4.2, "Sitting_Idle"])
+	if int(f.get("v_lichter", 0)) in [1, 3]: li.append(["iven", -238.4, 2.2, "Idle"])
+	if f.has("grete_gerettet"): li.append(["bergerin", -240.4, 3.4, "Sitting_Idle"])
+	for q: Array in li: add_child(Npc.neu(q[0], Vector3(q[1], 5.47, q[2]), 90, q[3]))
+
 func _ereignis(n: String) -> void:
 	if n == "abspann": await _ruhe(); _over = true; State.quest("glocke", 5); await create_tween().tween_property(hud, "fade", 1.0, 1.4).finished; get_tree().change_scene_to_file("res://ui/abspann.tscn")

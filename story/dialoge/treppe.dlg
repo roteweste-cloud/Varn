@@ -1,21 +1,21 @@
-# Die Ebbtreppe mit Wache
+# Die Ebbtreppe
 @start
 {flag:unten} -> wieder
-{!flag:marke} wache: Ohne Marke keine Treppe. Der Tisch steht unter dem Banner.
+{!flag:marke} hedda: Ohne Marke keine Stufe.
 {!flag:marke} -> ende
-{gruppe<=1} wache: Allein? Nein. Vorschrift. Und wenn es keine gäbe, würde ich eine erfinden.
-{gruppe<=1} -> ende
-wache: Marke sehe ich. Leute sehe ich. Sechs Schläge habt ihr. Beim sechsten steht ihr wieder hier, oder ihr steht nirgends mehr.
-{quest:kerze=1} wache: Die Kailaterne ist übrigens noch dunkel. Von unten findet da niemand zurück. Ich sage es nur.
-{mit:hedda} hedda: Noch kannst du umkehren. Das sage ich jedem. Es hat nie jemand getan.
-> Hinunter. -> los
+hedda: Wie viele gehen? Zwei. Wie viele will ich nach dem sechsten Schlag hier sehen?
+sefka: Zwei.
+hedda: Das war an euch beide gerichtet.
+{quest:kerze=1} hedda: Die Laterne ist aus. Wer sie von unten nicht sieht, geht im Kreis. Woher ich das weiß? Rate.
+> Gehen wir. -> los
 > Noch nicht. -> ende
 @los
-erzaehler: Unter euch zieht sich das Meer zurück, leise, wie jemand, der ein Zimmer verlässt, in dem geschlafen wird. Dann schlägt die Glocke zum ersten Mal.
-! flag unten; quest abstieg 4; ereignis zum_watt
+erzaehler: Auf halber Höhe bleibt Sefka stehen. Es ist eine Stufe wie alle anderen. Sie steigt darüber hinweg, ohne sie zu berühren, und sagt nichts dazu.
+erzaehler: Unter euch zieht sich das Wasser zurück. Dann schlägt es, weit draußen.
+! flag unten; quest abstieg 3; ereignis zum_watt
 -> ende
 @wieder
-wache: Ihr könnt rauf und runter, solange die Marke gilt. Zählt die Schläge.
+hedda: Wieder hinunter? Zwei. Ich habe es aufgeschrieben.
 > Hinunter ins Watt. -> runter
 > Noch nicht. -> ende
 @runter

@@ -6,9 +6,9 @@ extends RefCounted
 ##   > Antwort -> marke         Auswahl, optional {bedingung} davor und ! wirkung; wirkung dahinter
 ##   ! wirkung; wirkung         sofortige Wirkung
 ##   -> marke | -> ende         Sprung
-const SPRECHER := {"held": "", "hedda": "Hedda", "sefka": "Sefka", "iven": "Iven", "dorrin": "Dorrin", "grete": "Grete Molk", "pell": "Pell, Lizenzamt", "ollo": "Ollo Brandt", "nele": "Nele", "harm": "Mutter Harm", "jonte": "Jonte", "bente": "Bente Karsk", "zoellner": "Der Zöllner", "wache": "Treppenwache", "maren": "Maren", "stimme": "Die Stimmgeberin", "erzaehler": ""}
+const SPRECHER := {"held": "", "hedda": "Hedda", "sefka": "Sefka", "iven": "Iven", "dorrin": "Dorrin", "grete": "Grete Molk", "pell": "Pell, Lizenzamt", "ollo": "Ollo Brandt", "nele": "Nele", "harro": "Harro", "ansgar": "Bruder Ansgar", "fremder": "Jemand im Wasser", "harm": "Mutter Harm", "jonte": "Jonte", "bente": "Bente Karsk", "zoellner": "Der Zöllner", "wache": "Treppenwache", "maren": "Maren", "stimme": "Die Stimmgeberin", "erzaehler": ""}
 ## Alles, was ein Gespraech ausserhalb ausloesen darf. handel_x oeffnet den Laden von x.
-const EREIGNISSE := ["iven_lichter", "lizenz", "treppe", "leuchtfeuer", "bente_kampf", "bente_weg", "bente_tot", "steg_auf", "tor_auf", "schleuse", "zoellner_kampf", "handel_ollo", "handel_bente", "zum_kai", "zum_watt", "zum_markt", "zum_archiv", "zum_turm", "pegel0", "pegel1", "pegel2", "magazin_auf", "kapelle_auf", "kapelle_leer", "konflikt", "stimme_kampf", "maren_frei", "entscheidung", "ausgang1", "ausgang2", "ausgang3", "abspann"]
+const EREIGNISSE := ["feuer", "schlag4", "laterne1", "laterne2", "laterne3", "salzling_weg", "harro_weg", "lizenz", "treppe", "leuchtfeuer", "bente_kampf", "bente_weg", "bente_tot", "steg_auf", "tor_auf", "schleuse", "zoellner_kampf", "handel_ollo", "handel_bente", "zum_kai", "zum_watt", "zum_markt", "zum_archiv", "zum_turm", "pegel0", "pegel1", "pegel2", "magazin_auf", "kapelle_auf", "kapelle_leer", "konflikt", "stimme_kampf", "maren_frei", "entscheidung", "ausgang1", "ausgang2", "ausgang3", "abspann"]
 ## Text mit %name% fuer den Namen der Hauptfigur
 static func fuelle(t: String) -> String: return t.replace("%name%", State.held().name)
 const ORDNER := "res://story/dialoge/"
@@ -71,7 +71,7 @@ static func gilt(wenn: String) -> bool:
 		if ok == q.nicht: return false
 	return true
 
-const TUN := {"platz": 1, "wird": 2, "flag": 1, "zust": 2, "quest": 2, "gold": 1, "xp": 1, "item": 1, "punkt": 1, "beitritt": 1, "abschied": 1, "trank": 1, "ereignis": 1, "neigung": 1, "plus": 1, "name": 1, "gestalt": 1}
+const TUN := {"versprechen": 2, "platz": 1, "wird": 2, "flag": 1, "zust": 2, "quest": 2, "gold": 1, "xp": 1, "item": 1, "punkt": 1, "beitritt": 1, "abschied": 1, "trank": 1, "ereignis": 1, "neigung": 1, "plus": 1, "name": 1, "gestalt": 1}
 static func tue(w: String) -> void:
 	var t := w.split(" ", false)
 	match t[0]:
@@ -81,6 +81,7 @@ static func tue(w: String) -> void:
 		"gold": State.gold = maxi(State.gold + int(t[1]), 0)
 		"xp": State.gib_xp(int(t[1]))
 		"item": State.gib_stueck(t[1])
+		"versprechen": State.loese(t[1], t[2])
 		"platz": State.oeffne_platz(int(t[1]))
 		"wird": State.wandle_stueck(t[1], t[2])
 		"punkt": State.gib_punkt(int(t[1]))
@@ -116,6 +117,7 @@ func pruefe(gesetzt: Dictionary, gelesen: Dictionary) -> PackedStringArray:
 				if t[0] == "flag": gesetzt[t[1]] = true
 				if t[0] == "quest" and (not Quests.D.has(t[1]) or int(t[2]) > Quests.D[t[1]].stufen.size()): f.append(ort + "Auftrag unbekannt: " + w)
 				if (t[0] == "item" and not Items.gibt_es(t[1])) or (t[0] == "wird" and not (Items.gibt_es(t[1]) and Items.gibt_es(t[2]))): f.append(ort + "Gegenstand unbekannt: " + w)
+				if t[0] == "versprechen" and (not Quests.D.has(t[1]) or not Quests.D[t[1]].has("von") or not t[2] in Quests.WORT or Quests.D[t[1]].ausgang[t[2]] == ""): f.append(ort + "Versprechen unbekannt: " + w)
 				if t[0] == "ereignis" and not t[1] in EREIGNISSE: f.append(ort + "Ereignis unbekannt: " + w)
 				if t[0] == "neigung" and not Abilities.KLASSEN.has(t[1]): f.append(ort + "Klasse unbekannt: " + w)
 				if t[0] == "plus" and not t[1] in SkillTree.ATTR: f.append(ort + "Attribut unbekannt: " + w)

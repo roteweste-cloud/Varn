@@ -1,38 +1,24 @@
 extends Ui
-## Abspann: was aus allen wurde. Die Seiten entstehen aus den Entscheidungen, am Ende steht, welcher der drei Ausgaenge es war.
+## Ende des Prologs. Nichts wird aufgeloest: Was du entschieden hast, was du versprochen hast, und eine Seekarte mit sieben Lichtern.
 ## Gemaelde hinter den Seiten
-const BILDER := ["flut", "watt", "kai", "markt", "turm", "kai", "titel"]
-const TITEL := ["", "Die Glocke schweigt", "Jemand muss läuten", "Ohne Namen"]
+const BILDER := ["flut", "kai", "nebel", "seekarte"]
+const TITEL := ["", "Die Glocke ist zerschlagen", "Die Glocke hält", "Ohne Namen"]
 ## [Bedingung, Text]. Aufeinanderfolgende Zeilen einer Gruppe bilden eine Seite.
 const SEITEN := [
-	[["flag:ausgang=1", "Als die Glocke brach, legten sich in ganz Tiefvarn die Ertrunkenen hin. Fischer erzählten später, das Wasser sei in dieser Nacht nicht gestiegen, sondern zugedeckt worden, von unten, wie von jemandem, der endlich schlafen will."],
-	["flag:ausgang=1", "Es gab keine Lange Ebbe mehr. Der Kai verlor sein Geschäft, das Amt seinen Zweck und die Stadt ihre Ausrede. Aldis hat man nicht wiedergesehen. Manchmal, bei Windstille, summt es noch."],
-	["flag:ausgang=2", "Das Meer kam in dieser Nacht genau so hoch wie immer. Dreiunddreißig Jahre später wird es wieder gehen. Am Kai verkauft man schon Lizenzen."],
-	["flag:ausgang=2", "Unten sitzen zwei an der Glocke, eine alte Frau und ihr Kind. Sie reden viel. Es gibt dreihundert Jahre nachzuholen, und dort unten hat man Zeit."],
-	["flag:ausgang=3", "Das Meer kam zurück und fragte nach niemandem. Tiefvarn liegt noch da, still und unverpfändet, und alle dreiunddreißig Jahre darf es Luft holen, ohne dass jemand dafür bezahlt."],
-	["flag:ausgang=3", "Aldis saß noch bis zum Morgen an der Glocke, die nun nichts mehr war als Metall. Dann stand sie auf und ging hinaus ins Wasser, wie man abends nach Hause geht."]],
-	[["flag:ausgang=1", "Du stehst seitdem in keinem Zollbuch und auf keiner Marke, nur noch auf einem Klingelschild am Kai. Es hat eine Weile gedauert, bis dir auffiel, dass nachts nichts mehr schlägt."],
-	["flag:ausgang=2", "Dein Name steht jetzt auf der Glocke, und niemand hat ihn ausgeliehen. Bei Nebel zählen die Kinder am Kai die Schläge. Es sind sechs. Dann, sehr leise, einer zum Gruß."],
-	["flag:ausgang=3", "Niemand weiß mehr, wie du heißt. Man winkt dir, man ruft „he“, und alle wissen, wer gemeint ist. Nele hat vorgeschlagen, dir jede Woche einen neuen Namen zu geben. Donnerstag war es ein sehr guter."]],
-	[["mit:sefka", "Maren zog in das Haus am Steg, das noch ihres war. Sie ist jünger als ihre Tochter, und beide finden das nur an schlechten Tagen komisch. Im Frühjahr sah man sie um die Wette werfen. Sefka gewinnt. Meistens lässt sie es knapp aussehen."],
-	["!mit:sefka", "Maren fand das Haus am Steg leer und eine Harpune in der Wand. Sie setzte sich davor und wartete, wie ihre Tochter dreiunddreißig Jahre lang gewartet hatte. Es dauerte nur drei Tage."]],
-	[["mit:hedda & flag:marken_hedda", "Hedda hängte vier Marken an den Steg, dort, wo der Wind hinkommt."],
-	["mit:hedda & flag:hedda_frei", "Hedda Rauk schuldet niemandem mehr etwas. Sie hat ein halbes Jahr gebraucht, um das zu glauben, und bildet seitdem Bergungsleute aus. Ihre erste Regel ist immer noch dieselbe."],
-	["mit:hedda & !flag:hedda_frei", "Heddas Schulden stehen noch in Pells Buch. Sie hat ihm gesagt, wo er es sich hinstellen kann, und ihm dabei zum ersten Mal in die Augen gesehen. Er hat nicht nachgefragt."],
-	["!mit:hedda", "Hedda Rauk hat am Morgen am Kai gezählt, wer die Treppe heraufkam. Sie hat bis dahin nicht gewusst, dass sie den Atem anhielt."]],
-	[["mit:iven & quest:lichter>=3", "Iven zündet jeden Abend drei Laternen an der Treppe an. Er nennt es Gewohnheit. Er kommt dafür von sehr weit her."],
-	["mit:iven & !quest:lichter>=3", "Iven kehrte nicht zum Orden zurück. Er hat eine Stube am Kai, in der man sich verbinden lassen kann und in der niemand fragt, woran man glaubt, auch er nicht."],
-	["mit:dorrin & flag:einig", "Dorrin schrieb alles auf, diesmal vollständig, und las es Sefka vor, bevor es jemand anders zu sehen bekam. Sie strich vier Sätze. Er sagt, es sei dadurch besser geworden."],
-	["mit:dorrin & !flag:einig", "Dorrin schickte seine Aufzeichnungen dem Kollegium. Man bat ihn, sie zurückzuziehen. Er hat das Schreiben gerahmt."],
-	["flag:weg_dorrin & flag:konflikt", "Dorrin hat niemand mehr gesehen. Im Winter lag ein Umschlag am Steg, ohne Absender, darin eine Rechnung: vierzehn Minuten, zurückgegeben mit Dank."]],
-	[["flag:kailicht", "Jonte und Nele halten die Kailaterne in Gang. Nele darf jetzt oben drehen."],
-	["!flag:kailicht", "Die Kailaterne blieb dunkel. Nele geht trotzdem jeden Abend hin und sieht nach."],
-	["flag:tote_frei", "Das Lizenzamt hat alle Toten aus dem Kassenbuch gestrichen. Mutter Harm bekam ein halbes Jahr Beiträge zurück und kaufte davon einen Stuhl, für die Schlange."],
-	["flag:marken_hedda & !flag:tote_frei", "Mutter Harm bekam die Marke ihres Sohns zurück. Sie hat aufgehört, zu bezahlen, und niemand hat gewagt, sie zu mahnen."],
-	["flag:bente_verschont", "Bente Karsk betreibt ein ehrliches Geschäft. Sie sagt das jedem, auch ungefragt."],
-	["flag:bente_tot", "Karsks Leute erzählen eine Geschichte über euch. Sie ist nicht sehr falsch."],
-	["flag:grete_verraten", "Grete Molk kam mit nassen Füßen und ohne Marke am Kai an, schwimmend. Sie grüßt nicht."],
-	["flag:grete_gerettet & !flag:grete_verraten", "Grete Molk hat ihrem alten Trupp die Meinung gesagt und einen neuen gegründet. Regel eins: Man wartet."]],
+	[["flag:ausgang=1", "Unten in Tiefvarn schläft jetzt alles, was dreihundert Jahre lang herumlaufen musste. Mit der Glocke ist auch der Handel zerbrochen, und in sechs anderen Städten hat man es gehört."],
+	["flag:ausgang=1", "In deiner Tasche liegt eine Scherbe. Sie klingt nicht mehr. Sie zeigt nach Westen, egal, wie du sie hinlegst."],
+	["flag:ausgang=2", "Unten sitzt eine Frau an der Glocke und läutet, bis du wiederkommst. Varn bleibt, wo es ist."],
+	["flag:ausgang=2", "Seit heute hörst du nicht mehr eine Glocke, sondern sieben. Wenn du nachts aufwachst, stehst du am Wasser, und deine Füße zeigen jedes Mal in dieselbe Richtung."],
+	["flag:ausgang=3", "In keinem Buch von Varn steht dein Name. Pell hat nachgesehen, dreimal. An der Stelle ist das Papier nur etwas heller."],
+	["flag:ausgang=3", "Das Meer hat keinen Anspruch mehr auf dich. Es hat auch sonst niemand einen Anspruch auf dich, und das ist kälter, als du gedacht hattest."]],
+	[["flag:einig", "Am Abend geht Sefka neben dir den Kai hinunter. Auf deiner Straßenseite. Keiner von euch sagt etwas dazu."],
+	["flag:sefka_voraus", "Am Abend geht Sefka den Kai hinunter, drüben auf der anderen Seite. Auf halber Höhe bleibt sie stehen, wartet einen Wagen ab und kommt herüber."],
+	["flag:konflikt", "Am Steg brennt Licht. Jemand schimpft über angebrannte Milch und lacht dabei an der falschen Stelle."]],
+	[["flag:sechs_glocken", "Dorrin hat seine Schuhe nicht abgeholt. In einem davon steckt ein Zettel mit sechs Peilungen. Darunter, in Schönschrift: „Bitte nicht alle auf einmal.“"],
+	["flag:dorrin_ertappt", "Dorrin hat seine Schuhe nicht abgeholt. Du hast gesehen, auf welchem Schiff er steht."],
+	["flag:konflikt & !flag:sechs_glocken & !flag:dorrin_ertappt", "Dorrin hat seine Schuhe nicht abgeholt. Sie stehen wohl noch neben dem Taufbecken, ordentlich, unter vierzig Metern Wasser."],
+	["flag:salzling_gelegt", "Am Morgen liegen auf der untersten trockenen Stufe drei Kristalle. Ein großer, zwei kleine. Daneben ist Platz."],
+	["flag:salzling_zertreten", "Am Morgen liegen auf der untersten trockenen Stufe Splitter, sorgfältig zu einem Kreis gelegt. In der Mitte ist ein Schuhabdruck. Es ist deiner."]],
 ]
 var _s: Array = []
 var _i := 0
@@ -43,7 +29,8 @@ func _ready() -> void:
 	for g: Array in SEITEN:
 		var z := PackedStringArray(); for q: Array in g: if Dialog.gilt(q[0]): z.append(q[1])
 		if not z.is_empty(): _s.append("\n\n".join(z))
-	Musik.spiele("abspann"); merke(int(State.flags.get("ausgang", 1))); Save.kopiere("wende", "auto")
+	Musik.spiele("abspann"); merke(int(State.flags.get("ausgang", 1))); Save.schreiben("prolog")   # Figur, Entscheidung und Versprechen fuer Kapitel 1
+	Save.kopiere("wende", "auto")
 
 const DATEI := "ausgaenge.cfg"
 static func gesehen() -> Array:
@@ -65,10 +52,32 @@ func _draw() -> void:
 	if _i < _s.size():
 		var h := absatzhoehe(_s[_i], 24, br); tafel(Rect2(x0 - 60, maxf(size.y * 0.40 - h * 0.5, 50.0) - 52, br + 120, h + 108)); absatz(Vector2(x0, maxf(size.y * 0.40 - h * 0.5, 50.0)), _s[_i], 24, Color(BONE, a), br)
 		knopf("weiter", Rect2(size.x * 0.5 - 110, size.y - 104, 220, 48), "Weiter", _weiter); return
-	var n := int(State.flags.get("ausgang", 1)); var g := gesehen()
-	text(Vector2(0, size.y * 0.17), "Ausgang %d von 3" % n, 22, Color(MATT, a), size.x); titel_(Vector2(0, size.y * 0.17 + 56), TITEL[n], 48, Color(GOLD, a), size.x)
-	text(Vector2(0, size.y * 0.17 + 100), "%s, Stufe %d  ·  %s  ·  %d:%02d Stunden" % [State.held().name, State.held().stufe(), State.GRAD[State.grad], int(State.zeit) / 3600, int(State.zeit) / 60 % 60], 20, Color(BONE, a), size.x)
-	for k in 3: var da := (k + 1) in g; text(Vector2(0, size.y * 0.17 + 146 + k * 28), TITEL[k + 1] if da else "· · ·", 19, TEAL if da else MATT, size.x)
-	var y := size.y * 0.17 + 262; for q: Array in [["VARN: Die Lange Ebbe", 24, BONE], ["Geschichte, Welt, Klänge und Musik sind eigens für dieses Spiel entstanden.", 18, MATT], ["Porträts, Gemälde, Fähigkeiten und Rahmen: gemalt mit Google Gemini", 17, MATT], ["Schriften: Alegreya, Cinzel (OFL)  ·  Figuren und Bauteile: Quaternius (CC0)  ·  Oberflächen: Poly Haven (CC0)  ·  Godot Engine (MIT)", 17, MATT], ["Danke fürs Spielen.", 20, GOLD]]: text(Vector2(0, y), q[0], q[1], Color(q[2], a), size.x); y += 34
+	if _i == _s.size(): _abrechnung(a); knopf("weiter", Rect2(size.x * 0.5 - 110, size.y - 104, 220, 48), "Weiter", _weiter); return
+	_schluss(a)
 	if not Save.daten("wende").is_empty(): knopf("wende", Rect2(size.x * 0.5 - 410, size.y - 104, 400, 48), "Vor der Glocke neu entscheiden", func() -> void: if Save.laden("wende"): Gebiete.lade())
 	knopf("ende", Rect2(size.x * 0.5 + 10, size.y - 104, 330, 48), "Zum Titelbild", func() -> void: get_tree().change_scene_to_file("res://ui/title.tscn"))
+
+## Was du versprochen hast: das Pfand, wer dich gebeten hat und wie es ausging
+static func versprechen() -> Array: return Quests.D.keys().filter(func(q: String) -> bool: return Quests.versprechen(q) and int(State.quests.get(q, 0)) > 0)
+func _abrechnung(a: float) -> void:
+	var li := versprechen(); var br := minf(900.0, size.x - 120.0); var x := (size.x - br) * 0.5; var h := 96.0; var y := maxf(size.y * 0.42 - li.size() * h * 0.5, 130.0)
+	tafel(Rect2(x - 40, y - 86, br + 80, maxf(li.size(), 1) * h + 116)); titel_(Vector2(0, y - 30), "Was du versprochen hast", 30, Color(GOLD, a), size.x)
+	if li.is_empty(): text(Vector2(0, y + 40), "Niemandem etwas. Man hat dich gefragt.", 22, Color(BONE, a), size.x, kursiv); return
+	for q: String in li:
+		var d: Dictionary = Quests.D[q]; var wie := Quests.ausgang(q); var b := Stil.bild("ding/" + str(d.pfand[1])); if b: draw_texture_rect(b, Rect2(x, y, 76, 76), false, Color(1, 1, 1, a))
+		text(Vector2(x + 96, y + 26), Dialog.SPRECHER[d.von].get_slice(",", 0), 21, Color(BONE, a), 0.0, Stil.schrift("fett")); rechts(Vector2(x + br, y + 26), Quests.WORT.get(wie, "offen geblieben"), 19, Color(RED if wie == "gebrochen" else (MATT if wie == "" else GOLD), a))
+		absatz(Vector2(x + 96, y + 34), d.ausgang[wie] if wie != "" else "Das Pfand steckt noch in deiner Tasche.", 18, Color(BONE, a * 0.85), br - 96); y += h
+
+## Die Seekarte: sieben Glocken, eine davon Varn. Wie Varns Licht aussieht, haengt an der Entscheidung
+const LICHTER := [Vector2(0.50, 0.40), Vector2(0.17, 0.33), Vector2(0.36, 0.13), Vector2(0.71, 0.15), Vector2(0.86, 0.38), Vector2(0.73, 0.60), Vector2(0.27, 0.58)]
+func _schluss(a: float) -> void:
+	var n := int(State.flags.get("ausgang", 1))
+	for i in 7:
+		var p: Vector2 = LICHTER[i] * size; var an := clampf(_t * 0.7 - 0.45 * i, 0.0, 1.0); var f: Color = Color(1.0, 0.78, 0.42) if i > 0 else [GOLD, Color(0.95, 0.42, 0.30), Color(1.0, 0.92, 0.70), Color(0.62, 0.72, 0.78)][n]; var puls := 0.82 + 0.18 * sin(_t * 2.0 + i * 1.7)
+		if i == 0 and n == 1: puls *= 0.5
+		for k in 5: draw_circle(p, 30.0 - k * 5.5, Color(f, 0.09 * an * puls))
+		draw_circle(p, 3.6, Color(f, an)); if i == 0: text(p + Vector2(-60, 40), "Varn", 17, Color(BONE, an * a), 120.0, kursiv)
+	draw_rect(Rect2(0, size.y * 0.66, size.x, size.y * 0.34), Color(0, 0, 0, 0.55))
+	titel_(Vector2(0, size.y * 0.66 + 50), "Ende des Prologs", 44, Color(GOLD, a), size.x); text(Vector2(0, size.y * 0.66 + 84), TITEL[n], 21, Color(BONE, a), size.x, kursiv)
+	text(Vector2(0, size.y * 0.66 + 114), "%s, Stufe %d  ·  %s  ·  %d:%02d Stunden" % [State.held().name, State.held().stufe(), State.GRAD[State.grad], int(State.zeit) / 3600, int(State.zeit) / 60 % 60], 18, Color(BONE, a), size.x)
+	text(Vector2(0, 40), "Porträts und Gemälde: Google Gemini  ·  Schriften: Alegreya, Cinzel (OFL)  ·  Figuren: Quaternius (CC0)  ·  Oberflächen: Poly Haven (CC0)  ·  Godot Engine (MIT)", 15, Color(MATT, a), size.x)

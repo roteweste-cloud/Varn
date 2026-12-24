@@ -1,6 +1,7 @@
-# Kurbel im Magazin
+# Kurbel im Magazin. Der vierte Schlag
 @start
-erzaehler: Die Kurbel liegt genau dort, wo das Findbuch sie haben wollte. Jemand hat sie zurückgelegt. Es ist das Letzte, was er getan hat.
-! flag flutkurbel; quest archiv 3; xp 10
-{mit:hedda} hedda: Bis zum Schluss ordentlich. Ich nehme alles zurück.
+erzaehler: Die Kurbel hängt an ihrem Nagel. Darunter sitzt ein Schreiber, der schon lange tot ist, einen Arm nach oben gestreckt.
+sefka: Er hat sie zurückgelegt.
+erzaehler: Sie nimmt die Kurbel ab, wiegt sie in der Hand und nickt dem Schreiber zu.
+! flag flutkurbel; quest archiv 3; xp 10; ereignis schlag4
 -> ende

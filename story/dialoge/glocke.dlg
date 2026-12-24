@@ -1,71 +1,54 @@
 # Die Entscheidung
 @start
-erzaehler: Die Glocke ist kälter als das Wasser. Innen, dort, wo der Klöppel trifft, steht dein Name.
-stimme: Sie hängt an dir, weil ich dich an sie gehängt habe. Du kannst sie zerschlagen. Dann hält nichts mehr die Stadt, und das Meer holt sich in einer Stunde, was es seit dreihundert Jahren will.
-stimme: Du kannst bleiben und sie halten. Dann bleibt alles, wie es ist. Die Ebbe kommt wieder, der Kai lebt davon, und du läutest.
-{flag:seite_name} -> hat_seite
-{flag:dorrin_seite & mit:dorrin & zust:dorrin>=5} -> dorrin
-{!flag:seite_name} erzaehler: Auf der Rückseite der gerissenen Zeile stand vielleicht noch etwas. Du hast sie nicht.
--> wahl
-@dorrin
-erzaehler: Dorrin hält dir ein gefaltetes Blatt hin. Es ist warm, als hätte er es die ganze Zeit in der Hand gehabt.
-dorrin: Ich habe gesagt, vor der Glocke gehört sie dir. Lies die Rückseite. Ich habe sie so oft gelesen, dass ich sie nicht mehr verstehe.
-! flag seite_name
--> hat_seite
-@hat_seite
-erzaehler: Die Seite aus dem Zollbuch. Vorn die Quittung mit deinem Namen. Hinten, in der Hand der Glöcknerin: „Wer beide Zeilen löscht, dem gehört keiner mehr.“
-stimme: Das habe ich geschrieben, als ich noch hoffte. Zwei Zeilen: die im Buch und die hier. Ein Name gilt, solange er geschrieben steht. Aber dann hast du keinen mehr. Auch ich könnte ihn dir nicht wiedergeben.
+erzaehler: Die Glocke ist kälter als das Wasser. Innen, wo der Klöppel trifft, steht dein Name.
+{flag:glocke_gehoert} -> wahl
+stimme: Ich habe ihn hineingeritzt, damit sie weiß, auf wen sie aufpassen soll. Die anderen haben es dann anders gelesen.
+! flag glocke_gehoert
 -> wahl
 @wahl
-> Die Glocke zerschlagen. -> eins
-> Bleiben und die Glocke halten. -> zwei
-{flag:seite_name} > Beide Zeilen löschen und den Namen hergeben. -> drei
-{mit:hedda} > Hedda, was würdest du tun? -> hedda
-{mit:sefka} > Sefka? -> sefka
-{mit:iven} > Iven? -> iven
-{mit:dorrin} > Dorrin? -> dorrin_rat
+> Und wenn ich sie zerschlage? -> eins
+> Und wenn ich sie halte? -> zwei
+{flag:seite_name} > „Wer beide Zeilen löscht, dem gehört keiner mehr.“ Das steht hinten auf dem Blatt. -> drei
+{mit:sefka & !flag:glocke_sefka} > Sefka? -> sefka ! flag glocke_sefka
+{mit:maren & !flag:glocke_maren} > Maren, du hast schon einmal bezahlt. -> maren ! flag glocke_maren
 > Noch einen Moment. -> ende
-@hedda
-hedda: Zerschlagen. Man hört erst auf zu zahlen, wenn es den nicht mehr gibt, der kassiert. Aber ich bin nicht unparteiisch.
--> wahl
 @sefka
-sefka: Du bleibst nicht hier. Ich habe gerade erst gelernt, dass man jemanden zurückbekommen kann. Verdirb mir das nicht.
+sefka: Ich habe dich einmal liegen lassen. Mach, was du willst, aber mach es so, dass du danach mit die Treppe hochgehst.
 -> wahl
-@iven
-iven: Hier unten warten viele darauf, dass man sie gehen lässt. Wenn die Glocke bricht, sind sie frei. Wenn du bleibst, haben sie wenigstens jemanden.
--> wahl
-@dorrin_rat
-{flag:seite_name} dorrin: Ein Name ist weniger, als man denkt. Ich habe meinen auf vier Kontinenten verloren und bin immer noch unerträglich.
-{!flag:seite_name} dorrin: Frag mich nicht. Ich weiß eine dritte Antwort, und ich traue dir noch nicht genug, um sie dir zu geben. Das ist mein Fehler, nicht deiner.
+@maren
+maren: Mich hat keiner gefragt, ich habe es einfach gemacht. Rückblickend hätte ich vorher die Milch vom Herd genommen.
 -> wahl
 @eins
-stimme: Dann schlag dort zu, wo der Name steht. Da ist sie am dünnsten.
+stimme: Dann ist der Handel vorbei. Alle, die hier unten noch herumlaufen, dürfen aufhören. Und das Meer hat keinen Grund mehr, höflich zu sein, weder zu Varn noch zu sonst wem.
 > Zuschlagen. -> eins_ja
 > Warten. -> wahl
 @eins_ja
-erzaehler: Es klingt nicht wie eine Glocke. Es klingt wie ein sehr großes Glas, das jemand endlich fallen lässt. In der ganzen Stadt heben die Ertrunkenen den Kopf und legen sich hin.
-stimme: Lauft. Ich bleibe und halte dem Wasser die Tür auf. Das kann ich am besten.
+erzaehler: Es klingt wie ein sehr großes Glas. In der ganzen Stadt heben die Ertrunkenen den Kopf, sehen sich um und legen sich hin.
+erzaehler: Eine Scherbe rutscht dir vor die Füße. In deiner Tasche wird es still.
+stimme: Lauf. Ich halte dem Wasser die Tür auf. Das kann ich.
 ! ereignis ausgang1
 -> ende
 @zwei
-stimme: Dann hättest du es ruhig haben können, damals. Und ich auch.
-{mit:sefka} sefka: Nein.
-{mit:hedda} hedda: Niemand bleibt unten. Das war die Regel. Meine einzige.
-> Ich bleibe. Bringt sie hinauf. -> zwei_ja
+stimme: Dann legst du die Hand darauf, und sie hält weiter. Du kannst gehen, wohin du willst. Aber sie weiß dann immer, wo du bist. Und wenn sie dich ruft, hörst du sie.
+sefka: Was heißt, wenn sie ruft?
+stimme: Das heißt, dass man hingeht.
+> Die Hand auf die Glocke legen. -> zwei_ja
 > Warten. -> wahl
 @zwei_ja
-erzaehler: Du legst die Hand an die Glocke, und sie wird warm. Das Meer am Rand der Stadt zögert. Es wird kommen, aber es kommt jetzt nur für diese eine Nacht.
-maren: Dann trage ich diesmal eben die Großen hinauf. Los! Alle!
+erzaehler: Die Glocke wird warm. Am Rand der Stadt bleibt das Meer stehen, nicht lange. So lange, wie man braucht, um sich ein Gesicht zu merken.
+stimme: Ich läute, solange du fort bist. Lauf. Es kommt heute trotzdem.
 ! ereignis ausgang2
 -> ende
 @drei
-erzaehler: Irgendwer hält dir ein Licht, irgendwer reicht dir Tinte. Im Archiv unter euch schlägt das Taufbuch von allein auf.
-stimme: Sag ihn noch einmal. Ich möchte ihn einmal gehört haben, von jemandem, der wach ist.
-> „%name%.“ -> drei_ja
+stimme: Das habe ich geschrieben, als ich noch dachte, ich käme noch einmal hinunter ins Archiv. Eine Zeile steht im Buch, eine steht hier. Streichst du beide, hat es nie jemanden gegeben, den man versprechen konnte.
+sefka: Und wie heißt %name% dann?
+stimme: Gar nicht.
+> „%name%.“ Noch ein letztes Mal. -> drei_ja
 > Warten. -> wahl
 @drei_ja
-erzaehler: Du streichst die Zeile. Unten im Buch läuft die andere davon wie Wasser. Die Glocke hängt da, schwer und leer, und weiß nicht mehr, wem sie gehört.
-stimme: Wer ... ach. Du. Ich weiß nicht, wie du heißt. Aber ich weiß, wer du bist.
-{mit:hedda} hedda: Sehr rührend. Das Meer kommt trotzdem. Los!
+erzaehler: Sefka hält das Licht. Du streichst die Zeile. Im Archiv unter euch läuft Tinte von einer Seite wie Wasser.
+stimme: Wer ... ach. Du bist das.
+erzaehler: Sefka macht den Mund auf, um dich zu rufen, und macht ihn wieder zu.
+sefka: He. Du. Lauf.
 ! ereignis ausgang3
 -> ende

@@ -1,34 +1,39 @@
 # Ollo Brandt, Haendler
 @start
-{flag:ollo_kennt} ollo: Immer noch trocken, immer noch hier. Im Gegensatz zu den meisten meiner Kunden.
-{!flag:ollo_kennt} ollo: Ollo Brandt. Seile, Haken, Tränke. Alles, was man da unten braucht und oben nicht umtauschen kann.
+{flag:ollo_kennt} ollo: Da bist du wieder. Und es ist noch alles dran. An dir, meine ich.
+{!flag:ollo_kennt} ollo: Ollo Brandt. Alles trocken, fast alles ehrlich. Was sucht das Treppenkind?
 ! flag ollo_kennt
 -> wahl
 @wahl
 > Zeig mir, was du hast. -> laden
-{quest:kerze=1 & !flag:oel} > Ich brauche Öl für die Kailaterne. -> oel
-> Was weißt du über Karsks Trupp? -> karsk
+{quest:kerze=1 & !flag:oel} > Öl. Für die Kailaterne. -> oel
+{!flag:karsk_netze} > Karsk hat heute groß eingekauft. -> karsk
 > Nichts weiter. -> ende
 @laden
 ! ereignis handel_ollo
 -> ende
 @oel
-ollo: Öl. Heute Nacht. Weißt du, was Öl heute Nacht kostet? Zehn Gold, und da weine ich schon.
-{gold>=10} > Hier sind zehn Gold. -> kauf ! gold -10; flag oel
-> Es ist für Neles Vater. Er ist noch unten. -> nele
-{gespuer>=3} > [Gespür 3] Unter dem Tisch stehen vier Fässer mit Amtssiegel. -> siegel ! flag oel; zust hedda 3
+ollo: Öl. Ich habe kein Öl.
+erzaehler: Er sagt es und stellt sich vor ein Fass.
+{gold>=10} > Zehn Gold. -> kauf ! gold -10; flag oel
+> Jonte ist noch unten. Nele sitzt auf der Treppe und hält eine Kerze hoch. -> nele
+{gespuer>=3} > [Gespür 3] Du stehst vor einem Fass mit Amtssiegel. -> siegel ! flag oel
 > Dann nicht. -> wahl
 @kauf
-ollo: Ein Vergnügen. Sag Jonte, er schuldet mir noch eine Leiter.
+ollo: Ach, dieses Öl.
 -> wahl
 @nele
-ollo: Jonte ist unten? Und keiner sagt etwas? Und die Kleine sitzt da ... Nimm. Nimm schon. Und wenn jemand fragt, hast du gehandelt wie ein Teufel.
-! flag oel; zust sefka 3
+ollo: Seit wann?
+> Seit Mittag. -> mittag
+@mittag
+erzaehler: Ollo rollt das Fass hinter dem Stand hervor, bevor du ausgeredet hast.
+ollo: Der schuldet mir noch eine Leiter. Sag ihm das. Sag ihm, ich will sie sofort zurück, heute noch, persönlich.
+! flag oel; zust sefka 2
 -> wahl
 @siegel
-ollo: Vier Fässer. Welche Fässer? Ach, die. Die wollte ich gerade der Allgemeinheit schenken. Fang du mit einem an.
+ollo: Das gehört dem Amt. Die Laterne auch. Wenn man es so betrachtet, habe ich es nur für dich aufgehoben.
 -> wahl
 @karsk
-ollo: Bente Karsk. Zahlt bar, lächelt nie. Hat heute Netze gekauft, acht Stück. Zum Fischen, hat sie gesagt. Im trockenen Watt.
+ollo: Zwölf Marken bei Pell und acht Netze bei mir. Für fünf Leute. Sie hat sich nach meiner Frau erkundigt, mit Namen. Ich war hinterher ganz nass am Rücken.
 ! flag karsk_netze
 -> wahl

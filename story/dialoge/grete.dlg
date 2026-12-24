@@ -1,49 +1,80 @@
-# Grete Molk, fremder Bergungstrupp
+# Grete Molk: vier Marken in einem Mantel
 @start
 {quest:marke>=3} -> danach
-{quest:marke=2} -> rueckgabe
-{quest:marke=1} grete: Und? Noch nichts? Ich gehe ja nicht weg. Haha.
+{quest:marke=2} -> mantel
+{quest:marke=1} grete: Ich bleibe hier sitzen. Nicht, weil ich müsste.
 {quest:marke=1} -> ende
-grete: Halt! Trupp Molk, lizenziert! Also. Lizenziert gewesen.
-{flag:bente_tot} grete: Ihr seid die, die Karsk ... Schon gut. Ich habe nichts gesehen. Ich sehe überhaupt sehr schlecht.
-{flag:bente_verschont} grete: Karsk kam vorhin hier durch, ohne Säbel. Sie hat gesagt, ihr seid in Ordnung. Das hat sie noch nie über jemanden gesagt.
-grete: Das große Vieh hat meine Marke gefressen. Mitsamt dem Mantel. Ohne Marke lassen die mich am Kai nicht mehr hoch.
-> Wo ist der Rest deines Trupps? -> trupp
-> Wenn wir das Vieh erlegen, bringen wir dir die Marke. -> ja ! quest marke 1; flag grete_nett
-> Was ist dir die Marke wert? -> preis
-@trupp
-grete: Oben. Schon seit dem zweiten Schlag. Sie haben sehr schnell festgestellt, dass ich nachkommen kann.
-{mit:sefka} sefka: Man lässt niemanden unten.
+{flag:grete_kennt} grete: Mir ist nicht kalt. Falls ihr deshalb zurückkommt.
+{flag:grete_kennt} -> wahl
+erzaehler: Eine Frau in Hemdsärmeln kauert hinter einem umgekippten Stand und putzt eine Signalpfeife. Die Pfeife glänzt längst.
+grete: Halt! Trupp Molk! Lizenziert! Das sage ich immer dazu.
+{flag:bente_tot} grete: Ihr seid die mit Karsk. Das hat man bis hierher gehört. Ich habe überhaupt viel gehört heute Nacht.
+{flag:bente_verschont} grete: Karsk ist hier durchgekommen, ohne Säbel. Sie hat gegrüßt. Das war das Unheimlichste heute.
+sefka: Wo ist der Rest vom Trupp?
+grete: Weg. Haben mich sitzen lassen. Drei Leute, und zack, weg. So sind die.
+sefka: Und du wartest auf sie.
+grete: Ich warte nicht. Ich sitze.
+grete: Das Vieh da vorn hat meinen Mantel gefressen. Die Marke war in der Tasche. Meine. Also, die Marke. Ohne die komme ich an Hedda nicht vorbei.
+! flag grete_kennt
 -> wahl
 @wahl
-> Wir bringen dir die Marke. -> ja ! quest marke 1; zust sefka 3
-> Was ist sie dir wert? -> preis
-@preis
-grete: Vierzig Gold. Mehr ist es nicht. Weniger war es heute Morgen.
-> Abgemacht. -> ja ! quest marke 1; flag grete_preis
+> Wir holen dir den Mantel. -> ja ! quest marke 1
+{gespuer>=3} > [Gespür 3] „Meine. Also, die Marke.“ -> ertappt
+> Hol ihn dir selbst. -> nein
+@ertappt
+grete: Was? Das ist die Kälte. Da verspricht man sich.
+erzaehler: Sie putzt jetzt die Seite der Pfeife, die sie schon geputzt hat.
+-> wahl
 @ja
-grete: Es frisst links von hier. Man hört es kauen. Und es hat noch etwas verschluckt, etwas Großes aus Bronze. Seitdem klimpert es beim Gehen.
+grete: Es frisst drüben zwischen den Ständen. Man hört es kauen. Hier, nehmt die Pfeife. Als Pfand. Ich brauche sie gerade nicht.
+sefka: Damit könntest du deinen Trupp rufen.
+grete: Ja. Könnte ich.
 -> ende
-@rueckgabe
-grete: Ist das ... sie ist ganz schleimig. Sie ist wunderschön.
-{flag:grete_preis} > Vierzig Gold, wie besprochen. -> gold ! gold 40; zust hedda 4; zust iven -2; flag grete_gerettet
-> Nimm sie. Geh nach Hause. -> schenken ! zust iven 5; zust sefka 5; flag grete_gerettet
-{mit:hedda} > Eine Lizenz ist hier unten viel wert. Wir behalten sie. -> behalten ! zust hedda 4; zust iven -8; zust sefka -8; flag grete_verraten
-@gold
-grete: Ein Wort ist ein Wort. Danke.
--> schluss
-@schenken
-grete: Einfach so? Dann nimm wenigstens meinen Gurt. Drei Werkzeuge fehlen. Die liegen da, wo ich nicht mehr hingehe.
-! item gretes_gurt
--> schluss
+@nein
+grete: Ja. Mache ich. Gleich.
+-> ende
+@mantel
+erzaehler: Der Mantel ist noch warm und riecht nach drei Tagen Fisch. In der Innentasche stecken vier Marken.
+grete: Da ist er ja! Da ist ... habt ihr in die Tasche geguckt?
+erzaehler: Sefka legt die Marken nebeneinander auf den Stand. Molk. Piet. Osse. Theda.
+grete: Die Truppführerin trägt die Marken. Das ist Vorschrift. Damit keiner seine verliert.
+sefka: Und dann?
+grete: Dann hat es geschmatzt. Ich bin gerannt. Ich dachte, die sind hinter mir.
+erzaehler: Sefka sieht auf die kurze Schnur an ihrem Handgelenk. Dann auf dich.
+> Hier ist deine. Geh hinauf. Die drei anderen suchen wir. -> allein ! zust sefka 2
+> Hier ist deine Pfeife, Grete. Blas. -> pfeife ! zust sefka 8
+> Die Marken bleiben bei uns. Alle vier. -> behalten ! zust sefka -8
+@allein
+grete: Ihr sagt es Hedda aber nicht. Das mit den vieren.
+sefka: Hedda zählt.
+erzaehler: Sie zieht den Mantel an, legt dir ihren Werkzeuggurt hin und geht zum Stadttor. Am Bogen dreht sie sich um. Zehn Schritte weiter noch einmal.
+! item gretes_gurt; flag grete_gerettet; versprechen marke gehalten
+-> ende
+@pfeife
+grete: Dann weiß das Vieh, wo ich bin.
+sefka: Das Vieh ist tot.
+grete: Dann wissen die, wo ich bin.
+erzaehler: Sie setzt die Pfeife an. Sie setzt sie ab. Sie setzt sie an.
+erzaehler: Der Ton ist hoch und bricht in der Mitte. Eine ganze Weile kommt nichts. Dann, aus der Gasse hinter den Ständen, zwei kurze Pfiffe. Sie klingen wütend.
+grete: Das ist Piet. Oh, der ist sauer. Oh, ist das schön, ist der sauer!
+erzaehler: Sie drückt dir ihren Werkzeuggurt in die Hand und rennt in die Gasse, die vier Marken in der Faust.
+! item gretes_gurt; flag grete_gerettet; flag grete_trupp; versprechen marke anders
+-> ende
 @behalten
-grete: Das ist nicht ... Das könnt ihr nicht.
-{mit:sefka} sefka: Doch. Offenbar können wir das.
--> schluss
-@schluss
-! quest marke 3
+grete: Dann komme ich hier nicht mehr weg.
+> Dann weißt du ja, wie es den dreien geht. -> behalten2
+> Vier alte Marken sind oben etwas wert. -> behalten3
+@behalten2
+erzaehler: Grete setzt sich wieder hin, genau dorthin, wo sie gesessen hat.
+! gold 10; flag grete_verraten; versprechen marke gebrochen
+-> ende
+@behalten3
+sefka: Du hast ihr etwas versprochen. Vor einer Stunde. Ich stand daneben.
+! gold 10; flag grete_verraten; versprechen marke gebrochen
 -> ende
 @danach
-{flag:grete_verraten} grete: Geht weg.
-{flag:grete_gerettet} grete: Sobald meine Beine wieder wollen, bin ich die Treppe hoch. Ich erzähle oben von euch. Nur Gutes. Fast nur.
+{flag:grete_verraten} erzaehler: Grete sieht an dir vorbei. Ihre Hand sucht nach der Pfeife. Die hast noch immer du.
+{flag:grete_verraten} -> ende
+{flag:grete_trupp} grete: Piet redet nicht mit mir. Er sitzt neben mir und redet nicht mit mir. Wir gehen gleich. Alle.
+{!flag:grete_trupp} grete: Ich gehe schon. Ich wollte nur noch einmal hinsehen.
 -> ende

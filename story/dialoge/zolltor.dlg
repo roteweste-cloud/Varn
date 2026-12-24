@@ -1,15 +1,15 @@
 # Das Zolltor zwischen Markt und Zollhof
 @start
-erzaehler: Ein Tor aus Bronze und Mooreiche. In der Mitte ein Schlüsselloch in Form einer Waage.
+erzaehler: Ein Tor aus Bronze und Mooreiche. In der Mitte sitzt ein Schlüsselloch in Form einer Waage.
 {flag:torschluessel} > Den Schlüssel aus dem Schlickfresser benutzen. -> auf
-{gewandt>=6} > [Gewandtheit 6] Das Schloss von Hand auswiegen. -> auf ! zust sefka 3
+{gewandt>=6} > [Gewandtheit 6] Das Schloss von Hand auswiegen. -> auf
 {!flag:torschluessel} > Klopfen. -> klopf
 > Weggehen. -> ende
 @klopf
-erzaehler: Auf der anderen Seite klopft jemand zurück. Einmal. Es klingt wie ein Stempel.
-{mit:dorrin} dorrin: Er hat uns eingetragen. Als „ausstehend“.
+erzaehler: Auf der anderen Seite klopft es zurück. Einmal. Es klingt wie ein Stempel.
+sefka: Jetzt stehen wir irgendwo drin.
 -> ende
 @auf
-erzaehler: Die Waage kippt, erst nach links, dann nach rechts. Dann ist das Tor der Meinung, dass ihr passt.
+erzaehler: Die Waage kippt nach links, nach rechts und bleibt in der Mitte stehen.
 ! ereignis tor_auf
 -> ende

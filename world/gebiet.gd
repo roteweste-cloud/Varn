@@ -82,14 +82,27 @@ func _exit_tree() -> void: Game.vor_speichern = Callable(); Game.talking = false
 
 ## Jeden Effekt einmal hinter der Aufblende zeichnen, damit im Kampf nichts nachladen muss.
 func _warm_up() -> void:
-	Journal.ankunft(id); hud.fade = 1.0; hud.titel = Gebiete.D[id].name; hud.untertitel = Gebiete.D[id].unter
+	Journal.ankunft(id); hud.fade = 1.0; hud.titel = Gebiete.D[id].name; hud.untertitel = Gebiete.D[id].unter; hud.schlaege = int(Gebiete.D[id].schlag); var neu := _schlaegt(hud.schlaege)
 	var at := party.leader().global_position + Vector3(1.5, 0, -1.5)
 	karte.backe()
 	for i in 3: await get_tree().process_frame
 	Fx.ring(self, at, 1.0, Color.WHITE); Fx.zone(self, at, 1.0, Color.WHITE, 0.3, true); Fx.slash(self, party.leader(), 1.5, 2.0, 1, Color.WHITE); Fx.burst(self, at + Vector3.UP, Color.WHITE, 4)
 	var h := CharacterBuilder.harpoon(); var t := Trail3D.new(); t.material_mode = 1; t.mesh_alignment = 1; h.add_child(t); add_child(h); h.global_position = at + Vector3.UP
 	for i in 24: h.position.x += 0.05; await get_tree().process_frame
-	h.queue_free(); create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS).tween_property(hud, "fade", 0.0, 0.8)   # auch wenn das Spiel beim Laden den Fokus verliert
+	h.queue_free(); if neu: await get_tree().create_timer(1.9).timeout
+	create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS).tween_property(hud, "fade", 0.0, 0.8)   # auch wenn das Spiel beim Laden den Fokus verliert
+
+## Jeder Schlag der Nacht faellt genau einmal
+func _schlaegt(n: int) -> bool:
+	if n < 1 or State.flags.has("schlag%d" % n): return false
+	State.flags["schlag%d" % n] = 1; Sfx.play("glocke_gross", party.leader().global_position); return true
+## Titelkarte mitten im Gebiet, fuer einen Schlag ohne Ortswechsel
+func schlagkarte(n: int, titel: String, unter: String, bild := "nebel") -> void:
+	if State.flags.has("schlag%d" % n): return
+	await _ruhe(); Game.talking = true; hud.titel = titel; hud.untertitel = unter; hud.gemaelde = bild; hud.schlaege = n
+	await create_tween().tween_property(hud, "fade", 1.0, 0.5).finished
+	_schlaegt(n); await get_tree().create_timer(2.6).timeout; await create_tween().tween_property(hud, "fade", 0.0, 0.8).finished
+	Game.talking = false; hud.gemaelde = ""
 
 # --- Reisen ---
 func reise(ziel: String, tor: String) -> void:
@@ -97,7 +110,7 @@ func reise(ziel: String, tor: String) -> void:
 	_over = true; Game.tactical = false; Game.talking = true
 	for m in party.members: if m.is_dead(): m.revive(0.3)
 	_merke(); karte.sichere(); State.gebiet = ziel; State.platz = {"tor": tor}; Sfx.ui("befehl")
-	hud.titel = Gebiete.D[ziel].name; hud.untertitel = Gebiete.D[ziel].unter
+	hud.titel = Gebiete.D[ziel].name; hud.untertitel = Gebiete.D[ziel].unter; hud.schlaege = int(Gebiete.D[ziel].schlag)
 	await create_tween().tween_property(hud, "fade", 1.0, 0.5).finished
 	for i in 3: await get_tree().process_frame
 	Gebiete.lade()
@@ -418,12 +431,10 @@ func _rasten() -> void:
 		if m.is_dead(): m.revive(1.0)
 		m.hp = m.max_hp; m.power = maxf(m.power, 50.0); m.zust.clear(); for k: String in m.cds: m.cds[k] = 0.0
 	State.traenke = maxi(State.traenke, 3); _sichern(); Game.message.emit("Ausgeruht. Umlernen kostet hier nichts.", Hud.TEAL)
-	for u: String in State.gruppe: if u != "held" and int(State.zustimmung.get(u, 0)) <= GEHT_BEI and not State.flags.has("bleibt_" + u): await _rede("gehen_" + u, null); break
 	await _rede("lager", null)
 	for i in 4: await get_tree().process_frame   # ein angestossenes Folgegespraech darf erst beginnen
 	await _ruhe()
 	if not _over: hud.menu.oeffne(0, true, party.active)
-const GEHT_BEI := -20
 
 func _sichern() -> void:
 	if not party.in_fight() and not _over: Game.speichere("auto")

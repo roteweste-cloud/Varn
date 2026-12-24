@@ -1,0 +1,35 @@
+# Dritte Totenlaterne: Bruder Ansgar
+@start
+{flag:licht1 & flag:licht2} -> an
+erzaehler: „Die dritte zuletzt“, hat Iven gesagt. Und „bitte“.
+-> ende
+@an
+erzaehler: Unter der dritten Laterne steht ein alter Mönch bis zu den Knien im Wasser. Er trägt dieselbe Kutte wie Iven. Im Kragen steht der Name, wie in jeder Kutte.
+> „Ansgar.“ -> ansgar
+@ansgar
+ansgar: Das ist nicht Ivens Stimme.
+> Er sitzt am Feuer. Er schält Kartoffeln. -> feuer
+> Er hat uns gebeten. Er konnte nicht. -> konnte
+@feuer
+ansgar: Dann hat er Angst. Beim Bischof waren es drei Säcke.
+-> nacht
+@konnte
+ansgar: Nein. Das glaube ich gern.
+-> nacht
+@nacht
+ansgar: Er war an der Reihe in jener Nacht, nicht ich. Er war neunzehn und hatte Fieber. Das Fieber war weg, sobald ich die Stiefel anhatte.
+sefka: Und das haben Sie gemerkt?
+ansgar: Ich habe ihm die Stirn gefühlt, Mädchen. Ich wäre auch so gegangen.
+erzaehler: Er legt dir eine Hand auf die Schulter. Sie wiegt nichts, aber dein Ärmel wird nass.
+ansgar: Eins noch. Er hat danach für mich gebetet, und etwas hat ihm geantwortet. Sag ihm, das war nicht ich.
+> Willst du es ihm nicht selbst sagen? -> selbst
+> Was war es dann? -> was
+@selbst
+ansgar: Wenn er kommt. Und wenn er nicht kommt, dann nicht. Du hast ihn heute gesehen, ich nicht. Entscheide du.
+-> fertig
+@was
+ansgar: Ich habe hier unten dreiunddreißig Jahre Zeit gehabt, nicht danach zu fragen.
+-> fertig
+@fertig
+! ereignis laterne3
+-> ende

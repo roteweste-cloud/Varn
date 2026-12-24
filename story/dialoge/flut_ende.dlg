@@ -1,11 +1,112 @@
-# Oben auf der Ebbtreppe
+# Oben auf der Ebbtreppe: die Abrechnung. Danach antworten die anderen
 @start
-erzaehler: Die letzte Stufe ist trocken. Unter euch schlägt das Wasser an die Kaimauer, einmal, zweimal, und bleibt dann, wo es seit jeher war.
-{mit:hedda & !flag:ausgang=2} hedda: Alle da? Zählen. Laut.
-{mit:hedda & flag:ausgang=2} hedda: Zählen. Laut. Ich weiß, dass jemand fehlt. Zählt trotzdem.
-{flag:ausgang=2} erzaehler: Weit draußen, unter dem Wasser, läutet es. Sechs Schläge. Dann, sehr leise, noch einer.
-{mit:iven} iven: Das wird hell. Seht ihr das? Es ist einfach ein Morgen.
-{mit:sefka} erzaehler: Sefka und Maren sitzen auf dem Steg. Es ist nicht viel Platz. Sie rücken nicht auseinander.
-{!mit:sefka} erzaehler: Maren setzt sich auf den Steg und sieht aufs Wasser, als müsste sie nachsehen, ob es stimmt.
+erzaehler: Die letzte Stufe ist trocken. Unter euch schlägt das Wasser an die Kaimauer und bleibt dann, wo es immer war.
+hedda: Wie viele?
+sefka: Drei.
+hedda: Auf der Marke steht zwei.
+maren: Eine Fischerin und ein Kind. Ich bin die Fischerin. Guten Morgen, Pell. Ist das ein neuer Tisch?
+erzaehler: Pell steht auf. Er setzt sich. Er steht wieder auf.
+pell: Frau Maren. Sie sind dreiunddreißig Jahre überfällig.
+maren: Was macht das?
+pell: Nichts. Das macht nichts.
+{quest:kerze>=1 & flag:jonte_da} -> nele
+{quest:kerze=2} -> nele_licht
+{quest:kerze>=1} -> nele_ohne
+-> harm
+@nele
+erzaehler: Neben der Kailaterne schläft ein Mann im Sitzen. Ein Kind hält ihn am Ärmel fest und streckt dir die freie Hand hin.
+nele: Meine Kerze. Du hast gesagt, zum Zurückgeben.
+erzaehler: Du gibst ihr den Stummel. Sie prüft, ob es derselbe ist.
+nele: Gut.
+-> harm
+@nele_licht
+erzaehler: Neben der Kailaterne sitzt ein Mann und gießt Schlick aus seinen Wattschuhen. Er ist dem Licht nachgegangen, bis eine Treppe kam.
+nele: Er sagt, du hast oben gedreht. Kriege ich meine Kerze?
+! versprechen kerze gehalten
+-> harm
+@nele_ohne
+erzaehler: Neben der dunklen Kailaterne steht ein Kind und sieht an euch vorbei die Treppe hinunter. Es zählt mit. Bei drei fängt es noch einmal von vorn an.
+erzaehler: In deiner Tasche steckt noch immer der Kerzenstummel.
+-> harm
+@harm
+{flag:marken_da} -> marken
+{quest:marken=1} -> ohne_marken
+harm: Zieh die Schuhe aus. Du bist ja nass bis zum Hals.
+erzaehler: Sie hält dich an beiden Ohren fest und dreht dein Gesicht ins Licht, erst nach links, dann nach rechts.
+-> andere
+@ohne_marken
+harm: Hast du ... nein. Zieh erst die Schuhe aus.
+> Ich habe sie nicht gefunden, Harm. -> nicht_gefunden
+@nicht_gefunden
+harm: Ich habe es doch gesehen, wie du hochgekommen bist. Die Hände waren leer. Das ist gut, dann hattest du sie frei.
+erzaehler: Sie nimmt den Fäustling zurück. Sie muss nicht hinsehen, um die Tasche zu finden.
+-> andere
+@marken
+erzaehler: Du leerst deinen Beutel auf den Tisch des Lizenzamts. Die Schlange, die keine mehr ist, rückt zusammen. Pell liest vor, was auf den Marken steht, und bei jedem Namen sagt jemand „Hier“.
+pell: Tomma. Bero. Ina. Jost.
+{flag:hedda_marken} hedda: Hier. Wie viele? Vier. Wie viele waren es? Vier.
+{flag:hedda_marken} erzaehler: Sie hält sie so, dass die Kanten sich in die Hand drücken, und sieht dich dabei an. Es ist kein Dank. Es ist eher, als hätte sie dich gezählt.
+{!flag:hedda_marken} hedda: Hier. Viermal.
+pell: Adrian Pell.
+erzaehler: Niemand antwortet. Dann sagt Pell es selbst.
+{flag:harro_gab} -> harro_gab
+{flag:harro_bleibt} -> harro_bleibt
+-> harro_genommen
+@harro_gab
+pell: Harro Harms.
+harm: Hat er etwas gesagt?
+> Er war laut, Harm. Bis zum Schluss. -> laut
+@laut
+erzaehler: Harm lacht. Es kommt so plötzlich, dass sie sich am Tisch festhalten muss. Dann nimmt Pell die Feder, streicht, und beim neunundzwanzigsten Strich bricht sie ab.
+! versprechen marken gehalten
+-> andere
+@harro_bleibt
+harm: Das sind achtundzwanzig.
+> Er wollte seine nicht hergeben. Er sitzt da und redet. -> redet
+@redet
+harm: Mit wem?
+> Mit jedem, der vorbeikommt. -> redet2
+@redet2
+erzaehler: Harm holt vier Münzen aus der Schürze, zählt sie nach und legt sie vor Pell auf den Tisch.
+harm: Dann zahle ich weiter. Schreib es auf, Pell. Schreib groß.
+! versprechen marken anders
+-> andere
+@harro_genommen
+pell: Harro Harms.
+harm: Hat er sie dir gegeben?
+> Ja. -> gegeben
+> Nein. Ich habe sie genommen. -> genommen
+@gegeben
+erzaehler: Harm dreht die Marke um. An der Schnur hängt noch ein Faden grauer Wolle, abgerissen.
+harm: Danke, mein Kind.
+! versprechen marken gebrochen
+-> andere
+@genommen
+harm: Ja. Freiwillig hat er nie etwas hergegeben.
+erzaehler: Sie steckt die Marke in den Fäustling und den Fäustling in die Schürze. Sie sagt an diesem Morgen nichts mehr.
+! versprechen marken gebrochen
+-> andere
+@andere
+{flag:v_lichter=1} erzaehler: Als Letzter kommt ein Mönch die Treppe herauf, nass bis zu den Knien. Hedda fragt ihn, wie viele. Diesmal antwortet er sofort.
+{flag:v_lichter=3} erzaehler: Als Letzter kommt ein Mönch die Treppe herauf, einen Sack Kartoffeln auf der Schulter. Er hat für alle geschält.
+{flag:v_lichter=2} erzaehler: Hedda zählt noch immer. Ein Mönch fehlt.
+{flag:grete_trupp} erzaehler: Auf der Kaimauer sitzen vier Leute nebeneinander, in einem Mantel. Drei davon reden nicht mit der vierten. Keiner rückt weg.
+{flag:grete_gerettet & !flag:grete_trupp} erzaehler: Auf der Kaimauer sitzt Grete Molk, allein, und dreht eine Pfeife in der Hand, die nicht mehr da ist.
+{flag:grete_verraten} erzaehler: Hedda hält vier Marken in der Hand, die du ihr gegeben hast. Sie fragt, zu wem sie gehören.
+sefka: Mama. Es ist noch vor dem Frühstück.
+-> glocken
+@glocken
+erzaehler: Dann schlägt es. Alle auf dem Kai heben den Kopf. Es kommt nicht aus dem Turm.
+{flag:sechs_glocken} erzaehler: Aus Westen. Aus Norden. Du hältst den Kopf schief und wartest, bis es sechs Richtungen sind.
+{!flag:sechs_glocken} erzaehler: Es kommt vom Meer, einmal aus Westen, einmal aus Norden, und dann von überall. Sechs Glocken. Keine klingt wie die andere.
+{flag:ausgang=1} erzaehler: Früher haben sie nacheinander geschlagen. Jetzt fallen sie einander ins Wort.
+{flag:ausgang=2} erzaehler: Beim sechsten Schlag stehst du an der Wasserkante. Du weißt nicht, wie du dorthin gekommen bist. Sefka hält dich am Kragen.
+{flag:ausgang=3} erzaehler: Harm dreht sich nach dir um und ruft. Es kommt kein Name heraus. Sie versucht es noch einmal.
+hedda: Schiff.
+erzaehler: Im Morgennebel steht ein Schiff. Es hat keine Segel, und sein Rumpf ist gewachsen, nicht gebaut. An der Reling stehen Leute, jeder so breit wie Pells Tisch, und auf ihren Rücken liegt etwas wie ein Dach.
+{flag:dorrin_ertappt} erzaehler: Zwischen ihnen steht, viel schmaler, einer in einem teuren Mantel und ohne Schuhe. Er sieht nicht herüber.
+erzaehler: Der Vorderste hebt die Hand. Er trägt eine Strickmütze, die ihm viel zu klein ist. In den Rand ist ein Name eingenäht.
+hedda: Wie viele sind das?
+erzaehler: Zum ersten Mal in dieser Nacht beantwortet sie ihre Frage nicht selbst.
 ! ereignis abspann
 -> ende

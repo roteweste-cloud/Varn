@@ -21,6 +21,7 @@ var karte: Karte
 var _lehre_h := 0.0
 var _worte: Array[Rect2] = []   # schon beschriftete Stellen ueber den Gegnern
 var _mini := Kartenansicht.new()
+var schlaege := -1          # Glockenschlaege der Nacht auf der Titelkarte, -1 = ohne
 var gemaelde := ""         # Bild hinter dem Gebietsnamen
 var lehre := ""            # Einfuehrung: Tasten stehen als {aktion} im Text
 
@@ -78,7 +79,14 @@ func _draw() -> void:
 		if Stil.gibt(b): Stil.fuellend(self, b, Rect2(Vector2.ZERO, size), Color(0.80, 0.80, 0.80, fade), 0.6)
 		var h := size.y * 0.66; draw_polygon(PackedVector2Array([Vector2(0, h - 170), Vector2(size.x, h - 170), Vector2(size.x, h - 20), Vector2(0, h - 20)]), PackedColorArray([Color(0, 0, 0, 0), Color(0, 0, 0, 0), Color(0, 0, 0, 0.78 * fade), Color(0, 0, 0, 0.78 * fade)])); draw_rect(Rect2(0, h - 20, size.x, size.y - h + 20), Color(0, 0, 0, 0.78 * fade))
 		titel_(Vector2(0, h + 40), titel, 58, Color(GOLD, fade), size.x); trenner(Vector2(size.x * 0.5 - 240, h + 66), 480, fade); text(Vector2(0, h + 104), untertitel, 23, Color(BONE, fade * 0.9), size.x, kursiv); bildrahmen(fade)
+		if schlaege >= 0: _schlagreihe(Vector2(size.x * 0.5, h - 42))
 
+## Sechs Schlaege hat die Nacht. Der siebte Platz ist da, aber kaum zu sehen
+func _schlagreihe(m: Vector2) -> void:
+	for i in 7:
+		var c := m + Vector2((i - 3) * 38.0, 0); var g := 9.0 if i == schlaege - 1 else 6.5; var r := PackedVector2Array([c + Vector2(0, -g), c + Vector2(g * 0.72, 0), c + Vector2(0, g), c + Vector2(-g * 0.72, 0)])
+		if i < schlaege: draw_colored_polygon(r, Color(GOLD, fade))
+		r.append(r[0]); draw_polyline(r, Color(BONE if i < 6 else STAHL, fade * (0.55 if i < 6 else 0.16)), 1.4, true)
 func _boss() -> bool: return party.leader().foes().any(func(e: Actor) -> bool: return e.alert and e.d.get("boss", false))
 func _paint() -> void:
 	var sz := size
@@ -160,8 +168,8 @@ func _ziele(sz: Vector2) -> void:
 	var y := 284.0; var n := 0
 	for id: String in Quests.geordnet():
 		var st := int(State.quests.get(id, 0)); if st < 1 or st > Quests.D[id].kurz.size() or n >= 3: continue
-		n += 1; var haupt := id in Quests.HAUPT; var b := breite(Quests.D[id].name, 18); if haupt: symbol("m_auftrag", Vector2(sz.x - 34 - b, y - 7), 24)
-		_text(Vector2(sz.x - 20 - b, y), Quests.D[id].name, 18, GOLD if haupt else STAHL); var g := Stil.px(16); var s: String = umbruch(Quests.D[id].kurz[st - 1], g, 320, _font); var o := Vector2(sz.x - 340, y + 21)
+		n += 1; var haupt := id in Quests.HAUPT; var kopf: String = Quests.D[id].name if haupt else Dialog.SPRECHER[Quests.D[id].von].get_slice(",", 0); var b := breite(kopf, 18); if haupt: symbol("m_auftrag", Vector2(sz.x - 34 - b, y - 7), 24)
+		_text(Vector2(sz.x - 20 - b, y), kopf, 18, GOLD if haupt else STAHL); var g := Stil.px(16); var s: String = umbruch(Quests.D[id].kurz[st - 1], g, 320, _font); var o := Vector2(sz.x - 340, y + 21)
 		draw_multiline_string_outline(_font, o, s, HORIZONTAL_ALIGNMENT_RIGHT, 320, g, -1, 6, Color(0.01, 0.015, 0.02, 0.92)); draw_multiline_string(_font, o, s, HORIZONTAL_ALIGNMENT_RIGHT, 320, g, -1, BONE); y += 32.0 + absatzhoehe(s, 16, 320)
 
 ## Einfuehrung oben links, Tasten je nach Eingabegeraet. Bei einem Boss rechts unter der Karte, in der Pause schmaler, damit die Ueberschrift frei bleibt

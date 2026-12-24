@@ -1,24 +1,29 @@
 # Hinterhalt zwischen den Schiffshaelften
 @start
-bente: Stehen bleiben. Da ist ja mein Gepäck.
-erzaehler: Zwischen den Rippen des Wracks treten Gestalten hervor. Karsks Leute. Eines der Netze hängt über dem Weg.
-bente: So geht das: Ihr legt eure Marke hin und geht zurück zur Treppe. Wir gehen für euch weiter. Alle leben, und ich spare mir die Arbeit.
-{mit:sefka} sefka: Der da hinten hat ein Loch im Hut.
-{kraft>=4} > [Kraft 4] Das Netz mit einer Hand herunterreißen. -> kraft ! flag karsk_klein; zust hedda 4
-{flag:bente_durchschaut} > Die Werfer stehen links oben. Ich habe den ganzen Weg mit euch gerechnet. -> gewusst ! flag karsk_klein; zust hedda 4
-{gold>=40} > Vierzig Gold, und ihr habt uns nie gesehen. -> gold ! gold -40; zust hedda -5; flag bente_bezahlt
-> Hol sie dir. -> kampf ! zust sefka 3
+bente: %name%! Sefka! Da seid ihr ja. Ich habe schon angefangen, mir Sorgen zu machen.
+erzaehler: Zwischen den Rippen des Wracks treten Gestalten hervor. Über dem Weg hängt ein Netz.
+{flag:kailicht} bente: Danke für die Laterne, übrigens. Wir waren dreimal am selben Anker vorbeigekommen, und dann wird es plötzlich hell. Das war wirklich aufmerksam.
+{!flag:kailicht} bente: Zwei von mir laufen noch irgendwo im Nebel herum, also machen wir es kurz. Mir ist kalt.
+bente: Meine zwölf Marken sind Blech. Eure ist älter als das Amt, die kennt die Stadt da hinten noch. Ihr legt sie hin und geht nach Hause, und keiner muss rennen.
+sefka: Da steht der Name meiner Mutter drauf.
+bente: Ich weiß, Sefka. Deshalb frage ich und nehme nicht.
+{kraft>=4} > [Kraft 4] Das Netz mit einer Hand herunterreißen. -> kraft ! flag karsk_klein
+{flag:bente_durchschaut} > Links oben liegen zwei mit Netzen. Grüßt sie von mir. -> gewusst ! flag karsk_klein
+{gold>=40} > Vierzig Gold, und ihr habt uns nicht gesehen. -> gold ! gold -40; flag bente_bezahlt
+> Dann nimm sie dir. -> kampf ! zust sefka 2
 @kraft
-erzaehler: Das Netz kommt herunter und nimmt einen halben Mast mit. Zwei von Karsks Leuten stellen fest, dass sie eigentlich nur bis hierher mitkommen wollten.
+erzaehler: Das Netz kommt herunter und bringt einen halben Mast mit. Zwei von Karsks Leuten sehen erst den Mast an, dann dich, und dann einander.
 -> kampf
 @gewusst
-erzaehler: Die Werfer sehen einander an. Einer von ihnen geht. Dann noch einer.
-bente: Feiglinge. Nun gut. Weniger Teiler.
+erzaehler: Die beiden mit den Netzen sehen sich an. Der eine geht. Dann der andere.
+bente: Folkert, Lutz, ich merke mir das. Nicht die Namen. Die habe ich schon.
 -> kampf
 @gold
-bente: Siehst du. Vernünftig. Ich habe immer gesagt, Pells Leute sind zu teuer zum Umbringen.
+bente: Vierzig. Dafür, dass ich hier stehe. Sefka, dein Treppenkind hat mehr Verstand als deine Mutter.
+erzaehler: Sefkas Hand geht zur Harpune. Du hältst die Schnur fest, die euch verbindet, und sie bleibt stehen.
 ! ereignis bente_weg
 -> ende
 @kampf
+bente: Schade. Ich hatte mich schon an euch gewöhnt.
 ! ereignis bente_kampf
 -> ende

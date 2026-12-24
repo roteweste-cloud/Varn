@@ -1,9 +1,9 @@
-# Nach der Unterschrift
+# Nach der Unterschrift: zwei Schnuere
 @start
-{klasse:klingenwacht} pell: Klingenwacht. Die Damen und Herren kommen oft als Erste an und als Letzte zurück.
-{klasse:schattengaenger} pell: Schattengänger. Ich schreibe „Kundschafter“. Das klingt nach Wetter.
-{klasse:glutweber} pell: Glutweber. Bitte halten Sie Abstand von den Akten.
-pell: Ihre Marke. Verlieren Sie sie nicht. Ohne Marke sind Sie nach dem sechsten Schlag kein Bürger mehr, sondern Strandgut.
-pell: Und suchen Sie sich jemanden, der mitgeht. Allein darf niemand hinunter. Das ist die einzige Vorschrift, die ich gern durchsetze.
-! flag marke; quest abstieg 2; xp 15
+{klasse:klingenwacht} pell: Klingenwacht. Dann gehen Sie vorn. Bitte sehen Sie sich trotzdem ab und zu um.
+{klasse:schattengaenger} pell: Schattengänger. Das Amt führt so etwas nicht. Ich schreibe „Kundschaft“.
+{klasse:glutweber} pell: Glutweber. Ich rücke die Akten nur aus Gewohnheit weg.
+erzaehler: Pell fädelt zwei Schnüre durch zwei Löcher. Sie sind so kurz, dass ihr beide einen Schritt aufeinander zugehen müsst.
+pell: Bis zum sechsten Schlag. Bitte kommen Sie wieder. Beide. Das ist keine Vorschrift.
+! flag marke; beitritt sefka; quest abstieg 2; xp 15
 -> ende

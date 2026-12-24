@@ -1,23 +1,30 @@
 # Bente Karsk am Kai
 @start
-{flag:bente_kennt} bente: Wir sehen uns unten. Oder auch nicht.
+{flag:bente_kennt} bente: Wir sehen uns unten, %name%. Lauft nicht so schnell.
 {flag:bente_kennt} -> ende
-bente: Wer bist du denn? Pells letzter Einfall?
-{mit:hedda} bente: Und Hedda Rauk dabei. Wie viele nimmst du diesmal mit, Hedda? Damit ich weiß, wie viele Decken wir brauchen.
-{mit:hedda} hedda: Eine reicht. Für dich.
-bente: Ein Rat umsonst: Der Weg zum Tor ist schmal. Wer Zweiter ist, trägt am Ende die Sachen vom Ersten.
+{!flag:marke} bente: Das Treppenkind! Stell dich ruhig an. Sag Pell, ich lasse grüßen, und die Quittung war tadellos.
+{!flag:marke} -> ende
+bente: %name%, richtig? Und Sefka. Wie geht es dem Steg? Du solltest das dritte Brett auswechseln, da bricht sich noch jemand was.
+sefka: Woher weißt du, wie mein Steg aussieht?
+bente: Ich informiere mich über Leute, bevor ich mit ihnen zu tun habe.
 ! flag bente_kennt
-{gespuer>=3} > [Gespür 3] Du redest vom Weg, aber du schaust auf die Netze. -> netze ! flag bente_durchschaut
+> Zwölf Marken für fünf Leute. -> zwoelf
+> Was kostet eine davon? -> kauf
+{gespuer>=3} > [Gespür 3] Du redest mit uns und schaust auf unsere Marke. -> marke ! flag bente_durchschaut
 {flag:karsk_netze} > Acht Netze. Für welche Fische? -> netze ! flag bente_durchschaut
-> Dann gehen wir eben zuerst. -> zuerst
-> Viel Glück, Karsk. -> glueck
+@zwoelf
+bente: Damit niemand die dreizehnte kauft. Unten ist es eng, und ich habe gern Platz. Das ist nichts Persönliches.
+-> rat
+@kauf
+bente: Siehst du, Sefka, so redet man miteinander. Fünfhundert. Nein? Schade. Es hätte euch etwas erspart.
+-> rat
+@marke
+erzaehler: Für einen Moment lächelt sie nicht.
+bente: Die ist älter als das Amt. So etwas sieht man nicht oft.
+-> rat
 @netze
-erzaehler: Für einen Moment sieht sie dich wirklich an.
-bente: Für neugierige.
--> ende
-@zuerst
-bente: Das hoffe ich.
--> ende
-@glueck
-bente: Glück ist, wenn andere schlecht planen.
+bente: Das hat Ollo erzählt. Dabei habe ich ihn so nett nach seiner Frau gefragt.
+-> rat
+@rat
+bente: Ein Rat, umsonst. Wer zuerst durch das Watt geht, findet den Weg. Wer als Zweiter geht, bekommt ihn geschenkt. Habt eine gute Nacht.
 -> ende

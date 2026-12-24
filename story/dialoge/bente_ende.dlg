@@ -1,22 +1,24 @@
 # Bente gibt auf
 @start
-bente: Genug! Genug. Ich ... habe schlechter geplant als ihr.
-erzaehler: Sie lässt den Säbel fallen. Ihre Leute, soweit sie noch stehen, tun es ihr nach.
-{mit:hedda} hedda: Sie hätte uns liegen lassen. Ich weiß genau, wie das aussieht.
-{mit:sefka} sefka: Wir lassen niemanden unten. Auch die nicht. Leider.
-> Nimm deine Leute und geh. -> gehen ! flag bente_verschont; zust sefka 6; zust hedda -2
-> Du hilfst uns. Dann sind wir quitt. -> hilfe ! flag bente_verschont; flag bente_hilft; zust hedda 3
-> Du hättest uns hier begraben. -> tot ! flag bente_tot; zust hedda 2; zust sefka -10
+erzaehler: Bente Karsk lässt die Waffe fallen und setzt sich in den Schlick, vorsichtig, als wäre es ein Stuhl.
+bente: Gut. Gut. Reden wir.
+sefka: Pell hat gesagt, wer allein zurückkommt, hat gedacht, der andere sei hinter ihm. Ich will nachher nicht an seinem Tisch stehen und das sagen müssen. Auch nicht über die.
+> Nimm deine Leute und geh hinauf. -> gehen ! flag bente_verschont; zust sefka 6
+> Du schuldest uns etwas. -> hilfe ! flag bente_verschont; flag bente_hilft; zust sefka 2
+> Du hättest uns hier liegen lassen. -> tot ! flag bente_tot; zust sefka -10
 @gehen
-bente: Einfach so? Du bist zu weich für hier unten. Ich vergesse das nicht. Beides nicht.
-erzaehler: Eine Waffe lässt sie liegen. Vielleicht aus Eile, vielleicht nicht.
+bente: Einfach so.
+erzaehler: Sie wartet auf den Rest des Satzes. Es kommt keiner. Beim Aufstehen lässt sie die Zweitwaffe liegen, und es sieht nicht nach Vergessen aus.
+bente: Ich hätte es anders gemacht, %name%. Das weißt du.
 ! item bente; ereignis bente_weg
 -> ende
 @hilfe
-bente: Am Markt gibt es einen Steg am Wasser, mit Brettern vernagelt. Ich mache ihn euch auf. Dann schulde ich niemandem mehr etwas, und das ist mir sehr wichtig. Hier. Das ist die Anzahlung.
+bente: Schulden. Endlich etwas, womit ich umgehen kann.
+bente: Unten am Markt gibt es einen Steg, mit Brettern vernagelt. Der geht am Zolltor vorbei. Ich mache ihn euch auf, und das hier ist die Anzahlung.
 ! item bente; ereignis bente_weg
 -> ende
 @tot
-erzaehler: Es geht schnell. Danach redet eine Weile niemand.
+bente: Ja. Hätte ich.
+erzaehler: Es geht schnell. Danach wickelt Sefka die Schnur zweimal um ihre Hand, bis sie noch kürzer ist, und geht voraus. Du musst mitgehen.
 ! gold 20; item bente; ereignis bente_tot
 -> ende

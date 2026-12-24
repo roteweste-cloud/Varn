@@ -1,76 +1,109 @@
-# Rast am Lagerfeuer, wechselnde Gespraeche
+# Rast am Lagerfeuer: an jedem Feuer genau ein Gespraech mit Sefka
 @start
-{quest:lichter=2 & mit:iven} erzaehler: Iven sitzt schon da und tut, als hätte er nicht gewartet.
-{quest:lichter=2 & mit:iven} ! ereignis iven_lichter
-{quest:lichter=2 & mit:iven} -> ende
-{mit:hedda} > Hedda, wem schuldest du eigentlich etwas? -> hedda
-{mit:sefka} > Sefka, erzähl mir von deiner Mutter. -> sefka
-{mit:iven} > Iven, seit wann glaubst du nicht mehr? -> iven
-{mit:dorrin} > Dorrin, was weißt du über die siebte Glocke? -> dorrin
-{mit:hedda & mit:dorrin & flag:kiste_hedda & !flag:streit} > Dorrin, du starrst Hedda an. -> streit ! flag streit
-> Nur ausruhen. -> ende
-@hedda
-{flag:marken_hedda} hedda: Vier Marken. Ich habe überlegt, sie Pell auf den Tisch zu werfen. Jetzt denke ich, ich hänge sie an den Steg. Da kommt mehr Wind hin.
-{flag:marken_hedda} -> start
-{flag:hedda_frei} hedda: Seit heute niemandem mehr. Ich warte darauf, dass sich das leicht anfühlt. Bisher fühlt es sich an wie eine leere Tasche.
-{flag:hedda_frei} -> start
-{flag:rede_hedda} hedda: Wir hatten das Thema. Die Antwort hat Zinsen bekommen.
-{flag:rede_hedda} -> start
-hedda: Dem Kai. Dem Lizenzamt. Einem Mann namens Pell, der sehr höflich ist, und das ist das Schlimme an ihm.
-hedda: Ich hatte einen Trupp. Sechs Leute. Ich habe ihre Lizenzen bezahlt. Hoch kamen zwei.
-> Und du zahlst immer noch für alle sechs. -> hedda2 ! zust hedda 6; flag rede_hedda
-> Das war nicht klug gerechnet. -> hedda3 ! zust hedda -4; flag rede_hedda
-@hedda2
-hedda: Einer muss ja wissen, wie viele es waren.
--> start
-@hedda3
-hedda: Nein. Klug war das nicht.
--> start
-@sefka
-{flag:maren_frei & mit:maren} sefka: Frag sie. Sie sitzt da. Ich gewöhne mich noch an den Satz.
-{flag:maren_frei & mit:maren} -> start
-{flag:konflikt} sefka: Sie hat dich getragen, nicht mich. Ich war vier und hatte es warm. Ich habe lange gerechnet, ob ich dir das übel nehme.
-{flag:konflikt} > Und? -> sefka4
-{flag:konflikt} -> start
-{flag:maren_spur} sefka: Hinterlegt. Nicht verblieben. Das ist nur ein Wort Unterschied, und ich kann seit einer Stunde nicht stillsitzen.
-{flag:maren_spur} -> start
-{flag:rede_sefka} sefka: Ich sage es dir, wenn ich sie gefunden habe. Dann stimmt wenigstens das Ende.
-{flag:rede_sefka} -> start
-sefka: Ich war vier. Ich erinnere mich an ihre Hände und an ein Lied ohne Text. Alle sagen, die See habe sie geholt.
-sefka: Die See holt niemanden. Menschen lassen Menschen los.
-> Wir suchen sie. Heute Nacht. -> sefka2 ! zust sefka 8; flag rede_sefka; flag sefka_versprochen
-> Dreiunddreißig Jahre, Sefka. -> sefka3 ! flag rede_sefka
-@sefka4
-sefka: Nein. Sie hätte es für jeden getan. Das ist ja das Ärgerliche an ihr.
--> start
-@sefka2
-sefka: Sag das nicht, wenn du es nicht meinst.
--> start
-@sefka3
-sefka: Rechnen kann ich selbst.
--> start
-@iven
-{flag:taufbuch} iven: Ich habe heute einen Namen laut gelesen, und jemand hat geantwortet. Das ist mehr, als mir ein Gebet je zurückgegeben hat. Ich weiß noch nicht, was ich damit anfange.
-{flag:taufbuch} -> start
-iven: Es gab keinen Tag. Eines Morgens habe ich das Gebet gesprochen, und es war nur noch Atem.
--> start
-@dorrin
-{flag:einig} dorrin: Ich habe heute die Wahrheit gesagt und lebe noch. Statistisch ist das ein Ausreißer.
-{flag:einig} -> start
-{flag:dorrin_seite} dorrin: Die Seite ist hier. Links, unter dem Mantel. Falls mir etwas passiert, wisst ihr, wo ihr sie nehmen müsst. Falls nicht, frag mich oben.
-{flag:dorrin_seite & zust:dorrin<=7} dorrin: Oder überzeug mich vorher, dass du nicht zu denen gehörst, die sich gern opfern. Davon hatten wir heute genug.
-{flag:dorrin_seite & zust:dorrin<=7} > Ich habe nicht vor zu sterben, Dorrin. -> dorrin2
-{flag:dorrin_seite} -> start
-{zust:dorrin>=8} dorrin: Sie ruft niemanden. Sie antwortet. Die Frage ist, wer zuerst gerufen hat. Und im Taufbuch steht ein Name.
-{zust:dorrin<=7} dorrin: Dass sie läutet. Den Rest sage ich, wenn du mir glaubst, dass ich dir damit keinen Gefallen tue.
--> start
-@dorrin2
-{!flag:dorrin_wort} dorrin: Das sagen sie alle. Aber sie sehen dabei nicht so müde aus. Gut. Ich glaube dir.
-{!flag:dorrin_wort} ! flag dorrin_wort; zust dorrin 12
--> start
-@streit
-dorrin: Ich starre nicht. Ich zähle. Eine Kiste weniger, und er wird es merken.
-hedda: Er ist seit dreihundert Jahren tot, dein Zöllner.
-dorrin: Das hat ihn bisher nicht gehindert.
-> Hedda hat recht. Erledigt ist erledigt. -> start ! zust hedda 4; zust dorrin -4
-> Dorrin hat recht. Wir sollten vorbereitet sein. -> start ! zust dorrin 4; zust hedda -4; flag gewarnt
+{!mit:sefka & !flag:lager_allein} -> allein
+{!mit:sefka} erzaehler: Das Feuer brennt noch. Du hast ein Stück Holz nachgelegt.
+{!mit:sefka} -> ende
+{flag:turm_begonnen & !flag:lager_turm} -> turm
+{flag:turm_begonnen} -> ruhe
+{flag:konflikt & !flag:lager_konflikt} -> konflikt
+{flag:archiv_begonnen & !flag:lager_archiv} -> archiv
+{flag:archiv_begonnen} -> ruhe
+{flag:tiefvarn & !flag:lager_markt} -> markt
+{flag:tiefvarn} -> ruhe
+{!flag:lager_watt} -> watt
+-> ruhe
+@ruhe
+sefka: Schlaf. Ich zähle.
+-> ende
+@watt
+sefka: Was kocht Harm eigentlich, wenn niemand krank ist?
+> Suppe. -> suppe
+> Zu viel. Immer für einen mehr. -> mehr
+@suppe
+sefka: Mir hat sie dienstags welche gebracht. Mit Klößen. Bis du laufen konntest, dann hatte sie keine Hand mehr frei.
+-> watt_ende
+@mehr
+sefka: Für Harro. Oder für mich. Ich habe immer den Topf auf der Fensterbank gesehen, wenn ich vorbeigegangen bin.
+> Du hättest klopfen können. -> klopfen ! zust sefka 2
+> Auf der anderen Straßenseite. -> seite
+@klopfen
+sefka: Ja.
+-> watt_ende
+@seite
+sefka: Von da sieht man den Topf besser.
+-> watt_ende
+@watt_ende
+! flag lager_watt
+-> ende
+@markt
+erzaehler: Sefka summt beim Netzflicken. Nach der dritten Zeile bricht sie ab und fängt von vorn an.
+> Die vierte Zeile summen. -> vierte ! zust sefka 4
+> Was ist das? -> was
+@was
+sefka: Von meiner Mutter. Es hat keinen Text. Und den Schluss weiß ich nicht mehr.
+> Den Schluss summen. -> vierte ! zust sefka 4
+@vierte
+erzaehler: Du hast nicht darüber nachgedacht. Es war einfach die nächste Zeile. Sefka lässt das Netz sinken.
+sefka: Das hat sie nur mir vorgesungen.
+> Ich weiß nicht, woher ich es kenne. -> woher
+> Vielleicht hat sie es auch irgendwo gehört. -> woher
+@woher
+erzaehler: Sefka hört auf den Wind, der aus Richtung des Turms kommt. Es ist kein Wind.
+sefka: Noch mal. Ab der dritten.
+! flag lager_markt
+-> ende
+@archiv
+erzaehler: Sefka hat ein Buch als Kopfkissen. Sie zieht es unter sich hervor und liest den Rücken.
+sefka: „Verluste, Buchstabe L bis N.“ Ich schlafe auf Leuten.
+erzaehler: Sie schlägt es unter M auf, liest, schlägt es zu und legt den Kopf wieder darauf.
+sefka: Steht nicht drin.
+> Was machst du, wenn wir sie finden? -> finden
+> Schlaf ein wenig. -> schlaf
+@finden
+sefka: Sie anschreien. Ich habe es geübt, auf dem Steg. Bei Seitenwind. Und dann ... weiter bin ich nie gekommen. Mir ist jedes Mal nichts mehr eingefallen.
+! flag lager_archiv; zust sefka 2
+-> ende
+@schlaf
+sefka: Weck mich, wenn das Wasser an die Verluste kommt.
+! flag lager_archiv
+-> ende
+@konflikt
+erzaehler: Sefka hat die Marke auf ihr Knie gelegt und putzt sie. Unter dem Grün kommt Schrift hervor. „Und ein Kind“ ist tiefer eingeritzt als der Rest.
+sefka: Harm hat dir Socken hingelegt. Mir hat Mama gesagt, ich soll auf die Milch aufpassen. Sie hat gewusst, dass sie vielleicht nicht wiederkommt, und hat „pass auf die Milch auf“ gesagt.
+> Und? Hast du aufgepasst? -> milch ! zust sefka 4
+> Vielleicht wusste sie nicht, wie man so etwas sagt. -> sagt
+@milch
+sefka: Sie ist übergekocht. Ich habe drei Tage gedacht, es liegt daran.
+! flag lager_konflikt
+-> ende
+@sagt
+sefka: Nein. Das weiß keiner.
+! flag lager_konflikt
+-> ende
+@turm
+sefka: Vier Jahre hat sie mich gehabt. Wenn ich gleich vor ihr stehe, bin ich älter als sie. Ich habe einen grauen Zahn und eine schlechte Schulter.
+> Sie wird dich erkennen. -> erkennen
+> Und wenn sie dich nicht erkennt? -> nicht ! zust sefka 2
+@erkennen
+sefka: Woran denn?
+erzaehler: Sie sieht dich an, als hättest du eine Antwort. Dann hält sie die Hand auf, die Innenfläche nach oben. Quer darüber läuft eine alte, sehr kleine Brandnarbe.
+sefka: Milch.
+! flag lager_turm
+-> ende
+@nicht
+sefka: Dann sage ich ihr, wer ich bin. Ich hatte Zeit, es zu lernen.
+! flag lager_turm
+-> ende
+@allein
+erzaehler: Das Feuer brennt schon. Jemand hat es angezündet und ist weitergegangen.
+erzaehler: Auf der Bank liegt ein halber Fisch, in ein Kindertuch gewickelt. Es ist die größere Hälfte.
+> Essen. -> essen ! trank 1
+> Das Tuch einstecken und ihr bringen. -> tuch ! flag tuch_bringen
+@essen
+erzaehler: Er ist noch warm. Das Tuch faltest du auf denselben Kanten zusammen.
+! flag lager_allein
+-> ende
+@tuch
+erzaehler: Es passt in deine Faust.
+! flag lager_allein
+-> ende

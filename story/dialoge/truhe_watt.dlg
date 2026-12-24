@@ -4,12 +4,12 @@ erzaehler: Eine Seekiste, halb im Schlick versunken. Der Deckel ist verkeilt.
 {kraft>=3} > [Kraft 3] Den Deckel aufreißen. -> auf ! flag truhe_watt
 {gewandt>=3} > [Gewandtheit 3] Den Keil lösen. -> auf ! flag truhe_watt
 {geist>=3} > [Geist 3] Das Scharnier ist aus Bronze. Hitze genügt. -> auf ! flag truhe_watt
-{mit:hedda} > Hedda und ihre Axt fragen. -> axt ! flag truhe_watt
+> Sefka machen lassen. -> sefka ! flag truhe_watt
 > In Ruhe lassen. -> ende
-@axt
-hedda: Bergungsmeisterin. Ich habe das gelernt.
+@sefka
+erzaehler: Sefka setzt die Harpune an, lehnt sich dagegen und sieht dabei aufs Meer hinaus, das nicht da ist. Es knackt.
 -> auf
 @auf
-erzaehler: Verquollene Seekarten, ein Beutel mit Münzen, ein heiles Fläschchen. Obenauf ein Lotsenmantel, ordentlich gefaltet. Wer es eilig hat, faltet nicht.
+erzaehler: Verquollene Seekarten, ein Beutel mit Münzen, ein heiles Fläschchen. Darunter ein Lotsenmantel, ordentlich gefaltet, als hätte niemand es eilig gehabt.
 ! gold 15; trank 1; xp 8; item lotsenmantel
 -> ende

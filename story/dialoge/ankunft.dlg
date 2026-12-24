@@ -1,7 +1,7 @@
 # Erster Moment am Laternenkai
 @start
-erzaehler: Varn, am Abend vor der Langen Ebbe. Heute Nacht geht das Meer, und sechs Glockenschläge lang liegt die alte Stadt offen.
-erzaehler: Das letzte Mal ist dreiunddreißig Jahre her. Damals fand man auf der Ebbtreppe ein Bündel mit einem Säugling darin. Das warst du.
-erzaehler: Wer hinuntergehörte, stand auf keinem Zettel. Unter dem großen Banner werden heute Zettel ausgestellt.
+erzaehler: Alle dreiunddreißig Jahre geht vor Varn das Meer weg. Es bleibt eine Nacht lang fort, sechs Glockenschläge, und die alte Stadt da draußen liegt trocken.
+erzaehler: Beim letzten Mal lag am Morgen ein Bündel auf der Ebbtreppe, und in dem Bündel lagst du. Mutter Harm hat dich mit nach Hause genommen. In Varn heißt du bis heute das Treppenkind.
+erzaehler: Heute Abend ist es wieder so weit. Unter dem großen Banner steht eine Schlange.
 ! quest abstieg 1
 -> ende

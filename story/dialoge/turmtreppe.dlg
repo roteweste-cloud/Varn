@@ -1,9 +1,10 @@
 # Aufgang zum Glockenturm
 @start
-{!flag:taufbuch} erzaehler: Eine schmale Treppe nach oben. Von dort kommt ein Ton, den man eher in den Zähnen spürt als in den Ohren. Vorher willst du wissen, was in dem Buch steht.
+{!flag:taufbuch} erzaehler: Eine schmale Treppe nach oben. Auf dem Pult davor liegt ein aufgeschlagenes Buch, und Dorrin hat gesagt: vorher, nicht danach.
 {!flag:taufbuch} -> ende
 {!flag:konflikt} -> ende
-erzaehler: Eine schmale Treppe nach oben. Mit jeder Stufe wird der Ton deutlicher. Er ist nicht laut. Er ist geduldig.
+erzaehler: Eine schmale Treppe nach oben. Mit jeder Stufe hört man es deutlicher. Jemand summt.
+{mit:sefka} sefka: Das Lied kenne ich.
 > Hinauf. -> hinauf
 > Noch nicht. -> ende
 @hinauf

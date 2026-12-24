@@ -1,19 +1,24 @@
 # Der Laternenwaerter, wenn die Kailaterne dunkel blieb
 @start
-erzaehler: Ein Mann sitzt an das Wrack gelehnt, die Laterne zwischen den Knien. Sie ist noch warm. Er nicht mehr.
+erzaehler: Ein Mann lehnt am Wrack, eine Handlaterne zwischen den Knien. Sie ist noch warm. Er nicht mehr.
 erzaehler: Um ihn herum führen Spuren im Kreis. Es sind immer dieselben.
-{quest:vater>=1} erzaehler: Auf dem Ärmel steht mit Garn gestickt: Jonte. Die Stiche sind groß und schief, wie von einem Kind.
-{mit:sefka} sefka: Jemand sitzt jetzt oben und wartet.
-{mit:hedda} hedda: Er war zweihundert Schritte vom Kai entfernt. Man hätte es sehen können. Mit Licht.
-> Die Laterne mitnehmen, für später. -> nimm ! gold 12; trank 1; zust hedda -3
-> Ihm die Laterne lassen und sie anzünden. -> lass ! zust sefka 5; zust hedda 2
-@nimm
-erzaehler: Sie ist schwerer, als sie aussieht.
-! flag jonte_tot
-{quest:vater>=1} ! quest vater 2
--> ende
+{quest:kerze>=1} erzaehler: Auf dem Ärmel steht „Jonte“, in großen, schiefen Stichen. In deiner Tasche steckt ein Kerzenstummel.
+{quest:kerze=0} erzaehler: Auf dem Ärmel steht „Jonte“, in großen, schiefen Stichen, wie von einem Kind.
+sefka: Zweihundert Schritte. Von hier bis zur Treppe sind es zweihundert Schritte.
+> Seine Laterne anzünden und bei ihm lassen. -> lass ! zust sefka 4; flag jonte_licht
+> Die Laterne mitnehmen. Wir brauchen sie dringender. -> nimm ! gold 12; trank 1
+> Wir hätten oben Licht machen können. -> haetten
+@haetten
+sefka: Ja.
+erzaehler: Mehr sagt sie nicht. Sie geht in die Hocke und zündet seine Laterne an. Sie braucht dafür kein zweites Streichholz.
+! flag jonte_licht
+-> fertig
 @lass
-erzaehler: Das Licht reicht nicht weit. Aber er sitzt nicht mehr im Dunkeln.
-! flag jonte_tot
-{quest:vater>=1} ! quest vater 2
+erzaehler: Das Licht reicht nicht weit. Es reicht für seine Hände und den Namen auf dem Ärmel.
+-> fertig
+@nimm
+erzaehler: Sefka hilft dir nicht, sie ihm aus den Händen zu nehmen. Sie sieht auch nicht weg.
+-> fertig
+@fertig
+! flag jonte_tot; versprechen kerze gebrochen
 -> ende

@@ -1,13 +1,31 @@
 # Nach dem Endkampf
 @start
-erzaehler: Die Stimmgabel fällt und klingt noch eine Weile allein weiter. Dann sitzt dort eine Frau auf dem nassen Stein, nicht größer als du.
-stimme: Du hast meine Nase. Das habe ich damals schon gedacht. Zehn Ebben lang hatte ich Zeit, sie anzusehen.
-{flag:sefka_voraus & !mit:sefka} erzaehler: Sefka springt von der Mauerkrone. Sie geht an dir vorbei, ohne dich anzusehen, und legt die Arme um ihre Mutter.
-{flag:sefka_voraus & !mit:sefka} sefka: Du hattest mit einer Sache recht. Allein losgehen war dumm. Wenn du mich noch willst, gehe ich mit euch hinauf.
-{flag:sefka_voraus & !mit:sefka} ! beitritt sefka; flag sefka_zurueck
-{mit:sefka & !flag:sefka_zurueck} erzaehler: Sefka hält ihre Mutter an beiden Ärmeln fest, wie man eine Leine hält.
-{mit:sefka} maren: Ich habe das Lied vergessen, das ich dir gesungen habe.
-{mit:sefka} sefka: Es hatte keinen Text. Ich kann es noch.
-stimme: Das Meer steht schon auf der Treppe. Der sechste Schlag gehört noch euch. Den siebten will es haben. Komm zur Glocke, wenn du weißt, was du ihm gibst.
-! quest mutter 3; ereignis entscheidung
+erzaehler: Die Stimmgabel fällt und klingt noch eine Weile allein weiter. Dann sitzt eine Frau auf dem nassen Stein, nicht größer als du.
+stimme: Ich habe ... Moment. Das geht noch nicht. Das Reden.
+erzaehler: Hinter dir stehen Sefka und Maren voreinander. Zwischen ihnen ist genau so viel Platz, wie eine Vierjährige gebraucht hätte.
+maren: Ich war doch nur ... ich habe gesagt, vor dem Frühstück.
+sefka: Die Milch ist übergekocht.
+erzaehler: Maren nimmt Sefkas Hand, dreht sie um und findet die Narbe sofort. Sie fragt nichts mehr.
+{flag:tuch_bringen} erzaehler: Du legst Sefka das Kindertuch über die Schulter. Sie sieht nicht hin, aber sie hält es fest.
+{flag:sefka_zurueck} sefka: Das Blatt, %name%. Hier. Da steht dein Name drauf. Und dass ich allein gegangen bin, war dumm. Sag nichts.
+{flag:sefka_zurueck} ! flag seite_name
+stimme: Du hast meine Nase. Das habe ich damals schon gedacht. Und danach hatte ich lange Zeit, sie anzusehen.
+> Du hast mich nie aufgeweckt. -> geweckt
+> Warum hast du nicht unterschrieben? -> unterschrieben
+> Ich kenne dich nicht. -> kennen
+@geweckt
+stimme: Doch. In Gedanken. Jeden Tag gegen sieben.
+-> glocke
+@unterschrieben
+stimme: Sie haben gesagt, dann zählt es eben ohne mich.
+-> glocke
+@kennen
+stimme: Nein.
+erzaehler: Sie nickt mehrmals und wischt Salz von ihrem Schoß, bis er sauber ist.
+-> glocke
+@glocke
+stimme: Hörst du die anderen? Sechs. Jede Ebbe antworten sie, eine nach der anderen. Ich dachte immer, das ist das Echo.
+erzaehler: Weit draußen rauscht es.
+stimme: Der sechste kommt gleich. Dann will das Meer wissen, was mit dir ist. Komm zur Glocke, wenn du es ihm sagen kannst.
+! ereignis entscheidung
 -> ende

@@ -1,8 +1,9 @@
 #!/bin/sh
 # Alle Tests gleichzeitig, je Teil ein eigener Prozess ohne Fenster. Ende: 0 = alles gut
+# NUR="systeme journal ablauf_anfang" laesst nur diese Teile laufen, fuer die schnelle Fehlersuche
 cd "$(dirname "$0")/.."; T=$(mktemp -d); F='^(TESTS|ZEIT|FEHLER|BEUTE|   )|SCRIPT ERROR|Parse Error|at:.*\.gd|\[[0-9]\].*\.gd'
 # Laedt ein Skript nicht, bliebe das Fenster offen: dann sofort beenden statt aufs Zeitlimit zu warten.
-g() { n=$1; shift; t0=$(date +%s); timeout 80 sh tools/godot.sh --headless --fixed-fps 60 --path . "$@" > "$T/$n" 2>&1 & p=$!
+g() { n=$1; shift; [ -n "$NUR" ] && case " $NUR " in *" $n "*) ;; *) return;; esac; t0=$(date +%s); timeout 80 sh tools/godot.sh --headless --fixed-fps 60 --path . "$@" > "$T/$n" 2>&1 & p=$!
   # Bricht ein Ablauf mit einem Skriptfehler ab, kommt nichts mehr nach: nach zehn stillen Sekunden beenden.
   alt=x; ruhig=0
   while kill -0 $p 2>/dev/null; do
@@ -16,5 +17,5 @@ for i in anfang stand ende; do g ablauf_$i res://tests/ablauf.tscn -- $i & done;
 # Kampf: fuenf Laeufer holen sich 15 Teile aus einer Schlange, die langen (Umwandlungen) zuerst. Mehr gleichzeitig gibt der Speicher nicht her
 Q=$(mktemp -d); for w in 1 2 3 4 5; do { for i in 7 8 9 10 11 12 13 14 0 1 2 3 4 5 6; do mkdir "$Q/$i" 2>/dev/null && g kampf$i res://tests/kampf.tscn -- $i; done; } & done
 # Der Geschichtenbot ohne Punkte und Ausruestung, eine halbe Minute Watt
-{ timeout 80 sh tools/godot.sh --headless --fixed-fps 60 --path . -- --bot "" - 45 --ziele 1 --klasse schattengaenger --gebiet watt --stufe 2 --nackt > "$T/nackt" 2>&1; grep -q "NACKT unver" "$T/nackt" && grep -q "Gruppe tief" "$T/nackt" || echo "FEHLER  --nackt laeuft nicht" >> "$T/nackt"; } &
+[ -n "$NUR" ] || { timeout 80 sh tools/godot.sh --headless --fixed-fps 60 --path . -- --bot "" - 45 --ziele 1 --klasse schattengaenger --gebiet watt --stufe 2 --nackt > "$T/nackt" 2>&1; grep -q "NACKT unver" "$T/nackt" && grep -q "Gruppe tief" "$T/nackt" || echo "FEHLER  --nackt laeuft nicht" >> "$T/nackt"; } &
 wait; cat "$T"/* | grep -E "$F" | sort | uniq -c | sort -rn | head -${1:-40}; grep -q "FEHLER\|SCRIPT ERROR" "$T"/*; r=$?; rm -rf "$T" "$Q"; [ $r -ne 0 ]

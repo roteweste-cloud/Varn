@@ -1,19 +1,26 @@
-# Fach ohne Nummer: Spur von Sefkas Mutter
+# Fach ohne Nummer: Marens Harpune
 @start
 erzaehler: Ein Fach ohne Nummer. Darin liegt eine Harpune, sauber geölt, in ein Kindertuch gewickelt. In den Schaft ist ein S geschnitzt.
-{mit:sefka} sefka: Das ist mein Tuch.
-{mit:sefka} erzaehler: Sie sagt eine ganze Weile nichts mehr.
-erzaehler: Auf dem Zettel daneben steht nur: „Maren, vom Steg. Nicht verblieben. Hinterlegt an der Glocke, bis zur nächsten Ebbe.“
-{mit:dorrin} dorrin: Hinterlegt. So schreibt man über Pfand.
-{mit:dorrin & gespuer>=3} erzaehler: Dorrin sieht dabei niemanden an, schon gar nicht Sefka.
-{mit:sefka} > Sie ist nicht ertrunken, Sefka. -> lebt ! zust sefka 6
+sefka: Das ist mein Tuch.
+erzaehler: Sie faltet es auf. Sie faltet es wieder zusammen, auf dieselben Kanten.
+erzaehler: Auf dem Zettel im Fach steht: „Maren, vom Steg. Nicht verblieben. Hinterlegt an der Glocke, für ein Kind, bis zur nächsten Ebbe.“
+sefka: Für ein Kind. Ich war doch oben. Ich war die ganze Zeit oben.
+{flag:sefka_weiss} erzaehler: Sie sieht dich nicht an. Ihr denkt beide an denselben Satz.
+{!flag:sefka_weiss} > Sefka. Der Zöllner hat gesagt, für wen. Für mich. -> sagen ! flag sefka_weiss; zust sefka 6
+> Nicht verblieben. Sie lebt, Sefka. -> lebt ! zust sefka 4
 > Bis zur nächsten Ebbe. Das ist heute. -> heute
+@sagen
+erzaehler: Es dauert, bis sie fertig gefaltet hat.
+{flag:sefka_luege} sefka: Du hast „nichts“ gesagt.
+{!flag:sefka_luege} sefka: Du hast gesagt, du weißt nicht, was es heißt.
+sefka: Sag so etwas das nächste Mal sofort. Auch wenn ich gerade blute.
+-> nehmen
 @lebt
-sefka: Nein. Sie ist verpfändet. Ich weiß noch nicht, ob das besser ist.
+sefka: Sie liegt in einem Fach. Wie die Harpune.
 -> nehmen
 @heute
-{mit:sefka} sefka: Dann gehen wir jetzt schneller.
+sefka: Dann gehen wir jetzt schneller.
 -> nehmen
 @nehmen
-! flag maren_spur; item marens_harpune; quest mutter 1; xp 15
+! flag maren_spur; item marens_harpune; xp 15
 -> ende

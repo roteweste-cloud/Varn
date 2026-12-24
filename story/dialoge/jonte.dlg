@@ -1,18 +1,29 @@
 # Der Laternenwaerter, wenn die Kailaterne brennt
 @start
-{flag:jonte_da} jonte: Ich ruhe mich nur kurz aus. Dann gehe ich dem Licht nach. Immer dem Licht nach.
+{flag:jonte_da} jonte: Ich sitze nur noch kurz. Dann gehe ich dem Licht nach.
 {flag:jonte_da} -> ende
-jonte: Ist das ... Habt ihr sie angemacht? Die große? Ich habe hier gesessen und gedacht, das war es, und dann geht da hinten der Mond auf.
-> Deine Tochter hat darauf bestanden. -> nele
+erzaehler: Ein Mann lehnt am Wrack und hält sein Gesicht in den hellen Streifen, als wäre es Sonne.
+jonte: Wer hat sie angemacht?
+> Wir. Nele hat gesagt, wie. -> nele
 > Kannst du laufen? -> laufen
 @nele
 jonte: Oben gedreht?
-> Oben gedreht. -> gut ! zust sefka 5; zust hedda 3
-@gut
-jonte: Dann hat sie besser zugehört als ich dachte.
+> Oben gedreht. -> oben ! zust sefka 2
+@oben
+jonte: Ich habe ihr das ein Mal gezeigt. Da war sie drei.
+erzaehler: Er wischt sich mit dem Ärmel übers Gesicht. Auf dem Ärmel steht sein Name, in großen, schiefen Stichen.
 -> laufen
 @laufen
-jonte: Es geht schon. Hört zu: Beim zerbrochenen Schiff vorn sind Leute, die nicht zum Bergen da sind. Und unten am Markt haust etwas, das die Wegzeichen frisst. Ganz. Mit Laterne.
-jonte: Hier. Das war für den Rückweg. Ich habe ja jetzt Licht.
-! trank 2; xp 10; flag jonte_da; flag bente_durchschaut; quest vater 2
+jonte: Laufen kann ich. Ich wusste nur nicht mehr, wohin. Den ganzen Abend bin ich an demselben Anker vorbeigekommen. Und Karsks Leute auch, ich habe sie im Nebel fluchen hören.
+jonte: Dann ging die Laterne an. Und da wussten sie es auch wieder.
+> Das haben wir nicht gewollt. -> gewollt
+> Wo sind sie jetzt? -> wo
+@gewollt
+jonte: Ein Licht sucht sich nicht aus, wer hinsieht. Wenn du es auslässt, sitze ich hier noch.
+-> wo
+@wo
+jonte: Beim zerbrochenen Schiff, da, wo es eng wird. Alle fünf. Zwei liegen links oben mit Netzen.
+erzaehler: Er zieht die Wattschuhe aus und stellt sie vor dich hin.
+jonte: Die nimmst du. Das letzte Stück gehe ich barfuß, die Treppe kenne ich. Es steht zweimal „L“ drin. Sag nichts.
+! flag jonte_da; flag bente_durchschaut; item jontes_stiefel; trank 1; versprechen kerze gehalten
 -> ende

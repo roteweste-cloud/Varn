@@ -1,10 +1,7 @@
 # Ankunft im Lesesaal
 @start
-erzaehler: Regale bis unter die Decke. Der Lesesaal ist trocken, als hätte das Meer hier leise sein müssen. Alles dahinter steht unter Wasser.
-{mit:dorrin} dorrin: Das Gezeitenarchiv. Sie haben die Räume nicht abgeschlossen. Sie haben sie geflutet. Wer das Rad kannte, kam hinein, und wer es nicht kannte, wurde nass.
-{!mit:dorrin} erzaehler: Neben einem großen Rad steht eine Säule mit drei Marken. Eine davon leuchtet, genau in der Höhe des Wassers.
-{mit:iven} iven: Das Taufbuch lag immer in der Kapelle. Hinter dem Becken. Man ging früher zu Fuß hin.
-{mit:hedda} hedda: Hier unten führen sie Buch über alle, die geblieben sind. Auch über meine vier.
-{mit:hedda} ! quest register 1
-{mit:sefka} sefka: Und über eine, die nicht zu deinen gehört.
+erzaehler: Regale bis unter die Decke. Der Lesesaal ist trocken. Hinter dem Geländer steht alles unter Wasser, mitsamt den Lampen, und einige davon brennen.
+sefka: Das alles haben sie aufgeschrieben. Und dann?
+erzaehler: Neben einem großen Rad steht eine Säule mit drei Marken. Eine leuchtet, genau auf der Höhe des Wassers.
+sefka: Dann haben sie es untergetaucht, damit es keiner liest.
 -> ende

@@ -1,5 +1,5 @@
 # Truhe im Kartenzimmer
 @start
-erzaehler: Eine Lotsentruhe. Obenauf liegt eine Mütze, darunter ein Rock mit elf Taschen, alle beschriftet, eine davon mit „Taschen“.
+erzaehler: Eine Lotsentruhe. Obenauf liegt ein Rock mit elf Taschen, alle beschriftet, eine davon mit „Taschen“.
 ! flag truhe_archiv; item archivarsrock; trank 1; gold 15
 -> ende

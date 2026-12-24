@@ -6,7 +6,7 @@ signal ereignis(name: String)
 signal beitritt(unit: String)
 signal abschied(unit: String)
 signal held_neu
-const VERSION := 3
+const VERSION := 4
 const GRAD := ["Erzählung", "Abenteuer", "Tiefsee"]
 const GRAD_F := [0.66, 1.0, 1.35]
 const BEUTEL_MAX := 120
@@ -141,12 +141,17 @@ func quest(id: String, stufe: int) -> void:
 	if stufe <= int(quests.get(id, 0)): return
 	quests[id] = stufe; Journal.auftrag(id, stufe); quest_neu.emit(id)
 	var q: Dictionary = Quests.D[id]
-	Game.message.emit(("Auftrag erfüllt: " if stufe >= q.stufen.size() else ("Neuer Auftrag: " if stufe == 1 else "Auftrag: ")) + str(q.name), Color(0.96, 0.78, 0.4))
+	if stufe < q.stufen.size(): Game.message.emit("Du hast es %s versprochen" % Dialog.SPRECHER[q.von].get_slice(",", 0) if stufe == 1 and q.has("von") else str(q.kurz[stufe - 1]), Color(0.96, 0.78, 0.4))
+	elif q.has("von"): var w := Quests.ausgang(id); Game.message.emit("Versprechen " + Quests.WORT.get(w, "eingelöst"), Color(0.9, 0.5, 0.4) if w == "gebrochen" else Color(0.96, 0.78, 0.4))
 	if stufe >= q.stufen.size():
 		var l: Dictionary = q.lohn
 		if l.has("xp"): gib_xp(l.xp)
 		if l.has("gold"): gold += int(l.gold)
 		if l.has("item"): gib_stueck(l.item)
+## Ein Versprechen endet: gehalten, gebrochen oder anders. Nur, wenn es gegeben wurde, und nur einmal
+func loese(id: String, wie: String) -> void:
+	if int(quests.get(id, 0)) < 1 or erledigt(id): return
+	flags["v_" + id] = Quests.AUSGANG.find(wie); quest(id, Quests.D[id].stufen.size())
 func erledigt(id: String) -> bool: return int(quests.get(id, 0)) >= Quests.D[id].stufen.size()
 
 func stimme(u: String, n: int) -> void:

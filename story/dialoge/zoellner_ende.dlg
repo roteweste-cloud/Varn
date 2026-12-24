@@ -1,19 +1,32 @@
-# Nach dem Sieg ueber den Zoellner
+# Nach dem Zoellner: Was sagst du Sefka?
 @start
-erzaehler: Er fällt nicht um. Er setzt sich, langsam, und schlägt das Buch auf der letzten Seite auf.
-{flag:zoll_name} zoellner: %name%. ZWEIMAL GEZÄHLT. DANN WAR EINER VON EUCH ... NICHT ...
-{!flag:zoll_name} zoellner: SUMME ... STIMMT NICHT. EINER ... ZU VIEL ...
-erzaehler: Dann ist da nur noch nasser Stoff und ein Buch. Unter der letzten Zeile steht dein Name. Dahinter, in frischer Tinte: „bezahlt“.
-> Bezahlt von wem? -> wem
-> Das Buch schließen. -> zu
-@wem
-{mit:dorrin} dorrin: Das ist die Frage, die ich dir seit der Gasse nicht stelle.
-{mit:iven} iven: Die Schrift. Das ist dieselbe wie im Taufbuch.
-{mit:sefka} sefka: Darunter steht noch jemand. Eine Frau und ein Kind. Durchgestrichen ist nur das Kind.
-erzaehler: Die nächste Seite fehlt. Der Riss ist nicht alt.
--> zu
-@zu
-{mit:hedda & !flag:hedda_frei} hedda: Nimm es mit. Pell soll sehen, wie so etwas ausgeht.
-{mit:hedda & flag:hedda_frei} hedda: Ein Buch weniger auf der Welt. Damit kann ich leben.
+erzaehler: Er fällt nicht um. Er setzt sich, langsam, und schlägt das Buch auf der letzten Seite auf. Sefka lehnt drüben an der Mauer und bindet sich mit den Zähnen einen Verband.
+erzaehler: Der Zöllner winkt dich heran. Er spricht so leise, dass du dich bücken musst.
+zoellner: %name%. BEZAHLT. VON: MAREN, FISCHERIN. MIT: MAREN, FISCHERIN.
+{flag:zoll_name} zoellner: SUMME: STIMMT. ICH HABE NIE FALSCH GEZÄHLT.
+erzaehler: Dann liegen da nur noch nasser Stoff und ein Buch. Die nächste Seite ist herausgerissen, und der Riss ist frisch.
+sefka: Was hat er gesagt?
+> Dass deine Mutter bezahlt hat. Für mich. Mit sich selbst. -> wahrheit ! flag sefka_weiss; zust sefka 8
+> Etwas über deine Mutter. Ich weiß nicht, was es heißt. -> halb ! flag sefka_halb
+> Nichts. -> luege ! flag sefka_luege
+@wahrheit
+erzaehler: Sefka zieht den Verband fest.
+sefka: Für das Kind auf der Marke, meint er.
+sefka: Das bin ich. Dann hat er sich eben doch verzählt.
+erzaehler: Sie wartet, ob du widersprichst. Dann stößt sie sich von der Mauer ab, bevor du es kannst.
+-> splitter
+@halb
+sefka: Sag mir die Worte. Vielleicht weiß ich es.
+> „Maren, Fischerin.“ Mehr habe ich nicht verstanden. -> halb2
+> „Bezahlt. Von Maren. Mit Maren.“ Für mich, Sefka. -> wahrheit ! flag sefka_weiss; zust sefka 6
+@halb2
+sefka: So viel steht auch auf der Marke.
+erzaehler: Sie sieht dich einen Augenblick länger an als sonst.
+-> splitter
+@luege
+sefka: Dafür hat er lange gebraucht.
+-> splitter
+@splitter
+erzaehler: In deiner Hand ist es heiß. Der Splitter ist gewachsen, bis an den ersten Fingerknöchel, und auf dem frischen Bruch steht ein halber Buchstabe. Er klingt, wenn man ihn bewegt.
 ! flag zollbuch; quest markt 2; wird splitter siebenklang
 -> ende

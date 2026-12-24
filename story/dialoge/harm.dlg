@@ -1,22 +1,56 @@
-# Mutter Harm in der Schlange vor dem Amt
+# Mutter Harm in der Schlange: Suppe, Socken, vier Gold
 @start
-{quest:sechs>=3 & flag:tote_frei} harm: Alle, sagen sie. Alle gestrichen. Da kann mein Junge ja endlich in Ruhe tot sein.
-{quest:sechs>=3 & flag:harm_frei} harm: Meinen hat er gestrichen. Nur meinen. Ich habe mich bedankt und mich dabei geschämt.
-{quest:sechs>=3 & !flag:tote_frei & !flag:harm_frei} harm: Du hast mit ihm geredet, und ich stehe immer noch in der Schlange. So ist das wohl.
-{quest:sechs>=3} -> ende
-{quest:sechs>=1} harm: Das Kassenbuch liegt auf dem zweiten Tisch. Wenn du willst, frage ich Pell etwas Umständliches. Darin bin ich gut.
-{quest:sechs>=1} -> ende
-harm: Stellst du dich an? Ich stehe hier nur zum Bezahlen. Jeden Monat vier Gold, für die Lizenz von meinem Jungen.
-> Ist er heute Nacht dabei? -> tot
-> Viel Glück. -> ende
+{quest:marken>=2} -> hat
+{quest:marken=1} harm: Beide Paar Socken. Ich sehe von hier, dass es nur eins ist.
+{quest:marken=1} -> ende
+{flag:harm_nein} harm: Du hast es dir überlegt. Du stehst da wie Harro, wenn er etwas ausgefressen hatte.
+{flag:harm_nein} -> frage
+harm: Du hast nichts gegessen. Ich sehe das an den Ohren.
+> Ich habe gegessen. -> suppe
+> Ich gehe heute Nacht hinunter, Harm. -> weiss
+> Was machst du hier in der Schlange? -> schlange
+@suppe
+harm: Suppe zählt erst, wenn man den Teller hinterher spült. Er stand noch da.
+-> weiss
+@weiss
+harm: Ich weiß. Ich habe dir heute Morgen zwei Paar Socken aufs Bett gelegt, und du hast nicht gefragt, wofür.
+erzaehler: In ihrer Hand liegen vier Münzen, abgezählt.
+> Und wofür ist das Geld? -> schlange
+@schlange
+harm: Für Harros Marke. Er hat sie nicht zurückgegeben, also läuft sie weiter. Vier Gold im Monat. Pell schämt sich jedes Mal, und dann tun wir beide, als wäre etwas mit der Kasse.
+> Harro ist seit dreiunddreißig Jahren tot. -> tot
+> Das sind über tausendfünfhundert Gold, Harm. -> rechnen
+> Du redest nie von ihm. -> wie
 @tot
-harm: Er war beim letzten Mal dabei. Er ist noch unten.
-harm: Die Marke wurde nicht zurückgegeben, sagt Pell. Also läuft sie weiter. Ich glaube, ich bin nicht die Einzige in dieser Schlange. Man redet nur nicht darüber.
-> Ich sehe mir Pells Bücher an. -> ja ! quest sechs 1
-> Das ist bitter. Aber nicht meine Sache. -> nein
+harm: Das weiß ich. Ich habe ihn doch gekannt.
+-> frage
+@rechnen
+harm: Eintausendfünfhundertvierundachtzig. Denkst du, ich kann das nicht? Wenn ich aufhöre, macht Pell einen Strich, und dann hat es ihn nur bis vorgestern gegeben.
+-> frage
+@wie
+harm: Er war laut. Er hat sogar im Schlaf geredet. Und dann war es still im Haus, eine ganze Nacht, und am Morgen warst du da und warst lauter.
+harm: Ich habe mich nie entschuldigt, dass ich froh war.
+-> frage
+@frage
+erzaehler: Sie kramt in der Schürze und holt einen Fäustling heraus, grau, für eine große Hand.
+harm: Den anderen hat er an. Falls du ihn siehst. Nein. Falls da unten irgendwo die Marken liegen. Das Amt streicht nur, was auf dem Tisch liegt.
+> Ich bringe dir seine Marke. -> ja ! quest marken 1
+> Ich bringe sie alle mit. Alle neunundzwanzig. -> alle ! quest marken 1; flag marken_alle; zust sefka 2
+> Das kann ich dir nicht versprechen. -> nein ! flag harm_nein
 @ja
-harm: Zweiter Tisch, das dicke mit dem Lederriemen. Ich halte ihn auf, wenn es sein muss. Ich erzähle ihm von meinen Knien.
+harm: Gut. So eine Marke wiegt ja nichts. Da hast du die Hände frei.
+harm: Halt dich fest da unten. An irgendwas.
+-> ende
+@alle
+harm: Ja. So redet er auch immer.
+erzaehler: Sie merkt es, zupft an deinem Kragen und zieht ihn gerade.
+harm: Dann zieh wenigstens beide Paar Socken an.
 -> ende
 @nein
-harm: Nein. Es ist nie jemandes Sache.
+harm: Nein. Gut. Er hat es mir versprochen, weißt du.
+erzaehler: Sie steckt den Fäustling zurück. Sie muss nicht hinsehen, um die Tasche zu finden.
+-> ende
+@hat
+erzaehler: Sie sieht deinen Beutel an, dann dein Gesicht, und dann sehr lange die Schlange vor sich.
+harm: Nachher. Sag es mir nachher. Ich habe gerade erst angefangen zu warten.
 -> ende

@@ -1,11 +1,20 @@
 # Tor zum Gezeitenarchiv
 @start
-{!quest:markt>=2} erzaehler: Das Tor zum Gezeitenarchiv. Es öffnet sich nicht, solange hier noch jemand zählt.
+{!quest:markt>=2} erzaehler: Das Tor zum Gezeitenarchiv. Kein Griff, kein Schloss, nur eine Zeile: „Nach Abfertigung.“
 {!quest:markt>=2} -> ende
-{quest:archiv>=1} erzaehler: Die Stufen zum Archiv sind noch nass von euren eigenen Schritten.
 {quest:archiv>=1} -> wahl
-erzaehler: Hinter dem Tor führen Stufen hinab, in ein Licht, das von keiner Laterne kommt. Weit unten schlägt eine Glocke. Du zählst mit. Drei. Und dann, sehr leise, noch eine.
-{mit:dorrin} dorrin: Ab hier werde ich nervös. Wenn ich aufhöre zu reden, macht euch Sorgen.
+erzaehler: Hinter dem Tor führen Stufen hinab. Weit unten schlägt eine Glocke. Du zählst mit. Drei. Und dann, sehr leise und sehr nah, noch eine.
+{flag:glocke_verschwiegen} > Hast du das gehört? -> gehoert
+{!flag:glocke_verschwiegen} > Schon wieder eine zu viel. -> zuviel
+> Weitergehen. -> wahl
+@gehoert
+sefka: Drei. Wieso?
+erzaehler: Du merkst zu spät, dass du den Kopf schief hältst.
+sefka: Seit wann?
+> Seit Wochen. -> wahl
+> Schon immer, glaube ich. -> wahl
+@zuviel
+sefka: Ich höre drei. Sag Bescheid, wenn die andere näher kommt.
 -> wahl
 @wahl
 > Hinunter ins Archiv. -> runter

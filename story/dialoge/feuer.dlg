@@ -1,4 +1,4 @@
-# Stilprobe 2: Das erste Feuer im Watt. Der Mantel
+# Das erste Feuer im Watt: der Mantel. Oeffnet den ersten Platz
 @start
 erzaehler: Sefka flickt ihr Netz. Es ist nicht gerissen.
 sefka: Frag schon.
@@ -71,5 +71,5 @@ sefka: So hat sie auch immer dagestanden.
 sefka: Schlaf. Ich nehme die erste Wache.
 {flag:mantel_vorwurf} sefka: Und ich drehe mich um. Alle paar Minuten. Falls du dich fragst.
 {!flag:mantel_vorwurf} sefka: Und wenn wir wieder oben sind, bleibe ich auf deiner Straßenseite. Einmal. Zum Ausprobieren.
-! flag feuer_watt
+! flag feuer_watt; item splitter; platz 1
 -> ende

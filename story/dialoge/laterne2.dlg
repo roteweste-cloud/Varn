@@ -1,0 +1,22 @@
+# Zweite Totenlaterne: Boje, einer der Neunundzwanzig
+@start
+erzaehler: Im Schein der Laterne sitzt ein Mann auf einem Fass, das nicht mehr da ist. Am Gürtel hängt ein Schwimmgurt aus Kork.
+sefka: Boje.
+erzaehler: Sie hat den Namen gesagt, bevor du ihn lesen konntest.
+sefka: Er hat mir das Schwimmen beigebracht. Er hat mich vom Steg geworfen.
+fremder: Und? Schwimmst du?
+sefka: Ja.
+fremder: Siehst du. Sagt mal, wer hat eigentlich gewonnen? Das Rennen um die Tonne. Ich lag vorn, und dann mussten wir runter.
+> Du, Boje. -> du
+> Das weiß keiner mehr. -> keiner
+@du
+fremder: Wusste ich.
+erzaehler: Er steht auf, zieht den Schwimmgurt fest und geht, wie einer, der es jemandem erzählen will.
+-> fertig
+@keiner
+fremder: Dann steht es unentschieden. Damit kann Harro nicht leben.
+erzaehler: Das scheint ihn zu freuen. Er steht auf und nimmt das Fass mit, das nicht mehr da ist.
+-> fertig
+@fertig
+! ereignis laterne2; zust sefka 2
+-> ende

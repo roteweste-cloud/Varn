@@ -1,0 +1,27 @@
+# Ein Salzling, der nicht angreift
+@start
+{flag:salzling_zertreten} erzaehler: Zerstoßene Kristalle, sonst nichts.
+{flag:salzling_zertreten} -> ende
+{flag:salzling_gelegt} erzaehler: Der Salzling hat weitergelegt. Neben deinem Stein liegen jetzt zwei kleinere. Daneben ist Platz.
+{flag:salzling_gelegt} -> ende
+erzaehler: Ein Salzling hockt am Boden und legt Kristalle in eine Reihe. Einen großen, zwei kleine, einen großen. Er sieht euch und legt weiter.
+sefka: Warum greift der nicht an?
+erzaehler: Er schiebt einen Kristall in eure Richtung, eine Handbreit. Dann nimmt er die Hand weg und wartet.
+> Einen Kristall danebenlegen. -> legen ! flag salzling_gelegt; zust sefka 2
+> Ihn in Ruhe lassen. -> ende ! flag salzling_gelassen
+> Die Reihe zertreten. -> treten ! flag salzling_zertreten; zust sefka -4
+@legen
+erzaehler: Er betrachtet deinen Stein lange, von allen Seiten. Dann dreht er ihn um. So herum gefällt er ihm besser.
+sefka: Hast du ihm gerade etwas gesagt?
+> Ich glaube schon. -> glaube
+> Ich habe einen Stein hingelegt. -> stein
+@glaube
+sefka: Hoffentlich nichts Unhöfliches.
+-> ende
+@stein
+sefka: Er sieht nicht aus, als wäre es für ihn nur ein Stein.
+-> ende
+@treten
+erzaehler: Er springt nicht auf. Er sammelt die Splitter ein, jeden einzelnen, und trägt sie in die Mauer.
+! ereignis salzling_weg
+-> ende

@@ -54,7 +54,7 @@ Niemand schließt sich an, weil er gefragt wird. Jeder Beitritt folgt aus etwas,
 ### Hedda Rauk, Bergungsmeisterin (Kapitel 1)
 - **Im Prolog:** steht an der Treppe und zählt, wer hinuntergeht und wer hochkommt.
 - **Verschweigt:** Beim letzten Mal hat sie das Seil gekappt, an dem ihre vier Leute hingen. Sonst wären alle sechs ertrunken. Sie bezahlt deren Lizenzen, weil das Amt nur dafür eine Rechnung ausstellt.
-- **Kommt mit, weil** an Bord des fremden Schiffs jemand Josts Marke trägt. Jost war einer der vier.
+- **Kommt mit, weil** an Bord des fremden Schiffs jemand Josts Mütze trägt, mit eingenähtem Namen. Jost war einer der vier.
 
 ### Iven Tallow, Kerzenmönch (Kapitel 2)
 - **Im Prolog:** hütet am Markt drei Totenlaternen.

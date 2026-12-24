@@ -1,0 +1,24 @@
+# Erste Totenlaterne: Geske vom Markt
+@start
+erzaehler: Die Flamme greift über. Unter der Laterne steht eine Frau bis zu den Knöcheln im Wasser. Auf ihre Schürze ist ein Name gestickt: Geske.
+> „Geske.“ -> geske
+> Nichts sagen. -> still
+@still
+erzaehler: Sie wartet. Sie sieht von dir zu Sefka und wieder zurück.
+sefka: Geske.
+-> geske
+@geske
+fremder: Ja, was denn? Ich habe gleich zu.
+> Es ist Feierabend, Geske. -> feierabend
+> Geske, das Meer ist gekommen. -> meer
+@feierabend
+fremder: Na endlich.
+erzaehler: Sie bindet die Schürze ab, faltet sie und legt sie auf den Laternenfuß. Dann geht sie zwischen den Ständen davon und grüßt nach links und rechts.
+-> fertig
+@meer
+fremder: Kind, das weiß ich doch. Ich stehe drin.
+erzaehler: Sie lacht noch, als man sie schon nicht mehr sieht. Auf dem Laternenfuß liegt eine gefaltete Schürze.
+-> fertig
+@fertig
+! ereignis laterne1
+-> ende

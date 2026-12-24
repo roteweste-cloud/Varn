@@ -267,7 +267,7 @@ func umwandeln() -> void:
 		ok(Items.zeilen(it).size() > 0 and it.werte.all(func(w: Dictionary) -> bool: return w.v >= w.min and w.v <= w.max and w.stufe >= 1), it.name + ": Zeilen und Spannen"); ok(Stil.ding(it).begins_with("ding/"), it.name + ": Bild bleibt")
 	for q: Array in [["held", "haupthand", "angriff_tempo", 8.0], ["held", "haupthand", "schaden", 7.0], ["held", "ruestung", "ruestung", 19.0], ["held", "ruestung", "dornen", 21.0], ["held", "ruestung", "leben", 41.0], ["held", "stiefel", "leben", 22.0], ["held", "ring1", "kraft", 1.0], ["held", "relikt", "gewinn", 15.0], ["sefka", "haupthand", "geschosse", 1.0]]: ok(is_equal_approx(State.helden[q[0]].ausr[q[1]].mods.get(q[2], 0.0), q[3]), "Wert erhalten: %s %s" % [q[1], q[2]])
 	var w: Array = h.ausr.haupthand.spanne; ok(absf((w[0] + w[1]) * 0.5 - Hero.WAFFENTEIL - 2.1) < 0.6, "Grundschaden erhalten: %s" % [w]); ok(State.helden.hedda.ausr.has("haupthand") and State.helden.hedda.ausr.has("nebenhand"), "Leere Haende bekommen schlichte Waffen")
-	ok(State.beutel[1].basis == "schmugglerdolch" and State.beutel[0].slot == "relikt" and State.beutel[3].einzel == "ebbstiefel", "Beutel umgewandelt"); var eins := JSON.stringify(State.to_dict(), "", true); var d: Dictionary = JSON.parse_string(eins); ok(int(d.version) == 3 and State.from_dict(JSON.parse_string(eins)), "Neuer Stand laedt"); var e: Dictionary = JSON.parse_string(JSON.stringify(State.to_dict(), "", true)); d.erase("wann"); e.erase("wann"); ok(d == e, "Zweimal laden aendert nichts mehr")
+	ok(State.beutel[1].basis == "schmugglerdolch" and State.beutel[0].slot == "relikt" and State.beutel[3].einzel == "ebbstiefel", "Beutel umgewandelt"); var eins := JSON.stringify(State.to_dict(), "", true); var d: Dictionary = JSON.parse_string(eins); ok(int(d.version) == State.VERSION and State.from_dict(JSON.parse_string(eins)), "Neuer Stand laedt"); var e: Dictionary = JSON.parse_string(JSON.stringify(State.to_dict(), "", true)); d.erase("wann"); e.erase("wann"); ok(d == e, "Zweimal laden aendert nichts mehr")
 
 func speichern() -> void:
 	State.neues_spiel("schattengaenger", 2, true); State.aufnehmen("iven"); State.gib_xp(300); State.gold = 77; State.flags["x"] = 1; State.quest("markt", 1); State.zustimmung.hedda = 12
@@ -277,6 +277,10 @@ func speichern() -> void:
 	var vorher := JSON.stringify(State.to_dict(), "", true); var bl := str(State.held().blatt()); ok(Save.schreiben("1"), "schreiben"); State.neues_spiel("glutweber"); ok(Save.laden("1"), "laden")
 	var a: Dictionary = JSON.parse_string(vorher); var b: Dictionary = JSON.parse_string(JSON.stringify(State.to_dict(), "", true)); a.erase("wann"); b.erase("wann"); ok(a == b, "Spielstand identisch nach Laden"); ok(str(State.held().blatt()) == bl, "Kampfwerte identisch"); ok(State.held().tree().gueltig(State.held().baum), "Baum gueltig"); ok(Save.neuester() == "1", "neuester Stand")
 	ok(Save.schreiben("1"), "zweites Schreiben"); var f := FileAccess.open(Save.pfad("1"), FileAccess.WRITE); f.store_string("{kaputt"); f.close(); ok(Save.laden("1"), "beschaedigte Datei: voriger Stand springt ein"); ok(not Save.laden("3"), "leerer Platz laedt nicht")
+	# Staende aus Version 2: bleiben sichtbar, lassen sich nicht fortsetzen, werden beim Ueberschreiben gesichert
+	var v2 := State.to_dict().duplicate(true); v2.version = 3; v2.erase("kapitel"); var af := FileAccess.open(Save.pfad("3"), FileAccess.WRITE); af.store_string(JSON.stringify(v2)); af.close()
+	ok(not Save.laden("3") and "Version 2" in Save.zeile("3") and not Save.fortsetzbar("3") and Save.neuester() != "3", "Alter Stand wird erkannt"); ok(Save.schreiben("3") and Save.laden("3"), "Platz wieder nutzbar")
+	var gesichert := Array(DirAccess.get_files_at(Save.ordner)).filter(func(x: String) -> bool: return x.begins_with("vor_version_3_3")); ok(gesichert.size() == 1 and JSON.parse_string(FileAccess.get_file_as_string(Save.ordner + gesichert[0])).version == 3, "Alter Stand liegt gesichert daneben"); Save.schreiben("3"); Save.schreiben("3"); ok(FileAccess.file_exists(Save.ordner + gesichert[0]), "Sicherung bleibt"); DirAccess.remove_absolute(Save.pfad("3")); DirAccess.remove_absolute(Save.pfad("3") + ".alt")
 	var d := State.to_dict().duplicate(true); d.version = 99; ok(not State.from_dict(d), "Stand einer neueren Version wird abgelehnt")
 	var hd := State.held().to_dict().duplicate(true); hd.baum = ["mitte", "a3_s3"]; var hh := Hero.from_dict(hd); ok(hh.baum.size() == 1 and hh.punkte_frei() > 0, "ungueltiger Baum gibt Punkte zurueck")
 	ok(FileAccess.get_file_as_string(Save.pfad("1")) != "" and not Save.zeile("1").ends_with("leer"), "Anzeigezeile")
@@ -292,25 +296,21 @@ func anfang() -> void:
 	for q: String in Quests.D: var x: Dictionary = Quests.D[q]; ok(x.kurz.size() == x.stufen.size() - 1, q + ": Kurztext je offener Stufe"); ok(not x.lohn.has("item") or Items.gibt_es(x.lohn.item), q + ": Lohn gibt es")
 	for g: String in Gebiete.D: ok(ResourceLoader.exists(Gebiete.D[g].szene), g + ": Szene")
 
-## Gefaehrten sprechen nur, wenn sie dabei sind. Ausnahme: ihr eigenes Kennenlernen.
+## Im Prolog kaempft nur Sefka mit. Ist sie nach dem Streit vorausgegangen, darf sie bis zur Glocke nirgends mitreden
 func dabei() -> void:
-	var eigen := {"hedda": ["hedda"], "sefka": ["sefka", "sefka_watt", "sefka_kapelle", "konflikt", "stimme_ende"], "iven": ["iven", "iven_lichter"], "dorrin": ["dorrin", "dorrin_kapelle", "konflikt"]}
 	for f: String in DirAccess.get_files_at(Dialog.ORDNER):
-		if not f.ends_with(".dlg"): continue
-		var id := f.trim_suffix(".dlg"); var fehlt := {}
-		for i in 60:
-			State.neues_spiel("klingenwacht"); for u: String in ["hedda", "sefka"]: State.entlassen(u)
-			for u: String in ["hedda", "sefka", "iven", "dorrin"]: if randf() < 0.4: State.aufnehmen(u)
-			for x: String in ["marke", "kailicht", "oel", "hedda_frei", "bente_tot", "bente_verschont", "kiste_hedda", "zoll_name", "seite_name", "sefka_voraus", "dorrin_seite", "marken_hedda", "taufbuch", "maren_frei", "einig", "konflikt"]: if randf() < 0.5: State.flags[x] = 1
-			for q: String in Quests.D: State.quests[q] = randi() % (Quests.D[q].stufen.size() + 1)
-			State.gold = randi() % 100; var da := State.gruppe.duplicate(); var bx := DialogBox.new(); add_child(bx)
-			bx.gesagt.connect(func(wer: String) -> void: if eigen.has(wer) and not wer in da and not wer in State.gruppe and not id in eigen[wer] and id != "gehen_" + wer: fehlt[wer] = 1)
-			bx.starte(id); var s := 0
+		if f.ends_with(".dlg"): for z: String in FileAccess.get_file_as_string(Dialog.ORDNER + f).split("\n"): ok(not z.contains("beitritt ") or z.contains("beitritt sefka"), f + ": nur Sefka tritt bei")
+	for id: String in ["lager", "turm_start", "turmtreppe", "turm_zurueck", "archiv_zurueck", "stimme", "pegelrad", "kapellentor", "findbuch", "gezeitenkarte", "register", "taufbuch"]:
+		var fehlt := {}
+		for i in 40:
+			State.neuer_anfang(1); for x: String in ["archiv_begonnen", "archivschluessel", "flutkurbel", "taufbuch", "konflikt", "sefka_voraus"]: State.flags[x] = 1
+			if i % 2: State.flags["turm_begonnen"] = 1; State.quests["marken"] = 1
+			var bx := DialogBox.new(); add_child(bx); bx.gesagt.connect(func(wer: String) -> void: if wer == "sefka": fehlt[wer] = 1); bx.starte(id); var s := 0
 			while bx.d != null and s < 200: s += 1; if bx._wahl.is_empty(): bx._weiter()
 			else: bx.waehle(randi() % bx._wahl.size())
 			bx.free()
-		ok(fehlt.is_empty(), "%s: %s spricht, ohne dabei zu sein" % [id, fehlt.keys()])
-	Game.talking = false
+		ok(fehlt.is_empty(), id + ": Sefka spricht, obwohl sie vorausgegangen ist")
+	Game.talking = false; State.kapitel = "weite"
 
 func gespraeche() -> void:
 	var g := {}; var l := {}; var n := 0
@@ -319,7 +319,7 @@ func gespraeche() -> void:
 		n += 1; var d := Dialog.lade(f.trim_suffix(".dlg")); var p := d.pruefe(g, l); ok(p.is_empty(), "\n   ".join(p))
 	var re := RegEx.create_from_string("State\\.flags\\[\"([a-z_]+)\"\\] = |oeffne_sperre\\(\"([a-z_]+)\"|sperre\\(\"([a-z_]+)\"")   # setzt das Gebiet selbst
 	for f: String in DirAccess.get_files_at("res://world"): if f.ends_with(".gd"): for m: RegExMatch in re.search_all(FileAccess.get_file_as_string("res://world/" + f)): g[m.get_string(1) + m.get_string(2) + m.get_string(3)] = true
-	for x: String in ["torschluessel", "marke_da", "bente_fertig"]: g[x] = true
+	for x: String in ["torschluessel", "marke_da", "bente_fertig", "v_lichter", "licht1", "licht2", "pegel", "pegel_folge", "ausgang"]: g[x] = true
 	ok(n >= 40, "Gespraeche gefunden"); for x: String in l: ok(g.has(x), "%sFlag %s wird gelesen, aber nie gesetzt" % [l[x], x])
 	var k := Dialog.new(); k.id = "falsch"; k.lies("@start\nheld: Hallo\n@tot\nheld: x\n-> weg"); var fe := k.pruefe({}, {}); ok(fe.size() >= 2, "Pruefer erkennt Sackgasse und tote Marke")
 	State.neues_spiel("klingenwacht"); ok(Dialog.gilt("kraft>=4"), "Attribut"); ok(not Dialog.gilt("kraft>=9"), "Attribut zu klein"); ok(Dialog.gilt("mit:hedda & !mit:iven"), "Verknuepfung"); ok(Dialog.gilt("!flag:nix"), "Verneinung"); ok(Dialog.gilt("quest:markt=0"), "Auftrag"); ok(not Dialog.gilt("unsinn"), "Unbekanntes gilt nie")
@@ -354,10 +354,9 @@ func ausgaenge() -> void:
 	for a in [1, 2, 3]:
 		for i in 30:
 			State.neues_spiel("klingenwacht"); State.flags["ausgang"] = a
-			for u: String in ["sefka", "hedda"]: if randf() < 0.5: State.entlassen(u)
-			for u: String in ["iven", "dorrin"]: if randf() < 0.5: State.aufnehmen(u)
-			for x: String in ["marken_hedda", "hedda_frei", "einig", "weg_dorrin", "konflikt", "kailicht", "tote_frei", "bente_tot", "grete_verraten", "grete_gerettet"]: if randf() < 0.5: State.flags[x] = 1
-			var ab: Control = (load("res://ui/abspann.tscn") as PackedScene).instantiate(); add_child(ab); ok(ab._s.size() >= 5, "Abspann %d hat nur %d Seiten" % [a, ab._s.size()]); ok(a in ab.gesehen(), "Ausgang gemerkt"); ab.free()
+			State.flags["konflikt"] = 1; State.flags["einig" if randf() < 0.5 else "sefka_voraus"] = 1; State.flags[["sechs_glocken", "dorrin_ertappt", "nix"][randi() % 3]] = 1
+			for q: String in Quests.D: if Quests.versprechen(q): State.quests[q] = randi() % 3; if randf() < 0.6: State.loese(q, ["gehalten", "gebrochen"][randi() % 2])
+			var ab: Control = (load("res://ui/abspann.tscn") as PackedScene).instantiate(); add_child(ab); ok(ab._s.size() == 3 and ab._s.all(func(x: String) -> bool: return x != ""), "Abspann %d hat %d Seiten" % [a, ab._s.size()]); ok(a in ab.gesehen(), "Ausgang gemerkt"); ok(int(Save.daten("prolog").get("flags", {}).get("ausgang", 0)) == a, "Stand fuer Kapitel 1 liegt bereit"); ab.free()
 
 ## Versionsvergleich, Antwort von GitHub, Entpacken und Dateitausch samt Rueckweg
 func updates() -> void:
@@ -407,7 +406,7 @@ func oberflaeche() -> void:
 	for s: String in Items.PLAETZE + Items.SLOT_NAME.keys(): ok(ResourceLoader.exists(Stil.O + Stil.platzsymbol(s) + ".png"), "Zeichen fuer Platz " + s)
 	for a: String in f.keys() + ["leer", "gesperrt", "trank", "ausweichen"]: ok(Stil.gibt("kachel/" + a) or "| %s |" % a in kfehlt, "Gemaltes Bild " + a)
 	var bv := TreeView.new(); bv.zeige(State.held()); bv.ziel = "a5_l7"; bv.zeige(State.helden.hedda); ok(State.helden.hedda.tree().nodes.has(bv.ziel), "Baum: Auswahl passt nach dem Figurenwechsel"); bv.free()
-	for w: String in Dialog.SPRECHER: if w != "held" and Dialog.SPRECHER[w] != "": ok(Stil.gibt("portraet/" + Stil.sprecher(w)), "Portraet von " + w)
+	for w: String in Dialog.SPRECHER: if not w in ["held", "harro", "ansgar", "fremder"] and Dialog.SPRECHER[w] != "": ok(Stil.gibt("portraet/" + Stil.sprecher(w)), "Portraet von " + w)   # die drei Ertrunkenen sprechen ohne Bild
 	for w: String in Handel.LEUTE: ok(Stil.gibt("portraet/" + Stil.sprecher(w)), "Portraet von " + w)
 	for k: String in Abilities.KLASSEN: for g: String in ["", "w"]: var h := Hero.neu("held", k); h.gestalt = g; ok(Stil.gibt("portraet/" + Stil.figur(h)) and Stil.gibt("figur/" + Stil.figur(h)), "Bilder fuer " + Stil.figur(h))
 	for u: String in ["hedda", "sefka", "iven", "dorrin"]: ok(Stil.gibt("portraet/" + u) and Stil.gibt("figur/" + u), "Bilder fuer " + u)

@@ -89,7 +89,6 @@ func _inhalt() -> void:
 		if not State.flags.has("jonte_da"): _npc("jonte", "jonte", JONTE, 300, "jonte", "Dem Mann aufhelfen", "Sitting_Idle")
 	else:
 		var n := Npc.neu("jonte", JONTE, 300, "Sitting_Idle"); add_child(n); n.still(); add_child(Interact.neu(JONTE, "Reglose Gestalt", _rede.bind("jonte_tot", null), func() -> bool: return not State.flags.has("jonte_tot")))
-	if not "sefka" in State.gruppe and not State.flags.has("weg_sefka"): _npc("sefka", "sefka", Vector3(-22.4, 0, -1.6), 120, "sefka_watt", "Mit Sefka sprechen", "Idle_FoldArms")
 	add_child(Lehre.neu(hud, [
 		["angriff", "{attack} greift an. Treffer laden den blauen Balken: deine Kraft.", _kampf, func() -> bool: return party.leader().power > 62.0],
 		["kern", "{core} setzt die Kraft für einen starken Schlag ein.", _kampf, func() -> bool: return party.leader().state == Actor.S.ACT and not party.leader()._act.get("grund", false)],
@@ -124,7 +123,16 @@ func _verschwinde(a: Variant) -> void:
 	a.wish = Vector3(1, 0, 0.3).normalized() * 0.9; a.aim = Vector3.ZERO; a.invuln = 9999.0
 	await get_tree().create_timer(2.6).timeout; if is_instance_valid(a): a.queue_free()
 
+## Das erste Feuer: beginnt von selbst am Lager. Wer vorbeilaeuft, wird am Stadttor zurueckgeholt
+func _am_feuer() -> void:
+	await _ruhe(); if State.flags.has("feuer_watt") or _over: return
+	Game.talking = true; hud.titel = ""; hud.untertitel = ""; hud.schlaege = -1; hud.gemaelde = "nebel"; await create_tween().tween_property(hud, "fade", 1.0, 0.5).finished
+	for k in party.members.size(): var m := party.members[k]; if m.is_dead(): m.revive(0.5)
+	for k in party.members.size(): var m := party.members[k]; m.global_position = LAGER + Vector3(-1.4 + 2.6 * k, 0.4, 1.6); m.velocity = Vector3.ZERO; m.facing = PI if k == 0 else PI * 1.2
+	await create_tween().tween_property(hud, "fade", 0.0, 0.7).finished; hud.gemaelde = ""; Game.talking = false; _rede("feuer", null)
+
 func _tick(_d: float) -> void:
+	if not State.flags.has("feuer_watt") and State.flags.has("watt_begonnen") and not Game.talking and not _over and not party.in_fight() and party.leader().flach(LAGER) < 4.5: _rede("feuer", null)
 	if not State.flags.has("watt_begonnen") and hud.fade < 0.05 and not Game.talking: State.flags["watt_begonnen"] = 1; _rede("watt_start", null)
 	if bente and is_instance_valid(bente) and not State.flags.has("bente_fertig") and not Game.talking and not _over:
 		if not _gefragt and party.leader().flach(BENTE) < 7.5 and not party.in_fight(): _gefragt = true; party.redet_mit = null; _rede("bente_watt", null); party.redet_mit = bente
@@ -144,6 +152,7 @@ func _ereignis(n: String) -> void:
 		"zum_kai": await _ruhe(); reise("kai", "treppe")
 		"zum_markt": await _ruhe(); reise("markt", "")
 		"schleuse": oeffne_sperre("planke")
+		"feuer": _am_feuer()
 		"bente_kampf": _los()
 		"bente_weg":
 			State.flags["bente_fertig"] = 1; State.gib_xp(30 if State.flags.has("bente_verschont") else 10)

@@ -3,18 +3,18 @@ extends "res://tools/bot.gd"
 ## --nackt = keine Punkte verteilen, nichts anlegen. --tode <n> = so oft faellt die Gruppe, bevor der Lauf endet (sonst 5).
 ## Spielart 0 = freundlich, 1 = hart, 2 = zufaellig. Prueft, dass jedes Gebiet ohne Fenster bis zum Ende durchgeht.
 const ZIELE := {
-	"kai": ["Am Lizenzamt vorsprechen", "Mit der alten Frau sprechen", "Mit der Bergungsmeisterin sprechen", "Mit dem Kind sprechen", "Mit dem Händler sprechen", "Kailaterne", "Mit dem Kind sprechen", "Kassenbuch", "Am Lizenzamt vorsprechen", "Mit der alten Frau sprechen", "Mit der Frau am Steg sprechen", "Mit Bente Karsk sprechen", "Die Ebbtreppe"],
-	"watt": ["Mit Sefka sprechen", "Seekiste", "Dem Mann aufhelfen", "Reglose Gestalt", "Gebrochener Mast", "Rasten", "Stadttor von Tiefvarn"],
-	"markt": ["Mit dem Mönch sprechen", "Mit dem Händler sprechen", "Mit Bente Karsk sprechen", "Den Fremden ansprechen", "Versiegelte Kiste", "Mit der Bergerin sprechen", "Laterne anzünden", "Laterne anzünden", "Laterne anzünden", "Rasten", "!schlickfresser", "Mit der Bergerin sprechen", "Rasten", "Vernagelter Durchgang", "@20:16.4", "@23:11", "Vernagelter Durchgang", "Zolltor", "@26:4", "Rasten", "!zoellner", "Tor zum Gezeitenarchiv"],
-	"archiv": ["Aufgeschlagenes Findbuch", "~1", "Gezeitenkarte", "Lotsentruhe", "Rasten", "~0", "Magazintor", "!aktenfresser", "Register der letzten Ebbe", "Schwere Kurbel", "Fach ohne Nummer", "Rasten", "~2", "Tor der Taufkapelle", "~0", "~2", "Tor der Taufkapelle", "@10.5:-14", "Mit Sefka sprechen", "Mit Dorrin sprechen", "Das Taufbuch", "Stufen zum Glockenturm"],
+	"kai": ["Am Lizenzamt vorsprechen", "Mit der alten Frau sprechen", "Mit dem Kind sprechen", "Mit dem Händler sprechen", "Kailaterne", "Kassenbuch", "Am Lizenzamt vorsprechen", "Mit Bente Karsk sprechen", "Mit Hedda Rauk sprechen", "Die Ebbtreppe"],
+	"watt": ["Seekiste", "Dem Mann aufhelfen", "Reglose Gestalt", "Gebrochener Mast", "Rasten", "Stadttor von Tiefvarn"],
+	"markt": ["Mit Bente Karsk sprechen", "Den Fremden ansprechen", "Was macht er da?", "Versiegelte Kiste", "Mit der Bergerin sprechen", "Laterne anzünden", "Laterne anzünden", "Rasten", "!schlickfresser", "Laterne anzünden", "Mit der Bergerin sprechen", "Mit dem Mönch sprechen", "Rasten", "Vernagelter Durchgang", "@20:16.4", "@23:11", "Vernagelter Durchgang", "Zolltor", "@26:4", "Rasten", "!zoellner", "Tor zum Gezeitenarchiv"],
+	"archiv": ["Aufgeschlagenes Findbuch", "~1", "Gezeitenkarte", "Lotsentruhe", "Rasten", "~0", "Magazintor", "!aktenfresser", "Register der letzten Ebbe", "Schwere Kurbel", "Fach ohne Nummer", "Rasten", "~2", "Tor der Taufkapelle", "~0", "~2", "Tor der Taufkapelle", "@10.5:-14", "Das Taufbuch", "Stufen zum Glockenturm"],
 	"turm": ["Rasten", "@-4:13", "Rasten", "@-3:-3", "Rasten", "@-20:-3.2", "!stimme", "Rasten", "Vor die Glocke treten"],
 	"flut": ["@-229:0"]}
 ## ~n = Rad auf Stand n stellen
 const STAND := ["Auf Ebbe", "halbes Wasser", "auf Flut"]
-const AUSGANG := [["zerschlagen", "Zuschlagen"], ["Bleiben und", "Ich bleibe"], ["Beide Zeilen", "„"]]
+const AUSGANG := [["zerschlage", "Zuschlagen"], ["sie halte", "Die Hand auf die Glocke"], ["beide Zeilen", "Noch ein letztes Mal"]]
 var _rad := ""
-const HART := ["Diese Seite gehört", "Ist er heute Nacht dabei", "Ich sehe mir Pells", "Ich habe die Lizenz", "keine Zeit", "Hol sie dir", "hier begraben", "wert", "Aufbrechen", "behalten", "Sechzig Gold", "Es sind nur Laternen", "Dann bleibt er", "Wir zahlen nicht", "Ich habe keine Zeit", "Die Laterne mitnehmen", "Sefka hat recht", "Geh einfach"]
-const WUNSCH := ["Hinunter ins Archiv", "Aufschließen", "Ihr vertraut mir", "Klärt das oben", "Aldis. Ich bin wach", "Marken", "Hinauf.", "nicht vor zu sterben", "Gespür", "Vier davon", "Alle Toten", "Streichen Sie", "Ist er heute Nacht dabei", "Ich sehe mir Pells", "Ich kümmere mich", "Öl für", "Es ist für Neles", "zehn Gold", "Oben drehen", "Im Vorbeigehen", "Mutter Harm ein Zeichen", "vorn steht", "den Weg kennt", "Einverstanden", "Komm mit", "Dann eben mit uns", "Hinunter", "Wunden", "Willkommen", "Dann kommt er mit", "bringen", "Du hilfst uns", "Hedda", "Kraft", "Gewandtheit", "Geist", "Schlüssel", "Riegel", "Fünfzig Gold", "Was kostet", "Mein Name", "Hindurch", "Nimm sie", "Dann hilft es", "Nur ausruhen", "Ich brauche nichts", "Nichts weiter"]
+const HART := ["nicht versprechen", "Das sage ich nur", "Dann nicht", "Nichts sagen", "Dann nimm sie dir", "Du hättest uns", "Nur den Mantel", "liegen lassen", "Die Laterne mitnehmen", "lass es", "dunkel", "Hol ihn dir selbst", "Die Reihe zertreten", "Aufbrechen", "Wir zahlen nicht", "Nichts.", "Die Marken bleiben", "Vier alte Marken", "Niemand.", "Die Finger aufbiegen", "Hätte es etwas", "Weitergehen", "Dann holen wir sie"]
+const WUNSCH := ["Hinunter ins Archiv", "Aufschließen", "Hinauf.", "Gehen wir", "Ich bringe sie alle", "Dann zünde ich", "Ich zünde sie an", "Öl. Für", "Jonte ist noch", "Oben drehen", "Und die da", "Nimm deine Leute", "Links oben", "[", "Einen Kristall", "Gib mir das Licht", "Wir holen dir", "Hier ist deine Pfeife", "Ansgar war da. Er steht", "„Geske", "„Ansgar", "Schlüssel", "Riegel", "Fünfzig Gold", "Was kostet", "Mein Name", "Hindurch", "Dass deine Mutter", "Harro. Harm schickt", "Aldis. Ich bin wach", "Hinunter ins Watt", "Sefka machen lassen", "Sefka, fass", "Weiter"]
 static var art := 0
 static var ges := 0.0
 var _puls := 5.0 if "--spur" in OS.get_cmdline_user_args() else 30.0
@@ -123,7 +123,6 @@ func _antworte() -> void:
 		var a := OS.get_cmdline_user_args(); var n: int = int(a[a.find("--ausgang") + 1]) if "--ausgang" in a else [3, 1, 2][art]
 		if n == 3 and not State.flags.has("seite_name"): n = 1
 		k = _suche(b._wahl, AUSGANG[n - 1]); if k >= 0: b.waehle(k); return
-	if b.d.id == "konflikt" and art == 2: k = _suche(b._wahl, ["Dorrin wollte uns"])
 	if art == 1: k = _suche(b._wahl, HART)
 	if k < 0 and (art != 2 or b.d.id in ["steg", "steg_innen", "zolltor", "watt_tor", "treppe", "archiv", "magazintor", "turmtreppe"]): k = _suche(b._wahl, WUNSCH)
 	# Schon Gefragtes nicht endlos wiederholen
