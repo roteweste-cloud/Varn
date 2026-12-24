@@ -10,7 +10,9 @@ static var _treu := {}
 var _it: Interact
 var _such := 0.0
 func _ready() -> void:
-	super(); _orte[m.id] = _orte.get(m.id, 0) + 1; _zuletzt[m.id] = ges
+	super()
+	if not "--klein" in OS.get_cmdline_user_args() and State.kapitel != "k8": for u: String in State.reserve(): if State.gruppe.size() < State.platzzahl(): State.hole(u)   # freie Plaetze fuellen wie ein Spieler auf dem Schiff
+	_orte[m.id] = _orte.get(m.id, 0) + 1; _zuletzt[m.id] = ges
 	if State.kapitel != _treu.get("k", ""): _treu["k"] = State.kapitel; print("KAPITEL %s nach %.0f s: Stufe %d, XP %d, Gold %d, Gruppe %s" % [State.kapitel, ges, State.held().stufe(), State.held().xp, State.gold, State.gruppe])
 	_sichere(m.id)
 func _sichere(n: String) -> void:

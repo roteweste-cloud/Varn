@@ -37,9 +37,10 @@ var _kampf := {}
 func _miss(p: Party, d: float) -> void:
 	if p.in_fight():
 		if _kampf.is_empty(): _kampf = {"t": 0.0, "vor": _taken, "wer": {}, "min": 1.0, "summe": 1.0, "tot": {}}
-		if _kampf.t < 90.0 and _kampf.t + d >= 90.0:
+		if int(_kampf.t / 90.0) != int((_kampf.t + d) / 90.0) and _kampf.t < 400.0:
 			print("LANGER KAMPF in %s, Spielfigur bei %s" % [m.id, p.leader().global_position.snapped(Vector3.ONE * 0.1)])
 			for e: Actor in p.leader().foes(): if e.alert: print("LANG   %s bei %s, Kraft %d/%d, Zustand %d, Hirn %s" % [e.unit, e.global_position.snapped(Vector3.ONE * 0.1), e.hp, e.max_hp, e.state, e.brain.get("stand")])
+			for e: Actor in p.members: print("LANG   - %s bei %s, Ziel %s" % [e.unit, e.global_position.snapped(Vector3.ONE * 0.1), e.brain.get("ziel") if e.brain else "?"])
 		_kampf.t += d; for e: Actor in p.leader().foes(): if e.alert: _kampf.wer[e.get_instance_id()] = e.unit
 		var hat := 0.0; var voll := 0.0
 		for x in p.members: hat += x.hp; voll += x.max_hp; _kampf.min = minf(_kampf.min, x.hp / x.max_hp); if x.is_dead(): _kampf.tot[x.unit] = 1

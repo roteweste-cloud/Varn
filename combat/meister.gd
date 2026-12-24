@@ -12,6 +12,7 @@ var _uhr := {}
 var _bis := -1.0
 var orte: Array = []
 var _druck := 0
+var _siegel := 0.0
 const STILL := 2.7
 const VORLAUF := 4.2
 func _init(p := {}) -> void: plan = p
@@ -30,7 +31,8 @@ func neu_anfangen() -> void:
 func think(delta: float) -> void:
 	if not me.alert: super(delta); return   # wacht wie jeder andere auf, wenn er jemanden sieht
 	if stand < plan.phasen.size() and (float(plan.phasen[stand].bei) >= 1.0 or me.hp <= me.max_hp * (float(plan.phasen[stand].bei) + 0.006)): _phase(plan.phasen[stand])
-	if me.buffs.has("siegel") and buettel.all(func(b: Variant) -> bool: return not is_instance_valid(b) or (b as Actor).is_dead()): me.buffs.erase("siegel"); me.brich(); Game.message.emit("Der Schutz bricht", Hud.TEAL); _naechster_boden()
+	if me.buffs.has("siegel"): _siegel += delta   # haengt ein Helfer unerreichbar fest, bricht der Schutz nach einer Weile von selbst
+	if me.buffs.has("siegel") and (_siegel > 40.0 or buettel.all(func(b: Variant) -> bool: return not is_instance_valid(b) or (b as Actor).is_dead())): me.buffs.erase("siegel"); me.brich(); Game.message.emit("Der Schutz bricht", Hud.TEAL); _naechster_boden()
 	if _gibt_auf() > 0.0 and stand >= plan.phasen.size() and me.hp <= me.max_hp * (_gibt_auf() + 0.004): _ende(); return
 	if _bis >= 0.0: _schlag_laeuft(delta); return
 	for k: String in _uhr:
@@ -43,7 +45,7 @@ func _phase(p: Dictionary) -> void:
 	if p.has("sagt"): Game.message.emit(p.sagt, Hud.GOLD)
 	if p.has("zorn"): me.staerke("zorn", p.zorn, 9999.0)
 	if p.has("rufe"): _rufe(p.rufe[0], int(p.rufe[1]))
-	if p.has("siegel"): me.staerke("siegel", {"schutz": 75}, 9999.0)
+	if p.has("siegel"): _siegel = 0.0; me.staerke("siegel", {"schutz": 75}, 9999.0)
 	else: _naechster_boden()
 	if stand > 1: Fx.ring(me.get_parent(), me.global_position, 4.5, plan.get("farbe", Color(1.0, 0.75, 0.35))); Sfx.play(p.get("ton", "glocke"), me.global_position); Game.shake = 0.4
 func _rufe(art: String, n: int) -> void:
@@ -60,7 +62,10 @@ func _ringe() -> void:
 	for i in 1 + int(stand > 1) + int(stand > 2 and State.grad > 0): get_tree().create_timer(0.45 + i * 1.1, false).timeout.connect(func() -> void: if is_instance_valid(me) and not me.is_dead() and not Game.talking: me.get_parent().add_child(Klangring.neu(me, 15.0, 6.2, -10.0 if i == 0 else randf() * TAU, plan.get("farbe", Color(0.42, 0.95, 0.88)))))
 func _marken() -> void:
 	var a: Dictionary = Abilities.D[plan.get("marke", "flutmarke")]
-	for f: Actor in me.foes(): var z := Zone.new(); z.setup(me, a, a.chain[0], f.global_position + Vector3(randf_range(-0.6, 0.6), 0, randf_range(-0.6, 0.6))); me.get_parent().add_child(z)
+	var da: Array = []   # liegen Marken uebereinander, zaehlt nur eine: Eine dichte Gruppe naehme sonst fuenffachen Schaden
+	for f: Actor in me.foes():
+		if da.any(func(q: Vector3) -> bool: return f.flach(q) < 2.6): continue
+		da.append(f.global_position); var z := Zone.new(); z.setup(me, a, a.chain[0], f.global_position + Vector3(randf_range(-0.6, 0.6), 0, randf_range(-0.6, 0.6))); me.get_parent().add_child(z)
 func _sog() -> void:
 	_pose("Spell_Simple_Idle", 0.7, 1.1); Sfx.play("sog", me.global_position); Fx.ring(me.get_parent(), me.global_position, 7.0, plan.get("farbe", Color(0.3, 0.7, 0.9)))
 	for f: Actor in me.foes(): var q := me.global_position - f.global_position; q.y = 0.0; if q.length() < 11.0 and q.length() > 2.5: f.velocity += q.normalized() * 11.0; f.setze("langsam", 2.0, me)
