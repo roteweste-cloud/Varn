@@ -24,6 +24,9 @@ func _einrichten() -> void:
 	blick = float(o.get("blick", 135.0)); stufe_f = Kapitel.gegner(State.held().stufe()) * float(o.get("kraft", 1.0)) * float(Kapitel.mass(id)[0]); klang = o.get("klang", t.klang)
 	_rechne(); for n: String in tore: tore[n].y = hoehe(tore[n].x, tore[n].z) + 0.3
 
+## Wer allein geht, wird nicht geschont wie im Prolog: Kein Gefaehrte faengt Treffer ab, aber auch keiner im Weg
+func _staerke() -> float: return super() * (1.4 if State.gruppe.size() < 2 else 1.0)
+
 func _formen() -> Array:
 	var a := []
 	for q: Array in o.get("kreise", []): a.append([Vector2(q[0] - q[2], q[1] - q[2]), Vector2(q[0] + q[2], q[1] + q[2])])

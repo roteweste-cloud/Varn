@@ -363,6 +363,10 @@ func gespraeche() -> void:
 	for u: String in Abilities.UNITS: for k: String in ["anfaellig", "widersteht"]: for t: String in Abilities.UNITS[u].get(k, []): ok(Texts.TAG.has(t), "%s: unbekannte Schule %s" % [u, t])
 	for u: String in Abilities.GEFAEHRTEN:   # jeder Gefaehrte laesst sich mit voller Ausruestung darstellen
 		var h := Hero.neu(u); var c := CharacterBuilder.build(h.bild() if CharacterBuilder.LOOKS.has(h.bild()) else str(Abilities.UNITS[u].look), {"ruestung": ["panzer", 3, null], "stiefel": ["stiefel", 3, null], "handschuhe": ["handschuhe", 3, null], "guertel": ["guertel", 3, null], "helm": ["helm", 3, null]}); ok(c.has_node("Skeleton3D"), u + " mit Ausruestung"); c.free()
+	# "if x: return; y()" in einer Zeile: y laeuft nie. So blieb das Spiel einmal nach einer Niederlage haengen
+	var rx := RegEx.create_from_string("(?m)\\bif [^:\\n]*: return\\b[^;\\n]*; ")
+	for o: String in ["art", "combat", "core", "data", "kampagne", "party", "story", "ui", "world"]:
+		for f: String in DirAccess.get_files_at("res://" + o): if f.ends_with(".gd"): var m := rx.search(FileAccess.get_file_as_string("res://%s/%s" % [o, f])); ok(m == null, "%s/%s: tote Anweisung nach return: %s" % [o, f, m.get_string() if m else ""])
 	# Wortwechsel beim Gehen: Kennung nur einmal, Sprecher bekannt, kurz genug, Flags werden irgendwo gesetzt
 	var uw := {}
 	for q: Array in Unterwegs.D:

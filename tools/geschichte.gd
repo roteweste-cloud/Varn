@@ -71,7 +71,7 @@ func _gegner(l: Actor) -> Array: return l.foes().filter(func(e: Actor) -> bool: 
 func _klasse() -> String: var a := OS.get_cmdline_user_args(); var i := a.find("--klasse"); return a[i + 1] if i >= 0 else ["klingenwacht", "schattengaenger", "glutweber"][art]
 func _process(d: float) -> void:
 	if _done: return
-	if int(ges / _puls) != int((ges + d) / _puls): print("PULS %d s, echt %d s, %s Ziel %d, Figur %s, Kampf %s, redet %s, Bild %.1f ms, Physik %.1f ms, Knoten %d, Musik %s" % [ges, Time.get_ticks_msec() / 1000, m.id, _i, m.party.leader().global_position.snapped(Vector3.ONE * 0.1), m.party.in_fight(), Game.talking, Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0, Performance.get_monitor(Performance.OBJECT_NODE_COUNT), "%s %d %s" % [Musik.jetzt, Musik.lage, Musik._db.map(func(x: float) -> int: return roundi(x))]])
+	if int(ges / _puls) != int((ges + d) / _puls): print("PULS %d s, echt %d s, %s Ziel %d, Figur %s, Kampf %s, redet %s, Bild %.1f ms, Physik %.1f ms, Knoten %d, Musik %s, Leben %s" % [ges, Time.get_ticks_msec() / 1000, m.id, _i, m.party.leader().global_position.snapped(Vector3.ONE * 0.1), m.party.in_fight(), Game.talking, Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0, Performance.get_monitor(Performance.OBJECT_NODE_COUNT), "%s %d %s" % [Musik.jetzt, Musik.lage, Musik._db.map(func(x: float) -> int: return roundi(x))], m.party.members.map(func(x: Actor) -> String: return "%.1f%s%d" % [x.hp, "t" if x.is_dead() else "l", x.state])])
 	ges += d; _miss(m.party, d); super(d)
 	if ges > limit and not _done: _aus("ZEIT UM bei %s" % _wo())
 	if m.hud.banner != "" and not _done:
@@ -79,7 +79,9 @@ func _process(d: float) -> void:
 		if tode >= int(_wert("--tode", "5")): _aus("ZU OFT GEFALLEN"); return
 		_done = true; Save.laden("auto"); Gebiete.lade()
 func _wo() -> String: return str(ZIELE[m.id][mini(_i, ZIELE[m.id].size() - 1)]) if ZIELE.has(m.id) else str(m.party.leader().global_position.snapped(Vector3.ONE * 0.1))
-func _finish(r: String) -> void: if r != "VERLOREN": _aus(r)
+func _finish(r: String) -> void:
+	if r != "VERLOREN": _aus(r)
+	else: print("GRUPPE TOT in %s nach %.0f s, over %s, Banner %s, redet %s" % [m.id, ges, m._over, m.hud.banner, Game.talking])
 func _aus(r: String) -> void:
 	if _done: return
 	_done = true; for a: String in Game.ACTIONS: _press(a, false)

@@ -59,7 +59,7 @@ func _ready() -> void:
 	st.loop_mode = AudioStreamWAV.LOOP_FORWARD; st.loop_end = int(st.get_length() * st.mix_rate)
 	amb.stream = st; amb.volume_db = -17.0; amb.bus = "Klang"; amb.process_mode = Node.PROCESS_MODE_ALWAYS; add_child(amb); amb.play()
 	Musik.spiele("flucht" if id == "flut" else str(Gebiete.D[id].get("musik", id)))
-	Game.party_wiped.connect(func() -> void: if _gnade(): return; _end("Die Flut nimmt euch", "Letzten Stand laden: "); hud.rat = Lehre.rat())
+	Game.party_wiped.connect(_alle_gefallen)
 	Game.vor_speichern = func() -> void: _merke(); karte.sichere()
 	State.beitritt.connect(_kommt); State.abschied.connect(_geht); State.ereignis.connect(_melde_ereignis); hud.dialog.gesagt.connect(_gesagt); hud.dialog.regie.connect(_regie)
 	Game.message.emit(Gebiete.D[id].name, Hud.GOLD)
@@ -554,6 +554,9 @@ func _hirn(u: String) -> EnemyBrain: return BossBrain.new() if u == "zoellner" e
 
 ## Darf die Gruppe noch einmal aufstehen? Nur in der Kampagne, siehe Ort
 func _gnade() -> bool: return false
+func _alle_gefallen() -> void:
+	if _gnade(): return
+	_end("Die Flut nimmt euch", "Letzten Stand laden: "); hud.rat = Lehre.rat()
 func _nach_kampf() -> void: await get_tree().create_timer(1.2).timeout; _sichern()
 
 func _beute(a: Actor, f: float) -> void:

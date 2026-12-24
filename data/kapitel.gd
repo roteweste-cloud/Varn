@@ -31,7 +31,7 @@ static func vorrat(t: String) -> float:
 static func gegner(stufe: int) -> float: return 0.75 + 0.105 * maxi(stufe - 4, 0) + 0.0035 * pow(maxi(stufe - 4, 0), 2.0)
 ## Feineinstellung je Kapitelteil, gemessen mit tools/eichen.sh: [Schaden und Kraft, Leben gewoehnlicher Gegner, Leben der Bosse].
 ## Ziel auf "Abenteuer" mit voller Gruppe: ein Kampf 10 bis 25 s, ein Boss 50 bis 100 s, der Schwaechste faellt dabei unter die Haelfte
-const MASS := {"k1": [1.3, 7.0, 5.5], "k2": [1.4, 5.5, 3.5], "tr": [2.0, 7.0, 2.0], "si": [2.0, 6.5, 1.8], "um": [2.0, 6.5, 2.0], "zs": [1.8, 5.5, 2.0], "sa": [1.7, 7.0, 2.0], "an": [1.2, 4.0, 1.9], "f": [1.1, 2.8, 1.7]}
+const MASS := {"k1": [1.2, 4.2, 3.6], "k2": [1.4, 5.5, 3.5], "tr": [2.0, 7.0, 2.0], "si": [2.0, 6.5, 1.8], "um": [2.0, 6.5, 2.0], "zs": [1.8, 5.5, 2.0], "sa": [1.7, 7.0, 2.0], "an": [1.2, 4.0, 1.9], "f": [1.1, 2.8, 1.7]}
 static func mass(g: String) -> Array: return MASS.get(g.get_slice("_", 0), [1.0, 1.0, 1.0])
 static var zaeh := [1.0, 1.0]   # Leben im jetzigen Gebiet: gewoehnlich, Boss
 const GRUND := {
