@@ -8,8 +8,10 @@ var _news := Neuigkeiten.new()
 func _ready() -> void:
 	super(); mouse_filter = MOUSE_FILTER_IGNORE; Game.menu_open = false; Game.talking = false; get_tree().paused = false
 	var a := OS.get_cmdline_user_args(); var i := a.find("--klasse") if not get_tree().root.has_node("Bilder") else -1
-	if "--bot" in a or i >= 0: Save.probe_ordner()
+	if "--bot" in a or "--stand" in a or i >= 0: Save.probe_ordner()
 	var gr := int(a[a.find("--grad") + 1]) if "--grad" in a else 1
+	if "--kraft" in a: Kapitel.probe = float(a[a.find("--kraft") + 1])
+	if "--stand" in a: if State.from_dict(JSON.parse_string(FileAccess.get_file_as_string(a[a.find("--stand") + 1]))): _los.call_deferred(); return   # Bot: ab einem mit --sichere abgelegten Stand
 	if "--geschichte" in a: State.neuer_anfang(gr); _los.call_deferred()
 	elif "--bot" in a or i >= 0:
 		State.neues_spiel(a[i + 1] if i >= 0 else "klingenwacht", gr, not "--nackt" in a); var g := a.find("--gebiet"); if g >= 0: State.gebiet = a[g + 1]

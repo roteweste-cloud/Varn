@@ -11,6 +11,7 @@ iven: Setzt euch. Ihr müsst nicht. Doch, setzt euch, ich habe für drei gekocht
 sefka: Hat der Orden eine Marke bekommen?
 iven: Der Orden nicht. Ich bin an Frau Rauk vorbeigegangen. Sie hat gefragt, wie viele wir sind. Ich habe gesagt, einer. Sie hat gefragt, wie viele wieder hochkommen, und da habe ich etwas zu lange überlegt.
 erzaehler: In deiner Tasche wird der Splitter warm. Du schließt die Hand darum, und deine Finger kennen einen Griff, den dir niemand gezeigt hat.
+~ blick iven held
 iven: Hast du Schmerzen?
 > Nein. Mir ist nur etwas eingefallen. -> eingefallen
 > Hörst du das auch? -> hoeren ! flag glocke_iven
@@ -19,6 +20,7 @@ iven: Das ist hier unten selten etwas Gutes.
 ! flag feuer_markt; platz 2
 -> bitte
 @hoeren
+~ stille 1.0
 erzaehler: Das Messer hält an. Er sieht nicht auf deine Hand. Er sieht hinter dich.
 iven: Nein. Nein, ich höre nichts. Schon lange nicht.
 ! flag feuer_markt; platz 2
@@ -48,6 +50,7 @@ iven: Alle drei. Man sieht sie von hier. War ... es heißt ja, manchmal kommt je
 > Ansgar war da. Er hat gewusst, dass du kein Fieber hattest. -> bleibt
 > Niemand. -> luege
 @geht
+~ stille 1.4
 erzaehler: Die Kartoffel rollt ins Feuer.
 iven: Was sagt man denn da? Ich hatte mir etwas überlegt. Vor Jahren. Es war sehr gut.
 sefka: Seinen Namen.

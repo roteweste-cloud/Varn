@@ -4,12 +4,14 @@ erzaehler: Er fällt nicht um. Er setzt sich, langsam, und schlägt das Buch auf
 erzaehler: Der Zöllner winkt dich heran. Er spricht so leise, dass du dich bücken musst.
 zoellner: %name%. BEZAHLT. VON: MAREN, FISCHERIN. MIT: MAREN, FISCHERIN.
 {flag:zoll_name} zoellner: SUMME: STIMMT. ICH HABE NIE FALSCH GEZÄHLT.
+~ stille 1.4
 erzaehler: Dann liegen da nur noch nasser Stoff und ein Buch. Die nächste Seite ist herausgerissen, und der Riss ist frisch.
 sefka: Was hat er gesagt?
 > Dass deine Mutter bezahlt hat. Für mich. Mit sich selbst. -> wahrheit ! flag sefka_weiss; zust sefka 8
 > Etwas über deine Mutter. Ich weiß nicht, was es heißt. -> halb ! flag sefka_halb
 > Nichts. -> luege ! flag sefka_luege
 @wahrheit
+~ stille 1.2
 erzaehler: Sefka zieht den Verband fest.
 sefka: Für das Kind auf der Marke, meint er.
 sefka: Das bin ich. Dann hat er sich eben doch verzählt.

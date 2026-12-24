@@ -56,7 +56,7 @@ func _ready() -> void:
 	Musik.spiele("flucht" if id == "flut" else id)
 	Game.party_wiped.connect(func() -> void: _end("Die Flut nimmt euch", "Letzten Stand laden: "); hud.rat = Lehre.rat())
 	Game.vor_speichern = func() -> void: _merke(); karte.sichere()
-	State.beitritt.connect(_kommt); State.abschied.connect(_geht); State.ereignis.connect(_melde_ereignis); State.held_neu.connect(_held_neu)
+	State.beitritt.connect(_kommt); State.abschied.connect(_geht); State.ereignis.connect(_melde_ereignis); State.held_neu.connect(_held_neu); hud.dialog.gesagt.connect(_gesagt); hud.dialog.regie.connect(_regie)
 	Game.message.emit(Gebiete.D[id].name, Hud.GOLD)
 	Game.bild_geaendert.connect(_schlank); _schlank()
 	_warm_up()
@@ -391,9 +391,35 @@ func _rede(d: String, n: Npc) -> void:
 	if n and is_instance_valid(n): n.rede(false)
 	party.redet_mit = null; _sichern()
 
+## Wer spricht, wird angesehen, und Gefaehrten wenden sich dem zu, mit dem sie reden
+func _figur(wer: String) -> Node3D:
+	if wer == "held": return party.leader()
+	if _npcs.has(wer) and is_instance_valid(_npcs[wer][0]): return _npcs[wer][0]
+	for a in party.members: if a.unit == wer: return a
+	return null
+func _wende(a: Node3D, zu: Node3D, weg := false) -> void:
+	if a == null or zu == null or a == zu: return
+	var q := (zu.global_position - a.global_position) * (-1.0 if weg else 1.0)
+	if a is Actor: a.facing = atan2(q.x, q.z)
+	elif a is Npc: a.ziel = null if weg else zu; if weg: a.create_tween().tween_property(a, "rotation:y", a.rotation.y + wrapf(atan2(q.x, q.z) - a.rotation.y, -PI, PI), 0.5)
+func _gesagt(wer: String) -> void:
+	if wer == "erzaehler" or party == null: return
+	var f := _figur(wer); if f and f != party.leader() and f.global_position.distance_to(party.leader().global_position) < 9.0: _wende(party.leader(), f); if f is Actor: _wende(f, party.leader())
+func _regie(t: PackedStringArray) -> void:
+	var a := _figur(t[1]); if a == null: return
+	if t[0] == "blick": _wende(a, party.leader() if t[2] == "weg" else _figur(t[2]), t[2] == "weg")
+	elif a is Npc: a._ap.play(t[2], 0.4)
+
+## Wortwechsel beim Gehen, siehe Unterwegs
+var _uw_pause := 6.0
+func _unterwegs(d: float) -> void:
+	_uw_pause -= d; if _uw_pause > 0.0 or Game.talking or Game.menu_open or Game.tactical or _over or hud.fade > 0.02 or party.in_fight() or hud.lehre != "": return
+	_uw_pause = 0.4; var q := Unterwegs.passend(id, party.leader().global_position); if q.is_empty(): return
+	if party.members.any(func(a: Actor) -> bool: return a.is_dead()): return
+	State.flags["uw_" + q[0]] = 1; hud.murmle(q[5]); _uw_pause = 14.0
+
 func _melde_ereignis(n: String) -> void:
 	if n.begins_with("handel_"): await _ruhe(); hud.handel.oeffne(n.substr(7), party)
-	elif n == "iven_lichter": await _ruhe(); _rede("iven_lichter", null)
 	else: _ereignis(n)
 ## Wartet, bis das laufende Gespraech ganz zu Ende ist.
 func _ruhe() -> void:
@@ -443,7 +469,7 @@ func _sichern() -> void:
 ## Groessere Gruppen treffen auf zaehere Gegner, kleinere auf schwaechere. Gilt auch, wenn unterwegs jemand beitritt oder geht.
 const GRUPPE_F := [0.5, 0.5, 0.78, 1.0, 1.55, 2.1, 2.65]
 var tief_f := 1.0                         # Zuschlag ab "Abenteuer": spaete Gebiete rechnen mit ausgebauten Gruppen, "Erzaehlung" bleibt frei davon
-func _staerke() -> float: return float(State.GRAD_F[State.grad]) * float(GRUPPE_F[clampi(State.gruppe.size() - int("maren" in State.gruppe), 0, 6)]) * stufe_f
+func _staerke() -> float: return float(State.GRAD_F[State.grad]) * float(GRUPPE_F[clampi(State.gruppe.size() - int("maren" in State.gruppe), 0, 6)]) * stufe_f * Kapitel.kampf(id)
 var _staerke_alt := 1.0
 func _nachziehen() -> void:
 	var q := _staerke() / _staerke_alt; _staerke_alt = _staerke()
@@ -515,7 +541,7 @@ func _process(d: float) -> void:
 	if party == null or party.members.is_empty(): return
 	_lamp.position = party.leader().global_position + Vector3(0.9, 2.3, 0.9)
 	if not get_tree().paused:
-		State.zeit += d; _pruefe_fallen()
+		State.zeit += d; _pruefe_fallen(); _unterwegs(d)
 		# Netz unter der Welt: wer durch den Boden rutscht, steht sofort wieder obenauf
 		for m in party.members: if m.global_position.y < hoehe(m.global_position.x, m.global_position.z) - 6.0: m.global_position = party.leader().global_position + Vector3(0.6, 0.6, 0.4) if m != party.leader() else Vector3(m.global_position.x, hoehe(m.global_position.x, m.global_position.z) + 0.6, m.global_position.z); m.velocity = Vector3.ZERO
 	_tick(d)

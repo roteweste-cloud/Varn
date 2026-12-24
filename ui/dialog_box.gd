@@ -3,6 +3,7 @@ extends Ui
 ## Gespraechsfenster aus einem Stueck: links das Portraet, das in die Flaeche auslaeuft, rechts Text und Antworten. Alles steht sofort da.
 signal zu_ende
 signal gesagt(wer: String)
+signal regie(was: PackedStringArray)
 const FARBE := {"hedda": Color(0.92, 0.66, 0.45), "sefka": Color(0.45, 0.88, 0.80), "iven": Color(1.0, 0.86, 0.56), "dorrin": Color(0.60, 0.74, 1.0), "grete": Color(0.86, 0.70, 0.78), "pell": Color(0.72, 0.80, 0.84), "ollo": Color(0.98, 0.76, 0.50), "nele": Color(1.0, 0.90, 0.66), "harm": Color(0.78, 0.76, 0.86), "jonte": Color(0.90, 0.82, 0.62), "bente": Color(0.95, 0.50, 0.40), "zoellner": Color(0.62, 0.92, 0.84), "wache": Color(0.70, 0.78, 0.72), "maren": Color(0.55, 0.92, 0.86), "stimme": Color(0.80, 0.96, 0.90), "held": Color(0.93, 0.74, 0.42)}
 var d: Dialog
 var _teil: Array = []
@@ -10,6 +11,7 @@ var _i := 0
 var _z := {}
 var _wahl: Array = []
 var _ab := 0
+var _still := 0.0   # Rest einer Stille aus der Regie
 func _ready() -> void: super(); visible = false
 
 func starte(n: String) -> void:
@@ -18,6 +20,7 @@ func _springe(m: String) -> void:
 	if m == "ende": visible = false; Game.talking = false; d = null; _wahl = []; Journal.gespraech_aus(); zu_ende.emit(); return
 	_teil = d.teile[m]; _i = 0; _wahl = []; _weiter()
 func _weiter() -> void:
+	_still = 0.0
 	while _i < _teil.size():
 		var x: Dictionary = _teil[_i]; _i += 1
 		if x.has("wenn") and not Dialog.gilt(x.wenn): continue
@@ -26,6 +29,9 @@ func _weiter() -> void:
 				_z = x.duplicate(); _z.text = Dialog.fuelle(x.text); gesagt.emit(x.wer)
 				if not _spricht_noch(): _sammle()
 				return
+			"regie":
+				if x.was[0] == "stille": _still = x.was[1].to_float(); _z = {}; _ab = Engine.get_process_frames(); return
+				regie.emit(x.was)
 			"wirkung": for w: String in x.tun: Dialog.tue(w)
 			"sprung": _springe(x.ziel); return
 			"antwort": _i -= 1; _sammle(); return
@@ -51,6 +57,9 @@ func _process(delta: float) -> void:
 	size = get_viewport_rect().size; queue_redraw()
 	if Engine.get_process_frames() < _ab: return
 	var druck := Input.is_action_just_pressed("interact") or Input.is_action_just_pressed("dodge") or (not Game.using_pad and Input.is_action_just_pressed("m_klick"))
+	if _still > 0.0:
+		_still -= delta; if _still <= 0.0 or (druck and Engine.get_process_frames() > _ab + 20): _weiter()   # wer die Szene kennt, darf weiterdruecken
+		return
 	if not _wahl.is_empty(): bediene(delta)
 	elif druck: Sfx.ui("wahl"); _weiter()
 
@@ -66,6 +75,7 @@ const ANTWORT_AN := Color(1.0, 0.92, 0.66)
 const KOPFBREITE := 214.0
 func _draw() -> void:
 	hots.clear(); if d == null: return
+	if _still > 0.0: _verlauf(Rect2(0, 0, size.x, 110), 0.75, 0.0); _verlauf(Rect2(0, size.y - 110, size.x, 110), 0.0, 0.75); return
 	var wer: String = _z.get("wer", ""); var nm: String = Dialog.SPRECHER.get(wer, ""); if wer == "held": nm = State.held().name
 	var kopf := Stil.sprecher(wer); var mit := nm != "" and Stil.gibt("portraet/" + kopf); var gr := 22; var s: String = _z.get("text", "")
 	var w := minf(size.x - 80, 1160.0); var x := (size.x - w) * 0.5; var tx := x + (KOPFBREITE + 22.0 if mit else 48.0); var tw := x + w - 44.0 - tx

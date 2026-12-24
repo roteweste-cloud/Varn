@@ -55,6 +55,7 @@ harro: Nicht vorlesen!
 @gibt
 erzaehler: Er dreht die Marke um, reibt mit dem Fäustling über seinen Namen und drückt sie dir in die Hand.
 harro: Sag ihr, ich war laut. Bis zum Schluss.
+~ stille 1.6
 erzaehler: Es wird sehr still im Magazin.
 ! flag harro_gab; zust sefka 6; ereignis harro_weg
 -> mitnehmen
@@ -65,6 +66,7 @@ erzaehler: Er rückt sich an der Wand zurecht. Während die anderen Marken von d
 @nehmen
 erzaehler: Er ist stark. Aber seine Finger sind seit dreiunddreißig Jahren im Wasser.
 harro: Du, da steht mein
+~ stille 1.8
 ! ereignis harro_weg
 erzaehler: Es wird sehr still im Magazin.
 -> mitnehmen

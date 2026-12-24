@@ -93,7 +93,7 @@ func _paint() -> void:
 	if Game.talking: _messages(sz); return
 	if Game.tactical: _tactics(sz)
 	_beute(); _enemies(); if not Game.tactical: _numbers()
-	_portraits(sz); _skills(sz); _messages(sz); _hinweis(sz); _ziele(sz)
+	_portraits(sz); _skills(sz); _messages(sz); _hinweis(sz); _murmel(sz); _ziele(sz)
 	var ziel: Actor = (party.hover if party.hover else party.focus) if Game.tactical else null; var boss := _boss(); var blatt := ziel != null and ziel.d.has("eigen")
 	if not (boss and blatt): _lehre(sz, boss)
 	if blatt: _gegnerblatt(ziel, 122.0 if boss else 18.0 + (_lehre_h + 14.0 if lehre != "" else 0.0))
@@ -152,6 +152,20 @@ func _skills(sz: Vector2) -> void:
 		if not a.is_empty() or fest: _taste(Vector2(r.get_center().x, r.end.y - 7), glyph(s))
 
 ## Benutzen-Hinweis und Erinnerung an freie Punkte
+## Wortwechsel beim Gehen: eine Zeile nach der anderen unten in der Mitte. Kampf und Gespraeche schneiden sie ab
+var _murmeln: Array = []
+var _mt := 0.0
+func murmle(z: Array) -> void: _murmeln = z.duplicate(); _mt = 0.0
+func _murmel(sz: Vector2) -> void:
+	if _murmeln.is_empty(): return
+	if party.in_fight(): _murmeln = []; return
+	var z: Array = _murmeln[0]; var dauer: float = 1.5 + 0.045 * str(z[1]).length(); if not get_tree().paused: _mt += get_process_delta_time()
+	if _mt > dauer: _murmeln.pop_front(); _mt = 0.0; return
+	var a := clampf(minf(_mt * 5.0, (dauer - _mt) * 5.0), 0.0, 1.0); var nm: String = State.held().name if z[0] == "held" else Dialog.SPRECHER[z[0]]; var f := Stil.schrift("fett")
+	var bn := breite(nm, 21, f) + 14.0; var br := bn + breite(z[1], 21); var x := (sz.x - br) * 0.5; var y := sz.y - 176.0
+	draw_polygon(PackedVector2Array([Vector2(x - 90, y - 8), Vector2(x, y - 30), Vector2(x + br, y - 30), Vector2(x + br + 90, y - 8), Vector2(x + br, y + 14), Vector2(x, y + 14)]), PackedColorArray([Color(0, 0, 0, 0), Color(0, 0, 0, 0.5 * a), Color(0, 0, 0, 0.5 * a), Color(0, 0, 0, 0), Color(0, 0, 0, 0.5 * a), Color(0, 0, 0, 0.5 * a)]))
+	_text(Vector2(x, y), nm, 21, Color(DialogBox.FARBE.get(z[0], GOLD), a), HORIZONTAL_ALIGNMENT_LEFT, -1.0, f); _text(Vector2(x + bn, y), z[1], 21, Color(BONE, a))
+
 func _hinweis(sz: Vector2) -> void:
 	if party.nah and is_instance_valid(party.nah) and not party.cam.is_position_behind(party.nah.global_position):
 		var p := party.cam.unproject_position(party.nah.global_position + Vector3.UP * 2.1); var w := breite(party.nah.text, 20) + 116; var r := Rect2(p.x - w * 0.5, p.y - 24, w, 42)

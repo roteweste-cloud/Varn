@@ -284,7 +284,7 @@ func _ereignis(n: String) -> void:
 		"schlag4": await schlagkarte(4, "Der vierte Schlag", "Noch zwei, dann kommt das Wasser zurück", "archiv")
 		"harro_weg": npc_weg("harro")
 		"konflikt":
-			await _ruhe(); if not _npcs.has("dorrin"): var n := Npc.neu("dorrin", Vector3(14.0, 0, -15.6), 250); add_child(n); _npcs["dorrin"] = [n]
+			await _ruhe(); if not _npcs.has("dorrin"): var do := Npc.neu("dorrin", Vector3(14.0, 0, -15.6), 250); add_child(do); _npcs["dorrin"] = [do]
 			_rede("konflikt", _npcs.dorrin[0])
 		"kapelle_leer": await _ruhe(); npc_weg("dorrin")
 		"zum_markt": await _ruhe(); reise("markt", "archiv")

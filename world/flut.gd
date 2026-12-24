@@ -92,15 +92,19 @@ func _tick(d: float) -> void:
 func _oben() -> void:
 	for m in party.members: if m.is_dead(): m.revive(0.5)
 	for e: Actor in get_tree().get_nodes_in_group("team1"): e.queue_free()
-	await get_tree().create_timer(0.8).timeout; await _rede("flut_ende", null)
+	await get_tree().create_timer(0.8).timeout
+	Game.talking = true; hud.titel = ""; hud.untertitel = ""; hud.schlaege = -1; hud.gemaelde = "nebel"; await create_tween().tween_property(hud, "fade", 1.0, 0.6).finished
+	for k in party.members.size(): var m := party.members[k]; m.global_position = Vector3(-231.4 + 1.1 * int(k > 0), 5.75, 0.0 if k == 0 else (1.5 if k == 1 else -1.5)); m.velocity = Vector3.ZERO; m.wish = Vector3.ZERO; m.facing = -PI * 0.5; m.reset_physics_interpolation()
+	await get_tree().create_timer(0.5).timeout; await create_tween().tween_property(hud, "fade", 0.0, 1.2).finished; hud.gemaelde = ""; Game.talking = false
+	_rede("flut_ende", null); party.redet_mit = _npcs.pell[0]
 ## Wer oben wartet. Sie stehen mit dem Ruecken zum Morgen
 func _wartende() -> void:
-	var f := State.flags; put("props/Table_Large", Vector3(-238.6, 5.47, -2.6), 90, 1.0, Vector3.ZERO, true)
-	var li := [["hedda", -233.6, 2.9, "Idle_FoldArms"], ["pell", -239.8, -2.6, "Idle"], ["harm", -236.6, -1.2, "Idle_FoldArms"], ["nele", -235.4, 3.6, "Idle"]]
-	if f.has("jonte_da") or f.has("kailicht"): li.append(["jonte", -236.4, 4.2, "Sitting_Idle"])
-	if int(f.get("v_lichter", 0)) in [1, 3]: li.append(["iven", -238.4, 2.2, "Idle"])
-	if f.has("grete_gerettet"): li.append(["bergerin", -240.4, 3.4, "Sitting_Idle"])
-	for q: Array in li: add_child(Npc.neu(q[0], Vector3(q[1], 5.47, q[2]), 90, q[3]))
+	var f := State.flags; put("props/Table_Large", Vector3(-234.4, 5.47, -0.4), 90, 1.0, Vector3.ZERO, true)
+	var li := [["pell", -235.7, -0.4, "Idle"], ["hedda", -233.3, 2.2, "Idle_FoldArms"], ["harm", -233.7, -2.3, "Idle_FoldArms"], ["nele", -235.0, 3.1, "Idle"]]
+	if f.has("jonte_da") or (int(State.quests.get("kerze", 0)) == 2 and not f.has("jonte_tot")): li.append(["jonte", -236.1, 3.5, "Sitting_Idle"])
+	if int(f.get("v_lichter", 0)) in [1, 3]: li.append(["iven", -236.6, -3.2, "Idle"])
+	if f.has("grete_gerettet"): li.append(["bergerin", -238.2, 1.4, "Sitting_Idle"])
+	for q: Array in li: var n := Npc.neu(q[0], Vector3(q[1], 5.47, q[2]), 90, q[3]); add_child(n); _npcs[q[0]] = [n]
 
 func _ereignis(n: String) -> void:
 	if n == "abspann": await _ruhe(); _over = true; State.quest("glocke", 5); await create_tween().tween_property(hud, "fade", 1.0, 1.4).finished; get_tree().change_scene_to_file("res://ui/abspann.tscn")

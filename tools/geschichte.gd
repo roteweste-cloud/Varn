@@ -58,6 +58,8 @@ func _ready() -> void:
 		_i = ZIELE.turm.size() - 1; var n := 0
 		for f: Actor in m.party.members: f.global_position = m.MITTE + Vector3(7.0 + n % 3, 0.4, 7.0 + n / 3); n += 1
 		m.party._cam_at = m.party.leader().global_position
+	if "--pfad" in a and "--stand" in a and tode == 0: State.held().vergiss_alles()   # gleicher Stand, anderer Pfad
+	if "--sichere" in a and tode == 0: var so := FileAccess.open("%s/%d_%s.json" % [a[a.find("--sichere") + 1], art, m.id], FileAccess.WRITE); so.store_string(JSON.stringify(State.to_dict()))
 	bericht.append("%s ab %.0f s, Stufe %d, Gruppe %d, Gold %d" % [m.id, ges, State.held().stufe(), State.gruppe.size(), State.gold])
 func _wert(s: String, sonst: String) -> String: var a := OS.get_cmdline_user_args(); var i := a.find(s); return a[i + 1] if i >= 0 else sonst
 func _geraeumt() -> void: pass
@@ -151,7 +153,7 @@ func _pflege() -> void:
 			while h.attr_frei > 0: h.attr[st if h.attr_frei % 2 == 0 or st == "zaeh" else "zaeh"] += 1; h.attr_frei -= 1
 			h.geaendert(); State.geaendert.emit()
 		if h.punkte_frei() > 0 and _hat.get(h.unit + "x", -1) != h.punkte_frei():
-			var pf := art % h.tree().pfade.size(); var li := ["a%d_s2" % pf, "a%d_s3" % pf]
+			var pf := int(_wert("--pfad", str(art))) % h.tree().pfade.size(); var li := ["a%d_s2" % pf, "a%d_s3" % pf]
 			for z: String in li: for id: String in h.tree().weg(h.baum, z): if h.punkte_frei() > 0 and not id in h.baum: h.nimm(id)
 			if ("a%d_s3" % pf) in h.baum: h.verteile_ausbau()   # uebrige Punkte in den Ausbau der belegten Faehigkeiten
 			for z: String in h.tree().nodes: if h.punkte_frei() > 0 and h.tree().nodes[z].pfad == pf and h.tree().nodes[z].art in ["gross", "skill"]: h.nimm(z)
@@ -169,7 +171,7 @@ func _pflege() -> void:
 func _ziel(l: Actor) -> void:
 	var li: Array = ZIELE[m.id]; _z += get_process_delta_time()
 	if _i >= li.size() and _z < 3.0: return
-	var ar := OS.get_cmdline_user_args(); if m.id == "markt" and State.erledigt("markt") and "--bis" in ar and not m.party.in_fight(): _aus("GESCHAFFT"); return
+	var ar := OS.get_cmdline_user_args(); if "--bis" in ar and ar[ar.find("--bis") + 1] == m.id and _fertig_hier() and not m.party.in_fight(): _aus("GESCHAFFT"); return
 	if _i >= li.size() and _nochmal < 2: _nochmal += 1; _i = li.size() - 1; _z = 0.0; return
 	if _i >= li.size(): _aus("KEINE ZIELE MEHR in " + str(m.id)); return
 	var z: String = li[_i]; var wo := Vector3.INF; var it: Interact
@@ -197,6 +199,7 @@ func _ziel(l: Actor) -> void:
 	if l.global_position.distance_to(_lz) > 0.8: _lz = l.global_position; _fest = 0.0
 	else: _fest += get_process_delta_time()
 	if _fest > 6.0 or _z > 60.0: _naechstes("UNERREICHT %s in %s, stehe bei %s, Ziel %s" % [z, m.id, l.global_position.snapped(Vector3.ONE * 0.1), wo.snapped(Vector3.ONE * 0.1)])
+func _fertig_hier() -> bool: return State.erledigt("markt") if m.id == "markt" else (State.flags.has("konflikt") if m.id == "archiv" else (State.flags.has("aldis_ende") if m.id == "turm" else false))
 func _naechstes(f: String) -> void:
 	if "--spur" in OS.get_cmdline_user_args(): print("SPUR %.0f %s %d %s" % [ges, m.id, _i, f])
 	_i += 1; _z = 0.0; _fest = 0.0; if f != "": bericht.append(f)

@@ -10,6 +10,7 @@ func _baum(id: String) -> void:
 	var b: TreeView = m.hud.menu.baum; b.ziel = id; b.zeiger = b.h.tree().nodes[id].pos; await _w(90); b.ziel = id; b.zeiger = b.h.tree().nodes[id].pos
 func _foto(n: String) -> void: Game.using_pad = pad; await _w(6); await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_jpg("%s/%s.jpg" % [out, n], 0.9)
 func _lauf() -> void:
+	if "erzaehlung" in OS.get_cmdline_user_args(): await _erzaehlung(); Save.probe_weg(); get_tree().quit(); return
 	if "prolog" in OS.get_cmdline_user_args(): await _w(90); await _prolog(); Save.probe_weg(); get_tree().quit(); return
 	State.kapitel = "weite"; await _w(90); for u: String in ["iven", "dorrin"]: State.aufnehmen(u)
 	if "--gegner" in OS.get_cmdline_user_args(): await _gegner(); Save.probe_weg(); get_tree().quit(); return
@@ -31,6 +32,16 @@ func _lauf() -> void:
 	await _w(10); m._rede("kiste", null); await _w(120); for i in 3: await _w(2); if m.hud.dialog._wahl.is_empty(): m.hud.dialog._weiter()
 	for i in 4: if m.hud.dialog._wahl.is_empty(): m.hud.dialog._weiter()
 	await _w(60); await _foto("gespraech"); Save.probe_weg(); get_tree().quit()
+## Titelkarte, Ziele, Versprechen, Wortwechsel und Gespraech. Aufruf mit --stand <Datei> aus dem Geschichtenbot
+func _erzaehlung() -> void:
+	await _w(20); await _foto("e_karte"); await _w(300)
+	for i in 200: if Game.talking: m.hud.dialog._weiter() if m.hud.dialog._wahl.is_empty() else m.hud.dialog.waehle(0); await _w(2)
+	for q: String in ["kerze", "marken", "lichter", "marke"]: if not State.quests.has(q): State.quest(q, 1)
+	State.loese("lichter", "anders"); await _w(400); await _foto("e_ziele"); m.hud.murmle(Unterwegs.D[0][5]); await _w(30); await _foto("e_murmel")
+	var me: Menu = m.hud.menu; me.oeffne(4); await _w(6)
+	for q: String in ["marken", "kerze", "lichter", "abstieg"]: me.fokus = "q" + q; await _foto("e_seite_" + q)
+	me.schliesse(); await _w(10); m._rede("feuer", null); await _w(20); for i in 2: m.hud.dialog._weiter()
+	await _foto("e_gespraech"); m._ereignis("schlag4") if m.id == "archiv" else null; m.hud.dialog._springe("ende")
 ## Baum im Nebel, verschlossene Plaetze, feste Funde und Waren. Nur Hauptfigur und Sefka, wie am Ende des Prologs
 func _prolog() -> void:
 	State.kapitel = "prolog"; State.entlassen("hedda"); for h: Hero in State.helden.values(): h.xp = 0; h.vergiss_alles()

@@ -6,6 +6,9 @@ extends RefCounted
 ##   > Antwort -> marke         Auswahl, optional {bedingung} davor und ! wirkung; wirkung dahinter
 ##   ! wirkung; wirkung         sofortige Wirkung
 ##   -> marke | -> ende         Sprung
+##   ~ stille 1.4               Regie: das Fenster verschwindet so lange, niemand sagt etwas
+##   ~ blick wer zu             Regie: wer dreht sich zu (Figur oder "weg")
+##   ~ haltung wer Bewegung     Regie: Animation einer stehenden Figur
 const SPRECHER := {"held": "", "hedda": "Hedda", "sefka": "Sefka", "iven": "Iven", "dorrin": "Dorrin", "grete": "Grete Molk", "pell": "Pell, Lizenzamt", "ollo": "Ollo Brandt", "nele": "Nele", "harro": "Harro", "ansgar": "Bruder Ansgar", "fremder": "Jemand im Wasser", "harm": "Mutter Harm", "jonte": "Jonte", "bente": "Bente Karsk", "zoellner": "Der Zöllner", "wache": "Treppenwache", "maren": "Maren", "stimme": "Die Stimmgeberin", "erzaehler": ""}
 ## Alles, was ein Gespraech ausserhalb ausloesen darf. handel_x oeffnet den Laden von x.
 const EREIGNISSE := ["feuer", "schlag4", "laterne1", "laterne2", "laterne3", "salzling_weg", "harro_weg", "lizenz", "treppe", "leuchtfeuer", "bente_kampf", "bente_weg", "bente_tot", "steg_auf", "tor_auf", "schleuse", "zoellner_kampf", "handel_ollo", "handel_bente", "zum_kai", "zum_watt", "zum_markt", "zum_archiv", "zum_turm", "pegel0", "pegel1", "pegel2", "magazin_auf", "kapelle_auf", "kapelle_leer", "konflikt", "stimme_kampf", "maren_frei", "entscheidung", "ausgang1", "ausgang2", "ausgang3", "abspann"]
@@ -34,6 +37,7 @@ func lies(text: String) -> void:
 			var e := z.find("}"); if e < 0: fehler.append("%s:%d Klammer offen" % [id, nr]); continue
 			x["wenn"] = z.substr(1, e - 1).strip_edges(); z = z.substr(e + 1).strip_edges()
 		if z.begins_with("->"): x["art"] = "sprung"; x["ziel"] = z.substr(2).strip_edges()
+		elif z.begins_with("~"): x["art"] = "regie"; x["was"] = z.substr(1).split(" ", false)
 		elif z.begins_with("!"): x["art"] = "wirkung"; x["tun"] = _liste(z.substr(1))
 		elif z.begins_with(">"):
 			var p := z.find("->"); if p < 0: fehler.append("%s:%d Antwort ohne Ziel" % [id, nr]); continue
@@ -111,6 +115,10 @@ func pruefe(gesetzt: Dictionary, gelesen: Dictionary) -> PackedStringArray:
 				if q.art == "quest" and not Quests.D.has(q.was): f.append(ort + "Auftrag unbekannt: " + q.was)
 				if q.art in ["mit", "zust"] and not Abilities.GEFAEHRTEN.has(q.was): f.append(ort + "Figur unbekannt: " + q.was)
 				if q.art == "klasse" and not Abilities.KLASSEN.has(q.was): f.append(ort + "Klasse unbekannt: " + q.was)
+			if x.art == "regie":
+				var g: PackedStringArray = x.was; var gut := g.size() == 2 and g[0] == "stille" and g[1].to_float() > 0.2 and g[1].to_float() < 4.0
+				if g.size() == 3 and g[0] in ["blick", "haltung"] and SPRECHER.has(g[1]): gut = (g[2] == "weg" or SPRECHER.has(g[2])) if g[0] == "blick" else CharacterBuilder.library().has_animation(g[2])
+				if not gut: f.append(ort + "Regie unklar: " + " ".join(g))
 			for w: String in x.get("tun", []):
 				var t := w.split(" ", false)
 				if not TUN.has(t[0]) or t.size() != TUN[t[0]] + 1: f.append(ort + "Wirkung unlesbar: " + w); continue

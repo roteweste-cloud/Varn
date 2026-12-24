@@ -84,7 +84,7 @@ const BASE := {
 		{"clip": "Sword_Attack", "speed": 1.8, "from": 0.05, "hits": [0.38], "end": 0.80, "dmg": 2.3, "poise": 18, "lunge": 1.4, "side": 1, "heavy": true}]},
 	# Glutweber
 	"glutball": {"name": "Glutball", "desc": "Ein Funke auf Distanz, baut Kraft auf.", "grund": true, "tags": ["feuer"], "kind": "shot", "look": "glut", "reach": 11.0, "gain": 11, "chain": [
-		{"clip": "Spell_Simple_Shoot", "speed": 0.85, "hits": [0.12], "end": 0.45, "dmg": 1.0, "poise": 7, "lunge": 0.0, "vel": 20.0}]},
+		{"clip": "Spell_Simple_Shoot", "speed": 0.85, "hits": [0.12], "end": 0.45, "dmg": 1.3, "poise": 7, "lunge": 0.0, "vel": 20.0}]},
 	"flammenstoss": {"name": "Flammenstoß", "desc": "Ein Kegel aus Feuer setzt Gegner in Brand.", "tags": ["feuer"], "ki": "nah_dran", "kind": "melee", "reach": 4.4, "arc": 90, "cost": 30, "status": ["brand", 4.0], "chain": [
 		{"clip": "Spell_Simple_Shoot", "speed": 0.8, "hits": [0.12], "end": 0.45, "dmg": 2.0, "poise": 18, "lunge": 0.0, "side": 1, "heavy": true, "color": Color(1.0, 0.5, 0.2)}]},
 	# Iven Tallow

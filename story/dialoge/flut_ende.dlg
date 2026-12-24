@@ -4,13 +4,15 @@ erzaehler: Die letzte Stufe ist trocken. Unter euch schlägt das Wasser an die K
 hedda: Wie viele?
 sefka: Drei.
 hedda: Auf der Marke steht zwei.
+~ stille 1.0
 maren: Eine Fischerin und ein Kind. Ich bin die Fischerin. Guten Morgen, Pell. Ist das ein neuer Tisch?
 erzaehler: Pell steht auf. Er setzt sich. Er steht wieder auf.
 pell: Frau Maren. Sie sind dreiunddreißig Jahre überfällig.
 maren: Was macht das?
+~ stille 1.4
 pell: Nichts. Das macht nichts.
 {quest:kerze>=1 & flag:jonte_da} -> nele
-{quest:kerze=2} -> nele_licht
+{quest:kerze=2 & !flag:jonte_tot} -> nele_licht
 {quest:kerze>=1} -> nele_ohne
 -> harm
 @nele
@@ -48,6 +50,7 @@ pell: Tomma. Bero. Ina. Jost.
 {flag:hedda_marken} erzaehler: Sie hält sie so, dass die Kanten sich in die Hand drücken, und sieht dich dabei an. Es ist kein Dank. Es ist eher, als hätte sie dich gezählt.
 {!flag:hedda_marken} hedda: Hier. Viermal.
 pell: Adrian Pell.
+~ stille 1.8
 erzaehler: Niemand antwortet. Dann sagt Pell es selbst.
 {flag:harro_gab} -> harro_gab
 {flag:harro_bleibt} -> harro_bleibt
@@ -96,6 +99,7 @@ erzaehler: Sie steckt die Marke in den Fäustling und den Fäustling in die Sch�
 sefka: Mama. Es ist noch vor dem Frühstück.
 -> glocken
 @glocken
+~ stille 1.6
 erzaehler: Dann schlägt es. Alle auf dem Kai heben den Kopf. Es kommt nicht aus dem Turm.
 {flag:sechs_glocken} erzaehler: Aus Westen. Aus Norden. Du hältst den Kopf schief und wartest, bis es sechs Richtungen sind.
 {!flag:sechs_glocken} erzaehler: Es kommt vom Meer, einmal aus Westen, einmal aus Norden, und dann von überall. Sechs Glocken. Keine klingt wie die andere.

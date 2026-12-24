@@ -5,7 +5,13 @@ sefka: Von innen genagelt. Da wollte keiner hinaus. Da wollte einer nicht, dass 
 {kraft>=5} > [Kraft 5] Die Bretter abreißen. -> auf
 {gewandt>=5} > [Gewandtheit 5] Die Nägel sitzen locker. Einen nach dem anderen ziehen. -> auf
 {geist>=5} > [Geist 5] Die Nägel sind verrostet. Etwas Hitze genügt. -> auf
+{mit:sefka} > Sefka, fass mit an. -> zu_zweit
 > Später. -> ende
+@zu_zweit
+erzaehler: Ihr zieht zu zweit am selben Brett. Es gibt so plötzlich nach, dass ihr nebeneinander im Wasser sitzt.
+sefka: Das bleibt unter uns.
+! zust sefka 2
+-> auf
 @auf
 ! ereignis steg_auf; xp 8
 -> ende

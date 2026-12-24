@@ -10,7 +10,9 @@ erzaehler: Sefka zieht die Marke heraus und hält sie neben das Blatt. „Maren,
 sefka: Sie hat die Marke vorher geholt. Bevor sie mir gesagt hat, sie ist zum Frühstück wieder da. Sie wusste, dass sie mit einem Kind zurückkommt.
 sefka: Elf Jahre lang habe ich Anträge geschrieben. „Das Kind bin ich.“ In Schönschrift.
 dorrin: Genau genommen steht da ja nicht, welches ...
+~ stille 1.0
 sefka: Nein.
+~ blick sefka weg
 {flag:sefka_weiss} -> ehrlich
 -> verschwiegen
 @ehrlich
@@ -44,12 +46,14 @@ sefka: Jetzt weißt du es ja. Da steht es sogar aufgeschrieben.
 @schonen
 sefka: Suppe.
 erzaehler: Sie sagt es ganz ruhig.
+~ stille 1.4
 sefka: Ihr habt mir alle immer nur Suppe gegeben.
 -> geht
 @geaendert
 sefka: Ja. Ich hätte aufgehört, mich alle paar Minuten umzudrehen, ob dir etwas passiert.
 -> geht
 @bleibt
+~ blick sefka held
 erzaehler: Sie hält dir das Blatt hin.
 sefka: Da steht dein Name drauf. Nimm du es.
 ! flag seite_name; flag einig
@@ -61,6 +65,7 @@ erzaehler: Das Blatt nimmt sie mit. In der Tür bleibt sie stehen. Dann geht sie
 ! flag sefka_voraus; abschied sefka
 -> dorrin
 @dorrin
+~ stille 1.6
 dorrin: Ich hatte es mir lauter vorgestellt.
 erzaehler: Hinter ihm steigt das Wasser über die erste Stufe. Er zieht die Schuhe aus und stellt sie ordentlich nebeneinander.
 dorrin: Eine Frage beantworte ich noch, bevor ich gehe. Ehrlich. Zwei wären bei mir nicht realistisch.

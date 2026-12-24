@@ -14,6 +14,7 @@ sefka: Gut. Dann eben ohne Frage.
 -> treppe
 @treppe
 sefka: Ich war vier. Meine Mutter hat gesagt, sie ist vor dem Frühstück wieder da. Ich habe mich auf die Treppe gesetzt und nach ihr gerufen, bis ich heiser war.
+~ stille 1.4
 sefka: Und dann hat etwas geantwortet.
 erzaehler: Sie zieht einen Knoten fest, der schon fest war.
 sefka: Drei Stufen weiter unten lag ihr Mantel, und der Mantel hat sich bewegt. Ich bin hingerannt. Ich habe ihn aufgemacht. Da warst du drin.
@@ -27,6 +28,8 @@ sefka: Gefunden. Ja. Das kann man so sagen.
 -> mantel
 @mantel
 sefka: Es hat gefroren in der Nacht.
+~ stille 1.2
+~ blick sefka weg
 sefka: Ich habe den Mantel genommen.
 erzaehler: Das Feuer knackt. Sie wartet, ob du es von allein verstehst.
 > Und mich? -> liegen
@@ -43,6 +46,7 @@ sefka: Das sagt Harm auch. Ich weiß, wie alt ich war.
 sefka: Dreiunddreißig Jahre. Ich kenne jeden Umweg in Varn.
 -> bronze
 @kalt
+~ stille 1.6
 sefka: Ja.
 erzaehler: Sie sieht nicht weg. Diesmal nicht.
 -> bronze

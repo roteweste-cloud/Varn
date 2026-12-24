@@ -72,12 +72,13 @@ func _abrechnung(a: float) -> void:
 const LICHTER := [Vector2(0.50, 0.40), Vector2(0.17, 0.33), Vector2(0.36, 0.13), Vector2(0.71, 0.15), Vector2(0.86, 0.38), Vector2(0.73, 0.60), Vector2(0.27, 0.58)]
 func _schluss(a: float) -> void:
 	var n := int(State.flags.get("ausgang", 1))
+	Stil.fuellend(self, "gemaelde/seekarte", Rect2(-size * 0.02, size * 1.04), Color(0.78, 0.74, 0.66, a), 0.5)
 	for i in 7:
 		var p: Vector2 = LICHTER[i] * size; var an := clampf(_t * 0.7 - 0.45 * i, 0.0, 1.0); var f: Color = Color(1.0, 0.78, 0.42) if i > 0 else [GOLD, Color(0.95, 0.42, 0.30), Color(1.0, 0.92, 0.70), Color(0.62, 0.72, 0.78)][n]; var puls := 0.82 + 0.18 * sin(_t * 2.0 + i * 1.7)
 		if i == 0 and n == 1: puls *= 0.5
-		for k in 5: draw_circle(p, 30.0 - k * 5.5, Color(f, 0.09 * an * puls))
+		draw_circle(p, 40.0, Color(0.02, 0.03, 0.05, 0.35 * an)); for k in 6: draw_circle(p, 34.0 - k * 5.4, Color(f, 0.13 * an * puls))
 		draw_circle(p, 3.6, Color(f, an)); if i == 0: text(p + Vector2(-60, 40), "Varn", 17, Color(BONE, an * a), 120.0, kursiv)
-	draw_rect(Rect2(0, size.y * 0.66, size.x, size.y * 0.34), Color(0, 0, 0, 0.55))
+	draw_rect(Rect2(0, size.y * 0.66, size.x, size.y * 0.34), Color(0, 0, 0, 0.62))
 	titel_(Vector2(0, size.y * 0.66 + 50), "Ende des Prologs", 44, Color(GOLD, a), size.x); text(Vector2(0, size.y * 0.66 + 84), TITEL[n], 21, Color(BONE, a), size.x, kursiv)
 	text(Vector2(0, size.y * 0.66 + 114), "%s, Stufe %d  ·  %s  ·  %d:%02d Stunden" % [State.held().name, State.held().stufe(), State.GRAD[State.grad], int(State.zeit) / 3600, int(State.zeit) / 60 % 60], 18, Color(BONE, a), size.x)
-	text(Vector2(0, 40), "Porträts und Gemälde: Google Gemini  ·  Schriften: Alegreya, Cinzel (OFL)  ·  Figuren: Quaternius (CC0)  ·  Oberflächen: Poly Haven (CC0)  ·  Godot Engine (MIT)", 15, Color(MATT, a), size.x)
+	draw_rect(Rect2(0, 0, size.x, 58), Color(0, 0, 0, 0.5)); text(Vector2(0, 40), "Porträts und Gemälde: Google Gemini  ·  Schriften: Alegreya, Cinzel (OFL)  ·  Figuren: Quaternius (CC0)  ·  Oberflächen: Poly Haven (CC0)  ·  Godot Engine (MIT)", 15, Color(MATT, a), size.x)

@@ -1,7 +1,7 @@
 extends "res://tests/pruefer.gd"
 ## Baum, Fortschritt, Beute, Speichern, Gespraeche. Ohne Szene.
 func _ready() -> void:
-	await get_tree().process_frame; Save.probe_ordner(); prolog(); State.kapitel = "weite"; baeume(); held(); ausbau(); beute(); zusatzwerte(); anlegen(); umwandeln(); speichern(); anfang(); gespraeche(); dabei(); tasten(); ausgaenge(); updates(); oberflaeche(); karten_passen(); karte(); Save.probe_weg(); fertig("SYSTEME")
+	await get_tree().process_frame; Save.probe_ordner(); prolog(); State.kapitel = "weite"; skripte(); baeume(); held(); ausbau(); beute(); zusatzwerte(); anlegen(); umwandeln(); speichern(); anfang(); gespraeche(); dabei(); tasten(); ausgaenge(); updates(); oberflaeche(); karten_passen(); karte(); Save.probe_weg(); fertig("SYSTEME")
 
 func baeume() -> void:
 	var skills := {}
@@ -312,6 +312,10 @@ func dabei() -> void:
 		ok(fehlt.is_empty(), id + ": Sefka spricht, obwohl sie vorausgegangen ist")
 	Game.talking = false; State.kapitel = "weite"
 
+## Jedes Skript des Spiels muss sich uebersetzen lassen, auch die der Gebiete, die sonst kein Test laedt
+func skripte() -> void:
+	for o: String in ["art", "combat", "core", "data", "party", "story", "ui", "world", "tools"]:
+		for f: String in DirAccess.get_files_at("res://" + o): if f.ends_with(".gd"): var sk := load("res://%s/%s" % [o, f]) as GDScript; ok(sk != null and sk.can_instantiate(), "Skript %s/%s laedt" % [o, f])
 func gespraeche() -> void:
 	var g := {}; var l := {}; var n := 0
 	for f: String in DirAccess.get_files_at(Dialog.ORDNER):
@@ -320,6 +324,12 @@ func gespraeche() -> void:
 	var re := RegEx.create_from_string("State\\.flags\\[\"([a-z_]+)\"\\] = |oeffne_sperre\\(\"([a-z_]+)\"|sperre\\(\"([a-z_]+)\"")   # setzt das Gebiet selbst
 	for f: String in DirAccess.get_files_at("res://world"): if f.ends_with(".gd"): for m: RegExMatch in re.search_all(FileAccess.get_file_as_string("res://world/" + f)): g[m.get_string(1) + m.get_string(2) + m.get_string(3)] = true
 	for x: String in ["torschluessel", "marke_da", "bente_fertig", "v_lichter", "licht1", "licht2", "pegel", "pegel_folge", "ausgang"]: g[x] = true
+	# Wortwechsel beim Gehen: Kennung nur einmal, Sprecher bekannt, kurz genug, Flags werden irgendwo gesetzt
+	var uw := {}
+	for q: Array in Unterwegs.D:
+		ok(not uw.has(q[0]) and Gebiete.D.has(q[1]) and q[3] >= 3.0, "Wortwechsel " + q[0]); uw[q[0]] = 1
+		for z: Array in q[5]: ok(Dialog.SPRECHER.has(z[0]) and str(z[1]).length() <= 90, "Wortwechsel %s: %s" % [q[0], z[1]])
+		for b: String in str(q[4]).split("&", false): var x := Dialog.zerlege(b.strip_edges()); ok(not x.is_empty(), "Bedingung " + b); l[x.was] = "Wortwechsel %s: " % q[0]
 	ok(n >= 40, "Gespraeche gefunden"); for x: String in l: ok(g.has(x), "%sFlag %s wird gelesen, aber nie gesetzt" % [l[x], x])
 	var k := Dialog.new(); k.id = "falsch"; k.lies("@start\nheld: Hallo\n@tot\nheld: x\n-> weg"); var fe := k.pruefe({}, {}); ok(fe.size() >= 2, "Pruefer erkennt Sackgasse und tote Marke")
 	State.neues_spiel("klingenwacht"); ok(Dialog.gilt("kraft>=4"), "Attribut"); ok(not Dialog.gilt("kraft>=9"), "Attribut zu klein"); ok(Dialog.gilt("mit:hedda & !mit:iven"), "Verknuepfung"); ok(Dialog.gilt("!flag:nix"), "Verneinung"); ok(Dialog.gilt("quest:markt=0"), "Auftrag"); ok(not Dialog.gilt("unsinn"), "Unbekanntes gilt nie")
