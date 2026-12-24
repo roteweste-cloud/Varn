@@ -3,6 +3,7 @@ extends Node
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS; var a := OS.get_cmdline_user_args(); var i := a.find("--ansicht"); var m: Gebiet = get_parent(); get_window().size = Vector2i(1280, 800); Game.using_pad = true
 	for k in 70: await get_tree().process_frame
+	if "--rede" in a: await _gespraech(m, a[i + 1], a[a.find("--rede") + 1]); return
 	if "--karte" in a: await _karte(m, a[i + 1]); return
 	if "--tief" in a: await _tief(m, a[i + 1], a[i + 2]); return
 	if "--wege" in a: _wege(m); return
@@ -18,6 +19,23 @@ func _ready() -> void:
 		await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_jpg("%s/%s_%s.jpg" % [a[i + 1], m.id, q.replace(":", "_")], 0.86); t.append(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1000)
 	if "--zerlege" in a: await _zerlege(m)
 	print("ANSICHT ", m.id, " Dreiecke in Tausend ", t); Save.probe_weg(); get_tree().quit()
+
+## Ein Gespraech, Bild je Sprecher: --rede <marke,marke>
+func _gespraech(m: Gebiet, ordner: String, marken: String) -> void:
+	if Game.talking: m.hud.dialog._springe("ende"); for n in 10: await get_tree().process_frame
+	var da := {}
+	for r: String in marken.split(","):
+		m._rede(r, null); for n in 30: await get_tree().process_frame
+		var b: DialogBox = m.hud.dialog
+		for zug in 24:
+			if b.d == null: break
+			var wer := str(b._z.get("wer", "leer"))
+			if not da.has(wer): da[wer] = 1; for n in 60: await get_tree().process_frame
+			if da[wer] == 1: da[wer] = 2; await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_jpg("%s/rede_%s_%s.jpg" % [ordner, r, wer], 0.86)
+			if b._wahl.is_empty(): b._weiter()
+			else: b.waehle(0)
+			for n in 12: await get_tree().process_frame
+	Save.probe_weg(); get_tree().quit()
 
 ## Reisekarte des Gebiets, alle Ziele bekannt
 func _karte(m: Gebiet, ordner: String) -> void:

@@ -1,6 +1,6 @@
 # Varn – Die Lange Ebbe
 
-Ein Gruppen-Rollenspiel mit Echtzeitkampf und taktischer Pause, für Windows und das Steam Deck. Das Meer hat sich zurückgezogen und eine versunkene Stadt freigegeben. In einer einzigen Nacht steigst du hinab, bevor das Wasser wiederkommt. Die Marke, die dich hinunterlässt, gilt nur für zwei.
+Ein Gruppen-Rollenspiel mit Echtzeitkampf und taktischer Pause, für Windows und das Steam Deck. Das Meer hat sich zurückgezogen und eine versunkene Stadt freigegeben. In einer einzigen Nacht steigst du hinab, bevor das Wasser wiederkommt. Was du dort anfängst, führt dich danach über das Meer, zu Orten, die alle ihre eigene Glocke haben.
 
 ![Titelbild von Varn](docs/titel.jpg)
 
@@ -16,10 +16,12 @@ Die fertigen Pakete liegen unter **[Releases](../../releases/latest)**:
 Entpacken, `Varn.exe` starten, fertig. Ab Version 1.1.0 aktualisiert sich das Spiel auf Knopfdruck selbst, was neu ist, steht im [Changelog](CHANGELOG.md). Einzelheiten, Steuerung und Tipps stehen in der [Anleitung](ANLEITUNG.md).
 
 ## Was drin ist
-- Der Prolog mit fünf Gebieten, drei großen Bosskämpfen und einem offenen Ende
-- Eine Begleiterin, die einen Grund hat, dir aus dem Weg zu gehen
-- Vier Versprechen, die du halten, brechen oder anders einlösen kannst
-- Sieben Klassen mit radialem Fähigkeitenbaum, im Prolog bewusst nur der innere Teil
+- Eine ganze Kampagne: Prolog und acht Kapitel, die drei mittleren Orte in der Reihenfolge deiner Wahl
+- Reisen über gemalte Karten, mit eigenen Begebenheiten statt zufälliger Überfälle
+- Gefährten mit eigenem Willen, eigenen Aufträgen und eigener Meinung, dazu Romanzen mit eigenen Vorlieben
+- Versprechen und Entscheidungen, die später wiederkommen, und ein Nachspiel, das davon erzählt
+- Ein Schiff als Lager und seltene Teile, die man an Bord zu besonderen Stücken zusammensetzt
+- Sieben Klassen mit radialem Fähigkeitenbaum. Der Build ist mit Kapitel 6 fertig, den Rest spielst du damit
 - Ein ausführlicher Charakterbau mit Werten, Vergangenheit, Gestalt und Porträt
 - Wenige, von Hand gesetzte Funde, sichtbar an der Figur
 - Einstellbare Taktiken für die Gruppe

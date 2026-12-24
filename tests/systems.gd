@@ -330,7 +330,7 @@ func kampagne() -> void:
 		for q: Array in o.get("dinge", []): frei.call(q[0], q[1], q[2]); rede.call(q[3], g); if q.size() > 4: bed.call(q[4], g)
 		for q: Array in o.get("zonen", []): rede.call(q[3], g); if q.size() > 4: bed.call(q[4], g)
 		for q: Array in o.get("funde", []):
-			frei.call(q[0], q[1], q[2]); var w: String = q[3].get_slice(" ", 0); ok(w in ["gold", "trank"] or (w == "teil" and Kampagne.WERKE.has(q[3].get_slice(" ", 1))) or Items.gibt_es(w), g + ": Fund " + q[3]); if q.size() > 4: bed.call(q[4], g)
+			frei.call(q[0], q[1], q[2]); var w: String = q[3].get_slice(" ", 0); ok((w in ["gold", "trank"] and int(q[3].get_slice(" ", 1)) > 0 and " " in q[3]) or (w == "teil" and Kampagne.WERKE.has(q[3].get_slice(" ", 1))) or Items.gibt_es(w), g + ": Fund " + q[3]); if q.size() > 4: bed.call(q[4], g)
 		for q: Array in o.get("ausgaenge", []):
 			frei.call(q[0], q[1], q[2]); if q.size() > 4: bed.call(q[4], g)
 			if not q[3] in ["karte", "land", "weiter"]: var z: String = q[3].get_slice(":", 0); ok(Kampagne.PLAN.has(z), g + ": Ausgang nach " + z); if Kampagne.PLAN.has(z): ok(q[3].get_slice(":", 1) == q[3] or Kampagne.PLAN[z].tore.has(q[3].get_slice(":", 1)), g + ": Tor " + q[3])
@@ -365,8 +365,11 @@ func gespraeche() -> void:
 		var h := Hero.neu(u); var c := CharacterBuilder.build(h.bild() if CharacterBuilder.LOOKS.has(h.bild()) else str(Abilities.UNITS[u].look), {"ruestung": ["panzer", 3, null], "stiefel": ["stiefel", 3, null], "handschuhe": ["handschuhe", 3, null], "guertel": ["guertel", 3, null], "helm": ["helm", 3, null]}); ok(c.has_node("Skeleton3D"), u + " mit Ausruestung"); c.free()
 	# "if x: return; y()" in einer Zeile: y laeuft nie. So blieb das Spiel einmal nach einer Niederlage haengen
 	var rx := RegEx.create_from_string("(?m)\\bif [^:\\n]*: return\\b[^;\\n]*; ")
+	# "if a: b; if c: d" und darunter elif: das elif gehoert dann zum inneren if. So blieben Figuren stehen, die gehen sollten
+	var rz := RegEx.create_from_string("(?m)^(\\t*)(?:el)?if [^\\n]*[;:] if [^\\n]*: [^\\n]*\\n\\1(?:elif|else)\\b[^\\n]*")
 	for o: String in ["art", "combat", "core", "data", "kampagne", "party", "story", "ui", "world"]:
 		for f: String in DirAccess.get_files_at("res://" + o): if f.ends_with(".gd"): var m := rx.search(FileAccess.get_file_as_string("res://%s/%s" % [o, f])); ok(m == null, "%s/%s: tote Anweisung nach return: %s" % [o, f, m.get_string() if m else ""])
+		for f: String in DirAccess.get_files_at("res://" + o): if f.ends_with(".gd"): var m := rz.search(FileAccess.get_file_as_string("res://%s/%s" % [o, f])); ok(m == null, "%s/%s: elif am falschen if: %s" % [o, f, m.get_string().left(90) if m else ""])
 	# Wortwechsel beim Gehen: Kennung nur einmal, Sprecher bekannt, kurz genug, Flags werden irgendwo gesetzt
 	var uw := {}
 	for q: Array in Unterwegs.D:

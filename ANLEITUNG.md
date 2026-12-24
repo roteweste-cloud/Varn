@@ -1,6 +1,6 @@
 # Varn 4.0.0 – Die Lange Ebbe
 
-Der ganze Prolog am Stück: **Laternenkai**, **Das Watt**, **Ertrunkener Markt**, **Gezeitenarchiv** und **Glockenturm**. Sieben Klassen, eine Begleiterin, vier Versprechen, drei große Bosskämpfe und ein offenes Ende. Der Prolog ist der Auftakt, spätere Kapitel bauen auf deinen Entscheidungen auf.
+Die ganze Kampagne: der Prolog in der ertrunkenen Stadt und danach acht Kapitel bis zum Schluss. Was du im Prolog entscheidest, zählt später mit. Wer schon einen Stand vom Ende des Prologs hat (ab 3.0.0), lädt ihn und spielt weiter.
 
 ## Auf Windows starten
 1. Das passende Paket wählen: `Varn-Windows-ARM64.zip` für Rechner mit Snapdragon-Prozessor, `Varn-Windows-x64.zip` für Rechner mit Intel oder AMD. Welcher es ist, steht unter **Einstellungen → System → Info → Systemtyp**.
@@ -71,8 +71,15 @@ Nach „Wie tief?“ baust du deine Figur, bevor das Spiel beginnt. Links stehen
 - Form und Farbe kleiner Knoten zeigen, was sie bringen: Raute Angriff, Schild Schutz, Perlenring Attribut, Kreis Atem und Abklingzeit, Tropfen Zustände. R3 oder Tab hebt eine Gruppe hervor, mit der Maus geht es per Klick in die Legende.
 - **Im Prolog** beginnst du mit zwei Fähigkeiten und ohne freie Punkte. Jede Stufe bringt drei. Zweimal öffnet dir die Geschichte einen neuen Platz und gibt drei Punkte dazu. Am Ende sind es 15 Punkte und vier Fähigkeiten.
 - Es lassen sich nur so viele Fähigkeiten lernen, wie Plätze offen sind. Passive Knoten gehen immer.
-- Was im Nebel liegt, öffnet sich erst in späteren Kapiteln. Du kannst es dir trotzdem ansehen.
+- Was im Nebel liegt, öffnet sich in den Kapiteln danach. Du kannst es dir trotzdem ansehen. Mit Kapitel 6 hast du alle 170 Punkte, danach kommen keine neuen mehr dazu.
 - Umlernen kostet am Lager nichts, unterwegs 5 Gold je Knoten.
+
+## Reisen, Schiff und Gefährten
+- **Reisen:** Am Rand eines Gebiets (goldener Ring) öffnet sich die Karte. Ziel wählen, fertig. Zufällige Überfälle gibt es nicht. Hält dich unterwegs etwas auf, gehört es zu einer Geschichte.
+- **Freie Mitte:** Nach Kapitel 2 stehen drei Orte offen. Die Reihenfolge ist egal, die Gegner richten sich danach, der wievielte Ort es ist.
+- **Schiff:** Dein Lager auf dem Wasser. Hier wechselst du die Gruppe, sprichst mit allen und setzt Werkstücke zusammen.
+- **Gefährten:** Vier gehen mit. Wer an Bord bleibt, steigt trotzdem mit auf. Jeder hat eine Meinung zu dem, was du tust. Wer zu oft übergangen wird, kann gehen.
+- **Allein oder zu zweit** sind die Gegner etwas schwächer, trotzdem wird es ohne Gefährten schwerer.
 
 ## Versprechen
 - Wer dich um etwas bittet, gibt dir ein Pfand mit. Im Reiter „Aufträge“ siehst du es zusammen mit der Bitte in den Worten der Person.
@@ -108,6 +115,14 @@ Nach „Wie tief?“ baust du deine Figur, bevor das Spiel beginnt. Links stehen
 `Varn/Leistungslauf.sh` spielt den Kampf gegen den Zöllner mit fünf Figuren von selbst. Ergebnis: `~/.local/share/godot/app_userdata/Varn/leistung.txt`. Deine Spielstände bleiben unberührt.
 
 ## Bitte prüfen
+**Kampagne**
+- [ ] Bildrate auf dem Deck in den neuen Gebieten, vor allem mit fünf Figuren
+- [ ] Erstes Kapitel: Sind die Kämpfe fair, solange du noch kaum Gefährten hast?
+- [ ] Längen: Wo ist es zu leer, wo zieht es sich?
+- [ ] Gefährten: Wen willst du dabeihaben, wer bleibt blass?
+- [ ] Karten: Findest du immer, wohin es weitergeht?
+
+**Prolog**
 - [ ] Bildrate auf dem Deck, vor allem im Archiv, beim Kampf im Turm und mit weit herausgezogener Kamera
 - [ ] Schwierigkeit: Lohnt sich das Nachdenken, ohne zu bremsen?
 - [ ] Ton: Klingen die Gespräche nach dieser Welt? Wo ist es zu viel, wo zu knapp?

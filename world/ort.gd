@@ -24,8 +24,8 @@ func _einrichten() -> void:
 	blick = float(o.get("blick", 135.0)); stufe_f = Kapitel.gegner(State.held().stufe()) * float(o.get("kraft", 1.0)) * float(Kapitel.mass(id)[0]); klang = o.get("klang", t.klang)
 	_rechne(); for n: String in tore: tore[n].y = hoehe(tore[n].x, tore[n].z) + 0.3
 
-## Wer allein geht, wird nicht geschont wie im Prolog: Kein Gefaehrte faengt Treffer ab, aber auch keiner im Weg
-func _staerke() -> float: return super() * (0.85 if State.gruppe.size() < 2 else 1.0)
+## Allein oder zu zweit faengt kaum jemand Treffer ab, deshalb sind die Gegner dort etwas schwaecher
+func _staerke() -> float: return super() * float([0.72, 0.72, 0.85, 1.0, 1.0, 1.0, 1.0][clampi(State.gruppe.size(), 0, 6)])
 
 func _formen() -> Array:
 	var a := []
@@ -193,7 +193,7 @@ func _fund(q: Array) -> void:
 		State.flags[fl] = 1; var w: PackedStringArray = str(q[3]).split(" "); Sfx.play("bruch" if kiste else "ton", i.global_position); if kiste: Fx.dust(self, i.global_position)
 		match w[0]:
 			"gold": State.gold += int(w[1]); Game.message.emit("%s Gold" % w[1], Hud.GOLD)
-			"trank": State.traenke += int(w[1]); Game.message.emit("%s Tränke" % w[1], Hud.TEAL)
+			"trank": State.traenke += int(w[1]); Game.message.emit("Ein Trank" if w[1] == "1" else "%s Tränke" % w[1], Hud.TEAL)
 			"teil": State.gib_teil(w[1], int(w[2]))
 			_: State.gib_stueck(w[0])
 		_sichern()
@@ -205,8 +205,13 @@ func _frisch() -> void:
 	_alt = false; var i := -1
 	for q: Array in o.get("leute", []):
 		i += 1; var k := "%s#%d" % [q[0], i]; var da: bool = (q.size() < 9 or Dialog.gilt(q[8])) and not Dialog.EIGEN.get(q[0], q[0]) in State.gruppe
-		if da and not _leute.has(k): _leute[k] = 1; npc_weg(q[0]); _npc(q[0], q[1], _p(q[2], q[3]), q[4], q[5], q[6], q[7] if q.size() > 7 and q[7] != "" else "Idle"); if q[5] == "": _npcs[q[0]][1].queue_free(); _npcs[q[0]][1] = Node3D.new()
-		elif not da and _leute.has(k): _leute.erase(k); npc_weg(q[0])
+		if not da and _leute.has(k): _leute.erase(k); npc_weg(q[0])
+	i = -1
+	for q: Array in o.get("leute", []):   # erst gehen alle, dann kommen die Neuen: dieselbe Figur kann an zwei Stellen stehen
+		i += 1; var k := "%s#%d" % [q[0], i]; var da: bool = (q.size() < 9 or Dialog.gilt(q[8])) and not Dialog.EIGEN.get(q[0], q[0]) in State.gruppe
+		if da and not _leute.has(k):
+			_leute[k] = 1; npc_weg(q[0]); _npc(q[0], q[1], _p(q[2], q[3]), q[4], q[5], q[6], q[7] if q.size() > 7 and q[7] != "" else "Idle")
+			if q[5] == "": _npcs[q[0]][1].queue_free(); _npcs[q[0]][1] = Node3D.new()
 	for q: Array in _bedingt: q[0].visible = Dialog.gilt(q[1])
 	var g := -1
 	for f: Dictionary in o.get("feinde", []):
@@ -260,8 +265,14 @@ func _ereignis(n: String) -> void:
 	if n.begins_with("ton_"): Sfx.play(n.substr(4), party.leader().global_position)
 	elif n == "heile": for m in party.members: m.hp = m.max_hp; m.revive(1.0) if m.is_dead() else null
 	elif n == "werkbank": await _ruhe(); hud.add_child(Werkbank.neu(self))
-	elif n == "laeuten": Sfx.play("glocke_gross", party.leader().global_position); for g: Node3D in glocken: var tw := g.create_tween(); for k in 5: tw.tween_property(g, "rotation:z", (0.42 if k % 2 == 0 else -0.42) * (1.0 - k * 0.18), 0.55).set_trans(Tween.TRANS_SINE); if k == 4: tw.tween_property(g, "rotation:z", 0.0, 0.5)
+	elif n == "laeuten": _laeute()
 	elif n == "ende": await _ruhe(); get_tree().change_scene_to_file("res://ui/nachspiel.tscn")
+
+func _laeute() -> void:
+	Sfx.play("glocke_gross", party.leader().global_position)
+	for g: Node3D in glocken:
+		var tw := g.create_tween(); for k in 5: tw.tween_property(g, "rotation:z", (0.42 if k % 2 == 0 else -0.42) * (1.0 - k * 0.18), 0.55).set_trans(Tween.TRANS_SINE)
+		tw.tween_property(g, "rotation:z", 0.0, 0.5)
 
 ## In einem Kampagnenlager redet man mit denen, die dabei sind
 func _rasten() -> void:

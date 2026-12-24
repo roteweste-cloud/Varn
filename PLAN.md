@@ -23,6 +23,6 @@ Stand: Zweig `v4-kampagne`. Handlung, Figuren und Folgen stehen in `geheim/` (nu
 2. Gebiete im Teil anlegen, `sh tools/wege.sh <vorsilbe>`: Alles muss zu Fuß erreichbar sein.
 3. Gespräche schreiben, `NUR=systeme sh tools/tests.sh`: prüft Marken, Bedingungen, Aufträge und tote Flaggen.
 4. Gegner und Bosse, `sh tools/eichen.sh "0 klingenwacht <stand> gebiet,gebiet"`: misst jeden Kampf mit voller Gruppe. Ziel: 10 bis 35 Sekunden, Bosse rund eine Minute.
-5. Bilder: Auftrag in `tools/ui/prompts5.py`, einbauen mit `tools/ui/boegen5.py`. Musik: `tools/make_ortsmusik.py`.
+5. Bilder: Auftrag in `tools/ui/prompts5.py`, Porträts in `prompts6.py` (jede Figur mit eigener Haltung, eigenem Blickwinkel und Licht), einbauen mit `tools/ui/boegen5.py`. Musik: `tools/make_ortsmusik.py`.
 6. Bots: `sh tools/kampagne.sh "ART KLASSE SEKUNDEN ENDFLAGGE"`, drei Arten (freundlich, gemischt, hart).
 7. `sh tools/tests.sh`.

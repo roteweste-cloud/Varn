@@ -191,8 +191,9 @@ func _ziel(l: Actor) -> void:
 	else:
 		for x: Interact in get_tree().get_nodes_in_group("benutzbar"):
 			if x.text == z and x.bereit() and (wo == Vector3.INF or l.flach(x.global_position) < l.flach(wo)): wo = x.global_position; it = x
-	if wo == Vector3.INF: if _z > 0.4: _naechstes(""); return
-	else: return
+	if wo == Vector3.INF:
+		if _z > 0.4: _naechstes("")
+		return
 	if z.begins_with("@") and l.flach(wo) < 1.6: _naechstes(""); return
 	if it and m.party.nah == it:
 		if z != "Das Pegelrad": _naechstes("")
