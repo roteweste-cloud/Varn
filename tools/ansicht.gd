@@ -42,7 +42,8 @@ func _karte(m: Gebiet, ordner: String) -> void:
 	if Game.talking: m.hud.dialog._springe("ende"); await get_tree().process_frame
 	var k := Reisekarte.new(); k.g = m
 	for id: String in Gebiete.D: State.flags["kennt_" + id] = 1
-	m.hud.get_parent().add_child(k); for n in 20: await get_tree().process_frame
+	m.hud.get_parent().add_child(k); k.get_parent().move_child(k, m.hud.get_index() + 1); for n in 20: await get_tree().process_frame
+	var ar := OS.get_cmdline_user_args(); if "--ereignis" in ar: m._rede(ar[ar.find("--ereignis") + 1], null); for n in 60: await get_tree().process_frame   # Begebenheit unterwegs ueber der Karte
 	await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_jpg("%s/karte_%s.jpg" % [ordner, m.id], 0.86); Save.probe_weg(); get_tree().quit()
 
 ## Seiten des Nachspiels, Stand ueber --stand, Entscheidungen ueber --flag
