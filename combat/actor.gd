@@ -63,6 +63,16 @@ var _flash := 0.0
 var _meshes: Array[MeshInstance3D] = []
 var _tracht := ""
 var _zwei: Beidhand
+var _stand: Gewand.Stand
+var _waffe := ""
+var _haltung_da := false
+var _gezogen := true
+var _geworfen: Node3D             # fliegt gerade, die Hand ist leer
+var _eigen := false               # laeuft gerade eine eigene Bewegung aus Zuege
+var _kampf := 0.0                 # 0 Frieden, 1 Kampf
+var _ernst := false
+var _nach_t := 0.0
+var _lage_t := 0.0
 var _stride: StrideModifier
 var _nav: NavigationAgent3D
 var _step_sound := 0.0
@@ -231,7 +241,13 @@ func _build_tree() -> void:
 	var pts := {0.0: d.idle}
 	if d.has("walk"): pts[1.0] = d.walk; pts[8.0] = d.walk
 	else: pts[1.04] = "Walk"; pts[5.0] = "Jog_Fwd"; pts[8.0] = "Sprint"
+	# Im Frieden steht die Figur entspannt, im Kampf in der Haltung ihrer Waffe
+	_waffe = CharacterBuilder.waffe(model); _haltung_da = _zwei == null and d.idle in ["Idle", "Sword_Idle"] and Zuege.bibliothek().has_animation("steht_" + _waffe); _gezogen = true
 	for p: float in pts:
+		if p == 0.0 and _haltung_da:
+			var bt := AnimationNodeBlendTree.new(); var mix := AnimationNodeBlend2.new(); bt.add_node("mix", mix); bt.connect_node("output", 0, "mix"); mix.sync = true
+			for q: Array in [["ruhe", 0, "z/steht_wache" if _waffe in ["stab", "speer"] else "Idle"], ["kampf", 1, "z/steht_" + _waffe]]: var an := AnimationNodeAnimation.new(); an.animation = q[2]; bt.add_node(q[0], an); bt.connect_node("mix", q[1], q[0])
+			bs.add_blend_point(bt, 0.0, -1, "steht"); continue
 		var n := AnimationNodeAnimation.new(); n.animation = pts[p]
 		bs.add_blend_point(n, p, -1, str(pts[p]).to_snake_case() + str(int(p)))
 	_bt.add_node("loco", bs)
@@ -260,9 +276,21 @@ func _build_tree() -> void:
 	model.add_child(_tree)
 	_tree.anim_player = _tree.get_path_to(ap)
 	_tree.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_PHYSICS
-	_tree.active = true
+	_tree.active = true; _stand = model.get_node_or_null("Skeleton3D/Stand")
+
+## Kampf oder Frieden: Haltung, gezogene Waffe
+func _lage(delta: float) -> void:
+	_lage_t -= delta
+	if _lage_t <= 0.0:
+		_lage_t = 0.25; _ernst = state == S.ACT or (alert and team == 1) or (team == 0 and get_tree().get_nodes_in_group("team1").any(func(e: Actor) -> bool: return e.alert and not e.is_dead() and e.flach(global_position) < 18.0)); if _ernst: _nach_t = 2.5
+	_nach_t = maxf(_nach_t - delta, 0.0); var ernst := _ernst or _nach_t > 0.0; _kampf = move_toward(_kampf, 1.0 if ernst else 0.0, delta * (5.0 if ernst else 1.6))
+	if not _haltung_da: return
+	_tree.set("parameters/loco/steht/mix/blend_amount", smoothstep(0.0, 1.0, _kampf)); var ziehen := _kampf > 0.3
+	if ziehen != _gezogen and not is_dead(): _gezogen = ziehen; CharacterBuilder.ziehen(model, ziehen)
+	if _stand: _stand.will = (1.0 - _kampf) * clampf(1.0 - _speed_blend, 0.0, 1.0) if state == S.FREE and not _waffe in ["stab", "speer"] else 0.0
 
 func play(clip: String, speed := 1.0, from := 0.0, fade := 0.08) -> void:
+	if is_instance_valid(_geworfen): _geworfen.visible = true
 	_slot = 1 - _slot; if _zwei: _zwei.art = Beidhand.HIEB if clip.begins_with("Sword") or clip == "TreeChopping" else Beidhand.FREI
 	var s := "ab"[_slot]
 	(_bt.get_node(s) as AnimationNodeAnimation).animation = clip
@@ -272,6 +300,7 @@ func play(clip: String, speed := 1.0, from := 0.0, fade := 0.08) -> void:
 	_tree.set("parameters/sel/transition_request", "state_%d" % (_slot + 1))
 
 func _to_loco(fade := 0.18) -> void:
+	if is_instance_valid(_geworfen): _geworfen.visible = true
 	if _zwei: _zwei.art = Beidhand.RUHE
 	(_bt.get_node("sel") as AnimationNodeTransition).xfade_time = fade
 	_tree.set("parameters/sel/transition_request", "state_0")
@@ -318,8 +347,10 @@ func use(slot: String, target: Node3D = null, point := Vector3.INF) -> bool:
 	_rate = maxf(1.0 + bmod("angriff_tempo") / 100.0, 0.4) * (0.7 if hat("kaelte") else 1.0)
 	var dur := maxf((float(_step.hits[0]) - _t) / (float(_step.speed) * _rate), 0.08 if a.kind != "blink" else 0.1)
 	_lunge = forward() * dist / dur
-	play(_step.clip, float(_step.speed) * _rate, _t, 0.06 if team == 0 else 0.12)
-	if a.kind == "blink": Fx.dust(get_parent(), global_position); Fx.beam(get_parent(), global_position + Vector3.UP * 0.9, global_position + forward() * dist + Vector3.UP * 0.9, 0.35, _step.get("color", Color.WHITE)); Sfx.play("rolle", global_position)
+	var nr: int = a.chain.find(_step); _eigen = a.has("id") and Zuege.gibt(a.id, nr); _kampf = 1.0; _ernst = true; _nach_t = 2.5; if not _gezogen: _gezogen = true; CharacterBuilder.ziehen(model, true)
+	play("z/" + Zuege.name_von(a.id, nr) if _eigen else str(_step.clip), float(_step.speed) * _rate, _t, 0.05 if team == 0 else 0.10)
+	if _eigen and _zwei and Zuege.schwingt(a.id, nr): _zwei.art = Beidhand.HIEB
+	if a.kind == "blink": Fx.dust(get_parent(), global_position); Fx.beam(get_parent(), global_position + Vector3.UP * 0.9, global_position + forward() * dist + Vector3.UP * 0.9, 0.35, Color.WHITE, 0.4, "schatten" if "schatten" in a.tags else "staub"); Sfx.play("rolle", global_position)
 	if hero and not a.get("grund", false): Effects.fire(self, "einsatz", a.tags)
 	if _step.get("warn", false):
 		if a.kind == "linie": Fx.streifen(get_parent(), global_position, facing, a.reach, a.breite, _step.color, dur)
@@ -400,20 +431,22 @@ func _run_act(delta: float) -> Vector3:
 	if _t >= float(_step.end):
 		if _step.has("rec") and wish.length() < 0.1 and _step.clip != _step.rec:
 			_step = {"clip": _step.rec, "rec": _step.rec, "speed": 1.2, "hits": [-1.0], "end": 0.55}
-			_t = 0.0; play(_step.clip, 1.2, 0.0, 0.03)
+			_t = 0.0; if not _eigen: play(_step.clip, 1.2, 0.0, 0.03)
 			_chain_until = 0.6
-		else: _finish(0.2)
+		else: _finish(0.28 if _eigen else 0.2)
 	return move
 
 func _finish(fade: float) -> void:
 	state = S.FREE; _chain_until = 0.45; _to_loco(fade)
 
-func _strike() -> void: _wirke(_act, _step, _act_target if is_instance_valid(_act_target) and _act_target is Actor else null, _act_point, _hit_i, _hit_i >= _step.hits.size())
+func _strike() -> void:
+	if _eigen and _waffe == "speer" and Zuege.wirft(_act.id): var w := model.get_node_or_null("Skeleton3D/Halt_hand_r/Waffe"); if w: w.visible = false; _geworfen = w
+	_wirke(_act, _step, _act_target if is_instance_valid(_act_target) and _act_target is Actor else null, _act_point, _hit_i, _hit_i >= _step.hits.size())
 ## Ein Treffer der Faehigkeit a. schluss = letzter Treffer der Bewegung, erst dann kommen die Zusaetze aus dem Ausbau
 func _wirke(a: Dictionary, _step: Dictionary, ziel: Actor, _act_point: Vector3, _hit_i := 1, schluss := true) -> void:
 	var eltern := get_parent()
 	var col: Color = _step.get("color", Color(1.0, 0.78, 0.45))
-	var ich := brain is PlayerBrain; var ort := global_position; var getroffen := 0
+	var art := Fx.wesen(a); var ich := brain is PlayerBrain; var ort := global_position; var getroffen := 0
 	match a.kind:
 		"melee", "burst", "blink":
 			if a.kind == "blink" and ziel:
@@ -425,12 +458,14 @@ func _wirke(a: Dictionary, _step: Dictionary, ziel: Actor, _act_point: Vector3, 
 				if Rules.in_arc(global_position, forward(), e.global_position, a.reach, a.arc, e.radius()):
 					if e.take_hit(self, a, _step): n += 1
 			getroffen = n
-			if str(_step.clip).begins_with("Shield"): Fx.ring(eltern, global_position + forward() * 1.1, 1.5, Color(0.95, 0.8, 0.55)); Sfx.play("schild", global_position)
+			if str(_step.clip).begins_with("Shield"): Fx.ring(eltern, global_position + forward() * 1.1, 1.5, col, "klang"); Sfx.play("schild", global_position)
 			elif a.kind == "burst" or (a.arc >= 360 and _step.clip == "NinjaJump_Land"):
-				Fx.ring(eltern, global_position, a.reach, col); Sfx.play("glocke" if "wucht" in a.get("tags", []) and team == 0 else "wucht", global_position)
+				if "klinge" in a.get("tags", []): Fx.slash(eltern, self, a.reach, 6.2, 1 if _hit_i % 2 == 1 else -1, col, art); Fx.ring(eltern, global_position, a.reach * 0.7, col, "staub")
+				else: Fx.ring(eltern, global_position, a.reach, col, art)
+				Sfx.play("glocke" if "wucht" in a.get("tags", []) and team == 0 else "wucht", global_position)
 				Game.shake = maxf(Game.shake, 0.5 if ich or team == 1 else 0.18)
-			elif _step.clip == "Spell_Simple_Shoot": Fx.cone(eltern, self, a.reach, a.arc, col)
-			else: Fx.slash(eltern, self, a.reach, deg_to_rad(minf(a.arc, 300.0)), _step.get("side", 1) * (1 if _hit_i % 2 == 1 else -1), col if team == 0 else Color(0.55, 0.8, 0.8))
+			elif _step.clip == "Spell_Simple_Shoot": Fx.cone(eltern, self, a.reach, a.arc, col, art)
+			else: Fx.slash(eltern, self, a.reach, deg_to_rad(minf(a.arc, 300.0)), _step.get("side", 1) * (1 if _hit_i % 2 == 1 else -1), col, art if team == 0 else "stahl")
 			if n > 0 and team == 0: power = minf(power + a.get("gain", 0.0), 100.0)
 			if n > 0 and ich: Game.hit_stop(75 if _step.get("heavy", false) and _step.hits.size() < 3 else 38); Game.shake = maxf(Game.shake, 0.45 if _step.get("heavy", false) else 0.2)
 			if a.has("raub") and n > 0: heile(max_hp * float(a.raub) / 100.0 / _step.hits.size() * minf(n, 3) / 3.0, null)
@@ -451,7 +486,7 @@ func _wirke(a: Dictionary, _step: Dictionary, ziel: Actor, _act_point: Vector3, 
 			if a.has("zieht"): Effects.ziehe(self, ort, a.zieht)
 			for i in bahnen:
 				var v := forward().rotated(Vector3.UP, deg_to_rad((i - bahnen / 2) * float(a.get("winkel", 0.0)))); var ende := global_position + v * float(a.reach)
-				Fx.beam(eltern, global_position + Vector3.UP * 0.8 + v * 0.6, ende + Vector3.UP * 0.8, a.breite, col)
+				Fx.beam(eltern, global_position + Vector3.UP * 0.8 + v * 0.6, ende + Vector3.UP * 0.8, a.breite, col, 0.45, art)
 				for e: Actor in foes():
 					var q := e.global_position - global_position; q.y = 0.0; var vor := q.dot(v)
 					if not schon.has(e) and vor > -0.3 and vor < float(a.reach) + e.radius() and (q - v * vor).length() < float(a.breite) + e.radius(): schon[e] = 1; if e.take_hit(self, a, _step): getroffen += 1
@@ -461,7 +496,7 @@ func _wirke(a: Dictionary, _step: Dictionary, ziel: Actor, _act_point: Vector3, 
 			if erst: var c := ChainBolt.new(); c.setup(self, a, _step, erst); eltern.add_child(c)
 			if erst and a.has("ketten"): var zwei := _naechster(a.reach, erst); if zwei: var c := ChainBolt.new(); c.setup(self, a, _step, zwei); eltern.add_child(c)
 		"taunt":
-			guard = maxf(guard, a.get("wehr", 6.0)); Fx.ring(eltern, global_position, a.reach, col); Sfx.play("schild", global_position)
+			guard = maxf(guard, a.get("wehr", 6.0)); Fx.ring(eltern, global_position, minf(a.reach, 6.0), col, "klang"); Sfx.play("schild", global_position)
 			for e: Actor in foes():
 				if e.global_position.distance_to(global_position) < a.reach: e.taunted_by = self; e.alert = true
 			_segnen(a, [self], col)
@@ -522,7 +557,7 @@ func _segnen(a: Dictionary, wer: Array, col: Color) -> void:
 		if a.has("frisch"): for k: String in f.cds: if k != "ult": f.cds[k] = 0.0
 		if a.has("laedt"): f.lade("", float(a.laedt))
 		if a.has("rein"): f.zust.clear(); f.netted = 0.0
-		Fx.ring(get_parent(), f.global_position, 1.3, col)
+		Fx.ring(get_parent(), f.global_position, 1.3, col, Fx.wesen(a))
 
 func _naechster(r: float, ausser: Actor = null) -> Actor:
 	var b: Actor = null; var bd := r
@@ -575,7 +610,7 @@ func take_hit(by: Actor, a: Dictionary, step: Dictionary) -> bool:
 	if is_dead(): return true
 	var dir := global_position - by.global_position; dir.y = 0.0; dir = dir.normalized()
 	_push += dir * float(step.get("push", 3.2 if step.get("heavy", false) else 1.3)) * (0.25 if d.get("boss", false) else 1.0)
-	Fx.burst(get_parent(), global_position + Vector3.UP * 1.1 - dir * 0.3, Color(0.5, 0.85, 0.85) if team == 1 else Color(0.85, 0.3, 0.2), 14 if step.get("heavy", false) else 8, dir)
+	Fx.burst(get_parent(), global_position + Vector3.UP * 1.1 - dir * 0.3, Color(0.95, 0.88, 0.76) if team == 1 else Color(0.85, 0.3, 0.2), 14 if step.get("heavy", false) else 8, dir)
 	Sfx.play("treffer_schwer" if step.get("heavy", false) else "treffer", global_position)
 	Game.damage_shown.emit(global_position + Vector3.UP * 1.9, dmg, "kombo" if combo else ("krit" if crit else ("gruppe" if team == 0 else "normal")) + ("" if eg == 1.0 else ("+anfällig" if eg > 1.0 else ("+gepanzert" if eg == Rules.PANZER else "+widersteht"))))
 	if hp <= 0.0: _gestorben(by, dir); return true
@@ -624,7 +659,7 @@ func _animate(delta: float, hv: Vector3) -> void:
 	model.rotation.y = lerp_angle(prev, facing, 1.0 - exp(-22.0 * delta))
 	var sp := hv.length() if state == S.FREE else 0.0
 	_speed_blend = lerpf(_speed_blend, sp, 1.0 - exp(-12.0 * delta))
-	_tree.set("parameters/loco/blend_position", _speed_blend)
+	_tree.set("parameters/loco/blend_position", _speed_blend); _lage(delta)
 	var rate := 1.0
 	if d.has("walk"): rate = maxf(_speed_blend / float(d.walk_speed), 1.0) * 0.85 if _speed_blend > 0.2 else 1.0
 	var tw := 0.0; _back = 1.0

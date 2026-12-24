@@ -91,7 +91,7 @@ func _warm_up() -> void:
 	var at := party.leader().global_position + Vector3(1.5, 0, -1.5)
 	karte.backe()
 	for i in 3: await get_tree().process_frame
-	Fx.ring(self, at, 1.0, Color.WHITE); Fx.zone(self, at, 1.0, Color.WHITE, 0.3, true); Fx.slash(self, party.leader(), 1.5, 2.0, 1, Color.WHITE); Fx.burst(self, at + Vector3.UP, Color.WHITE, 4)
+	Fx.aufwaermen(self, at, party.leader())
 	var h := CharacterBuilder.harpoon(); var t := Trail3D.new(); t.material_mode = 1; t.mesh_alignment = 1; h.add_child(t); add_child(h); h.global_position = at + Vector3.UP
 	for i in 24: h.position.x += 0.05; await get_tree().process_frame
 	h.queue_free(); if neu: await get_tree().create_timer(1.9).timeout

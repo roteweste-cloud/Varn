@@ -22,7 +22,7 @@ func _physics_process(delta: float) -> void:
 	if _rest <= 0 or not is_instance_valid(by) or _next == null or not is_instance_valid(_next): _ende(); queue_free(); return
 	_t = 0.07; _rest -= 1
 	var at := _next.global_position + Vector3.UP * 1.1
-	Fx.bolt(get_parent(), _von, at, step.color); _seen.append(_next)
+	Fx.bolt(get_parent(), _von, at, step.color, "blitz" if Fx.wesen(a) == "blitz" else ("stahl" if "wurf" in a.get("tags", []) else Fx.wesen(a))); _seen.append(_next)
 	if _next.take_hit(by, a, step) and _erst: _erst = false; by._gaben(a)
 	step.dmg *= 0.93; _von = at
 	if _zurueck: _next = _daheim(); return

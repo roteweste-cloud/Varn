@@ -73,6 +73,17 @@ static func rock(skel: Skeleton3D, f: Color, fetzen := 0.05, lang := 1.0, keim :
 static func kragen(skel: Skeleton3D, f: Color, fetzen := 0.2, keim := 3) -> void:
 	bahn(skel, "kragen", stoff(f), KRAGEN, -180.0, 180.0, 8, 1, "spine_03", 0.55, 0.008, fetzen, {"steif": 2.5, "zaeh": 0.6, "schwer": 0.8, "dick": 0.02}, keim)
 
+## Lederschuerze vorn ueber dem Rock
+const SCHUERZE := [[0.0, 1.08, 0.150, 0.132, -0.015], [0.20, 0.97, 0.196, 0.180, -0.022], [1.0, 0.50, 0.290, 0.285, -0.005]]
+static func schuerze(skel: Skeleton3D, f: Color, lang := 1.0, keim := 5) -> void:
+	var p := SCHUERZE.duplicate(true); p[2][1] = 0.97 - 0.47 * lang; bahn(skel, "schuerze", stoff(f, "leder"), p, 128.0, 232.0, 4, 2, "pelvis", 0.25, 0.004, 0.02, {"steif": 1.8, "zaeh": 0.55, "schwer": 1.8, "dick": 0.03}, keim)
+
+## Lange Straehnen, die vorn aus der Kapuze ueber die Schultern fallen und mitschwingen
+static func straehnen(skel: Skeleton3D, f: Color, lang := 0.3) -> void:
+	for e: Array in [["straehne_l", 226.0, 262.0, 7], ["straehne_r", 98.0, 134.0, 8]]:
+		var p := [[0.0, 1.66, 0.080, 0.080, 0.020], [0.35, 1.57, 0.094, 0.110, 0.022], [0.62, 1.49, 0.112, 0.150, 0.016], [1.0, 1.60 - lang, 0.116, 0.150, 0.000]]
+		var m := stoff(f, "haar"); m.set_shader_parameter("straehnig", 1.0); bahn(skel, e[0], m, p, e[1], e[2], 1, 4, "Head", 0.28, 0.010, 0.38, {"steif": 0.5, "zaeh": 0.4, "schwer": 1.6, "dick": 0.02}, e[3])
+
 ## Schaerpe von der linken Schulter zur rechten Huefte, als Fischernetz oder Riemen
 static func schaerpe(skel: Skeleton3D, m: Material, breit := 0.11, ab := 0.016) -> void:
 	var haut := Skin.new(); var kn := ["spine_03", "spine_02", "spine_01"]; for k: String in kn: haut.add_named_bind(k, skel.get_bone_global_rest(skel.find_bone(k)).affine_inverse())
@@ -105,9 +116,10 @@ static func schlank(mesh: Mesh, skin: Skin, skel: Skeleton3D, wie := 0.013) -> M
 ## Entspannter Stand: im Paket stehen alle breitbeinig wie Ringer. Zieht die Fuesse in Ruhe zusammen
 class Stand extends SkeletonModifier3D:
 	var f := 0.0
+	var will := -1.0   # vom Actor gesetzt, sonst entscheidet die laufende Bewegung
 	func _process_modification_with_delta(d: float) -> void:
 		var s := get_skeleton(); var ap: AnimationPlayer = s.get_parent().get_node_or_null("Anim"); if ap == null: return
-		var ruhe := ap.current_animation in ["Idle", "Idle_Talking", "Idle_FoldArms", "Idle_No", "Yes"]; f = move_toward(f, 1.0 if ruhe else 0.0, maxf(d, 0.008) * 4.0); if f <= 0.0: return
+		var ruhe := ap.current_animation in ["Idle", "Idle_Talking", "Idle_FoldArms", "Idle_No", "Yes"]; f = move_toward(f, will if will >= 0.0 else (1.0 if ruhe else 0.0), maxf(d, 0.008) * 4.0); if f <= 0.0: return
 		for e: Array in [["_l", 1.0], ["_r", -1.0]]:
 			var o := s.find_bone("thigh" + str(e[0])); var fu := s.find_bone("foot" + str(e[0])); var a := s.get_bone_global_pose(o); var b := s.get_bone_global_pose(fu); var ist := (b.origin.x - a.origin.x) * float(e[1]); var soll := minf(ist, -0.015); var w := atan2((ist - soll) * float(e[1]), a.origin.y - b.origin.y) * f
 			s.set_bone_global_pose(o, Transform3D(Basis(Vector3.BACK, -w) * a.basis, a.origin)); var n := s.get_bone_global_pose(fu); s.set_bone_global_pose(fu, Transform3D(b.basis, n.origin))

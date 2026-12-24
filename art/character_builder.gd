@@ -40,16 +40,23 @@ const LOOKS := {
 	"zoellner": {"body": "Superhero_Male_FullBody", "head_only": true, "parts": ["Male_Ranger_Arms", "Male_Ranger_Arms_Bracer", "Male_Ranger_Body", "Male_Ranger_Body_Belts", "Male_Ranger_Legs", "Male_Ranger_Feet_Boots", "Male_Ranger_Feet_KneePads", "Male_Ranger_Acc_Pauldron", "Hair_Beard"], "skin": "T_Ranger_2_BaseColor", "tint": Color(0.70, 0.72, 0.62), "drowned": true, "hands": true, "right": "hammer", "scale": 1.62, "schein": Color(1.0, 0.72, 0.35)},
 }
 
-## Neue Gestalten vor gemalter Kulisse, siehe Gewand. umhang und rock = [Farbe, Fetzen am Saum, Laenge]
+## Neue Gestalten vor gemalter Kulisse nach den Portraets, siehe Gewand. umhang und rock = [Farbe, Fetzen am Saum, Laenge]
+## dazu = zusaetzliche Teile, tuch = Teile aus gewebtem Stoff (Farbe), faerben = Teile getoent, schmal = Schulterbreite, haar und haut = Farben, straehnen = [Farbe, Laenge]. Ein Name mit $ meint nur Teile, die so enden
 const NEU := {
-	"sefka": {"tint": Color(0.78, 0.74, 0.62), "faerben": {"Hood": Color(0.27, 0.50, 0.45), "Legs": Color(0.42, 0.33, 0.25), "Peasant_Body": Color(0.62, 0.46, 0.34), "Boots": Color(0.62, 0.48, 0.38)}, "umhang": [Color(0.13, 0.26, 0.23), 0.16, 0.80], "rock": [Color(0.19, 0.24, 0.17), 0.10, 0.92], "netz": true, "kragen": Color(0.155, 0.30, 0.265), "tuch": {"Hood": Color(0.15, 0.29, 0.255)}},
-	"held": {"umhang": [Color(0.10, 0.17, 0.27), 0.06, 0.95], "rock": [Color(0.27, 0.20, 0.13), 0.04, 0.62]},
-	"held_w": {"umhang": [Color(0.10, 0.17, 0.27), 0.06, 0.95], "rock": [Color(0.27, 0.20, 0.13), 0.04, 0.62]},
-	"schatten": {"umhang": [Color(0.095, 0.085, 0.13), 0.22, 0.62], "tuch": {"Hood": Color(0.11, 0.10, 0.15)}},
-	"schatten_w": {"umhang": [Color(0.095, 0.085, 0.13), 0.22, 0.62], "tuch": {"Hood": Color(0.11, 0.10, 0.15)}},
-	"glut": {"rock": [Color(0.34, 0.095, 0.05), 0.06, 1.35], "kragen": Color(0.20, 0.06, 0.04)},
-	"glut_w": {"rock": [Color(0.34, 0.095, 0.05), 0.06, 1.35], "kragen": Color(0.20, 0.06, 0.04)},
+	"sefka": {"tint": Color(0.78, 0.74, 0.62), "faerben": {"Legs": Color(0.42, 0.33, 0.25), "Peasant_Body": Color(0.62, 0.46, 0.34), "Boots": Color(0.62, 0.48, 0.38), "Bracer": Color(0.36, 0.27, 0.20)}, "umhang": [Color(0.095, 0.195, 0.16), 0.20, 0.66], "rock": [Color(0.21, 0.165, 0.115), 0.10, 0.84], "netz": true, "kragen": Color(0.115, 0.235, 0.19), "tuch": {"Hood": Color(0.11, 0.225, 0.185), "_Arms$": Color(0.27, 0.225, 0.165)}, "straehnen": [Color(0.075, 0.058, 0.05), 0.30], "schmal": 0.95},
+	"held": {"dazu": ["Male_Ranger_Acc_Pauldron"], "faerben": {"Pauldron": Color(0.92, 0.64, 0.32)}, "tuch": {"_Arms$": Color(0.115, 0.13, 0.115)}, "umhang": [Color(0.085, 0.155, 0.27), 0.06, 0.95], "rock": [Color(0.20, 0.125, 0.075), 0.04, 0.56], "haar": Color(0.66, 0.47, 0.28), "schmal": 0.89},
+	"held_w": {"dazu": ["Female_Ranger_Acc_Pauldrons"], "faerben": {"Pauldron": Color(0.92, 0.64, 0.32)}, "tuch": {"_Arms$": Color(0.23, 0.055, 0.052)}, "umhang": [Color(0.085, 0.155, 0.27), 0.06, 0.95], "rock": [Color(0.20, 0.125, 0.075), 0.04, 0.56], "haar": Color(0.36, 0.27, 0.21), "schmal": 0.95},
+	"schatten": {"faerben": {"_Legs$": Color(0.36, 0.34, 0.36)}, "umhang": [Color(0.10, 0.125, 0.185), 0.26, 0.60], "kragen": Color(0.12, 0.15, 0.215), "tuch": {"Hood": Color(0.125, 0.155, 0.225), "_Arms$": Color(0.20, 0.052, 0.05)}, "haar": Color(0.16, 0.13, 0.12), "dazu": ["Hair_Beard"], "schmal": 0.87},
+	"schatten_w": {"faerben": {"_Legs$": Color(0.36, 0.34, 0.36)}, "umhang": [Color(0.10, 0.125, 0.185), 0.26, 0.60], "kragen": Color(0.12, 0.15, 0.215), "tuch": {"Hood": Color(0.125, 0.155, 0.225), "_Arms$": Color(0.20, 0.052, 0.05)}, "straehnen": [Color(0.06, 0.05, 0.05), 0.20], "schmal": 0.94},
+	"glut": {"rock": [Color(0.33, 0.085, 0.045), 0.08, 1.30], "tuch": {"_Arms$": Color(0.36, 0.095, 0.055)}, "haar": Color(0.13, 0.10, 0.09), "haut": Color(0.80, 0.66, 0.56), "schuerze": [Color(0.17, 0.105, 0.065), 0.98], "schmal": 0.90},
+	"glut_w": {"rock": [Color(0.33, 0.085, 0.045), 0.08, 1.30], "tuch": {"_Arms$": Color(0.36, 0.095, 0.055)}, "haar": Color(0.13, 0.10, 0.09), "haut": Color(0.80, 0.66, 0.56), "schuerze": [Color(0.17, 0.105, 0.065), 0.98], "schmal": 0.95},
+	"karsk_klinge": {"skin": "T_Ranger_3_BaseColor", "tint": Color(0.80, 0.62, 0.55), "faerben": {"_Legs$": Color(0.34, 0.30, 0.30), "Boots": Color(0.50, 0.42, 0.38)}, "tuch": {"_Arms$": Color(0.075, 0.07, 0.075)}, "kragen": Color(0.34, 0.045, 0.04), "rock": [Color(0.13, 0.05, 0.045), 0.22, 0.60], "haar": Color(0.15, 0.12, 0.11), "schmal": 0.92},
+	"karsk_speer": {"skin": "T_Ranger_3_BaseColor", "tint": Color(0.74, 0.60, 0.54), "faerben": {"_Legs$": Color(0.34, 0.30, 0.30), "Boots": Color(0.50, 0.42, 0.38)}, "tuch": {"Hood": Color(0.29, 0.045, 0.04), "_Arms$": Color(0.16, 0.125, 0.095)}, "rock": [Color(0.10, 0.075, 0.06), 0.22, 0.70], "schmal": 0.90},
+	"bente": {"umhang": [Color(0.10, 0.03, 0.03), 0.08, 0.85], "tuch": {"_Arms$": Color(0.075, 0.07, 0.075)}, "faerben": {"Pauldron": Color(1.5, 0.52, 0.42)}, "haar": Color(0.15, 0.12, 0.11), "schmal": 0.95},
+	"ertrunkener": {"dazu": ["Hair_Long"], "kragen": Color(0.06, 0.115, 0.075), "rock": [Color(0.075, 0.12, 0.085), 0.55, 0.80], "netz": true, "tuch": {"Body": Color(0.115, 0.145, 0.13), "_Arms$": Color(0.13, 0.155, 0.135)}, "haar": Color(0.14, 0.22, 0.17), "schmal": 0.90},
+	"salzling": {"tint": Color(0.92, 0.96, 0.96), "saturation": 0.14},
 }
+static func _passt(teil: String, q: String) -> bool: return teil.ends_with(q.trim_suffix("$")) if q.ends_with("$") else q in teil
 static func library() -> AnimationLibrary:
 	if _lib: return _lib
 	_lib = AnimationLibrary.new()
@@ -59,7 +66,8 @@ static func library() -> AnimationLibrary:
 		for n in ap.get_animation_list():
 			if _lib.has_animation(n): continue
 			var a: Animation = ap.get_animation(n).duplicate(true)
-			for t in a.get_track_count():
+			for t in range(a.get_track_count() - 1, -1, -1):   # Laengen der Knochen gehoeren der Figur: nur Drehungen und die Huefte uebernehmen
+				if a.track_get_type(t) == Animation.TYPE_SCALE_3D or (a.track_get_type(t) == Animation.TYPE_POSITION_3D and not str(a.track_get_path(t)).ends_with("pelvis")): a.remove_track(t); continue
 				a.track_set_path(t, NodePath("Skeleton3D:" + str(a.track_get_path(t).get_concatenated_subnames())))
 			# "_Loop" entfernt der Import selbst und setzt dabei die Schleife.
 			if n == "Sword_Idle": a.loop_mode = Animation.LOOP_LINEAR
@@ -69,7 +77,11 @@ static func library() -> AnimationLibrary:
 
 ## teile: angelegte Ausruestung, siehe Tracht
 static func build(look: String, teile := {}) -> Node3D:
-	var d: Dictionary = Tracht.aussehen(look, teile); if Materials.kulisse and NEU.has(look): d = d.duplicate(true); d.merge(NEU[look], true)
+	var d: Dictionary = Tracht.aussehen(look, teile)
+	if Materials.kulisse and NEU.has(look):
+		var neu: Dictionary = NEU[look].duplicate(true); d = d.duplicate(true); if not neu.has("faerben"): neu["faerben"] = {}
+		neu.faerben.merge(d.get("faerben", {}), true); if teile.has("ruestung"): neu.erase("tint")   # angelegte Ruestung und Stiefel behalten ihre Farbe
+		d.merge(neu, true); for p: String in neu.get("dazu", []): if not p in d.parts: d.parts.append(p)
 	var root := Node3D.new()
 	root.name = "Figur"
 	var drowned: bool = d.get("drowned", false)
@@ -79,11 +91,13 @@ static func build(look: String, teile := {}) -> Node3D:
 	skel.get_parent().remove_child(skel); skel.owner = null
 	base.free()
 	skel.name = "Skeleton3D"; skel.transform = Transform3D.IDENTITY
+	if d.has("schmal"): for e: String in ["upperarm_l", "upperarm_r"]: var b := skel.find_bone(e); var r := skel.get_bone_rest(b); r.origin *= float(d.schmal); skel.set_bone_rest(b, r); skel.reset_bone_pose(b)
+	skel.motion_scale = skel.get_bone_global_rest(skel.find_bone("pelvis")).origin.y / 0.9491   # Bewegungen sind fuer die Huefthoehe des Helden gemacht, kurze Beine schwebten sonst
 	root.add_child(skel); var netze: Array[MeshInstance3D] = []; var kopf := AABB()
 	for mi: MeshInstance3D in skel.find_children("*", "MeshInstance3D", true, false):
 		var o := opts.duplicate()
 		if d.has("scene"): o.skin = d.skin
-		else: o.tint = Color(0.62, 0.78, 0.76) if drowned else Color.WHITE
+		else: o.tint = Color(0.62, 0.78, 0.76) if drowned else d.get("haut", Color.WHITE)
 		if "brow" in mi.name.to_lower(): o.tint = Color(0.20, 0.30, 0.29) if drowned else Color(0.30, 0.24, 0.20)
 		if d.get("head_only", false) and "superhero" in mi.name.to_lower(): mi.mesh = _head_only(mi.mesh, mi.skin, skel, d.get("hands", false), d.get("parts", []).any(func(p: String) -> bool: return "Hood" in p)); netze.append(mi); kopf = _schaedel(mi.mesh)
 		_dress(mi, o)
@@ -93,11 +107,13 @@ static func build(look: String, teile := {}) -> Node3D:
 			mi.get_parent().remove_child(mi); mi.owner = null
 			skel.add_child(mi); mi.transform = Transform3D.IDENTITY; mi.skeleton = NodePath("..")
 			netze.append(mi); if d.has("hut") and p.begins_with("Hair") and not "Beard" in p: mi.mesh = Tracht.gestutzt(mi.mesh, kopf.end.y - 0.075)
-			var o := opts.duplicate(); for q: String in d.get("faerben", {}): if q in p: o.tint = d.faerben[q]
-			if p.begins_with("Hair"): o.tint = Color(0.5, 0.42, 0.36) if not drowned else Color(0.3, 0.42, 0.4)
+			var o := opts.duplicate(); for q: String in d.get("faerben", {}): if _passt(p, q): o.tint = d.faerben[q]
+			if p.begins_with("Hair"): o.tint = d.get("haar", Color(0.5, 0.42, 0.36) if not drowned else Color(0.3, 0.42, 0.4))
 			else: o.skin = d.skin if ("Peasant" in p) == ("Peasant" in d.skin) else ("T_Ranger_2_BaseColor" if "Ranger" in p else "T_Peasant_2_BaseColor")
 			_dress(mi, o)
-			for q: String in d.get("tuch", {}): if q in p: mi.material_override = Gewand.stoff(d.tuch[q])
+			if Materials.kulisse: for q: String in d.get("tuch", {}): if _passt(p, q):
+				var st := Gewand.stoff(d.tuch[q]); var alt := mi.get_surface_override_material(0) as ShaderMaterial; for w: String in ["normal_tex", "orm_tex", "ao_strength"]: st.set_shader_parameter(w, alt.get_shader_parameter(w))
+				st.set_shader_parameter("vertex_tint", 0.0); mi.material_override = st
 		s.free()
 	if Materials.kulisse:
 		for mi in netze: if mi.skin and mi.mesh.get_surface_count() > 0: mi.mesh = Gewand.schlank(mi.mesh, mi.skin, skel)
@@ -105,6 +121,8 @@ static func build(look: String, teile := {}) -> Node3D:
 		if d.has("kragen"): Gewand.kragen(skel, d.kragen)
 		if d.has("umhang"): Gewand.umhang(skel, d.umhang[0], d.umhang[1], d.umhang[2])
 		if d.has("rock"): Gewand.rock(skel, d.rock[0], d.rock[1], d.rock[2])
+		if d.has("schuerze"): Gewand.schuerze(skel, d.schuerze[0], d.schuerze[1])
+		if d.has("straehnen") and (d.parts as Array).any(func(x: String) -> bool: return "Hood" in x or "Beard" in x): Gewand.straehnen(skel, d.straehnen[0], d.straehnen[1])
 		if d.get("netz", false): Gewand.schaerpe(skel, Gewand.stoff(Color(0.34, 0.27, 0.17), "netz")); Gewand.schaerpe(skel, Gewand.stoff(Color(0.12, 0.085, 0.055), "netz"), 0.10, 0.006)
 	for q: Array in d.get("schalen", []):
 		for mi in netze:
@@ -125,8 +143,28 @@ static func build(look: String, teile := {}) -> Node3D:
 		var fl := MeshInstance3D.new(); var pl := PlaneMesh.new(); pl.size = Vector2(1.15, 1.0); fl.mesh = pl; var fm := ShaderMaterial.new(); fm.shader = load("res://art/shaders/fleck.gdshader"); fl.material_override = fm; fl.position.y = 0.09; fl.name = "Fleck"; root.add_child(fl)
 	var ap := AnimationPlayer.new()
 	ap.name = "Anim"; root.add_child(ap); ap.root_node = NodePath("..")
-	ap.add_animation_library("", library())
+	ap.add_animation_library("", library()); ap.add_animation_library("z", Zuege.bibliothek())
 	return root
+
+## Waffe, die eine fertige Figur fuehrt: klinge, dolch, stab, speer oder leer
+static func waffe(fig: Node3D) -> String:
+	var w := fig.get_node_or_null("Skeleton3D/Halt_hand_r"); if w == null: return "leer"
+	return w.get_meta("fuehrt", "klinge")
+## Waffen wegstecken oder ziehen. Klingen an die Huefte, schwere auf den Ruecken, Staebe bleiben in der Hand
+static func ziehen(fig: Node3D, an: bool) -> void:
+	var sk: Skeleton3D = fig.get_node("Skeleton3D")
+	for e: String in ["_r", "_l"]:
+		var h := sk.get_node_or_null("Halt_hand" + e); if h == null or not h.get_meta("fuehrt", "") in ["klinge", "dolch"]: continue
+		var s: Node = sk.get_node_or_null("Scheide" + e); var schwer: bool = h.get_meta("schwer", false)
+		if s == null:
+			if an: continue
+			s = BoneAttachment3D.new(); s.name = "Scheide" + e; sk.add_child(s); s.bone_name = "spine_03" if schwer else "pelvis"
+		var w: Node3D = (s if an else h).get_node_or_null("Waffe"); if w == null: continue
+		w.reparent(h if an else s, false); var ort := h.get_meta("griff") as Transform3D
+		if not an:
+			var li := 1.0 if e == "_r" and h.get_meta("fuehrt") == "klinge" or e == "_l" else -1.0; var o := Vector3(-0.17, 1.52, -0.20) if schwer else Vector3(0.185 * li, 1.00, 0.055); var y := (Vector3(0.42, -0.90, 0.0) if schwer else (Vector3(0.16 * li, -0.72, -0.62) if h.get_meta("fuehrt") == "klinge" else Vector3(0.10 * li, -0.95, -0.22))).normalized()
+			var x := (Vector3.RIGHT if schwer else Vector3.FORWARD); x = (x - y * x.dot(y)).normalized(); ort = sk.get_bone_global_rest(sk.find_bone(s.bone_name)).affine_inverse() * Transform3D(Basis(x, y, x.cross(y)), o)
+		w.transform = ort
 
 ## Oberer Teil des Kopfes in Ruhehaltung: Breite und Laenge fuer Huete
 static func _schaedel(mesh: Mesh) -> AABB:
@@ -198,7 +236,8 @@ static func _hold(skel: Skeleton3D, bone: String, was: Variant, art := "") -> vo
 		Materials.apply(node, {"character": true, "wetness": 0.5, "rim": 0.4})
 	node.name = "Waffe"
 	at.add_child(node)
-	node.transform = _grip(skel, bone.right(2), item)
+	node.transform = _grip(skel, bone.right(2), item); var n: String = was[0] if was is Array else item.to_lower()
+	at.set_meta("griff", node.transform); at.set_meta("schwer", n.begins_with("gross") or n == "hammer"); at.set_meta("fuehrt", "schild" if n.begins_with("schild") or n.begins_with("shield") else ("speer" if n in ["harpune", "harpoon"] else ("dolch" if n == "dolch" else ("stab" if n.ends_with("stab") or n == "gabel" else "klinge"))))
 
 ## Handachsen aus der Ruhepose: Fingerrichtung, Daumenseite, Handruecken.
 static func _grip(skel: Skeleton3D, side: String, item: String) -> Transform3D:

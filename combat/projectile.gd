@@ -14,17 +14,18 @@ func setup(who: Actor, ab: Dictionary, st: Dictionary, direction: Vector3) -> vo
 	by = who; a = ab; step = st; dir = direction; _left = ab.reach; _spruenge = ab.get("abprall", 0)
 	position = who.global_position + Vector3.UP * 1.25 + direction * 0.6
 
+const WESEN := {"glut": "feuer", "licht": "licht", "wasser": "wasser", "eis": "frost", "tinte": "schatten", "klang": "klang"}
 const ORB := {"glut": Color(1.0, 0.5, 0.18), "licht": Color(1.0, 0.88, 0.55), "wasser": Color(0.35, 0.72, 1.0), "eis": Color(0.7, 0.85, 1.0), "tinte": Color(0.45, 0.32, 1.0), "klang": Color(0.42, 0.95, 0.88)}
 func _ready() -> void:
 	var look: String = a.get("look", "harpune"); var piv := Node3D.new(); add_child(piv); _piv = piv; piv.rotation.y = atan2(dir.x, dir.z)
 	var t := Trail3D.new(); t.material_mode = 1; t.mesh_alignment = 1
 	if ORB.has(look):
 		var r := 0.22 if a.has("platzt") else (0.09 if look == "eis" else 0.13)
-		piv.add_child(Fx.orb(ORB[look], r)); t.lifetime = 0.22; t.width = r * 1.3; t.color = Color(ORB[look], 0.7)
+		piv.add_child(Fx.geschoss(WESEN[look], r)); t.lifetime = 0.16; t.width = r * 0.7; t.color = Color(ORB[look], 0.45)
 	else:
 		var h := CharacterBuilder.harpoon() if look == "harpune" else CharacterBuilder.knife()
 		h.scale = Vector3.ONE * 0.8; h.rotation.x = PI * 0.5; piv.add_child(h)
-		t.lifetime = 0.18; t.width = 0.05; t.color = Color(0.5, 0.95, 0.85, 0.7) if a.get("pierce", false) else Color(0.9, 0.9, 0.8, 0.35)
+		t.lifetime = 0.18; t.width = 0.04; t.color = Color(0.72, 0.86, 0.84, 0.45) if a.get("pierce", false) else Color(0.92, 0.90, 0.84, 0.25)
 	add_child(t)
 
 ## Aufprall: Zugaben des Ausbaus und die Explosion
@@ -32,7 +33,7 @@ func _treffer(at: Vector3) -> void:
 	var boden := Vector3(at.x, by.global_position.y, at.z); if a.has("zieht"): Effects.ziehe(by, boden, a.zieht)
 	by._gaben(a); by._nachhall(a, step, boden)
 	if a.has("platzt"):
-		Fx.ring(get_parent(), Vector3(at.x, by.global_position.y, at.z), a.platzt, step.get("color", ORB.glut)); Sfx.play("wucht", at)
+		Fx.ring(get_parent(), Vector3(at.x, by.global_position.y, at.z), a.platzt, step.get("color", ORB.glut), Fx.wesen(a)); Sfx.play("wucht", at)
 		for e: Actor in by.foes(): if e.flach(at) <= float(a.platzt) + e.radius(): e.take_hit(by, a, step)
 
 func _physics_process(delta: float) -> void:
@@ -49,6 +50,7 @@ func _physics_process(delta: float) -> void:
 				_seen.append(e)
 				if a.has("platzt"): _treffer(global_position); queue_free(); return
 				if e.take_hit(by, a, step):
+					if ORB.has(a.get("look", "")): var w: String = WESEN[a.look]; Fx.wolke(get_parent(), global_position, w, Fx.PALETTE[w][2], {"n": 7, "gr": 0.5, "v": 1.8, "leben": 0.4, "breit": 180.0}); Fx.licht(get_parent(), global_position, w, 1.6, 4.0, 0.3)
 					_treffer(e.global_position)
 					if _spruenge > 0 and _springe(e): return
 					if not a.get("pierce", false): queue_free(); return

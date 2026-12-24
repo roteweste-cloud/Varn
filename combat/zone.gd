@@ -16,7 +16,7 @@ func setup(who: Actor, ab: Dictionary, st: Dictionary, at: Vector3) -> void:
 
 func _ready() -> void:
 	var nur_kurz: bool = _life < 0.5
-	_bild = Fx.zone(get_parent(), position, a.radius, step.color, (3.0 if a.has("status") and a.status[0] == "netz" else 0.8) if nur_kurz else _life, a.has("erst"))
+	_bild = Fx.zone(get_parent(), position, a.radius, step.color, (3.0 if a.has("status") and a.status[0] == "netz" else 0.8) if nur_kurz else _life, a.has("erst"), Fx.wesen(a))
 	Sfx.play("netz" if nur_kurz and "falle" in a.tags else ("sog" if a.has("sog") or _life > 2.0 else "wucht"), position)
 
 func _inside() -> Array:
@@ -34,7 +34,7 @@ func _physics_process(delta: float) -> void:
 			if not e.d.get("boss", false) and to.length() > 0.5: e._push += to.normalized() * delta * float(a.sog)
 	if _tick <= 0.0:
 		_tick = a.get("takt", 0.5)
-		if a.has("erst") or step.dmg > 1.0: Fx.ring(get_parent(), position, float(a.radius) * (1.0 if a.has("erst") else randf_range(0.4, 0.9)), step.color)
+		if a.has("erst") or (step.dmg > 1.0 and float(a.get("t", 0.4)) < 1.2): Fx.ring(get_parent(), position, float(a.radius), step.color, Fx.wesen(a))
 		var n := 0
 		for e: Actor in _inside():
 			if a.has("halt"): e.setze("netz", a.halt, by)
