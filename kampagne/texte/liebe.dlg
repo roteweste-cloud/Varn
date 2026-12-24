@@ -1,0 +1,326 @@
+# Zuneigung. Niemand wird ueberredet, und jeder darf jederzeit Nein sagen, auch die anderen
+=== l_bente1
+@start
+erzaehler: Bente sitzt abseits und schärft ein Messer, das schon scharf ist. Sie rückt ein Stück, ohne aufzusehen. Auf der Kiste ist jetzt genau so viel Platz, wie du brauchst.
+bente_g: Ich habe eine Regel, %name%. Ich setze mich nie zweimal neben denselben Menschen, wenn es kein Geschäft ist.
+> Wie oft hast du jetzt neben mir gesessen? -> oft
+> Dann mach ein Geschäft daraus. -> geschaeft
+> Ich kann auch stehen. -> stehen
+@oft
+~ stille 1.4
+bente_g: Elfmal.
+erzaehler: Sie prüft die Klinge mit dem Daumen. Sie prüft sie an einer Stelle, an der sie gar nicht schneidet.
+! flag lw_bente_g; zust bente_g 4
+-> ende
+@geschaeft
+bente_g: Gut. Du bekommst einen Platz auf meiner Kiste. Ich bekomme ... Ich trage es nach. Das mache ich sonst nie.
+! flag lw_bente_g; zust bente_g 4
+-> ende
+@stehen
+bente_g: Kannst du. Kluge Leute stehen. Man ist schneller weg.
+-> ende
+=== l_bente2
+@start
+{flag:bente_quittung} erzaehler: Sie hat ein Blatt Papier auf dem Knie. Es ist die Quittung. „Elf Taucher, gesund, erhalten.“ Darunter eine schwungvolle, junge Unterschrift.
+{!flag:bente_quittung} erzaehler: Sie hat ein Blatt Papier auf dem Knie, alt und oft gefaltet. „Elf Taucher aus Umbra, gesund, erhalten.“ Darunter eine schwungvolle, junge Unterschrift.
+bente_g: Bevor du dich hinsetzt. Lies.
+~ stille 1.6
+bente_g: Ich war dreiundzwanzig und wollte, dass mein Vater einmal nickt. Es waren Kinder. Ich habe es gesehen. Ich habe trotzdem unterschrieben, und die Unterschrift ist schön geworden, ich habe extra den guten Stift genommen.
+bente_g: Ich sage dir das nicht, damit du etwas Nettes sagst. Sag nichts Nettes. Ich will wissen, ob du dich danach noch setzt.
+> Dich setzen und nichts sagen. -> setzen
+> Das kann ich dir nicht abnehmen. Aber ich setze mich. -> abnehmen
+> Stehen bleiben. -> stehen
+@setzen
+~ stille 2.4
+erzaehler: Nach einer langen Weile lehnt sie den Kopf an deine Schulter, vorsichtig, wie jemand, der prüft, ob eine Planke trägt.
+bente_g: Elf. Zwei leben noch. Ich habe ihre Adressen.
+! flag lb_bente_g; zust bente_g 6
+-> ende
+@abnehmen
+bente_g: Nein. Das wäre auch ein schlechtes Geschäft. Für dich.
+erzaehler: Sie faltet das Blatt zusammen, sehr klein, und steckt es dorthin zurück, wo es immer steckt. Über das Herz. Wo andere Leute Liebesbriefe tragen.
+! flag lb_bente_g; zust bente_g 7
+-> ende
+@stehen
+bente_g: Ja. So hätte ich auch gerechnet.
+erzaehler: Sie ist am nächsten Morgen genau so freundlich wie immer. Daran merkst du es.
+! zust bente_g -3
+-> ende
+=== l_bente3
+@start
+erzaehler: Bente hat dir einen Beutel hingelegt. Darin ist kein Geld, darin ist ihr Messer. Das vom Fischmarkt, das erste.
+bente_g: Ich schlafe seit einunddreißig Jahren damit unter dem Kissen. Ich habe vorhin überlegt, wo ich es heute Nacht hintue, und da ist mir aufgefallen, dass ich gern beide Hände frei hätte.
+~ stille 1.4
+bente_g: Ich verhandle nicht, %name%. Das ist der ganze Satz.
+> Ihre Hand nehmen. -> ja
+> Ich mag dich sehr, Bente. Aber nicht so. -> nein
+@ja
+erzaehler: Ihre Hände sind rau und warm. Sie sieht auf eure Finger wie auf eine Rechnung, die zum ersten Mal in ihrem Leben aufgeht.
+bente_g: Das hier schreibe ich nirgends hin.
+~ stille 2.0
+erzaehler: Sie bläst die Lampe aus.
+! flag liebe; flag liebe_bente_g; zust bente_g 12
+-> ende
+@nein
+~ stille 1.2
+bente_g: Danke, dass du es nicht kleingedruckt gesagt hast.
+erzaehler: Sie nimmt das Messer wieder an sich. Sie macht einen Witz über Obrecht. Es ist ein guter Witz, und ihr lacht beide, und irgendwann ist es fast wahr.
+! zust bente_g -2
+-> ende
+=== l_bente4
+@start
+erzaehler: Bente schreibt. Als du hinter sie trittst, deckt sie es nicht zu. Das hat sie noch bei keinem getan.
+bente_g: Mein Testament. Mach nicht so ein Gesicht, jeder anständige Schmuggler hat eins. Ich habe es nur umgeschrieben. Da stand bisher: Alles verkaufen, die Leute auszahlen, die Kiste verbrennen.
+> Und jetzt? -> jetzt
+@jetzt
+bente_g: Jetzt steht da: Die Kiste bekommt %name%.
+~ stille 1.6
+bente_g: Es ist nichts drin. Sie ist nur sehr bequem. Für zwei.
+! zust bente_g 6; xp 60
+-> ende
+=== l_yarel1
+@start
+yarel: Darf ich dir etwas zeigen? Es dauert elf Minuten. Ich habe es ausprobiert.
+erzaehler: Er dreht die Laterne ganz klein. Zuerst siehst du nichts. Dann siehst du, dass seine Haut leuchtet, sehr schwach, an den Schläfen, an den Handgelenken, im Takt.
+yarel: Man sieht es nur, wenn man lange nebeneinander still ist. In Sirr macht man das nicht mit jedem. Man merkt es sich ja.
+> Und warum mit mir? -> warum
+> Elf Minuten lang nichts sagen. -> still
+> Es ist schön. Gute Nacht, Yarel. -> gute
+@warum
+yarel: Weil ich gern wüsste, wie es aussieht, wenn ich mich daran erinnere.
+! flag lw_yarel; zust yarel 5
+-> ende
+@still
+~ stille 2.8
+erzaehler: Irgendwann in der neunten Minute leuchtet es ein wenig schneller. Er tut, als hätte er es nicht bemerkt.
+yarel: Dreiundzwanzig Uhr vier. Danke.
+! flag lw_yarel; zust yarel 6
+-> ende
+@gute
+yarel: Gute Nacht. Ja. Das war es eigentlich schon.
+-> ende
+=== l_yarel2
+@start
+yarel: „Ich kann nicht schlafen, erzähl mir was Langweiliges.“ Das hast du letzte Woche gesagt. Ich habe dir die Hutmode der Terrassen vorgetragen. Du hast nach vier Minuten geschlafen. Ich habe noch bis Hut dreihundert weitergemacht.
+> Warum hast du nicht aufgehört? -> auf
+@auf
+yarel: Weil ich gemerkt habe, dass ich es gern tue.
+~ stille 1.8
+yarel: Ich muss dich warnen. Wenn du mich verletzt, werde ich es auch in vierzig Jahren noch wissen, mit Uhrzeit. Wenn du mich küsst, auch. Bei uns überlegt man sich beides gut. Die Leute sagen, wir seien kühl. Wir sind nur vorsichtig mit Platz.
+> Ich möchte einen Platz. -> platz
+> Das ist mir zu viel Ewigkeit, Yarel. -> nein
+@platz
+erzaehler: Er sieht dich an. An seinen Schläfen geht ein kleines Licht an und nicht wieder aus.
+yarel: Dann nehme ich die Hüte heraus.
+! flag lb_yarel; zust yarel 7
+-> ende
+@nein
+yarel: Das ist es auch. Danke, dass du es vorher sagst. Die meisten sagen es nachher.
+-> ende
+=== l_yarel3
+@start
+{flag:yarel_spaet} yarel: Ich war zornig auf dich. Ich bin es noch, ein kleines Stück, etwa so groß wie eine Walnuss. Ich habe überlegt, ob man jemanden küssen darf, wenn man eine Walnuss hat.
+{!flag:yarel_spaet} yarel: Du hast mir die Wahrheit gesagt, als sie schwer war. Ich habe nachgesehen: Das hat in zweiundneunzig Jahren sonst niemand getan, ohne vorher zu fragen, ob ich sitze.
+~ stille 1.6
+yarel: Ich möchte dich etwas fragen, und ich möchte, dass du dir Zeit nimmst. Ich werde die Antwort behalten.
+> Ja. -> ja
+> Frag nicht, Yarel. Bitte. -> nein
+@ja
+yarel: Ich hatte noch gar nicht gefragt.
+> Trotzdem ja. -> trotzdem
+@trotzdem
+~ stille 2.2
+erzaehler: Er lacht. Du hast ihn noch nie lachen hören. Es ist ein leiser Ton, und dann leuchtet er, von den Schläfen bis zu den Fingern, so hell, dass Obrecht von oben ruft, ob es brennt.
+yarel: Null Uhr siebzehn.
+erzaehler: Er deckt die Laterne zu. Es wird davon nicht dunkler.
+! flag liebe; flag liebe_yarel; zust yarel 12
+-> ende
+@nein
+yarel: Gut. Dann behalte ich, dass du Bitte gesagt hast.
+! zust yarel -1
+-> ende
+=== l_yarel4
+@start
+yarel: Mir ist etwas Seltsames passiert. Ich wollte heute an unseren Abend auf den Terrassen denken. Den mit dem Regen. Du hattest etwas in der Hand.
+> Eine Birne. -> birne
+> Du weißt es nicht mehr? -> weisst
+@birne
+-> weisst
+@weisst
+yarel: Es ist weg! Vollständig! Da ist Regen, da bist du, und in deiner Hand ist ein ... ein Nichts!
+erzaehler: Er strahlt. Er hat dich bei den Schultern genommen. Er hat noch nie in seinem Leben etwas vergessen, und er freut sich wie ein Kind über den ersten Zahn, der ausfällt.
+~ stille 1.8
+erzaehler: Du freust dich mit. Du musst dir ein wenig Mühe geben. Es war ein schöner Abend, und jetzt hast nur noch du ihn.
+> Dann erzähle ich ihn dir. -> erzaehlen
+> Es tut ein bisschen weh. -> weh
+@erzaehlen
+yarel: Ja. Bitte. Langsam. Ich möchte es zum ersten Mal hören.
+! zust yarel 8; xp 60
+-> ende
+@weh
+~ stille 1.6
+yarel: Oh.
+yarel: Ich habe nicht daran gedacht, dass es dann nur noch bei dir liegt. So geht es euch also immer. Wie haltet ihr das aus?
+> Wir machen neue. -> neue
+@neue
+erzaehler: Er denkt darüber nach. Dann steht er auf und holt eine Birne.
+! zust yarel 8; xp 60
+-> ende
+=== l_iven1
+@start
+erzaehler: Iven schält Kartoffeln. Er hat dir ein zweites Messer hingelegt, bevor du gekommen bist.
+iven: Ich ... dachte, falls du kommst. Und wenn nicht, hätte ich eben zwei Messer. Das ist ja auch praktisch.
+> Dich setzen und schälen. -> schaelen
+> Hast du auf mich gewartet? -> gewartet
+> Ich bin zu müde, Iven. Gute Nacht. -> nacht
+@schaelen
+erzaehler: Du schälst sehr schlecht. Er nimmt dir jede dritte Kartoffel wieder aus der Hand und schält sie nach, ohne etwas zu sagen. Eure Schalen fallen in denselben Eimer.
+iven: Im Kloster hat man geschwiegen beim Schälen. Ich hab das nie gemocht. Jetzt ... jetzt ist es gut.
+! flag lw_iven; zust iven 5
+-> ende
+@gewartet
+~ stille 1.4
+iven: Ja.
+erzaehler: Er hat nicht einmal gestottert. Er ist darüber so erschrocken, dass er sich in den Daumen schneidet.
+! flag lw_iven; zust iven 5
+-> ende
+@nacht
+iven: Natürlich. Gute Nacht. Ich, ja. Gute Nacht.
+-> ende
+=== l_iven2
+@start
+erzaehler: Du hast seine Hand berührt, als du ihm die Schüssel gegeben hast. Nicht aus Versehen. Er hat sie nicht weggezogen. Jetzt steht er vor dir und dreht den Löffel in den Fingern.
+iven: Ich muss dir etwas sagen. Und du darfst mich nicht unterbrechen, sonst entschuldige ich mich, und dann wird es nichts.
+~ stille 1.4
+iven: Nein.
+~ stille 1.8
+iven: Ich habe zwölf Jahre lang Ja gesagt. Zum Abt, zur Stimme, zu jedem, der gefragt hat, ob es mir recht ist. Wenn ich jetzt Ja sage, weiß ich nicht, ob ich es bin oder ob ich nur ... höflich bin. Ich will nicht höflich zu dir sein.
+> Dann ist es ein Nein. Danke, dass du es mir sagst. -> gut
+> Wie lange brauchst du? -> lange
+> Das hättest du auch früher sagen können. -> hart
+@gut
+erzaehler: Er sieht dich an, sehr lange. Er sieht aus wie jemand, der gegen eine Tür gedrückt hat und merkt, dass sie offen war.
+iven: Du bist gar nicht böse.
+! flag lb_iven; zust iven 8
+-> ende
+@lange
+iven: Ich weiß nicht. Ist das schlimm? Ich hab noch nie auf mich gewartet.
+! flag lb_iven; zust iven 6
+-> ende
+@hart
+iven: Ja. Entschuldige. Ich ... Nein. Weißt du was? Nein. Dafür entschuldige ich mich nicht.
+erzaehler: Er geht. Er geht sehr aufrecht. Du bist fast stolz auf ihn.
+! zust iven -4
+-> ende
+=== l_iven3
+@start
+erzaehler: Iven hat eine Kerze mitgebracht. Er stellt sie zwischen euch, zündet sie nicht an und legt die Hände auf die Knie.
+iven: Ich habe nachgedacht. Und ich möchte etwas. Ich sage es jetzt, wie Hedda es sagen würde.
+~ stille 1.2
+iven: Ich möchte, dass du mich fragst, bevor du irgendwo hineingehst, wo du nicht mehr herauskommst. Nicht ob du darfst. Nur ... dass ich es vorher weiß. Einmal ist einer hinter einer Wand verschwunden, und ich habe zwölf Jahre auf ihn gewartet. Das mache ich nicht noch mal. Auch nicht für dich.
+> Ich verspreche es. -> ja
+> Das kann ich dir nicht versprechen. -> ehrlich
+@ja
+iven: Gut. Dann ... ja.
+> Ja was? -> was
+@was
+iven: Ja. Einfach ja. Ohne höflich.
+~ stille 2.0
+erzaehler: Er zündet die Kerze an. Seine Hand ist ganz ruhig. Später wird sie jemand auspusten, und es wird euch beiden egal sein, wer.
+! flag liebe; flag liebe_iven; zust iven 12
+-> ende
+@ehrlich
+~ stille 1.8
+iven: Dann danke, dass du nicht lügst. Das hat bisher jeder. Ich glaube, ich ... ich möchte lieber dein Freund sein. Das kann ich auch, wenn du nicht wiederkommst. Das andere nicht.
+! zust iven 3
+-> ende
+=== l_iven4
+@start
+erzaehler: Du wachst auf, weil es nach Kerzen riecht. Iven sitzt am Fenster. Er redet leise. Er hört nicht auf, als er merkt, dass du wach bist.
+iven: ... und dass der Kleine nicht friert. Und Obrechts Knie. Und dass Sefka mal ausschläft.
+> Mit wem redest du? -> wem
+@wem
+iven: Ich weiß nicht. Mit keinem. Ich habe nur gemerkt, dass ich es gern aufzähle.
+~ stille 1.4
+iven: Früher hab ich immer gebetet, dass etwas kommt. Jetzt sage ich nur, was schon da ist. Du warst gerade dran.
+> Und was sagst du da? -> da
+@da
+iven: Dass du schnarchst.
+! zust iven 7; xp 60
+-> ende
+=== l_ilune1
+@start
+erzaehler: Ilune hat die Hände in warmes Wasser gelegt. Neben ihr steht eine zweite Schüssel.
+ilune: Deine sind kalt. Seit dem Graben. Darf ich?
+> Ihr die Hände geben. -> geben
+> Danke, es geht schon. -> geht
+@geben
+erzaehler: Sie wäscht dir die Hände, Finger für Finger, so langsam, als müsste sie sie auswendig lernen. Niemand hat das je für dich getan, seit du groß genug warst, um auf einen Hocker zu steigen.
+~ stille 1.8
+ilune: Man erfährt viel aus Händen. Du machst Fäuste, wenn du schläfst.
+> Woher weißt du das? -> woher
+@woher
+erzaehler: Durch die Maske sieht man nicht, ob jemand rot wird. Man sieht nur, dass sie das Wasser sehr gründlich ausgießt.
+! flag lw_ilune; zust ilune 6
+-> ende
+@geht
+ilune: Gut. Das Wasser bleibt warm. Eine Weile.
+-> ende
+=== l_ilune2
+@start
+{flag:umbra_zurueck} ilune: Ich habe jetzt ein Gesicht. Alle haben es gesehen. Nur du siehst seit Umbra an mir vorbei. Freundlich, aber vorbei.
+{!flag:umbra_zurueck} ilune: Du hast nie gefragt. Nach dem, was unter der Maske ist. Alle fragen irgendwann. Du siehst dann immer das Meer an.
+~ stille 1.4
+> Ich habe Angst vor dem, was ich darin sehe. -> angst
+> Ich wollte nicht unhöflich sein. -> hoeflich
+> Mir ist es so lieber. -> lieber
+@angst
+ilune: Ja. Ich weiß. Ich kann nichts dafür, dass du dich darin siehst. Aber ich bin auch noch da. Dahinter. Es ist ein bisschen einsam, wenn jeder nur seine eigene Furcht besucht.
+-> frage
+@hoeflich
+ilune: Ich bin Umbrerin. Ich erkenne Höflichkeit, wenn sie sich vor etwas drückt.
+-> frage
+@lieber
+ilune: Dann lassen wir es. Ich mag dich genug, um dich nicht zu überreden.
+-> ende
+@frage
+ilune: Du musst nicht hinsehen. Ich wollte nur, dass du weißt, dass ich warte. Ich bin gut im Warten. Kinder kommen auch, wann sie wollen.
+! flag lb_ilune; zust ilune 6
+-> ende
+=== l_ilune3
+@start
+erzaehler: Es ist spät. Ilune hat die Laterne so weit heruntergedreht, dass nur noch Umrisse übrig sind.
+> Darf ich dich ansehen? -> fragen
+> Ich glaube, ich kann es nicht, Ilune. -> nein
+@fragen
+~ stille 2.0
+ilune: Ja. Danke, dass du fragst.
+erzaehler: Sie hebt die Laterne. Du siehst es, natürlich siehst du es. Es ist alles darin, was du nie sehen wolltest. Und du bleibst sitzen. Eins, zwei, drei, vier. Und aus.
+~ stille 2.4
+erzaehler: Es geht vorbei. So einfach ist es. Dahinter ist es wie nach einem Gewitter. Da ist noch nichts zu erkennen, nur etwas Helles, das auf dich wartet und den Atem anhält.
+ilune: Du zitterst.
+> Du auch. -> auch
+@auch
+erzaehler: Das Licht geht aus. Du weißt nicht, wer von euch es war. Ihre Hände kennst du ja schon.
+! flag liebe; flag liebe_ilune; zust ilune 12
+-> ende
+@nein
+ilune: Das ist auch eine Antwort. Es ist sogar eine ehrliche. Komm. Das Tee-Wasser ist noch warm.
+! zust ilune 1
+-> ende
+=== l_ilune4
+@start
+erzaehler: Du siehst aufs Meer. Neben dir steht Ilune, ohne Laterne, ohne Maske. Du siehst nicht zu ihr hin, du siehst nur aus dem Augenwinkel, wie der Mond auf etwas fällt.
+~ stille 2.2
+> Du hast eine Stupsnase. -> nase
+@nase
+~ stille 1.8
+ilune: Was hast du gesagt?
+> Und Sommersprossen. Ich sehe dich. Wenn ich nicht hinsehe, sehe ich dich. -> sehe
+@sehe
+erzaehler: Sie sagt lange nichts. Dann greift sie nach ihrer Nase und fühlt nach.
+ilune: Zweitausenddreihundertelf Kindern habe ich als Erste gesagt, wie sie aussehen. Mir hat es nie jemand gesagt.
+~ stille 1.6
+ilune: Sommersprossen. Ich war noch nie in der Sonne. Das ist doch unverschämt.
+! zust ilune 9; xp 60
+-> ende

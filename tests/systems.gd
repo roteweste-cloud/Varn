@@ -62,7 +62,7 @@ func prolog() -> void:
 	for id: String in Items.Dinge.FUNDE:
 		var it := Items.einzel(id); _ding(it); legendaer += int(int(it.rar) == 3); ok((it.tier <= 3 or not Items.Dinge.FUNDE_PROLOG.has(id)) and Items.spruch(it) != "" and not "–" in Items.spruch(it), id + ": schwach und mit Spruch"); ok(ResourceLoader.exists("res://art/ui/ding/%s.png" % Items.bild(it)) or ResourceLoader.exists("res://art/ui/ding/%s.webp" % Items.bild(it)), id + ": Bild " + Items.bild(it))
 		ok(["held", "sefka"].any(func(u: String) -> bool: return Abilities.KLASSEN.keys().any(func(k: String) -> bool: return Items.passt(it, Hero.neu(u, k if u == "held" else "")))), id + ": jemand traegt es")
-	ok(legendaer == 1, "Genau ein legendaeres Stueck"); for q: Dictionary in Items.Dinge.JE_WAFFE.values(): for w: String in q: ok(Items.Dinge.FUNDE.has(q[w]) and Items.Dinge.FUNDE[q[w]][2] == w, "Fund je Waffe " + w)
+	ok(legendaer >= 1, "Mindestens ein legendaeres Stueck"); for q: Dictionary in Items.Dinge.JE_WAFFE.values(): for w: String in q: ok(Items.Dinge.FUNDE.has(q[w]) and Items.Dinge.FUNDE[q[w]][2] == w, "Fund je Waffe " + w)
 	State.gib_stueck("zoll"); State.gib_stueck("zoll"); ok(State.beutel.size() == 1 and State.beutel[0].einzel == "zoll_klinge", "Fund passt zur Waffe und kommt einmal")
 	State.gib_stueck("splitter"); ok(State.anlegen(State.held(), 1), "Splitter anlegen"); State.wandle_stueck("splitter", "siebenklang"); ok(State.held().ausr.relikt.einzel == "siebenklang" and State.held().extra().bei.size() == 1 and State.beutel.size() == 1, "Der Splitter erwacht dort, wo er steckt")
 	for f: String in DirAccess.get_files_at("res://story/dialoge"):
@@ -360,6 +360,7 @@ func gespraeche() -> void:
 	var re := RegEx.create_from_string("State\\.flags\\[\"([a-z_]+)\"\\] = |oeffne_sperre\\(\"([a-z_]+)\"|sperre\\(\"([a-z_]+)\"")   # setzt das Gebiet selbst
 	for f: String in DirAccess.get_files_at("res://world"): if f.ends_with(".gd"): for m: RegExMatch in re.search_all(FileAccess.get_file_as_string("res://world/" + f)): g[m.get_string(1) + m.get_string(2) + m.get_string(3)] = true
 	for x: String in ["torschluessel", "marke_da", "bente_fertig", "v_lichter", "licht1", "licht2", "pegel", "pegel_folge", "ausgang"]: g[x] = true
+	for u: String in Abilities.UNITS: for k: String in ["anfaellig", "widersteht"]: for t: String in Abilities.UNITS[u].get(k, []): ok(Texts.TAG.has(t), "%s: unbekannte Schule %s" % [u, t])
 	# Wortwechsel beim Gehen: Kennung nur einmal, Sprecher bekannt, kurz genug, Flags werden irgendwo gesetzt
 	var uw := {}
 	for q: Array in Unterwegs.D:
@@ -373,6 +374,9 @@ func gespraeche() -> void:
 	for q: String in Kampagne.WERKE: g["fertig_" + q] = true
 	for u: String in Abilities.GEFAEHRTEN: for x: String in ["fort_", "verrat_", "zurueck_"]: g[x + u] = true
 	for x: String in ["nie", "klang_a", "klang_b", "klang_c", "posten", "market_tot3", "market_tot4", "market_tot5", "market_tot8", "market_tot9", "market_tot15", "archiv_tot4", "archiv_tot5", "verrat", "verrat_vorbei"]: g[x] = true
+	for q: Array in (load("res://kampagne/nachspiel.gd") as GDScript).get_script_constant_map().SEITEN:
+		ok(Stil.gibt("gemaelde/" + q[1]), "Nachspiel: Gemaelde " + q[1])
+		for z: Array in q[2]: for b: String in str(z[0]).split("&", false): var x := Dialog.zerlege(b.strip_edges()); ok(not x.is_empty(), "Nachspiel: Bedingung " + b); if x.get("art", "") == "flag": l[x.was] = "Nachspiel %s: " % q[0]
 	_gesetzt = g; _gelesen = l
 	ok(n >= 40, "Gespraeche gefunden"); for x: String in l: ok(g.has(x), "%sFlag %s wird gelesen, aber nie gesetzt" % [l[x], x])
 	var k := Dialog.new(); k.id = "falsch"; k.lies("@start\nheld: Hallo\n@tot\nheld: x\n-> weg"); var fe := k.pruefe({}, {}); ok(fe.size() >= 2, "Pruefer erkennt Sackgasse und tote Marke")

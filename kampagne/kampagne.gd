@@ -1,7 +1,7 @@
 class_name Kampagne
 ## Sammelt die Inhalte aller Kapitel nach dem Prolog. Jede Datei in TEILE ist reiner Inhalt: nur Konstanten, keine Verweise auf andere Klassen.
 ## Felder: GEBIETE, PLAN, QUESTS, HAUPT, CHRONIK, ORT, BOSS, SPRECHER, EREIGNISSE, UNITS, LOOKS, GEFAEHRTEN, SKILLS, FUNDE, BOSSFUND, WAREN, LEUTE, UNTERWEGS, LAGER, KARTEN, REISEN, WERKE, KAPITEL, SEITEN
-const TEILE := ["welt", "k1", "k2", "tr", "si", "um", "zs", "sa", "an", "fi"]
+const TEILE := ["welt", "k1", "k2", "tr", "si", "um", "zs", "sa", "an", "fi", "liebe"]
 const ORDNER := "res://kampagne/"
 static var _alle: Array = []
 static func teile() -> Array:

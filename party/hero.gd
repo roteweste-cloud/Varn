@@ -44,7 +44,10 @@ func grund_attr() -> Dictionary: return _wesen().attr
 func grund() -> Dictionary: return Abilities.KLASSEN[klasse] if unit == "held" else Abilities.UNITS[unit]
 func titel() -> String: return Abilities.klassenname(klasse, gestalt) if unit == "held" else str(_wesen().titel)
 ## [Eigenheit, Kehrseite], jede als [Name, Text, Boni, Zusatz]. Gefaehrten haben nur eine Eigenheit
-func eigenheiten() -> Array: var w := _wesen(); return ["eigenheit", "kehrseite"].filter(func(q: String) -> bool: return w.has(q)).map(func(q: String) -> Array: return w[q])
+func eigenheiten() -> Array:
+	var w := _wesen(); var l := ["eigenheit", "kehrseite"].filter(func(q: String) -> bool: return w.has(q)).map(func(q: String) -> Array: return w[q])
+	if ring_verliehen(): l.append(["Was allen gehört", "Seit Treib ist dein zweiter Ring immer gerade bei jemand anderem. Er wirkt bei dir nicht.", {}, {}])
+	return l
 ## Name des Portraets. Klassen ohne eigenes Gemaelde leihen sich eins
 func bild() -> String:
 	if portraet != "": return portraet
@@ -186,6 +189,8 @@ func kampfstil() -> String:
 	if n.is_empty(): return "einhand"
 	return {"schild": "schild", "fokus": "fokus", "laterne": "fokus", "netz": "netz"}.get(n.typ, "zwei_waffen" if ausr.has("haupthand") else "einhand")
 
+## In Treib geteilt: Was du am zweiten Ring traegst, gehoert allen und wirkt bei dir nicht
+func ring_verliehen() -> bool: return unit == "held" and State.flags.has("ring_allen")
 func _rechne() -> void:
 	if not _alt: return
 	_alt = false; _m = {}; _extra = {"bei": [], "gegen": [], "regel": {}}
@@ -193,6 +198,7 @@ func _rechne() -> void:
 	for id: String in baum:
 		var k: Dictionary = t.nodes[id]; _dazu(k.mods); _mehr(k.extra)
 	for s: String in ausr:
+		if s == "ring2" and ring_verliehen(): continue
 		var it: Dictionary = ausr[s]
 		if not it.is_empty(): _dazu(it.mods); _mehr(Items.extra(it))
 	if ausr.has("haupthand") or ausr.has("nebenhand"): _dazu(Items.STIL[kampfstil()][1])

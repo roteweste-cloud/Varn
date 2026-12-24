@@ -251,7 +251,7 @@ dorrin: Ah! Gut, dass du kommst, ich habe gerade etwas herausgefunden, es ist fa
 {flag:dorrin_brief & !flag:gd_brief} > Was wollte die Bibliothek von dir? -> brief ! flag gd_brief
 {flag:dorrin_geoeffnet & !flag:gd_brief} > Ich habe deinen Brief gelesen. Von W. -> brief ! flag gd_brief
 {flag:pfade1 & !flag:gd_kollegium} > Denkst du ans Kollegium? -> kollegium ! flag gd_kollegium
-{flag:zs_ende & !flag:dorrin_weg & !flag:gd_blatt} > Dein ausgerissenes Blatt hat er gekauft. -> blatt ! flag gd_blatt
+{flag:zs_ende & !flag:fort_dorrin & !flag:gd_blatt} > Dein ausgerissenes Blatt hat er gekauft. -> blatt ! flag gd_blatt
 {flag:an_ende & !flag:gd_sechzehn} > Was steht in der nächsten Eingabe? -> sechzehn ! flag gd_sechzehn
 {mit:dorrin} > Bleib heute an Bord, Dorrin. -> bleib
 {!mit:dorrin & gruppe<=4} > Komm mit, ich brauche einen Gelehrten. -> mit

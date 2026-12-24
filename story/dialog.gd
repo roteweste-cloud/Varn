@@ -74,7 +74,7 @@ func lies(text: String) -> void:
 
 static func _liste(s: String) -> Array: return Array(s.split(";", false)).map(func(q: String) -> String: return q.strip_edges())
 
-const TESTE := "^(!?)(flag|mit|klasse|herkunft|quest|zust|gold|gruppe|kennt|ort|stufe|teile|zeit|kraft|gewandt|geist|zaeh|gespuer)(?::([a-z0-9_]+))?(?:(>=|<=|=)(-?\\d+))?$"
+const TESTE := "^(!?)(flag|mit|klasse|herkunft|quest|zust|gold|gruppe|kennt|ort|stufe|teile|zeit|kraft|gewandt|geist|zaeh|gespuer|gestalt)(?::([a-z0-9_]+))?(?:(>=|<=|=)(-?\\d+))?$"
 static var _re: RegEx
 static func zerlege(b: String) -> Dictionary:
 	if _re == null: _re = RegEx.create_from_string(TESTE)
@@ -95,6 +95,7 @@ static func gilt(wenn: String) -> bool:
 			"zeit": v = State.stunden
 			"klasse": v = int(State.held().klasse == q.was)
 			"herkunft": v = int(State.herkunft == q.was)
+			"gestalt": v = int(("w" if State.held().gestalt == "w" else "m") == q.was)
 			"quest": v = int(State.quests.get(q.was, 0))
 			"zust": v = int(State.zustimmung.get(q.was, 0))
 			"gold": v = State.gold
@@ -108,7 +109,7 @@ const TUN := {"scherbe": 1, "setz": 2, "plus": 2, "teil": 2, "kapitel": 1, "rede
 static func tue(w: String) -> void:
 	var t := w.split(" ", false)
 	match t[0]:
-		"flag": State.flags[t[1]] = 1
+		"flag": State.flags[t[1]] = 1; State.held()._alt = true
 		"zust": State.stimme(t[1], int(t[2]))
 		"setz": State.flags[t[1]] = int(t[2])
 		"plus": State.flags[t[1]] = int(State.flags.get(t[1], 0)) + int(t[2])
