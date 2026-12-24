@@ -1,0 +1,907 @@
+# Kapitel 8: die Nacht und der Morgen. Alles, was jemand versprochen hat, kommt hier noch einmal vorbei
+=== f_heim
+@start
+{flag:finale} -> ende
+! flag finale; quest f_tisch 1; karte f_kai
+erzaehler: Ihr seid eine Stunde vor dem Wasser da. Man kann es hinter euch hören, wie einen Zug, den es hier nicht gibt.
+~ stille 1.6
+erzaehler: Der Kai ist voller Leute. Keiner schreit. Sie tragen Bretter, Säcke, Türen. Harm hat ihren Topf auf die Straße gestellt, mitten in den Weg, damit niemand vorbeikommt, ohne etwas zu essen.
+sefka: Na dann. Zu Hause.
+{flag:karr_zurueck} erzaehler: Vor der Mole liegen vier Schalenschiffe aus Karrheim. „Vielleicht kommen noch mehr“, ruft jemand herüber. Man hört, wie stolz er auf das Wort ist.
+{flag:karr_bleibt} erzaehler: Vor der Mole liegen elf Schalenschiffe aus Karrheim, in einer Linie, mit dem Bug zum Meer. Jemand hat gefragt, ob sie kommen. Sie haben Ja gesagt.
+{flag:karr_geteilt} erzaehler: Vor der Mole liegen neun Schalenschiffe aus Karrheim. Auf dem zehnten hat jemand um einen Tag Vielleicht gebeten, sich hingesetzt und ist dann doch gekommen.
+{flag:treib_zurueck} erzaehler: Dahinter treibt ein Dutzend Flöße, jedes für sich, jedes mit eigenem Schild. Sie haben sich gestritten, wer vorn schwimmen darf. Sie sind alle da.
+{flag:treib_bleibt} erzaehler: Dahinter kommt Treib. Nicht ein Floß, nicht zehn. Die ganze Stadt. „Wir hatten gerade nichts vor“, ruft jemand.
+{flag:treib_geteilt} erzaehler: Dahinter kommt Treib, die ganze Stadt auf einmal, und auf jedem Floß steht jemand und hält hoch, was ihm gehört. Es ist jeweils genau eine Sache. Es sind sehr viele Löffel.
+{flag:sirr_ende} erzaehler: Auf den Dächern sitzen Leute aus Sirr mit abgeblendeten Lampen. Sie sind gekommen, um es gesehen zu haben.
+{flag:umbra_ende} erzaehler: Im Hafenbecken stehen zwölf Tauchglocken. Aus jeder schaut ein höfliches Gesicht oder eine höfliche Maske und fragt, ob man stört.
+{flag:salm_geteilt} erzaehler: Und an jeder Hauswand liegt, klein und ordentlich, dieselbe Reihe Steine. Ein großer. Eine Lücke. Viele kleine.
+{flag:wal_frei} erzaehler: Weit draußen bläst ein Wal, einmal, als wolle er nur Bescheid sagen.
+{mit:hedda} hedda: So viele kann ich nicht zählen. Das ist das Beste, was mir je passiert ist.
+{mit:dorrin} dorrin: Drei Seiten! Es kommt von drei Seiten! Kai, Markt und Treppe! Wenn eine davon bricht, steht das Wasser im Turm, bevor drinnen jemand „Tagesordnung“ sagen kann!
+-> ende
+=== f_harm
+@start
+{quest:f_tisch>=2} harm: Der Kai steht noch. Du auch. Mehr wollte ich nicht. Geh, geh, geh!
+{quest:f_tisch>=2} -> ende
+{flag:f_harm} harm: Hast du gegessen?
+{flag:f_harm} -> ende
+~ blick harm held
+harm: Suppe. Jetzt. Die Welt geht unter, wenn sie untergeht, aber nicht auf leeren Magen.
+~ stille 1.2
+{flag:harm_gruss} > Aldis lässt dir ausrichten, sie wäre gern deine Nachbarin gewesen. -> aldis
+{flag:harro_harm} > Wie geht es Harro? -> harro
+{flag:harro_allein} > Ich habe Harro gesehen, da unten. Ich hätte dich holen sollen. -> allein
+> Danke, Harm. Für alles. -> danke
+@aldis
+~ stille 2.2
+harm: Das hat sie gesagt?
+erzaehler: Sie rührt. Sie rührt sehr lange in einem Topf, in dem sich nichts mehr absetzt.
+harm: Dann hätte sie Salz borgen können. Ich hatte immer genug Salz.
+-> danke
+@harro
+harm: Laut. Er sitzt auf seinem Fass, das Wasser kommt, und er schreit die Wellen an. Ich hab ihm gesagt, er soll die Tür zumachen.
+~ stille 1.6
+harm: Wir haben uns verabschiedet. Diesmal richtig. Wir haben uns gestritten, wer zuerst geht.
+-> danke
+@allein
+~ stille 2.4
+harm: Ja. Das hättest du.
+erzaehler: Sie gibt dir trotzdem die größere Kelle.
+-> danke
+@danke
+harm: Red nicht wie einer, der geht.
+{flag:ausgang=3} harm: Ich hab dir einen Namen ausgesucht, weißt du. In der ersten Woche schon. Ich hab ihn nie gesagt, weil du ja schon einen hattest. Wenn du morgen noch keinen hast, kannst du den haben.
+{flag:gesicht_offen} erzaehler: Sie sieht dich an und fragt nicht. Sie muss auch nicht. „Es ist ein Teller für dich da“, sagt sie. „Falls du das wissen wolltest.“
+! flag f_harm; heile; trank 2
+-> ende
+=== f_pell
+@start
+{flag:f_pell} pell: Ich schreibe mit. Es ist das Einzige, was ich kann. Es ist heute vielleicht sogar nützlich.
+{flag:f_pell} -> ende
+pell: Ich habe die Akte. Die erste. Ich habe sie dreißig Jahre lang verwaltet und nie hineingesehen, weil auf dem Deckel „erledigt“ stand.
+pell: „Varn: gibt noch nichts. Hat um Aufschub gebeten.“ Wir haben nie bezahlt. Alle anderen haben etwas hergegeben, und wir haben einen Antrag gestellt.
+{flag:protokoll} > Hier ist das Protokoll von der Streichung. Mit Mittagspause. -> protokoll
+> Das kommt heute auf den Tisch. -> tisch
+@protokoll
+~ stille 1.8
+pell: Es gab Fisch.
+erzaehler: Er liest es ein zweites Mal. Dann nimmt er seine Dienstmütze ab, legt sie auf die Kiste, auf der er sitzt, und setzt sie an diesem Abend nicht wieder auf.
+pell: Ich lese es vor. Laut. Ich übe das ja seit einer Weile.
+! flag pell_liest
+-> tisch
+@tisch
+{flag:pell_offen} pell: Das Buch ist seit dem Herbst offen. Es hat mich nicht umgebracht. Ich war selbst erstaunt.
+pell: Ich komme mit hinauf. Wenn ich Sie störe, sagen Sie es. Aber jemand sollte aufschreiben, wer gefragt wurde.
+! flag f_pell
+-> ende
+=== f_nele
+@start
+{flag:jonte_da} nele: Papa hält das Tor. Ich halte Papas Mütze. Wir haben ausgemacht, dass er sie wiederhaben will.
+{!flag:jonte_da} nele: Ich zähle die Eimer. Bis jetzt sind es zweihundertzwölf. Hedda sagt, wenn man zählt, hat man die Hände frei.
+{flag:nele_name} nele: Und im Buch steht mein Name. Nur mein Name, sonst nichts. Ich hab nachgeguckt. Er ist schön geschrieben.
+{flag:k2_haus_gut} nele: Dein Haus hat jetzt vier Wände. Ich hab die vierte gestrichen. Ein bisschen auch den Hund vom Nachbarn.
+-> ende
+=== f_maren
+@start
+{flag:f_maren} maren: Los. Ich halte hier die Kurbel. Ich bin gut mit Kurbeln, frag die Möwe.
+{flag:f_maren} -> ende
+{flag:v_k2_fruehstueck=3} erzaehler: Sie sollte erst in neun Tagen zurück sein. Sie hat es Sefka schriftlich gegeben. Jetzt steht sie da, mit der Tasche noch über der Schulter.
+{flag:v_k2_fruehstueck=3} maren: Ich bin zu früh. Schreibt das auf. Ich bin in meinem ganzen Leben noch nie zu früh gekommen.
+maren: Ich bin damals gegangen, weil ich dachte, einer muss. Ich hab die Milch auf dem Herd gelassen.
+{mit:sefka} sefka: Mama.
+{mit:sefka} maren: Heute steht nichts auf dem Herd. Ich hab extra nachgesehen.
+{mit:sefka} erzaehler: Sie halten sich einen Augenblick lang fest, zwei Frauen, von denen die Tochter vier Jahre älter aussieht. Dann bindet Maren ihr die Stiefel zu. Sefka lässt es geschehen, vor allen Leuten.
+! flag f_maren; zust sefka 4
+-> ende
+=== f_rike
+@start
+rike: Vierzig Mahner. Sie tragen noch Grau. Ich habe ihnen gesagt, sie sollen die Schärpen als Verbandszeug benutzen, das ist ohnehin guter Stoff.
+rike: Mein Mann ist auf dieser Treppe ertrunken, weil hundert Leute zugesehen haben. Heute sieht hier keiner zu.
+{flag:v_zs_rike=1} rike: Sie haben damals Wort gehalten. Ich habe es in ein Buch geschrieben. In meins.
+-> ende
+=== f_obrecht
+@start
+obrecht: Ich halte die Mole. Ich bin breit genug.
+~ stille 1.2
+obrecht: Du hast gesagt, du kommst wieder. In Karrheim. Du sollst wissen, dass ich es immer noch nicht als Frage aufgefasst habe.
+{quest:f_tisch<=1} obrecht: Wer an Bord ist und mitwill, soll jetzt mit. Danach fahre ich hinaus und hole Leute aus dem Wasser. Vier Zimmerleute können nicht schwimmen. Ich habe gefragt.
+-> ende
+=== f_yarel
+@start
+erzaehler: Yarel steht unter einem Vordach, mit einem kleinen Koffer. Er sieht aus, als wäre er schon länger da und hätte dreimal beschlossen zu gehen.
+yarel: Ich habe achtundvierzig Tage lang versucht, dir zu verzeihen. Es ist mein Beruf. Es ging nicht. Am neunundvierzigsten habe ich gemerkt, dass ich dich in der Zwischenzeit vermisse.
+> Ich habe dich jeden Abend angelogen. -> gelogen
+> Komm mit. Bitte. -> bitte
+@gelogen
+yarel: Ja. Einundvierzigmal. Ich habe jede davon noch. Einige waren sehr freundlich gemeint, das hat es nicht besser gemacht.
+-> bitte
+@bitte
+~ stille 1.8
+yarel: Ich verzeihe dir nicht. Nicht heute. Ich stelle mich nur neben dich. Das ist etwas anderes, und ich möchte, dass du den Unterschied kennst.
+! flag yarel_heim; holt yarel; setz yarel_fort 0; zust yarel 12; zust sefka 3; zust hedda 3
+-> ende
+=== f_ollo
+@start
+{flag:f_ollo} ollo: Bin wach. Bin wach! Ich halte die Netze. Ich lieg nur dabei.
+{flag:f_ollo} -> ende
+ollo: Hm? Ist es so weit?
+> Das Meer kommt, Ollo. -> meer
+@meer
+ollo: Das kommt zweimal am Tag. Seit sechzig Jahren sag ich das den Leuten.
+~ stille 1.4
+erzaehler: Dann sieht er an dir vorbei, hinaus. Er steht auf. Du hast ihn noch nie stehen sehen. Er ist groß.
+ollo: Oh. Das da. Ja. Da hol ich mal die Netze.
+! flag f_ollo
+-> ende
+=== f_kai_los
+@start
+{!flag:f_harm} erzaehler: Harm schwenkt drüben die Kelle nach dir. Sie wird nicht damit aufhören.
+erzaehler: Die Sperre besteht aus Türen. Man hat in der ganzen Straße gefragt, und jeder hat seine ausgehängt. Auf einer steht noch „Bitte leise, Kind schläft“.
+{flag:liebe_bente_g & mit:bente_g} -> l_bente
+{flag:liebe_yarel & mit:yarel} -> l_yarel
+{flag:liebe_iven & mit:iven} -> l_iven
+{flag:liebe_ilune & mit:ilune} -> l_ilune
+-> frage
+@l_bente
+bente_g: Ich habe das durchgerechnet. Die Chancen sind miserabel. Ich habe trotzdem gesetzt. Alles, auf dich. Sag jetzt nichts Kluges.
+-> frage
+@l_yarel
+yarel: Falls ich mir nur noch eines merken könnte, dann das hier. Den Wind. Dich, mit Suppe am Ärmel. Neunzehn Uhr neunundfünfzig.
+-> frage
+@l_iven
+iven: Ich habe ... ich habe eine Kerze ins Fenster gestellt. In unseres. Es ist sehr dumm, es zieht da. Aber dann sieht man sie, wenn man zurückkommt.
+-> frage
+@l_ilune
+erzaehler: Ilune nimmt deine Hand, ohne die Laterne abzublenden. Sie sieht dich an, ganz offen, und du siehst nichts Schreckliches. Du siehst Ilune.
+ilune: Vier ein. Sechs aus.
+-> frage
+@frage
+> Türen zu. Alle an ihren Platz. -> los
+> Noch nicht. Ich will erst mit allen reden. -> ende
+@los
+~ stille 1.4
+erzaehler: Es wird still auf dem Kai. Dann läuft das Wasser über die Kante, ganz flach, ganz ohne Eile, und in ihm stehen Leute auf. Es sind keine Ertrunkenen. Es sind Rechnungen. Jeder von ihnen hält ein Blatt Papier.
+{mit:hedda} hedda: Wer nasse Füße kriegt, der SCHREIT!
+! flag f_welle1
+-> ende
+=== f_welle2
+@start
+erzaehler: Das Wasser zieht sich zurück, holt Luft und kommt wieder. Diesmal hat es etwas Größeres mitgebracht.
+{flag:k1_ende} obrecht: MOLE STEHT!
+! flag f_welle2
+-> ende
+=== f_kai_haelt
+@start
+erzaehler: Die Sperre hält. Die Tür mit „Kind schläft“ hat einen Sprung, aber sie hält. Vom Fischmarkt her läutet jemand mit einer Bratpfanne.
+harm: Sie kommen am Markt durch! LAUFT!
+sefka: Einer muss hierbleiben. Wenn die wiederkommen, und keiner sagt den Leuten, was sie machen sollen ...
+-> wer
+@wer
+{kennt:hedda & !flag:fort_hedda} > Hedda. Zähl sie. -> hedda
+{kennt:brack & !flag:fort_brack} > Brack. Halt die Sperre. -> brack
+{kennt:iven & !flag:fort_iven} > Iven. Bleib bei ihnen. -> iven
+{kennt:bente_g & !flag:fort_bente_g} > Bente. Das ist dein Kai. -> bente
+{kennt:dorrin & !flag:fort_dorrin} > Dorrin. Sie lesen das Wasser. -> dorrin
+{kennt:pippa & !flag:fort_pippa} > Pippa. Das hier sind deine Leute. -> pippa
+{kennt:yarel & !flag:fort_yarel} > Yarel. Merk dir, wer wo steht. -> yarel
+{kennt:ilune & !flag:fort_ilune} > Ilune. Es werden Leute frieren. -> ilune
+> Obrecht und die Zimmerleute. Wir bleiben zusammen. -> obrecht
+@hedda
+hedda: Einundvierzig auf der Mauer, neun am Topf. Und wehe, ich komm nachher auf eine andere Zahl. Hau ab.
+! setz f_wk 1; reserve hedda
+{zust:hedda>=10} ! flag kai_gut
+-> weiter
+@brack
+brack: Ich warte hier.
+~ stille 1.4
+brack: Diesmal weiß ich, worauf.
+! setz f_wk 2; reserve brack
+{zust:brack>=10} ! flag kai_gut
+-> weiter
+@iven
+iven: Ich bin nicht ... Ja. Gut. Hat jemand Hunger? Ich habe Kartoffeln.
+! setz f_wk 3; reserve iven
+{zust:iven>=10} ! flag kai_gut
+-> weiter
+@bente
+bente_g: Meine Leute stehen schon da. Ich habe sie im Voraus bezahlt. Das mache ich sonst nie.
+! setz f_wk 5; reserve bente_g
+{zust:bente_g>=10} ! flag kai_gut
+-> weiter
+@dorrin
+dorrin: Ich habe dreißig Jahre lang über Fluten geschrieben und nie bei einer gestanden. Ich werde furchtbar sein! Geht!
+! setz f_wk 4; reserve dorrin
+{zust:dorrin>=10} ! flag kai_gut
+-> weiter
+@pippa
+pippa: MEIN Kai! Alle mal herhören, das ist jetzt MEIN Kai! Und ihr seid auch meiner! Bis morgen!
+! setz f_wk 6; reserve pippa
+{zust:pippa>=10} ! flag kai_gut
+-> weiter
+@yarel
+yarel: Das kann ich. Einhundertsechs Leute. Ich habe sie schon.
+! setz f_wk 7; reserve yarel
+{zust:yarel>=10} ! flag kai_gut
+-> weiter
+@ilune
+ilune: Wasser aufsetzen. Tücher. Ja. Das ist nur eine sehr große Geburt.
+! setz f_wk 8; reserve ilune
+{zust:ilune>=10} ! flag kai_gut
+-> weiter
+@obrecht
+obrecht: Wir stehen. Wir sind Karr. Das ist alles, was wir tun.
+! setz f_wk 10
+{!flag:v_k1_gleich=2} ! flag kai_gut
+-> weiter
+@weiter
+! quest f_tisch 2; karte f_markt; heile
+-> ende
+=== f_markt_an
+@start
+{quest:f_tisch>=3} -> ende
+erzaehler: Man hat die Stände umgekippt und mit Netzen verbunden. Hinter jedem hocken Leute mit Rudern, Schürhaken und einem sehr großen Schinken. Das Wasser steht schon in der Abflussrinne und hört zu.
+{flag:rat_markt} erzaehler: Auf dem Brunnen sitzt eine Frau mit einer Sanduhr. „Redezeit ist vorbei!“, ruft sie.
+{flag:rat_bleibt} erzaehler: Der ganze Rat ist da. In Stiefeln. Es sind sehr neue Stiefel.
+{flag:rat_buch} erzaehler: An der Hauswand hängt das offene Buch. Jeder, der kommt, schreibt sich ein. Neben den Namen steht heute bei allen dasselbe: „hier“.
+-> ende
+=== f_bente
+@start
+bente_g: Da bist du ja. Ich habe hier dreißig Schmuggler, die heute zum ersten Mal etwas an Land lassen sollen, das sie nicht verkaufen können.
+{flag:kinder_heim} bente_g: Und zwei junge Leute aus Umbra. Sie waren einmal eine Nummer auf meiner Quittung. Sie haben mir die Hand gegeben. Ich habe sie noch nicht gewaschen.
+-> ende
+=== f_volkert
+@start
+{flag:bente_bezahlt} volkert: Bente lässt grüßen. Sie sagt, sie ist mit dir quitt. Ich sage, wir sehen mal.
+{!flag:bente_bezahlt} volkert: Meine Schwester hätte hier gestanden. Jetzt stehe ich hier. Frag mich morgen, ob ich dir verzeihe. Heute halte ich den Stand.
+{flag:v_k2_karsk=1} volkert: Du hast die Scheine verbrannt. Deshalb sind alle gekommen. Ich habe gar nichts sagen müssen.
+-> ende
+=== f_brink
+@start
+ratsfrau: Einundvierzig Familien haben damals unterschrieben. Wir haben alle gefunden. Molk trägt Sandsäcke. Er hat mich vorhin gefragt, ob es dafür ein Formular gibt.
+{flag:vogt_lebt} ratsfrau: Er hat Grete die Hand hingehalten, und sie hat ihm einen Sandsack hineingelegt. Ich glaube, das war eine Versöhnung.
+{flag:grete_gerettet} ratsfrau: Seine Schwester kommandiert den Nordflügel. Mit einer Fischgabel. Ich hatte ja keine Ahnung.
+-> ende
+=== f_markt_los
+@start
+> Alle hinter die Stände! -> los
+> Noch einen Augenblick. -> ende
+@los
+erzaehler: Die Abflussrinne läuft über. Etwas schiebt das Pflaster hoch, erst einen Stein, dann zehn. Aus dem Schacht steigen sie, einer nach dem anderen, Papier in der Hand, und einige von ihnen rufen Namen.
+{mit:iven} iven: Sie rufen Leute, die hier wohnen.
+sefka: Dann antwortet NICHT!
+! flag f_welle3
+-> ende
+=== f_welle4
+@start
+erzaehler: Zwei Stände sind fort. Hinter dem dritten steht Molk und hält ihn mit dem Rücken. Das Wasser reicht bis an die Knie, und jetzt kommen sie von beiden Seiten.
+{flag:kuh_gefuettert} erzaehler: Aus einer Seitengasse trabt eine Kuh, sehr nass, sehr entschlossen, geradewegs durch eine offene Rechnung hindurch. Du kennst diese Kuh.
+! flag f_welle4
+-> ende
+=== f_markt_haelt
+@start
+erzaehler: Es wird ruhig. Man hört, wie zweihundert Leute gleichzeitig merken, dass sie noch stehen.
+sefka: Bis zum Turm sind es hundertelf Stufen. Und hier muss auch einer bleiben.
+-> wer
+@wer
+{kennt:hedda & !flag:fort_hedda & !flag:f_wk=1} > Hedda. -> hedda
+{kennt:brack & !flag:fort_brack & !flag:f_wk=2} > Brack. -> brack
+{kennt:iven & !flag:fort_iven & !flag:f_wk=3} > Iven. -> iven
+{kennt:bente_g & !flag:fort_bente_g & !flag:f_wk=5} > Bente. -> bente
+{kennt:dorrin & !flag:fort_dorrin & !flag:f_wk=4} > Dorrin. -> dorrin
+{kennt:pippa & !flag:fort_pippa & !flag:f_wk=6} > Pippa. -> pippa
+{kennt:yarel & !flag:fort_yarel & !flag:f_wk=7} > Yarel. -> yarel
+{kennt:ilune & !flag:fort_ilune & !flag:f_wk=8} > Ilune. -> ilune
+{kennt:dreistein & !flag:fort_dreistein} > Der Kleine. -> dreistein
+> Der Markt hält sich selbst. Das hat er immer. -> markt
+@hedda
+hedda: Zweihundertsechs. Ich behalte euch alle im Auge. ALLE, Molk!
+! setz f_wm 1; reserve hedda
+{zust:hedda>=10} ! flag markt_gut
+-> weiter
+@brack
+brack: Der Stand dort ist schief. Ich fange damit an.
+! setz f_wm 2; reserve brack
+{zust:brack>=10} ! flag markt_gut
+-> weiter
+@iven
+iven: Ich habe mal gedacht, ich muss für alle beten. Es reicht, wenn ich ihnen die Säcke halte. Geh.
+! setz f_wm 3; reserve iven
+{zust:iven>=10} ! flag markt_gut
+-> weiter
+@bente
+bente_g: Auf diesem Platz hab ich mit neun mein erstes Messer verkauft. Heute verschenke ich ein paar.
+! setz f_wm 5; reserve bente_g
+{zust:bente_g>=10} ! flag markt_gut
+-> weiter
+@dorrin
+dorrin: Ich? Hier? ALLE HERHÖREN! Ich bin Doktor Dorrin, und ich habe von nichts eine Ahnung! Wer hat eine?
+! setz f_wm 4; reserve dorrin
+{zust:dorrin>=10} ! flag markt_gut
+-> weiter
+@pippa
+pippa: Wer hat gerade ein Seil? Du? Jetzt hab ich's gerade! LOS!
+! setz f_wm 6; reserve pippa
+{zust:pippa>=10} ! flag markt_gut
+-> weiter
+@yarel
+yarel: Ich werde jedem Einzelnen sagen können, wo er heute Nacht gestanden hat. Das wird ihnen gefallen. Später.
+! setz f_wm 7; reserve yarel
+{zust:yarel>=10} ! flag markt_gut
+-> weiter
+@ilune
+ilune: Gebt mir die, die zittern.
+! setz f_wm 8; reserve ilune
+{zust:ilune>=10} ! flag markt_gut
+-> weiter
+@dreistein
+erzaehler: Er stellt sich mitten auf den Platz, dorthin, wo er früher gelegt hat. Aus den Mauern ringsum klickt es. Dann kommen sie heraus. Alle. Sie haben Holzschwerter.
+! setz f_wm 9; reserve dreistein
+{!flag:v_sa_veit=2} ! flag markt_gut
+-> weiter
+@markt
+ratsfrau: Gehen Sie. Wir haben hier vierhundert Jahre lang Fisch verkauft. Wir lassen uns nichts wegnehmen.
+! setz f_wm 10
+{flag:rat_markt} ! flag markt_gut
+{flag:rat_buch} ! flag markt_gut
+-> weiter
+@weiter
+! quest f_tisch 3; karte f_treppe; heile
+-> ende
+=== f_treppe_an
+@start
+{quest:f_tisch>=4} -> ende
+erzaehler: Die Treppe zum Turm. Es ist dieselbe, die unten in Tiefvarn endet. Sie war immer nur eine einzige, sehr lange Treppe, und in der Mitte stand das Meer.
+{flag:ausgang=2} erzaehler: Von oben hörst du Aldis läuten. Sie ist müde. Man hört es am Abstand.
+{flag:ausgang=1} erzaehler: Oben ist es still. Du weißt, warum. Du hast noch eine Scherbe davon in der Tasche.
+{flag:ausgang=3} erzaehler: Oben ist Licht. Jemand hat ein Schild an das Geländer gebunden: „Bitte nach Ihnen“, und darunter, wo ein Name hingehört hätte, eine Lücke.
+-> ende
+=== f_stufe
+@start
+{flag:f_stufe} erzaehler: Die dritte Stufe von unten. Sie ist noch da.
+{flag:f_stufe} -> ende
+erzaehler: Die dritte Stufe von unten. Hier hat dich vor dreiunddreißig Jahren ein fünfjähriges Mädchen gefunden, das Krabben fangen sollte.
+{flag:erinnerung_weg & mit:sefka} sefka: Ich hab dir hier das Lied vorgesungen. Das mit dem Aal. Weißt du noch?
+{flag:erinnerung_weg & mit:sefka} -> weg
+{mit:sefka} sefka: Ich hab gesagt: Guck mal, Mama, die Krabbe schreit.
+~ stille 1.4
+> Danke, dass du hingeguckt hast. -> danke
+@weg
+~ stille 2.4
+> Nein. -> nein
+> Natürlich. -> luege
+@nein
+erzaehler: Sie sieht dich an. Sie braucht nicht lange. Sie weiß, was du in Ansil an der Glocke gelassen hast, sie hat danebengestanden.
+sefka: Dann sing ich's dir halt noch mal. Morgen. Es ist kein gutes Lied.
+! flag f_stufe; flag f_lied; zust sefka 6
+-> ende
+@luege
+sefka: Mhm. Wie ging es?
+~ stille 2.0
+sefka: Macht nichts. Ich sing's dir noch mal. Morgen.
+! flag f_stufe; flag f_lied; zust sefka 3
+-> ende
+@danke
+{mit:sefka} sefka: Ja, ja. Lauf, du Krabbe.
+{!mit:sefka} erzaehler: Es hört niemand. Aber die Stufe ist wärmer als die anderen.
+! flag f_stufe; zust sefka 3
+-> ende
+=== f_treppe_frei
+@start
+erzaehler: Oben steht eine Tür offen. Dahinter brennt Licht, und jemand rückt sehr leise Stühle zurecht.
+-> ende
+=== f_turm_an
+@start
+{quest:f_tisch>=4} -> ende
+! quest f_tisch 4; karte f_turm
+{flag:v_k1_muetze=1} ! plus f_karr 1
+{flag:v_k1_muetze=3} ! plus f_karr 1
+{flag:v_k1_gleich=1} ! plus f_karr 1
+{flag:v_k1_gleich=3} ! plus f_karr 1
+{flag:v_k1_schale=1} ! plus f_karr 1
+{flag:v_k1_schale=3} ! plus f_karr 1
+{flag:tarn_gerettet} ! plus f_karr 1
+{flag:v_tr_sanne=1} ! plus f_treib 1
+{flag:v_tr_sanne=3} ! plus f_treib 1
+{flag:v_tr_loeffel=1} ! plus f_treib 1
+{flag:v_tr_loeffel=3} ! plus f_treib 1
+{flag:v_tr_topf=1} ! plus f_treib 1
+{flag:v_tr_topf=3} ! plus f_treib 1
+{flag:v_tr_wind=1} ! plus f_treib 1
+{flag:v_tr_wind=3} ! plus f_treib 1
+{flag:fenn_name} ! plus f_treib 1
+{flag:v_si_reim=1} ! plus f_sirr 1
+{flag:v_si_reim=3} ! plus f_sirr 1
+{flag:v_si_hose=1} ! plus f_sirr 1
+{flag:v_si_hose=3} ! plus f_sirr 1
+{flag:v_si_lampe=1} ! plus f_sirr 1
+{flag:v_si_lampe=3} ! plus f_sirr 1
+{flag:v_si_yarel=1} ! plus f_sirr 1
+{flag:v_si_yarel=3} ! plus f_sirr 1
+{flag:v_si_post=1} ! plus f_sirr 1
+{flag:v_si_post=3} ! plus f_sirr 1
+{flag:v_um_haende=1} ! plus f_umbra 1
+{flag:v_um_haende=3} ! plus f_umbra 1
+{flag:v_um_einer=1} ! plus f_umbra 1
+{flag:v_um_einer=3} ! plus f_umbra 1
+{flag:v_um_lachen=1} ! plus f_umbra 1
+{flag:v_um_lachen=3} ! plus f_umbra 1
+{flag:v_um_fenster=1} ! plus f_umbra 1
+{flag:v_um_fenster=3} ! plus f_umbra 1
+{flag:v_sa_veit=1} ! plus f_salm 1
+{flag:v_sa_veit=3} ! plus f_salm 1
+{flag:v_sa_witz=1} ! plus f_salm 1
+{flag:v_sa_witz=3} ! plus f_salm 1
+{flag:sa_grab} ! plus f_salm 1
+{flag:f_karr>=2} ! flag stuhl_karr; plus stuehle 1
+{flag:f_treib>=2} ! flag stuhl_treib; plus stuehle 1
+{flag:f_sirr>=2} ! flag stuhl_sirr; plus stuehle 1
+{flag:f_umbra>=2} ! flag stuhl_umbra; plus stuehle 1
+{flag:f_salm>=2} ! flag stuhl_salm; plus stuehle 1
+{flag:v_an_brief=1} ! flag stuhl_ansil; plus stuehle 1
+{flag:v_an_brief=3} ! flag stuhl_ansil; plus stuehle 1
+{flag:f_karr>=1} ! plus f_worte 1
+{flag:f_karr>=3} ! plus f_worte 1
+{flag:f_treib>=1} ! plus f_worte 1
+{flag:f_treib>=3} ! plus f_worte 1
+{flag:f_sirr>=1} ! plus f_worte 1
+{flag:f_sirr>=3} ! plus f_worte 1
+{flag:f_umbra>=1} ! plus f_worte 1
+{flag:f_umbra>=3} ! plus f_worte 1
+{flag:f_salm>=2} ! plus f_worte 1
+erzaehler: Ein runder Raum, ein langer Tisch, sieben Stühle. Jemand hat Untersetzer hingelegt. Vor jedem Platz liegt ein Blatt, ein Stift und ein Keks.
+~ stille 1.4
+{flag:stuehle>=5} erzaehler: Es sind kaum noch Plätze frei. Sie sind gekommen, weil du irgendwo ein Wort gehalten hast. Nicht alle mögen dich. Alle sitzen.
+{flag:stuehle>=2 & flag:stuehle<=4} erzaehler: Einige Stühle sind besetzt. Auf den anderen liegt nur der Keks. Dort hättest du ein Wort halten sollen, und du weißt bei jedem noch, welches.
+{flag:stuehle<=1} erzaehler: Es ist ein sehr langer Tisch. Fast alle Stühle sind leer. Vor jedem liegt ein Keks.
+{flag:f_pell} erzaehler: Pell setzt sich auf einen Schemel an der Wand, das Buch auf den Knien, und spitzt einen Bleistift, der schon spitz ist.
+erzaehler: Hinter dem Tisch steht Herr Wenk. Er hat die Ärmel heruntergerollt und einen Knopf angenäht, der lange gefehlt hat.
+-> ende
+=== f_okka
+@start
+okka: Ich sitze hier für Karrheim.
+{flag:karr_zurueck} okka: Wir haben jetzt ein Vielleicht. Wir haben auch nasse Schalen. Ich habe vierzig Jahre lang verschwiegen, dass der Boden lebt. Ich verschweige nichts mehr. Es ist sehr nass.
+{flag:karr_bleibt} okka: Bei uns ist es trocken. Ich weiß jetzt, warum. Ich möchte es nicht mehr wissen und kann nicht damit aufhören.
+{flag:karr_geteilt} okka: Ich habe heute früh um einen Tag Vielleicht gebeten. Ich brauche ihn nicht mehr. Ich weiß, was ich sage, wenn du fragst.
+{flag:tarn_gerettet} okka: Tarn grüßt dich. Er redet jetzt. Er redet sehr viel.
+-> ende
+=== f_jaro
+@start
+jaro: Setz dich, iss einen Keks! Es sind genau sieben. Er hat abgezählt, der Gute, er hat keine Ahnung, wie man Gäste hat.
+{flag:fenn_name} jaro: Ich habe Fenns Namen mitgebracht. Er steht auf unserem neuen Segel. Ich wollte, dass er mit am Tisch sitzt.
+{!flag:fenn_name} jaro: Da ist ein Kind, das mir nicht aus dem Kopf geht. Ich sage immer noch „eins von unseren“. Das ist wohl nicht genug.
+{flag:treib_geteilt} jaro: Meine eine Sache ist mein Bauch. Ich fand, das ist sicher.
+-> ende
+=== f_vei
+@start
+vei: Ich habe Aldis geschrieben, bis sie nicht mehr antwortete. Und nach Ansil, bis ich nicht mehr wusste, wohin ich schreibe. Heute sitze ich zum ersten Mal mit jemandem von dort an einem Tisch.
+{flag:stuhl_ansil} vei: Sie hat mir vorhin den Zucker gereicht. Zwanzig Uhr einundvierzig.
+{flag:sirr_zurueck} vei: In Sirr fangen sie an, Dinge zu vergessen. Gestern hat mich ein Nachbar gegrüßt, der mich seit achtzig Jahren hasst. Er war sehr herzlich.
+{flag:fremde_schuld} vei: Und du trägst noch immer den verkauften Garten. Man sieht es an den Schultern. Es steht dir nicht. Es ehrt dich.
+-> ende
+=== f_umbrerin
+@start
+umbrerin: Ich habe um einen Platz ohne Fenster gebeten. Er hat ihn mir gegeben. Er war sehr aufmerksam. Das macht es nicht leichter.
+{flag:kinder_heim} umbrerin: Zwei von den Vierzehn sind heimgekommen. Zwei sind mehr als keins. Früher hätte ich gesagt: zwölf weniger als vierzehn.
+{flag:umbra_geteilt} umbrerin: Hat dich heute schon jemand gefragt? Nein? Dann frage ich. Darf ich? ... Ah. Immer noch. Aber kleiner.
+{flag:sunna_varn} umbrerin: Sunna steht unten an der Treppe. Ohne Maske. Es kommt kein Einziger an ihr vorbei. Sie ist sehr zufrieden.
+-> ende
+=== f_salzalt
+@start
+{flag:salm_zurueck} salzalt: Ich. Sage. Heute. Nein. Laut. Wenn. Sie. Schweigen. Wieder. Zählen.
+{!flag:salm_zurueck} erzaehler: Vor ihm liegt kein Blatt. Vor ihm liegen drei Steine, und einer davon ist sehr groß. Wenn heute jemand abstimmen lässt, wird man ihn hören. Er hat vor, ihn fallen zu lassen.
+{flag:salm_geteilt} erzaehler: Pell hat sich zu ihm hinübergebeugt und legt mit rotem Kopf einen kleinen Stein. Der alte Salzling sieht ihn an, schiebt ihn eine Daumenbreite nach links und tätschelt Pell die Hand.
+-> ende
+=== f_lioba
+@start
+{flag:lioba_zettel} lioba: Ich habe es heute Morgen gelesen. An der Tür. Ich lese es jeden Morgen, und jeden Morgen muss ich mich hinsetzen.
+{flag:lioba_zettel} lioba: Er weiß noch nicht, dass ich es weiß. Er hat mir den Stuhl hingeschoben und gesagt: Bitte, nach Ihnen.
+{!flag:lioba_zettel} lioba: Der nette Herr mit der Post hat mich hergebracht. Er hat mir einen Mantel geliehen. Er selbst hat jetzt keinen. Ich glaube, er merkt es gar nicht.
+{flag:ansil_alle} lioba: Wir wissen es jetzt. Jeden Morgen neu. Gestern hat jemand gesagt: Dann waren wir ja stark. Und jemand anders: Dann reicht es jetzt auch.
+{flag:ansil_geteilt} lioba: Und wissen Sie, was komisch ist? Ich kann da ein Lied. Es handelt von einem Aal. Ich kenne niemanden, der so etwas singt.
+{flag:ansil_keiner} lioba: Ich weiß eigentlich nicht, warum ich hier sitze. Worum geht es denn?
+-> ende
+=== f_wenk
+@start
+~ blick wenk held
+wenk: Sie sind gekommen. Bitte. Ich habe Ihren Stuhl nicht nummeriert.
+{flag:f_begonnen} -> tisch
+! flag f_begonnen
+{flag:posten>=1 & !flag:verrat_vorbei} -> posten
+{flag:posten_stolz} -> stolz
+-> eroeffnung
+@posten
+wenk: Vorab ein Posten. Es ist mir unangenehm. Sie sind unterwegs gestürzt und wieder aufgestanden, und jemand hat dafür bezahlt. Ich fordere es heute ein. Einen Stuhl.
+> Nehmen Sie einen Stuhl. -> stuhl
+{gold>=300} > Dreihundert Gold. -> gold
+{flag:varn_schuld} > Bezahlt hat es Ansil. Dann schulde ich es Ansil, nicht Ihnen. -> ansil
+@stuhl
+erzaehler: Jemand am Tisch steht auf und stellt sich an die Wand. Er bleibt. Aber er wird nicht mitreden.
+! plus stuehle -1
+-> eroeffnung
+@gold
+wenk: Das ist Geld.
+erzaehler: Er sieht es an, als hätte er dieses Wort schon einmal gehört. Dann schiebt er es zu dem Platz, an dem Ansil sitzen müsste, und lässt es dort liegen.
+! gold -300
+-> eroeffnung
+@ansil
+~ stille 2.0
+wenk: Das ist ... korrekt.
+erzaehler: Er schlägt die Seite auf, legt das Lineal an und streicht deinen Namen aus. Dann schreibt er, eine Zeile tiefer, etwas hinein, das wie eine Adresse aussieht.
+! flag posten_bezahlt
+-> eroeffnung
+@stolz
+wenk: Ihre Posten sind beglichen. Jemand, der Sie gernhat, hat sie abgearbeitet. Neun Tage lang, in meinem Büro. Ich habe selten so schlechten Kaffee bekommen.
+-> eroeffnung
+@eroeffnung
+wenk: Ich eröffne. Tagesordnung: ein Punkt. Wohin mit dem Wasser.
+{flag:pell_liest} pell: Zuerst wird vorgelesen. „Gefragt, ob man die Siebte gefragt habe: Gelächter.“ Es ist unser Protokoll. Es ist sechsmal unterschrieben.
+{flag:pell_liest} erzaehler: Es dauert keine Minute. Danach ist es am Tisch sehr still. Der Keks vor dem Platz von Varn ist zerbrochen, und niemand hat ihn angefasst.
+{!flag:pell_liest} pell: Zu Protokoll: Varn hat nie bezahlt. Ich möchte, dass das vor allem anderen steht.
+wenk: Ich habe eine Lösung. Alle Glocken schweigen. Das Wasser geht dorthin zurück, wo es war, zu gleichen Teilen, über Nacht. Es ist sauber gerechnet.
+~ stille 1.4
+wenk: Dafür habe ich Sie nicht geholt. Eine Lösung hatte ich selbst. Ich habe Sie geholt, damit jemand fragt.
+-> tisch
+@tisch
+{flag:protokoll & !flag:fw_fisch} > Warum haben Sie das Protokoll nicht vernichtet? -> fisch ! flag fw_fisch
+{flag:wenk_viertes & !flag:fw_vier} > Was haben Sie an dem Nachmittag im vierten Jahr zu ihr gesagt? -> vier ! flag fw_vier
+{flag:thole_tot & !flag:fw_thole} > Thole. Was steht heute auf der Seite? -> thole ! flag fw_thole
+{flag:wenk_schweigen & flag:stuhl_salm & !flag:fw_salm} > Salms Schweigen war kein Ja. -> salm ! flag fw_salm
+{!flag:fw_alle} > In die Runde fragen: Wer nimmt wie viel? -> runde ! flag fw_alle
+> Ich weiß, wohin mit dem Wasser. -> loesung
+> Ich brauche noch einen Moment. -> ende
+@fisch
+wenk: Es ist mein bestes. Fehlerlos. Ich habe es dreimal ins Meer geworfen und dreimal bereut, dass ich die Kiste so gut verschlossen hatte.
+-> tisch
+@vier
+~ stille 2.4
+wenk: „Guten Tag. Ich bin dein Vater. Es tut mir leid, dass ich so spät komme.“
+erzaehler: Er rückt das Lineal gerade. Es lag schon gerade.
+-> tisch
+@thole
+wenk: Eins. Ich habe versucht, die anderen Zahlen danebenzuschreiben, die großen. Sie sehen neben dieser Eins nicht mehr so groß aus. Sie sehen aus wie sehr viele Einsen.
+{flag:wenk_trost} wenk: Sie haben damals gesagt, es sei nicht meine Absicht gewesen. Ich habe das aufgehoben. Ich weiß bis heute nicht, unter welchem Buchstaben.
+! flag f_einsen
+-> tisch
+@salm
+erzaehler: Der alte Salzling hebt den großen Stein mit beiden Händen und lässt ihn auf den Tisch fallen. Die Kekse hüpfen. Herr Wenk schreibt lange nichts.
+wenk: Einwand zu Protokoll genommen. Verspätet. Die Verspätung geht auf mein Konto.
+-> tisch
+@runde
+{flag:stuhl_karr} okka: Karrheim nimmt einen Fuß. Das ist kein Vielleicht.
+{flag:stuhl_treib} jaro: Wir schwimmen! Gebt uns zwei! Was soll uns das machen?
+{flag:stuhl_sirr} vei: Sirr hat hohe Terrassen und wird es nie vergessen. Einen Fuß.
+{flag:stuhl_umbra} umbrerin: Wir sind schon unten. Sie dürfen es ruhig bei uns abstellen. Bitte vorher klopfen.
+{flag:stuhl_salm} erzaehler: Der alte Salzling legt einen großen Stein und einen kleinen darauf. Er schiebt sie in die Mitte. Es heißt: Wir auch.
+{flag:stuhl_ansil} lioba: Und wir behalten unseren Teil. Natürlich. Wir sind ja nicht aus Zucker.
+{flag:stuehle<=3} erzaehler: Zwischen den Stimmen sind lange Pausen. Dort, wo niemand sitzt, sagt auch niemand etwas. Es reicht nicht. Man kann einem leeren Stuhl kein Wasser geben.
+{flag:stuehle>=4} erzaehler: Dann sehen alle zu dir. Es fehlt nur noch Varn. Varn, das um Aufschub gebeten hat.
+-> tisch
+@loesung
+{flag:stuehle>=4} > Alle nehmen Wasser. Jeder einen Fuß. Auch Varn, Varn zuerst. -> teilen
+> Varn hat nie bezahlt. Dann zahlt Varn jetzt. Die Stadt geht unter, die Leute nicht. -> varn
+> Jemand muss jeden Tag daran erinnern und jeden Tag neu verteilen. Ich bleibe hier und mache es. -> bleiben
+{!flag:ansil_alle} > Es bleibt, wie es war. Ansil geht wieder hinunter. -> alt
+{flag:zs_bund} > Ihre Rechnung, Herr Wenk. Alle Glocken schweigen. -> rechnung
+> Ich brauche noch einen Moment. -> tisch
+@teilen
+erzaehler: Pell rollt den Stadtplan auf. Jemand gibt dir einen Stift. Du ziehst die Linie selbst, dort, wo das Meer von morgen an stehen wird. Sie geht durch den Kai, durch den halben Fischmarkt. Durch die Harpunengasse. Durch eine Küche.
+~ stille 2.4
+> Weiterziehen. -> kueche
+@kueche
+{flag:harm_wahrheit} erzaehler: Durch die Küche, in der eine Frau ein fremdes Kind behalten hat, obwohl sie Nein sagen wollte. Die Linie wird an dieser Stelle ein bisschen zittrig. Sonst ist sie sehr gerade.
+{!flag:harm_wahrheit} erzaehler: Die Linie wird an dieser Stelle ein bisschen zittrig. Sonst ist sie sehr gerade.
+pell: Harpunengasse vier. Ich ... trage es ein.
+! setz ende 1; zust hedda 5; zust sefka 3
+-> wenk1
+@varn
+~ stille 2.4
+pell: Varn.
+~ stille 1.6
+pell: Ja. Ich glaube, das ist die Zeile, die hier immer gefehlt hat.
+erzaehler: Er schreibt sie. Seine Schrift ist nie schöner gewesen. Sechstausend Leute, ein paar Hundert Häuser, ein Kran. Die Leute gehen. Der Rest bleibt.
+! setz ende 2
+-> wenk1
+@bleiben
+{mit:sefka} sefka: Nein.
+{mit:sefka} held: Sefka.
+{mit:sefka} sefka: Ich hab schon mal eine auf dieser Treppe stehen sehen, die gesagt hat, einer muss.
+~ stille 2.0
+{mit:sefka} sefka: Dann krieg ich einen Schlüssel. Und dienstags komm ich.
+wenk: Es ist eine Stelle mit viel Schreibarbeit. Ich habe sie sehr lange innegehabt. Man muss wissen, wie man jeden Tag wieder von vorn anfängt.
+! setz ende 3; zust sefka -2
+-> wenk1
+@alt
+~ stille 2.6
+erzaehler: Niemand widerspricht. Das ist das Furchtbare daran. Man hört nur ein Ausatmen, einmal um den Tisch.
+{flag:stuhl_ansil} lioba: Ist das schlimm? Sie sehen alle so ernst aus. Mir war es da unten eigentlich ganz recht.
+wenk: Dafür haben Sie mich nicht gebraucht. Das konnten sie schon damals allein.
+! setz ende 4; zust hedda -10; zust yarel -10; zust brack -10; zust ilune -10; zust sefka -6; zust iven -8
+-> wenk1
+@rechnung
+~ stille 2.4
+wenk: Sie sind sicher.
+> Ja. -> sicher
+> Nein. -> tisch
+@sicher
+erzaehler: Stühle rücken. Jemand geht hinaus, ohne die Tür zu schließen. Herr Wenk setzt den Stift an, unter die sechs Zahlen, dorthin, wo seit dreihundertdreißig Jahren die Summe fehlt.
+{flag:f_einsen} wenk: Es sind lauter Einsen.
+! setz ende 5; zust hedda -20; zust brack -20; zust iven -20; zust pippa -20; zust sefka -10; zust bente_g -10
+-> wenk1
+@wenk1
+{flag:ende=5} -> w_rechnung
+{flag:ende=4} -> w_alt
+{flag:lioba_zettel} -> w_lioba
+{flag:stuehle>=4} -> w_ueberzeugt
+-> w_streit
+@w_lioba
+wenk: Und wer garantiert, dass sie es nicht wieder vergessen? In einer Generation? Dass nicht wieder jemand ...
+~ stille 1.2
+lioba: Teodor Wenk?
+~ stille 2.8
+erzaehler: Er hört mitten im Satz auf. In dreihundertdreißig Jahren hat sie seinen Namen nie gesagt. Sie hat ihn auf einem Zettel stehen, in der Hand. Sie liest ihn ab.
+lioba: Ich erkenne Sie nicht. Das muss ich ehrlich sagen. Ich habe es heute Morgen versucht, vor dem Spiegel, ob ich Ihre Nase habe.
+lioba: Aber ich habe alle Ihre Briefe. Und es ist kalt draußen, und Sie stehen da immer. Möchten Sie nicht hereinkommen?
+~ stille 3.0
+erzaehler: Er sucht in seiner Tasche nach etwas. Er findet kein Wechselgeld. Er findet keinen Stift. Er setzt sich auf den siebten Stuhl, neben sie, sehr gerade, die Hände auf den Knien, wie ein Kind im Wartezimmer, das aufgerufen worden ist.
+wenk: Danke. Das ... Danke.
+! flag wenk_lebt; flag wenk_sitzt; xp 300
+-> offen
+@w_ueberzeugt
+wenk: Und wer garantiert, dass sie es nicht wieder vergessen?
+> Niemand. Deshalb treffen wir uns jedes Jahr. An diesem Tisch. -> jahr
+> Sie. Sie schreiben mit. -> mit
+@jahr
+erzaehler: Es wird genickt. Jaro fragt, ob es dann wieder diese Kekse gibt.
+-> genug
+@mit
+wenk: Ich hatte gehofft, damit aufhören zu dürfen.
+~ stille 1.2
+wenk: Aber es wäre das erste Mal, dass man mich darum bittet.
+-> genug
+@genug
+~ stille 1.8
+erzaehler: Er sieht die besetzten Stühle an, einen nach dem anderen. Dann klappt er das Buch zu. Man hört, dass es das noch nie ganz getan hat.
+wenk: Ich hatte mit zwei Stühlen gerechnet. Bei gutem Wind.
+! flag wenk_lebt; xp 300
+-> offen
+@w_streit
+wenk: Es sitzen zu wenige hier. Sie können das nicht für die leeren Stühle entscheiden. Genau so hat es damals angefangen.
+> Dann entscheide ich es für mich. -> fuermich
+> Sie haben recht. Und das Wasser steht trotzdem vor der Tür. -> trotzdem
+@fuermich
+~ stille 1.4
+wenk: Das ist wenigstens ein ganzer Satz.
+-> trotzdem
+@trotzdem
+wenk: Ich halte Sie nicht auf. Ich halte nur die Glocke. Wenn ich sie loslasse, wird alles fällig, auf einmal. Ich kann Ihnen das nicht ersparen. Es ist nicht mein Geld.
+! flag wenk_lebt; flag f_schwer
+-> offen
+@w_alt
+wenk: Man wird sie hinunterdrücken müssen. Sie geht nicht mehr von allein. Ich werde dabei sein. Ich bin immer dabei.
+! flag wenk_lebt
+-> offen
+@w_rechnung
+wenk: Danke.
+erzaehler: Er sagt es nicht zu dir. Er sagt es zu dem Blatt.
+-> offen
+@offen
+erzaehler: Hinter ihm ist eine schmale Tür. Dahinter geht es hinauf, unter die Glocke. Es ist sehr kalt dort oben, und etwas wartet.
+wenk: Es ist nicht das Meer. Das Meer will nichts, das wissen Sie ja inzwischen. Es ist nur alles, was noch offen ist. Es hat gelernt zu stehen.
+! flag ende_da; quest f_tisch 5; heile
+-> ende
+=== f_glocke_an
+@start
+{flag:f_glocke_da} -> ende
+! flag f_glocke_da
+{flag:ausgang=1} erzaehler: Der Glockenstuhl ist leer. Du hast sie selbst zerschlagen. Wo sie hing, hast du den Siebenklang aufgehängt, an Heddas Knoten. Er ist nicht groß. Er ist vollständig.
+{!flag:ausgang=1} erzaehler: Die Glocke von Varn. Innen, wo der Klöppel trifft, stand einmal dein Name.
+{flag:ausgang=2} erzaehler: Neben dem Seil steht Aldis. Sie hat Blasen an den Händen. „Ich habe geläutet, bis du kommst“, sagt sie. „Jetzt du.“
+{flag:ausgang=3} erzaehler: Neben dem Seil steht eine junge Frau. „Ich weiß immer noch nicht, wer du bist“, sagt sie. „Aber ich habe dir das Seil gehalten. Ich dachte, das ist sicher richtig.“
+erzaehler: Davor steht jemand. Er hat die Größe von allem, was je liegen geblieben ist. Aus seinem Mantel hängen Zettel.
+-> ende
+=== f_ausstand
+@start
+~ stille 1.4
+ausstand: Fenn. Lumen Aru. Thole. Boje Vossen. Tomma. Bero. Ina. Jost.
+~ stille 1.6
+ausstand: Wer. Bezahlt.
+{flag:f_worte>=6} > Ihm auf jeden Namen antworten. -> antworten
+{flag:wenk_sitzt & flag:f_worte>=3} > Ihm auf jeden Namen antworten, so gut du kannst. -> antworten
+> Kämpfen. -> kampf
+> Noch nicht. -> ende
+@antworten
+ausstand: Fenn.
+{flag:fenn_name} held: Er steht auf dem Segel von Treib. Jeder sieht ihn, wenn der Wind geht.
+{!flag:fenn_name} held: Er hatte eine Schwester. Sie heißt Pippa, und sie hat „mein“ gesagt, als es noch verboten war. Seinetwegen.
+ausstand: Lumen. Aru.
+{flag:yarel_wahrheit} held: Er wollte vergessen dürfen. Der ihm geholfen hat, weiß es wieder und ist trotzdem morgens aufgestanden.
+{!flag:yarel_wahrheit} held: Er wollte vergessen dürfen. Jemand hat ihm geholfen. Ich habe ihm nie gesagt, wer. Das ist meine Rechnung, nicht seine.
+ausstand: Thole.
+held: Er hatte Lachfalten.
+ausstand: Boje. Vossen.
+{flag:rike_seite} held: Seine Frau steht unten auf dem Kai und hält ihn. Den Kai.
+{!flag:rike_seite} held: Er hat Kindern das Schwimmen beigebracht. Siebzehn Minuten länger.
+ausstand: Tomma. Bero. Ina.
+{flag:sa_drei} held: Sie liegen in Salm, und jemand hält Wache. Der Knoten sitzt.
+{!flag:sa_drei} held: Sie liegen in Salm. Ich hätte Hedda hinbringen sollen. Ich bringe sie noch hin.
+ausstand: Jost.
+{flag:v_k1_muetze=2} held: Ich habe Hedda nicht die Wahrheit gesagt. Ich sage sie ihr morgen. Du kannst es aufschreiben.
+{!flag:v_k1_muetze=2} held: Sie hat richtig geschnitten. Er hat es selbst geschrieben.
+~ stille 2.4
+ausstand: Ein. Kind. Bis. Zum. Komma.
+> Hier. -> hier
+@hier
+~ stille 2.8
+{flag:gesicht_offen & flag:angst=1} erzaehler: Er beugt sich herunter und sieht dich an. Er sieht, wovor du Angst hast. Dass dich keiner merkt. Er hat dich gemerkt.
+{flag:gesicht_offen & flag:angst=2} erzaehler: Er beugt sich herunter und sieht dich an. Er sieht, wovor du Angst hast. Dass du schuld bist. Er sucht in seinen Zetteln, sehr gründlich. Es ist keiner für dich dabei.
+{flag:gesicht_offen & flag:angst=3} erzaehler: Er beugt sich herunter und sieht dich an. Er sieht, wovor du Angst hast. Dass kein Teller für dich da ist. Von unten riecht es bis hier herauf nach Suppe.
+erzaehler: Die Zettel lösen sich, einer nach dem anderen, und fliegen zum Fenster hinaus, übers Meer. Der Mantel wird leer. Dann fällt er zu Boden, und es war nie jemand darin.
+! flag f_frei; flag f_beglichen; xp 600; item s8_letzte
+-> ende
+@kampf
+{flag:f_schwer} ausstand: Dann. Mit. Zinsen.
+{!flag:f_schwer} ausstand: Dann. So.
+! flag f_ausstand_kampf
+-> ende
+=== f_ausstand_tot
+@start
+erzaehler: Er fällt auseinander, in Papier. Es schneit davon, im ganzen Turm. Du fängst ein Blatt auf. „Bitte“ steht darauf. Sonst nichts. Es stand auf jedem.
+~ stille 2.0
+{mit:hedda} hedda: Alle da? Fünf ... Alle da.
+sefka: Und jetzt läut das verdammte Ding.
+! flag f_frei
+-> ende
+=== f_laeuten
+@start
+erzaehler: Du nimmst das Seil. Es ist rau und ein wenig feucht. Auf der ganzen Welt hält jemand den Atem an.
+~ stille 1.8
+> Läuten. -> laeuten
+@laeuten
+! klang glocke
+~ stille 2.4
+{flag:ende=1} -> e1
+{flag:ende=2} -> e2
+{flag:ende=3} -> e3
+{flag:ende=4} -> e4
+-> e5
+@e1
+erzaehler: Es klingt wie sieben Glocken. Es sind sieben Glocken. In Karrheim, in Treib, in Sirr, in Umbra, in Salm, in Ansil zieht im selben Augenblick jemand an einem Seil. Ihr habt nichts abgesprochen. Es musste nur einer anfangen.
+erzaehler: Das Wasser kommt. Es kommt überallhin. Es kommt so hoch, wie es dein Strich gesagt hat, einen Fuß, und dann bleibt es stehen, ein bisschen ratlos, wie jemand, der mit einer verschlossenen Tür gerechnet hat.
+-> morgen
+@e2
+erzaehler: Es klingt sehr klar. Es ist das letzte Mal. Unten gehen sechstausend Leute über Planken und Stege, mit Betten auf dem Rücken, mit Hühnern, mit einem Klavier. Niemand rennt.
+erzaehler: Als der Letzte an Bord ist, lässt du das Seil los. Das Meer setzt sich in die Gassen wie eine müde alte Frau. Der Kran steht am längsten.
+-> morgen
+@e3
+erzaehler: Es klingt, und dann schreibst du es auf. Datum, Höhe, wer heute wie viel trägt. Morgen wirst du es anders verteilen. Übermorgen wieder. Es geht. Es geht nur, wenn es jemand macht.
+{flag:wenk_lebt} erzaehler: Herr Wenk legt dir seinen Stift hin. Er ist noch warm. Er sieht seine eigene Hand an. Auf dem Handrücken ist ein Altersfleck. Er war heute Morgen noch nicht da.
+-> morgen
+@e4
+erzaehler: Es klingt, wie es immer geklungen hat. Weit draußen gibt etwas nach. Du musst das Seil lange halten, länger als beim ersten Mal, denn diesmal drückt es dagegen. Man spürt es in den Schultern. Dann nicht mehr.
+~ stille 2.4
+erzaehler: Es ist ruhig. Der Mond scheint auf ein sehr glattes Meer.
+-> morgen
+@e5
+erzaehler: Es klingt nicht. Du hältst das Seil fest, und nichts klingt. Eine nach der anderen hören sie auf: Karrheim, Treib, Sirr, Umbra, Salm. Du hättest nicht gedacht, dass man Stille zählen kann.
+~ stille 2.8
+erzaehler: Dann das Wasser. Es ist genau die Menge, die Herr Wenk ausgerechnet hat.
+-> morgen
+@morgen
+! quest f_tisch 6; flag f_morgen; heile; geh f_morgen:
+-> ende
+=== f_morgen_an
+@start
+{flag:f_morgen_da} -> ende
+! flag f_morgen_da
+~ stille 1.4
+{flag:ende=1} erzaehler: Es ist Morgen. Der Kai steht einen Fuß unter Wasser. Die Leute von Varn stehen auf ihrem Kai, sehen auf ihre Füße, und nach einer Weile krempelt jemand die Hosenbeine hoch.
+{flag:ende=2} erzaehler: Es ist Morgen. Man hat den Kai noch einmal für einen Tag. Dann nicht mehr. Der lange Tisch steht mitten darauf, und alles, was nicht mitkommt, wird heute aufgegessen.
+{flag:ende=3} erzaehler: Es ist Morgen. Der Kai ist trocken. Morgen ist er es vielleicht nicht. Du weißt es genau, du hast es heute Nacht eingetragen.
+{flag:ende=4} erzaehler: Es ist Morgen. Der Kai ist trocken. Alles ist, wie es war. Es ist ein außerordentlich schöner Tag.
+{flag:ende=5} erzaehler: Es ist Morgen. Vom Kai steht noch die Hälfte. Draußen liegen Schiffe, dicht an dicht, und auf jedem sitzen Leute, die auf dieselbe Stelle im Wasser sehen.
+{flag:kai_gut} erzaehler: Am Kai fehlt niemand. Wer hier geblieben ist, hat heiser gebrüllt und jeden Einzelnen noch einmal gezählt.
+{!flag:kai_gut} erzaehler: Am Kai ist gegen drei die Sperre gebrochen. Man hat sie wieder aufgestellt. Es liegen elf Mäntel da, unter denen sich nichts mehr bewegt.
+{flag:markt_gut} erzaehler: Auf dem Fischmarkt haben sie bis zum Schluss gestanden. Jemand verkauft schon wieder Fisch. Er ist sehr frisch.
+{!flag:markt_gut} erzaehler: Der Fischmarkt hat bis vier gehalten. Dann nicht mehr. Man spricht heute leise, wenn man dort vorbeigeht.
+{flag:f_wk=1} erzaehler: Hedda sitzt auf der Sperre. Sie zählt nicht. Sie schläft, im Sitzen, mit offenem Mund.
+{flag:f_wk=2} erzaehler: Brack steht noch genau dort, wo du ihn verlassen hast. „Du hast gesagt, du kommst wieder“, sagt er. „Es waren sechs Stunden.“ Er klingt, als hätte er ein Geschenk bekommen.
+{flag:f_wk=3} erzaehler: Iven schält Kartoffeln für zweihundert Leute. Er summt.
+{flag:f_wk=4} erzaehler: Dorrin sitzt auf einem Fass, klatschnass, und schreibt auf seinen Ärmel. „Augenzeuge!“, ruft er. „Ich bin Augenzeuge!“
+{flag:f_wk=5} erzaehler: Bente hat einen Arm in der Schlinge und bezahlt ihre Leute aus. Zweimal. Beim zweiten Mal sagt sie, sie habe sich verzählt.
+{flag:f_wk=6} erzaehler: Pippa schläft auf einem Haufen Seile. Darauf ein Schild: „MEINS. Bitte trotzdem benutzen.“
+{flag:f_wk=7} erzaehler: Yarel geht von einem zum anderen und sagt jedem, wo er heute Nacht gestanden hat. Einige weinen. Alle bedanken sich.
+{flag:f_wk=8} erzaehler: Ilune wäscht sich die Hände. „Drei Geburten“, sagt sie. „Mitten in der dritten Welle. Leute haben gar keinen Sinn für Zeit.“
+{flag:liebe_bente_g} erzaehler: Bente sieht dich über den ganzen Kai hinweg. Sie sagt nichts. Sie hebt nur die leere Hand: nichts darin, kein Messer, kein Beutel. Nur die Hand, für dich.
+{flag:liebe_yarel} erzaehler: Yarel kommt auf dich zu. „Fünf Uhr elf“, sagt er. „Ich habe beschlossen, dass dies der Anfang ist. Dann muss ich mir nicht so viel davor merken.“
+{flag:liebe_iven} erzaehler: Im Fenster über der Harpunengasse brennt noch eine Kerze. Iven steht darunter und sieht erst sie an und dann dich, und dann hört er auf, sich zu entschuldigen.
+{flag:liebe_ilune} erzaehler: Ilune hat die Laterne ausgemacht. Es ist hell genug. Sie nimmt dein Gesicht in beide Hände und fragt vorher.
+-> ende
+=== f_m_harm
+@start
+{flag:ende=1} harm: Es steht in meiner Küche. Bis hier. Ich hab die Töpfe höher gehängt.
+{flag:ende=1} harm: Der Pell hat gesagt, du hast den Strich gezogen. Selber. Quer durch.
+{flag:ende=1} -> strich
+{flag:ende=2} harm: Der Topf kommt mit. Das Haus nicht. Ich hab die Tür zugemacht, richtig zu. Zum ersten Mal hat's nicht gezogen.
+{flag:ende=3} harm: Du wohnst jetzt da oben, sagt man. Gut. Um sieben bring ich was hoch. Und um zwölf. Und mach das Fenster zu, wenn du schreibst.
+{flag:ende=4} harm: Iss was. Du siehst aus, als hättest du schlecht geschlafen.
+{flag:ende=5} harm: Es ist noch Suppe da. Es ist nur keiner da, der ... Setz dich. Setz dich einfach.
+{flag:ende=3} harm: Und heute Morgen standen schon vier vor meiner Tür, ob ich dir was ausrichten kann. Beschwerden! Du hast Beschwerden, Kind! Ich bin so stolz!
+-> ende
+@strich
+~ stille 1.6
+> Es tut mir leid. -> leid
+> Er musste irgendwo langgehen. -> musste
+@leid
+harm: Dummes Zeug. Ich koch seit vierzig Jahren mit nassen Füßen. Jetzt kocht halt der Rest der Welt auch so.
+-> ende
+@musste
+harm: Ja. Und wer ihn bei sich langzieht, der darf ihn auch bei anderen langziehen. So hab ich das den Nachbarn erklärt. Der eine hat trotzdem geflucht.
+-> ende
+=== f_m_wenk
+@start
+{flag:wenk_sitzt} erzaehler: Er sitzt auf einem umgedrehten Eimer in der Sonne, ohne Mantel. Neben ihm sitzt Lioba und liest ihm einen seiner eigenen Briefe vor. Er hat die Augen zu.
+{flag:wenk_sitzt} wenk: Ich habe Hunger. Ist das nicht merkwürdig? Ich muss mich erst erinnern, was man da macht.
+{!flag:wenk_sitzt & !flag:ende=4} wenk: Ich habe heute Morgen ein graues Haar gefunden. Ein neues. Ich habe es nicht notiert.
+{flag:ende=4} wenk: Dienstag fahre ich wieder. Ich habe einen Brief zu bringen. Möchten Sie etwas ausrichten?
+{flag:ende=4} -> ende
+> Was machen Sie jetzt? -> jetzt
+@jetzt
+{flag:wenk_sitzt} wenk: Frau ... Lioba hat gefragt, ob ich zum Essen bleibe. Morgen fragt sie es wieder. Ich glaube, ich werde es jeden Tag zum ersten Mal hören dürfen.
+{!flag:wenk_sitzt} wenk: Ich dachte an Schuhe. Ich habe seit dreihundert Jahren dieselben. Und danach frage ich jemanden, ob ich ihm einen Brief selbst vorlesen darf.
+-> ende
+=== f_m_lioba
+@start
+{flag:lioba_zettel} lioba: Er schmatzt, wenn er Suppe isst. Das stand nicht in den Briefen. Ich habe es mir aufgeschrieben. Es ist mein erster Zettel, den ich nicht brauche.
+{!flag:lioba_zettel} lioba: Es ist so groß hier oben. Und niemandem tut der Rücken weh, oder allen ein bisschen. Das ist doch besser. Finden Sie nicht?
+{flag:an_zopf} lioba: Unsere Bäckerin hat angefangen zu verkaufen. Mit Mohn. Eine junge Frau aus dem Wasser hat gleich zwei genommen und geweint. Ich glaube, sie waren gut.
+{flag:ansil_geteilt} erzaehler: Im Gehen summt sie etwas. Es handelt von einem Aal.
+-> ende
+=== f_m_maren
+@start
+maren: Ich habe Milch aufgesetzt.
+~ stille 1.2
+maren: Und dabeigestanden, die ganze Zeit. Man glaubt nicht, wie lange das dauert.
+-> ende
+=== f_m_pell
+@start
+{flag:ende=1} pell: „Varn: gibt einen Fuß.“ Ich habe es eingetragen. In die erste Akte. Unter das andere. Sie ist jetzt wirklich erledigt.
+{flag:ende=2} pell: „Varn: bezahlt.“ Ich habe das Buch trocken eingepackt. Es braucht wohl einen neuen Umschlag. Mit einem anderen Ortsnamen.
+{flag:ende=3} pell: Ich bringe Ihnen dann morgens die Pegel. Um sechs. Ich habe einen zweiten Stuhl hinaufgestellt. Man sollte da oben nicht allein sitzen. Ich weiß, wovon ich rede.
+{flag:ende=4} pell: Ich habe heute Nacht mitgeschrieben. Alles. Und dann lag ein Zettel dabei, ob ich es ins offene Buch eintragen möchte. Ich sitze seit fünf Uhr davor.
+{flag:ende=5} pell: Es sind sehr viele Namen. Ich lese sie vor. Jeden. Es wird eine Weile dauern. Sie müssen nicht bleiben.
+{flag:v_k2_pell=1} pell: Übrigens: Jemand hat heute meinen eigenen Namen vorgelesen. Bei den Lebenden. Ich habe fast vergessen, „hier“ zu sagen.
+-> ende
+=== f_m_nele
+@start
+{flag:ende=2} nele: Ich ziehe um! Ich hab noch nie umgezogen! Kann man die Zisterne mitnehmen?
+{!flag:ende=2 & !flag:ende=5} nele: Hedda hat gesagt, ich darf aufhören zu zählen. Ich hab gesagt, noch bis tausend.
+{flag:ende=5} nele: Neunhundert. Neunhunderteins. Ich zähl die Schiffe. Hedda sagt, man fängt immer bei eins an.
+-> ende
+=== f_m_obrecht
+@start
+obrecht: Ich habe vierundfünfzig Leute aus dem Wasser geholt. Einer davon war Dorrins Hut. Ich habe ihn mitgezählt.
+obrecht: Wir haben vor dreihundertdreiundsechzig Jahren gewartet, dass jemand kommt. Es war eine gute Entscheidung, zu warten. Das wollte ich noch sagen.
+{flag:hedda_muetze} erzaehler: Er rückt Josts Mütze gerade. Sie sitzt schief. Das gehört inzwischen so.
+-> ende
+=== f_m_sefka
+@start
+sefka: Da bist du ja. Ich hab dir einen Platz freigehalten. Ich hab jeden angebellt, der sich hinsetzen wollte.
+-> ende
+=== f_teller
+@start
+erzaehler: Der lange Tisch ist gedeckt. Harm hat für alle ausgeteilt, und es sitzen auch alle, eng, laut, mit fremden Ellbogen in den Rippen. Am Ende steht ein Teller, vor dem niemand sitzt.
+sefka: Harm hat sich verzählt.
+harm: Harm verzählt sich nicht. Es ist immer einer mehr. Es kommt immer noch einer.
+~ stille 1.8
+> Dich dazusetzen. -> setzen
+> Noch einmal herumgehen. -> ende
+@setzen
+{flag:f_lied} erzaehler: Neben dir fängt Sefka an zu singen, leise und falsch. Es handelt von einem Aal. Es ist wirklich kein gutes Lied. Du hörst es zum ersten Mal, und du wirst es behalten.
+{flag:hoert_zu} erzaehler: Du sagst lange nichts. Du siehst nur nach, ob irgendwo eine Lücke ist. Da ist eine. Sie ist genau so groß wie du.
+{flag:ende=5} erzaehler: Es ist sehr still an diesem Tisch. Aber jemand reicht das Brot weiter, und jemand nimmt es.
+{flag:ende=4} erzaehler: Es ist ein schöner Morgen. Alle sagen es. Du siehst hinaus aufs Meer. Es ist so glatt, als läge etwas darunter und hielte still.
+sefka: Iss, bevor's kalt wird.
+~ stille 2.0
+! quest f_tisch 7; flag ende_erreicht; ereignis ende
+-> ende

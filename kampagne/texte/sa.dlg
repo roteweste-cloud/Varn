@@ -731,7 +731,7 @@ erzaehler: Der alte Salzling trinkt als Erster. Er räuspert sich. Es klingt wie
 ~ stille 2.4
 erzaehler: Es ist das Erste, was in Salm seit dreihundertdreiundsechzig Jahren gesagt wird. Dann sagen es alle. Sie sagen es nicht zornig. Sie haben es nur sehr lange dabeigehabt.
 {flag:sa_tote>=1} > Ja. -> ja
-{!flag:sa_tote} > Nein. Wir haben nie gefragt. -> ja
+> Wir haben nie gefragt. -> ja
 @ja
 salzalt: Gut. Das. Wollte. Ich. Hören.
 erzaehler: Unter euch geht es los, tausend Stimmen, dünn und kratzig. Jemand ruft einen Namen. Jemand antwortet. Unten auf dem Boden liegen Steine, um die sich keiner mehr kümmert.
@@ -751,7 +751,7 @@ sefka: Was hast du gesagt?
 > Bringt es uns bei. -> bei
 @bei
 erzaehler: Der alte Salzling sieht den Satz an. Er schiebt den Fehler zurecht, um eine Daumenbreite. Dann stellt er den Krug beiseite, offen, sodass jeder hineinlangen kann, der einmal ein Wort braucht.
-{!flag:pell_radiert} erzaehler: Drei Tage später wird Pell in Varn vor einem Haufen Kiesel sitzen und eine Dienstanweisung daraus machen wollen. Am vierten Tag gibt sie auf und lernt es einfach.
+{!flag:pell_radiert} erzaehler: Drei Tage später wird Pell in Varn vor einem Haufen Kiesel sitzen und eine Dienstanweisung daraus machen wollen. Am vierten Tag gibt er auf und lernt es einfach.
 erzaehler: Es kostet dich etwas. Von nun an redest du langsamer. Bevor du antwortest, siehst du nach, ob irgendwo eine Lücke ist. Es ist unbequem. Du merkst erst jetzt, wie oft du bisher dazwischengeredet hast.
 ! flag salm_geteilt; flag hoert_zu; setz sa_pfand 3; scherbe c; zust dreistein 14; zust ilune 6; zust yarel 6; zust sefka 5; zust hedda 4; zust iven 5
 -> lesen

@@ -1,0 +1,761 @@
+# Kapitel 7: Ansil. Hier wird viel gelesen, vor allem an Tueren
+=== an_heim
+@start
+{flag:an_heim_da} -> ende
+! flag an_heim_da; quest an_bote 1; karte an_fall
+erzaehler: Auf Dorrins Karte ist hier ein Tintenfleck. Auf dem Meer ist hier eine Treppe.
+~ stille 1.6
+erzaehler: Sie beginnt neben der Bordwand, aus hellem Stein, trocken, und führt hinunter. Links und rechts steht das Wasser wie eine Hecke. Ein Fisch sieht heraus, wundert sich und schwimmt woanders weiter.
+obrecht: Ich fahre seit einunddreißig Jahren. Ich bin elfmal über diese Stelle gefahren. Ich habe jedes Mal ins Logbuch geschrieben: Hier ist nichts.
+obrecht: Ich habe gelogen. Ich habe es nicht gewusst. Ich muss mich hinsetzen.
+{mit:dorrin} dorrin: Der Fleck ist achtmal so alt wie das Papier! Jede Karte, jede Abschrift, und immer an dieser Stelle fällt jemandem die Feder aus der Hand!
+sefka: Dreihundertdreiundsechzig Jahre lang haben die alle hier gekleckst und keiner hat gesagt: Komisch.
+erzaehler: In deiner Tasche summt der Siebenklang. Es klingt nicht wie ein Ruf. Es klingt, als würde jemand im Schlaf mitsingen.
+-> ende
+=== an_stadt1_an
+@start
+{quest:an_bote>=2} -> ende
+erzaehler: Hinter dem Torbogen ist es hell. Das Licht kommt von oben, durch vierhundert Fuß Meer, und wandert über Dächer, Apfelbäume, Wäsche. Es riecht nach Brot.
+~ stille 1.6
+erzaehler: Hier leben Leute. Sie winken. An jeder Tür hängt ein Zettel, an jedem Baum, an jedem Eimer. „Haus.“ „Baum.“ „Eimer. Vorsicht, Loch.“
+sefka: Die leben ja. Ich hab gedacht ... Ich weiß nicht. Ich hab gedacht, wir finden Mauern.
+{mit:hedda} hedda: Vierhundert ungefähr. Alle auf den Beinen. Alle.
+{mit:ilune} ilune: Sieh, wie sie gehen. Alle ein wenig nach vorn gebeugt. Auch die Kinder.
+! quest an_bote 2; karte an_stadt1
+-> ende
+=== an_pfoertner
+@start
+ansiler: Halt! Oder willkommen. Eins von beiden. Moment.
+erzaehler: Er liest den Zettel an seiner Jacke. „Du stehst am Tor“, steht darauf. Darunter, in anderer Schrift: „Warum?“ Und darunter, wieder in seiner: „Ich finde es heraus.“
+ansiler: Willkommen. Es steht nichts von Halt da.
+> Welcher Ort ist das hier? -> ort
+> Wie lange stehen Sie schon hier? -> lange
+> Weitergehen. -> ende
+@ort
+ansiler: Gute Frage! Die hatten wir heute früh auch. Wir haben abgestimmt. „Hier“ hat gewonnen, vor „Zuhause“.
+-> ende
+@lange
+ansiler: Seit heute Morgen. Wie alle.
+erzaehler: Die Stelle, an der er steht, ist eine Handbreit tief in den Stein getreten. Genau zwei Füße.
+-> ende
+=== an_brunnen
+@start
+erzaehler: „GUTEN MORGEN“, steht groß auf dem Brett am Brunnen. „Du bist hier richtig. Das Wasser ist gut. Niemand weiß heute, wer er ist, das macht nichts, es geht allen so. Lies den Zettel an deiner Tür. Frag, wenn du etwas brauchst. Sei nett, die anderen haben auch Angst.“
+~ stille 1.6
+erzaehler: Das Brett ist oft ausgebessert worden. An einer Stelle ist es ganz dünn. Dort steht immer noch „Sei nett“, und jemand hat es sehr viele Male nachgezogen.
+{!flag:an_brett} ! flag an_brett; xp 60
+-> ende
+=== an_lioba1
+@start
+{quest:an_bote>=4} -> abend
+{quest:an_bote=3} lioba: Hinter den Feldern. Man sieht sie von überall. Kommen Sie zurück, bevor es dunkel wird? Es ist nur ein Gefühl. Aber es steht auch hier: „Abends alle drin.“
+{quest:an_bote=3} -> ende
+erzaehler: Du kennst ihr Gesicht. Es war in der Gussform in Umbra, in Bronze, rückwärts. Jetzt ist es vorwärts, und es hat Mehl auf der Nase.
+lioba: Guten Morgen! Ich bin Lioba. Ich bin die Bürgermeisterin. Ich weiß es seit heute früh, es hing an meiner Tür. Ich fand es sehr überraschend.
+sefka: Und was machen Sie da so?
+lioba: Ich glaube, ich gehe herum und frage, ob alles in Ordnung ist. Bis jetzt klappt es.
+> Wissen Sie, wie diese Stadt heißt? -> name
+> Fällt Ihnen etwas auf? An den Leuten? -> ruecken
+> Braucht ihr etwas? -> braucht
+@name
+lioba: Nein. Wissen Sie es?
+~ stille 1.8
+erzaehler: Du könntest es sagen. Es sind zwei Silben. Sie sieht dich so freundlich an, und du merkst, dass man das nicht zwischen Tür und Angel macht.
+> Ich erzähle es Ihnen. Aber nicht im Stehen. -> spaeter
+> Ich bin noch nicht sicher. -> spaeter
+@spaeter
+lioba: Gut. Ich schreibe es auf. „Der Besuch weiß, wie wir heißen. Nachfragen.“
+! flag an_nachfragen
+-> braucht
+@ruecken
+lioba: Sie meinen, dass alle müde sind? Ja. Ich dachte, das gehört so. Ich bin heute aufgewacht und war so müde, als hätte ich die ganze Nacht etwas getragen.
+-> braucht
+@braucht
+~ stille 2.0
+erzaehler: Es ist nur eine Frage. Jeder stellt sie, jeden Tag, irgendwem. Lioba sieht dich an, als hättest du ihr einen Stuhl hingestellt.
+lioba: Das hat noch nie jemand gefragt. Also, heute noch nicht.
+lioba: Ich weiß es nicht. Es steht auf keinem Zettel. Ich glaube, ich wäre gern einmal ausgeruht.
+~ stille 1.4
+lioba: Es sind auch die Pfeiler. Wenn ich hinsehe, tut es hier mehr weh. Hinter den Feldern. Vielleicht ist das albern.
+! quest an_bote 3; karte an_felder; flag an_gefragt; zust sefka 3
+-> ende
+@abend
+{flag:an_notiz} lioba: Schlafen Sie gut. Und wenn wir uns morgen nicht kennen: Es war mir ein Vergnügen.
+{flag:an_notiz} -> nacht
+erzaehler: Das Licht über dem Meer wird rot, dann grün, dann blau. Überall holen Leute ihre Stifte heraus. Es ist ganz still, nur dieses Kratzen, in der ganzen Stadt.
+lioba: Um diese Zeit schreiben wir auf, was wichtig war. Ich weiß nicht, warum. Alle haben auf einmal damit angefangen.
+lioba: Möchten Sie auch einen? An den Brunnen. Da liest ihn morgen jeder.
+> „Ihr heißt Ansil. Ihr tragt seit dreihundertdreiundsechzig Jahren das Meer.“ -> eins
+> „Morgen kommt Besuch. Er war schon da. Gebt ihm Frühstück.“ -> zwei
+> Den Zettel leer lassen. -> drei
+@eins
+erzaehler: Du schreibst es groß. Es sieht sehr kahl aus auf dem Brett. Eine Frau liest es, nickt und fragt, ob das ein Gedicht ist.
+! setz an_notiz 1
+-> nacht
+@zwei
+erzaehler: Du schreibst es klein, unter „Sei nett“. Lioba liest mit und lächelt. „Das passt gut dazu“, sagt sie.
+! setz an_notiz 2
+-> nacht
+@drei
+erzaehler: Du hältst den Stift sehr lange. Dann hängst du ihn zurück an seine Schnur. Auf der Schnur ist ein Zettel. „Stift.“
+! setz an_notiz 3
+-> nacht
+@nacht
+{mit:sefka} sefka: Ich schreib auch einen. Sicher ist sicher. Nein, den liest du nicht.
+{!mit:sefka} erzaehler: In deiner Tasche findest du einen Zettel, den Sefka dir auf dem Schiff hineingesteckt hat. „Erst morgen lesen“, steht außen.
+{mit:hedda} hedda: Alle in EIN Zimmer. Ich schlafe vor der Tür.
+~ stille 1.4
+erzaehler: Um Mitternacht läutet es, einmal, ganz weich. Neben dir hört Sefka mitten im Satz auf.
+~ stille 2.4
+! stunden 10; flag an_tag2; karte an_stadt2; geh an_stadt2:
+-> ende
+=== an_wenk1
+@start
+{flag:an_wenk1} wenk: Ich gehe sonst abends. Ich sehe noch zu, wie die Lichter angehen. Dann gehe ich.
+{flag:an_wenk1} -> ende
+erzaehler: Herr Wenk sitzt auf einer Bank, den Mantel zugeknöpft, das Buch auf den Knien, geschlossen. Er sieht aus wie jemand, der in einem Wartezimmer sitzt und weiß, dass man ihn nicht aufruft.
+~ blick wenk held
+wenk: Sie haben es ausgesprochen. Ich habe es gehört. Ich war auf der Straße nach Varn und musste mich an einem Zaun festhalten.
+wenk: Sagen Sie es noch einmal? Bitte. Ich notiere es nicht.
+> Ansil. -> ansil
+> Sagen Sie mir zuerst, wer die Bürgermeisterin ist. -> tochter
+@ansil
+~ stille 2.4
+wenk: Danke.
+-> tochter
+@tochter
+wenk: Lioba. Sie war hierher verheiratet. Mit einem Glockengießer, er hieß Emil und hatte ständig verbrannte Finger. Ich habe den Strich an einem Donnerstag gezogen, um halb elf. Danach war Mittagspause.
+~ stille 1.6
+wenk: Am Freitag bin ich hergefahren. Sie hat mir die Tür aufgemacht und gesagt: Guten Morgen, kann ich Ihnen helfen?
+{mit:hedda} hedda: Himmel.
+{mit:iven} iven: Es tut mir leid.
+{mit:iven} wenk: Ja. Das sagt sie auch immer.
+> Und seitdem bringen Sie ihr Briefe. -> briefe
+> Haben Sie es ihr nie gesagt? -> gesagt
+@gesagt
+wenk: Einmal. Im vierten Jahr. Sie hat mir geglaubt. Sie hat den ganzen Nachmittag geweint, und ich habe ihr die Hand gehalten, und es war der schönste Tag, den ich seither hatte. Dann wurde es Mitternacht.
+wenk: Am Morgen hätte ich es ihr wieder sagen können. Ich habe es ausgerechnet. Jeden Tag einmal weinen. Ich fand, die Rechnung geht nicht auf.
+! flag wenk_viertes
+-> briefe
+@briefe
+wenk: Ich schreibe, was in der Welt passiert ist. Nichts Trauriges. Ich bleibe beim Sie.
+erzaehler: Er zieht einen Umschlag aus dem Buch und hält ihn dir hin. Seine Hand ist nicht ruhig.
+wenk: Würden Sie ihn abgeben? Er eilt nicht. Es wird abends ohnehin vergessen, dass er kam.
+> Gut. Ich gebe ihn ihr. -> nehmen ! quest an_brief 1
+> Geben Sie ihn ihr selbst. -> selbst ! quest an_brief 1
+@selbst
+wenk: Das habe ich dreihundertdreißigmal getan. Ich möchte einmal sehen, wie sie einen Brief von jemandem bekommt, der ihr etwas bedeuten könnte.
+-> nehmen
+@nehmen
+wenk: Und schlafen Sie ruhig hier. Sie selbst vergessen nichts. Sie haben unter einer stehenden Glocke gelegen, an Ihnen geht so etwas vorbei. Ihre Begleitung wird sich wundern. Es kommt wieder, sobald man oben ist.
+! flag an_wenk1; xp 120
+-> ende
+=== an_baeckerin
+@start
+{quest:an_mohn>=2} baeckerin: Danke noch mal. Wofür, weiß ich gleich wieder. Moment. Ach ja!
+{quest:an_mohn>=2} -> ende
+{quest:an_mohn=1 & flag:an_zange} -> loesung
+{quest:an_mohn=1} baeckerin: Ich übe weiter. Der hier ist fast ein Backenzahn.
+{quest:an_mohn=1} -> ende
+erzaehler: Hinter einem Tisch voller Mehl steht eine Frau und sieht mit großem Ernst einem Jungen in den Mund. Auf dem Zettel an ihrer Schürze steht: „Du bist Zahnärztin. Du kannst das.“
+baeckerin: Weiter auf, bitte. Ja. Das ist alles ein Teig.
+~ stille 1.2
+erzaehler: Der Junge flieht. Sie sieht auf ihre Hände, die ganz von selbst einen Zopf geflochten haben. Es liegen schon elf Stück da.
+baeckerin: Ich verstehe es nicht. Ich soll Zähne machen. Es wird jedes Mal ein Zopf!
+! quest an_mohn 1
+-> ende
+@loesung
+> Eure Zettel sind vertauscht. Hier. -> tausch
+{quest:an_mohn=1} > Wollt ihr denn zurücktauschen? -> wollen
+> Nichts sagen. -> nichts
+@tausch
+erzaehler: Sie liest. Er liest. Dann sehen sie sich an, und zwischen ihnen liegt ein Brot mit einer vollständig freigelegten Rosine.
+baeckerin: Ach, deshalb!
+erzaehler: Der erste Zopf des Tages ist für dich. Er hat Mohn. Sie weiß nicht, warum. Sie sagt, ihre Hände wollten es so.
+! versprechen an_mohn gehalten; quest an_mohn 2; flag an_zopf; zust sefka 3; zust hedda 2
+-> ende
+@wollen
+~ stille 1.4
+zahnarzt: Muss ich? Es ist so weich.
+baeckerin: Und ich habe wirklich sehr ruhige Hände. Halten Sie mal still. Da. Schon draußen.
+erzaehler: Ein Mann auf der Bank fasst sich verblüfft an die Backe. Es war sein schlimmster Zahn.
+! versprechen an_mohn anders; quest an_mohn 2; zust pippa 5; zust ilune 4; zust yarel 3
+-> ende
+@nichts
+erzaehler: Du gehst weiter. Hinter dir sagt jemand: „Weit aufmachen, bitte“, und jemand anders: „Ist das ein Nudelholz?“
+! versprechen an_mohn gebrochen; quest an_mohn 2; zust bente_g 3; zust hedda -3
+-> ende
+=== an_zahnarzt
+@start
+{quest:an_mohn>=2} zahnarzt: Alles bestens! Ich weiß jetzt genau, was ich kann. Bis heute Abend!
+{quest:an_mohn>=2} -> ende
+erzaehler: Ein Mann mit einer kleinen Zange beugt sich über einen Laib Brot. „Du bist Bäcker“, steht an seinem Kragen. „Alle verlassen sich auf dich.“
+zahnarzt: Es sitzt sehr fest. Ich komme an die Rosine nicht heran, ohne den Nerv zu treffen.
+{mit:bente_g} bente_g: Ich würde Geld dafür bezahlen, noch länger zuzusehen.
+{mit:brack} brack: Der Zettel ist verkehrt. Oder der Mann.
+! flag an_zange
+{!quest:an_mohn>=1} ! quest an_mohn 1
+-> loesung
+@loesung
+> Eure Zettel sind vertauscht. Hier. -> tausch
+{quest:an_mohn=1} > Wollt ihr denn zurücktauschen? -> wollen
+> Nichts sagen. -> nichts
+@tausch
+erzaehler: Sie liest. Er liest. Dann sehen sie sich an, und zwischen ihnen liegt ein Brot mit einer vollständig freigelegten Rosine.
+baeckerin: Ach, deshalb!
+erzaehler: Der erste Zopf des Tages ist für dich. Er hat Mohn. Sie weiß nicht, warum. Sie sagt, ihre Hände wollten es so.
+! versprechen an_mohn gehalten; quest an_mohn 2; flag an_zopf; zust sefka 3; zust hedda 2
+-> ende
+@wollen
+~ stille 1.4
+zahnarzt: Muss ich? Es ist so weich.
+baeckerin: Und ich habe wirklich sehr ruhige Hände. Halten Sie mal still. Da. Schon draußen.
+erzaehler: Ein Mann auf der Bank fasst sich verblüfft an die Backe. Es war sein schlimmster Zahn.
+! versprechen an_mohn anders; quest an_mohn 2; zust pippa 5; zust ilune 4; zust yarel 3
+-> ende
+@nichts
+erzaehler: Du gehst weiter. Hinter dir sagt jemand: „Weit aufmachen, bitte“, und jemand anders: „Ist das ein Nudelholz?“
+! versprechen an_mohn gebrochen; quest an_mohn 2; zust bente_g 3; zust hedda -3
+-> ende
+=== an_kinder
+@start
+{quest:an_haeuser>=2} -> fertig
+{!quest:an_haeuser>=1} ! quest an_haeuser 1
+erzaehler: Vor dem größten Haus der Stadt sitzen Kinder und streiten. Durch die offene Tür siehst du vierhundert Stühle. Sie stehen alle in dieselbe Richtung, und vorn ist ein Podest mit einem Vorhang.
+kind: Das ist ein Stuhl-Laden! Aber keiner verkauft was. Oder es ist für den Regen. Oder man sitzt da und guckt den Vorhang an, bis er sich schämt!
+{mit:pippa} pippa: Das könnte bei uns auch sein. Haben alle gerade gesessen!
+> Es ist ein Theater. Kommt, ich zeige es euch. -> theater
+> Es ist ein Gericht. -> gericht
+> Das könnt ihr euch aussuchen. -> aussuchen
+@theater
+kind: Was macht man da?
+> Man tut so, als wäre man jemand anders. -> spiel
+@spiel
+~ stille 1.4
+kind: Das machen wir doch den ganzen Tag.
+erzaehler: Eine halbe Stunde später gibt es ein Stück. Es handelt von einem Stuhl, der sich setzen will. Vierhundert Leute sehen zu, und am Ende klatschen sie, erst einer, dann alle, und jeder sieht sich um, woher er das kann.
+! versprechen an_haeuser gehalten; quest an_haeuser 2; zust pippa 6; zust sefka 4; zust iven 3
+-> ende
+@gericht
+kind: Was macht man da?
+> Man sitzt da, und jemand sagt, was man falsch gemacht hat. -> falsch
+@falsch
+erzaehler: Die Kinder sehen sich an. Dann gehen sie sehr leise hinein und setzen sich, jedes auf einen Stuhl, und warten.
+! versprechen an_haeuser gebrochen; quest an_haeuser 2; zust sefka -3; zust ilune -3
+-> ende
+@aussuchen
+kind: Echt? Dann ist es ... dann ist es das Haus für schlechtes Wetter!
+erzaehler: Hier gibt es kein Wetter. Es stört sie nicht. Man will ja vorbereitet sein.
+! versprechen an_haeuser anders; quest an_haeuser 2; zust yarel 4; zust pippa 4; zust sefka 3
+-> ende
+@fertig
+kind: Wir wissen es! Wir wissen schon alles!
+-> ende
+=== an_felder_an
+@start
+{quest:an_bote>=4} -> ende
+erzaehler: Korn, Apfelbäume, ein Weg. Alles steht ein klein wenig schräg, und alles in dieselbe Richtung, wie Leute, die sich gegen eine Tür stemmen. Hinter den Bäumen ragen sechs Pfeiler in das Meer hinauf.
+{mit:yarel} yarel: Ich habe eine Stadt gesehen, in der niemand vergisst. Jetzt sehe ich diese. Ich weiß nicht, welche mich mehr erschreckt.
+-> ende
+=== an_ruecken
+@start
+{flag:an_tag2} ansilerin: Guten Morgen. Kennen wir uns? Setzen Sie sich, es ist eine gute Bank. Ich habe sie gerade entdeckt.
+{flag:an_tag2} -> ende
+ansilerin: Setzen Sie sich ruhig. Ich ruhe mich kurz aus. Ich habe heute noch gar nichts gemacht.
+> Tut Ihnen der Rücken weh? -> ruecken
+> Seit wann sind Sie so müde? -> ruecken
+@ruecken
+ansilerin: Hier. Genau zwischen den Schultern. Mein Mann hat es auch, und die Kleine. Es ist, als ob ... Ach, das ist dumm.
+> Sagen Sie es ruhig. -> sagen
+@sagen
+~ stille 1.4
+ansilerin: Als ob man jemanden huckepack trägt. Und ihm versprochen hat, nicht zu fragen, wie weit es noch ist.
+{mit:ilune} erzaehler: Ilune legt ihr eine Hand zwischen die Schultern und fragt vorher. Die Frau macht die Augen zu.
+{mit:ilune} ilune: Da ist nichts. Da ist gar nichts. Und es ist sehr schwer.
+{!flag:an_huckepack} ! flag an_huckepack; xp 80
+-> ende
+=== an_apfel
+@start
+ansiler: Nehmen Sie einen! Hier steht „Dir“. Ich habe es selbst gelesen. Also ist er Ihnen.
+> Da steht „Dir“. Damit sind Sie gemeint. -> dir
+> Danke. -> danke
+@dir
+ansiler: Nein, nein. Ich habe es gelesen, als Sie gerade kamen.
+-> danke
+@danke
+erzaehler: Er ist süß und ein bisschen schräg.
+{!flag:an_apfel} ! flag an_apfel; trank 1
+{flag:treib_zurueck & mit:pippa} pippa: Bei uns steht jetzt auch überall was dran. Aber nicht „Dir“.
+-> ende
+=== an_warnung
+@start
+{flag:an_wand_tot} erzaehler: „NICHT WEITER“, steht da. Du drehst den Zettel um und schreibst: „Geht wieder.“
+{flag:an_wand_tot} -> ende
+erzaehler: „NICHT WEITER“, steht da. „Da ist etwas in der Wand. Ich habe es gestern gesehen. Glaube ich. Es ist groß.“ Darunter hat jemand anders geschrieben: „Ich auch. Jeden Tag zum ersten Mal.“
+{mit:hedda} hedda: Das klingt nach etwas, um das man einen Bogen macht. Es liegt auch gar nicht auf dem Weg.
+-> ende
+=== an_wand_tot
+@start
+erzaehler: Es rutscht zurück in die Wand, aus der es kam, und wird zu einem großen dunklen Schatten, der langsam sinkt. Die Wand zittert noch ein wenig. Dann steht sie wieder.
+! flag an_wand_tot
+-> ende
+=== an_pfeiler_an
+@start
+{flag:an_gezaehlt} -> ende
+! flag an_gezaehlt
+{flag:karr_zurueck} ! plus an_leicht 1
+{flag:karr_geteilt} ! plus an_leicht 1
+{flag:treib_zurueck} ! plus an_leicht 1
+{flag:treib_geteilt} ! plus an_leicht 1
+{flag:sirr_zurueck} ! plus an_leicht 1
+{flag:sirr_geteilt} ! plus an_leicht 1
+{flag:umbra_zurueck} ! plus an_leicht 1
+{flag:umbra_geteilt} ! plus an_leicht 1
+{flag:salm_zurueck} ! plus an_leicht 1
+{flag:salm_geteilt} ! plus an_leicht 1
+erzaehler: Sechs Pfeiler, so dick wie Türme. Darüber eine Kuppel aus Meer, dunkelblau, mit Fischen darin wie Vögel. Wenn man ganz still ist, hört man es ächzen.
+~ stille 1.6
+{mit:brack} brack: Das trägt nicht. Ich habe es gerechnet. Der Stein trägt ein Drittel.
+{mit:brack} sefka: Und wer trägt den Rest?
+erzaehler: Ihr dreht euch um. Hinter euch, über den Feldern, gehen kleine, gebeugte Leute und hängen Wäsche auf.
+-> ende
+=== an_pf_karr
+@start
+erzaehler: „KARRHEIM“ steht im Sockel. Darunter: „Gibt das Vielleicht. Bekommt trockene Füße.“
+{flag:karr_zurueck} erzaehler: Der Pfeiler hat einen Riss von oben bis unten. Es tropft. Er trägt fast nichts mehr. Drüben in Karrheim steht jetzt das Wasser in den unteren Schalen, und hier steht jemand aufrechter.
+{flag:karr_bleibt} erzaehler: Der Pfeiler ist heil und schwer wie am ersten Tag. Du legst die Hand darauf und nimmst sie schnell wieder weg.
+{flag:karr_geteilt} erzaehler: Der Pfeiler ist heil, aber er steht anders da, als hätte ihm jemand einen zweiten danebengestellt. Er ist warm.
+{mit:brack} brack: Ich habe in Karrheim gewohnt, seit ich lebe. Ich habe gesagt, die Schale trägt uns. Das war falsch. Ich habe es nur nicht gewusst.
+-> ende
+=== an_pf_treib
+@start
+erzaehler: „TREIB“ steht im Sockel. Darunter: „Gibt das Mein. Bekommt ruhige See.“
+{flag:treib_zurueck} erzaehler: Er ist in lauter Scheiben gesprungen, jede hat ihren eigenen Riss. Sie halten sich gegenseitig fest, aus Gewohnheit.
+{flag:treib_bleibt} erzaehler: Ganz und schwer. Am Fuß liegen Muscheln, ordentlich verteilt, damit alle gleich viele haben.
+{flag:treib_geteilt} erzaehler: In den Stein ist etwas eingelassen, das vorher nicht da war. Ein Löffel. Der Pfeiler trägt ihn, als wäre er stolz darauf.
+{mit:pippa} pippa: Alle haben genug. Das war bei uns der Satz. ALLE! Und da oben war einer auf uns drauf und hat nichts gesagt. Und ich war auf IHM drauf!
+-> ende
+=== an_pf_sirr
+@start
+erzaehler: „SIRR“ steht im Sockel. Darunter: „Gibt das Vergessen. Bekommt klare Nächte.“
+{flag:sirr_zurueck} erzaehler: Der Pfeiler ist blass geworden, wie etwas, das man lange nicht angesehen hat. Man kann beinahe hindurchgreifen.
+{flag:sirr_bleibt} erzaehler: Er steht. Er weiß noch jeden Tag, an dem er gestanden hat.
+{flag:sirr_geteilt} erzaehler: Halb Stein, halb Licht. Es sieht aus, als würden sich zwei beim Tragen abwechseln.
+{mit:yarel} yarel: Man hat uns das Vergessen genommen und es ihnen gegeben. Wir haben nie gefragt, wohin es geht. Dabei wissen wir jeden Tag noch, an dem wir nicht gefragt haben.
+-> ende
+=== an_pf_umbra
+@start
+erzaehler: „UMBRA“ steht im Sockel. Darunter: „Gibt sein Gesicht. Bekommt einen Boden.“
+{flag:umbra_zurueck} erzaehler: Die Oberfläche ist abgeplatzt. Darunter sieht der Stein aus wie Haut, die zum ersten Mal Luft bekommt.
+{flag:umbra_bleibt} erzaehler: Glatt, dunkel, ohne eine Kerbe. Man vergisst sofort, wie er aussah, wenn man den Kopf wegdreht.
+{flag:umbra_geteilt} erzaehler: Wenn man fragt, sieht man ein Gesicht darin. Du fragst. Es ist ein nettes.
+{mit:ilune} ilune: Sie haben alles gegossen. Hier, bei uns, in der Grube. Sieben Glocken. Und die siebte haben sie sich selbst umgehängt.
+-> ende
+=== an_pf_salm
+@start
+erzaehler: „SALM“ steht im Sockel. Darunter ist nichts eingemeißelt. Darunter liegen Steine. Ein großer, zwei kleine, eine Lücke.
+{flag:salm_zurueck} erzaehler: Der Pfeiler summt. Er klingt, als hätte er etwas auf der Zunge.
+{flag:salm_bleibt} erzaehler: Er schweigt so gründlich, dass du unwillkürlich leiser atmest.
+{flag:salm_geteilt} erzaehler: Neben den Steinen lehnt eine kleine Tafel mit Kreide. Sie war gestern noch nicht da, sagt der Staub.
+{mit:dreistein} erzaehler: Der Kleine drückt sich an den Stein, die Arme so weit ausgebreitet, wie sie reichen. Er kommt nicht herum. Er versucht es von der anderen Seite.
+-> ende
+=== an_pf_varn
+@start
+{quest:an_bote>=4} erzaehler: Der leere Platz ist noch da. Er hat genau die Größe eines Kindes.
+{quest:an_bote>=4} -> ende
+erzaehler: „VARN“ steht im Sockel. Der Pfeiler hat Risse, so alt, dass Moos darin wächst. Er ist nie fest gewesen. Man hat ihn gestützt, mit Balken, mit Karren, mit einer Haustür.
+~ stille 1.2
+{mit:brack} brack: Hier fehlt etwas. Unten. Etwas, das hineingehört hätte.
+erzaehler: Im Fuß des Pfeilers ist eine Nische. Sie ist leer und sehr sauber. Darüber steht, in derselben Schrift wie überall sonst:
+zettel: „VARN gibt noch nichts. Es hat um Aufschub gebeten. In der Nacht, in der ihr uns braucht, schickt ein Kind, das fragen kann. Wir warten so lange.“
+~ stille 2.6
+{mit:sefka} sefka: „Das FRAGEN kann.“
+{mit:sefka} sefka: Nicht zum Dalassen. Du solltest nur was FRAGEN!
+{!mit:sefka} held: Das fragen kann.
+{mit:dorrin} dorrin: „Ein Kind.“ Bis dahin haben sie gelesen! Bis zum KOMMA!
+{mit:hedda} hedda: Und Varn hat nie bezahlt. Fünf haben geblutet, und Varn hat um Aufschub gebeten und dann ein Baby ins Boot gelegt, das nicht reden konnte.
+erzaehler: In der Nische liegt Staub. Und im Staub, ganz am Rand, der Abdruck von einem kleinen Kissen. Man hatte alles vorbereitet.
+! quest an_bote 4; flag varn_schuld; xp 280; zust sefka 4
+-> ende
+=== an_stadt2_an
+@start
+{quest:an_bote>=5} -> ende
+! quest an_bote 5; heile
+erzaehler: Du wachst auf, weil dich jemand ansieht. Es sind alle.
+{mit:sefka} -> sefka
+erzaehler: Du holst den Zettel aus der Tasche, auf dem „Erst morgen lesen“ steht. Sefkas Schrift. „Falls da unten einer sagt, er kennt dich nicht: Du gehörst zu mir. Nicht diskutieren. S.“
+~ stille 1.8
+-> andere
+@sefka
+sefka: Wer bist du denn?
+~ stille 2.4
+> Ich bin es. -> ichbins
+> Lies den Zettel in deiner Hand. -> lies
+@ichbins
+sefka: Das sagen sie bestimmt alle.
+-> lies
+@lies
+erzaehler: Sie faltet ihn auseinander und liest. Sie liest langsam, mit bewegten Lippen, wie jemand, der seine eigene Handschrift erkennt und sich nicht erinnert, sie benutzt zu haben.
+sefka: „Das Treppenkind gehört zu mir. Nicht diskutieren.“
+~ stille 2.0
+erzaehler: Sie sieht dich an, von oben bis unten. Sie dreht den Zettel um. Hinten steht nichts mehr.
+sefka: Von mir aus.
+-> andere
+@andere
+{mit:hedda} hedda: Hier steht: „Fünf. Zähl nach.“ Eins, zwei, drei, vier, fünf. Gut. Ich weiß nicht, wer ihr seid, aber es sind alle da.
+{mit:brack} brack: Auf meinem steht: „Warte nicht.“ Das ist kurz. Ich finde es trotzdem gut.
+{mit:iven} iven: Auf meinem steht ... „Es ist genug zu essen da.“ Oh. Das ist beruhigend. Wer schreibt so etwas?
+{mit:dorrin} dorrin: Meiner hat neun Seiten! Mit FUSSNOTEN! Ich bin offenbar ein ganz außergewöhnlicher Mann!
+{mit:bente_g} bente_g: „Du schuldest hier niemandem etwas. Entspann dich.“ Das ist entweder ein Trick oder das Netteste, was ich je geschrieben habe.
+{mit:pippa} pippa: „MEINE LEUTE“, und dann ein Pfeil. Auf euch. Seid ihr mir? Was heißt mir?
+{mit:yarel} yarel: Ich habe nichts aufgeschrieben. Ich wollte wissen, wie es ist.
+{mit:yarel} erzaehler: Er sieht aus dem Fenster. Er lächelt, wie du ihn noch nie hast lächeln sehen. Du hast ein wenig Angst um ihn.
+{mit:ilune} ilune: Auf meinem ist nur eine Hand. Umrisse. Zwei Hände. Deine passt genau.
+{mit:dreistein} erzaehler: Der Kleine legt einen Stein vor dich hin und einen vor sich. Er hat nichts vergessen. Keiner hat je daran gedacht, es einem Salzling zu befehlen.
+> Kommt mit. Ich erkläre es unterwegs. -> los
+@los
+{flag:an_notiz=1} erzaehler: Auf dem Platz ist es sehr still. Alle stehen vor deinem Zettel. Manche fassen sich zwischen die Schultern. Ein Mann hat sich hingesetzt und steht nicht mehr auf. Gestern hat er dir noch zugewinkt.
+{flag:an_notiz=2} erzaehler: Auf dem Platz steht ein Tisch, gedeckt für alle, dazu ein Teller mehr. „Sie sind der Besuch!“, ruft jemand. „Wir wissen nicht, wer Sie sind, aber Sie haben Hunger!“
+{flag:an_notiz=3} erzaehler: Auf dem Platz winken sie, genau wie gestern, genau mit derselben Freude. Niemand kennt dich. Es ist nicht schlimm, sagst du dir. Du sagst es dir zweimal.
+{flag:an_notiz=2} ! trank 2; zust sefka 3
+{flag:an_notiz=1} ! flag an_schreck
+-> ende
+=== an_wenk2
+@start
+{flag:an_wenk2} wenk: Gehen Sie ruhig hinein. Ich warte hier. Das kann ich.
+{flag:an_wenk2} -> ende
+erzaehler: Er sitzt auf derselben Bank. Er ist nicht gegangen. Sein Mantel ist feucht.
+wenk: Sie hat mir vorhin einen Tee gebracht. „Sie sehen aus, als hätten Sie schlecht geschlafen“, hat sie gesagt.
+> Gestern stand in der Nische: ein Kind, das fragen kann. -> kind
+> Was wollen Sie hier eigentlich, Herr Wenk? -> wollen
+@kind
+~ blick wenk weg
+wenk: Ja. Ich hatte es gelesen, bis zum Punkt. Ich war einundzwanzig und dachte, das sehen die anderen doch auch. Dann hat die Stadt ein Kind ausgesucht, das noch nicht einmal lächeln konnte. Und ich habe Protokoll geführt.
+! flag wenk_komma
+-> wollen
+@wollen
+wenk: Dass es jemand weiß. Und dass sie sich ausruhen kann. In dieser Reihenfolge, dachte ich. Inzwischen bin ich mir bei der Reihenfolge nicht mehr sicher.
+> Unter den Pfeilern ist etwas. -> grund
+> Ich gehe jetzt zu ihr. -> haus
+@grund
+wenk: Das Gewicht. Ja. Ich war einmal unten. Ich habe versucht, es zu buchen. Es passt in keine Spalte.
+-> haus
+@haus
+wenk: Das gelbe Haus. Klopfen Sie laut. Sie singt beim Aufräumen.
+! flag an_wenk2; karte an_haus; xp 80
+-> ende
+=== an_brunnen2
+@start
+{flag:an_notiz=1} erzaehler: Dein Zettel hängt noch. Jemand hat daruntergeschrieben: „Stimmt das? Wer hat das geschrieben? Warum sagt er es uns und geht dann weg?“
+{flag:an_notiz=2} erzaehler: Dein Zettel hängt noch. Darunter: „Er war da! Er hat zwei Brötchen gegessen.“ Es ist noch früh. Du hast erst eins gegessen.
+{flag:an_notiz=3} erzaehler: Der leere Zettel hängt noch an der Schnur. Jemand hat ein Gesicht daraufgemalt. Es sieht dir nicht ähnlich, aber es bemüht sich.
+-> ende
+=== an_pfoertner2
+@start
+ansiler: Halt! Oder willkommen. Eins von beiden. Moment.
+~ stille 1.0
+> Willkommen. Es steht nichts von Halt da. -> ja
+@ja
+ansiler: Tatsächlich! Woher wissen Sie das?
+{!flag:an_pf2} ! flag an_pf2; xp 40
+-> ende
+=== an_baeckerin2
+@start
+{flag:v_an_mohn=2} baeckerin: Bitte weit aufmachen! Ich mache das zum ersten Mal!
+{flag:v_an_mohn=1} baeckerin: Guten Morgen! Ich bin Bäckerin. Es steht da, und es stimmt auch, sehen Sie mal, was meine Hände machen!
+{flag:v_an_mohn=3} erzaehler: Hinter dem Tisch steht jetzt der Mann. Er knetet und singt. Gegenüber beugt sich die Frau über einen Patienten und sagt mit großer Ruhe: „Das haben wir gleich.“
+{!flag:v_an_mohn} baeckerin: Hier steht, ich bin Zahnärztin. Schon wieder ein Zopf. Komisch.
+-> ende
+=== an_kinder2
+@start
+{flag:v_an_haeuser=1} kind: Heute Morgen lag ein Vorhang auf meinem Bett. Da stand dran: „Weiterspielen!“
+{flag:v_an_haeuser=2} erzaehler: Sie sitzen auf den Stühlen, jedes für sich. „Wir warten“, sagt eins. „Es kommt bestimmt gleich jemand und schimpft.“
+{flag:v_an_haeuser=3} kind: Guck mal, wir haben ein Schlechtwetterhaus! Jetzt brauchen wir nur noch Wetter!
+{!flag:v_an_haeuser} kind: Wir raten, wozu das Haus ist. Hast du eine Idee? Neun Leute hatten schon eine.
+{flag:v_an_haeuser=2} > Es ist ein Theater. Ich habe mich geirrt. Steht auf, ich zeige es euch. -> doch
+> Weitergehen. -> ende
+@doch
+erzaehler: Es dauert eine Weile, bis sie es glauben. Dann ist der Stuhl, der sich setzen will, ein großer Erfolg.
+! setz v_an_haeuser 3; zust sefka 5; zust iven 4
+-> ende
+=== an_haus_an
+@start
+{flag:an_haus_da} -> ende
+erzaehler: Es ist ein helles Zimmer mit einem schmalen Bett und einem Tisch für zwei. An der Wand stehen vier Regale, vom Boden bis zur Decke. Darin stehen keine Bücher.
+! flag an_haus_da
+-> ende
+=== an_tuerzettel
+@start
+erzaehler: An der Innenseite der Tür hängen Zettel, übereinander, wie Schuppen. „Du heißt Lioba.“ „Du magst keine Rosinen.“ „Du warst verheiratet. Er hieß Emil. Er war lieb. Er ist nicht mehr da, du musst ihn nicht suchen.“
+~ stille 2.0
+erzaehler: Und ganz unten, wo nur jemand hinsieht, der sich die Schuhe anzieht: „Der Mann, der die Post bringt, hat sehr traurige Hände.“
+{!flag:an_haende} ! flag an_haende; xp 80
+-> ende
+=== an_briefe
+@start
+{!quest:an_bote>=6} erzaehler: Hunderte Umschläge, nach Jahren geordnet. Auf jedem steht: „An die Bürgermeisterin.“ Ein Absender steht nirgends. Es kommt dir falsch vor, sie anzufassen, bevor du gefragt hast.
+{!quest:an_bote>=6} -> ende
+erzaehler: Du nimmst einen heraus. Dann noch einen. Es steht nichts Wichtiges darin. „In Varn ist heute ein Kran umgefallen, es kam niemand zu Schaden.“ „Man trägt jetzt wieder Hüte.“ „Ich hoffe, Sie haben gut geschlafen.“
+erzaehler: Im Brief aus dem vierten Jahr fehlt eine halbe Seite. Sie ist herausgeschnitten, mit dem Lineal. Darunter steht nur noch: „Ich mache das nicht noch einmal. Ihr ergebener T. W.“
+{!flag:an_viertes} ! flag an_viertes; xp 120
+-> ende
+=== an_lioba2
+@start
+{quest:an_brief=1 & quest:an_bote>=6} -> brief
+{quest:an_bote>=6} lioba: Ich schreibe es mir auf, sobald ich weiß, was „es“ ist.
+{quest:an_bote>=6} -> ende
+lioba: Guten Morgen! Hier steht, ich heiße Lioba. Und hier steht: „Der Besuch weiß, wie wir heißen. Nachfragen.“ Sind Sie der Besuch?
+sefka: Ich glaub schon. Ich kenn den auch erst seit heute.
+> Sind das alles Briefe? -> briefe
+@briefe
+lioba: Dreihundertdreißig! Ist das nicht wunderbar? Jemand schreibt mir. Ich muss sie jeden Tag lesen, glaube ich, die Ecken sind schon ganz weich. Ich bin erst bei Jahr sechzig.
+lioba: Er muss mich sehr gernhaben. Und er traut sich nicht, es zu sagen. Ich finde das furchtbar traurig, und dann muss ich lachen, weil er mir jedes Mal vom Wetter erzählt.
+~ stille 1.6
+> Möchten Sie wissen, warum Sie so müde sind? -> muede
+@muede
+lioba: Sie wissen es?
+> Ich habe es gestern gesehen. Unter den Pfeilern liegt etwas. -> unten
+@unten
+lioba: Gestern. Das ist ein schönes Wort. Ich habe es schon gelesen.
+~ stille 1.4
+lioba: Ich komme nicht mit hinunter. Ich weiß nicht, warum. Meine Füße wissen es. Aber wenn Sie da unten etwas ein bisschen anheben könnten, nur kurz? Ich würde so gern einmal den Rücken gerade machen.
+! quest an_bote 6; karte an_grund; xp 120
+{quest:an_brief=1} -> brief
+-> ende
+@brief
+erzaehler: Du hast Wenks Umschlag in der Tasche.
+> Ihr den Brief geben. „Für Sie. Von dem Mann, der die Post bringt.“ -> geben
+> Ihr den Brief geben. „Er ist Ihr Vater.“ -> vater
+> Den Brief behalten. -> behalten
+> Noch warten. -> ende
+@geben
+lioba: Noch einer! Danke! Richten Sie ihm aus ... Ach, was richtet man einem aus, den man nicht kennt? Dass ich mich gefreut habe.
+erzaehler: Sie liest ihn im Stehen. Sie lacht über etwas mit einem Kran.
+! versprechen an_brief gehalten; quest an_brief 2; zust hedda 2; zust iven 3
+-> ende
+@vater
+~ stille 2.8
+lioba: Der nette Herr mit den Tintenfingern?
+~ stille 1.8
+lioba: Er hat mich heute Morgen gefragt, ob ich gut geschlafen habe. Ich habe gesagt: Ja, danke, und Sie? Er hat gesagt: Es geht.
+erzaehler: Sie setzt sich auf das Bett. Sie weint nicht. Sie nimmt einen Zettel und schreibt, in großen Buchstaben, und hängt ihn an die Innenseite der Tür, auf Augenhöhe, über alle anderen.
+zettel: „DER BRIEFTRÄGER IST DEIN VATER. NICHT ERSCHRECKEN. HEREINBITTEN.“
+lioba: Morgen weiß ich nicht mehr, dass Sie es waren. Aber ich werde es jeden Morgen erfahren. Ich glaube, das ist besser, als es einmal zu wissen.
+! versprechen an_brief anders; quest an_brief 2; flag lioba_zettel; zust sefka 5; zust hedda 5; zust ilune 5; zust yarel 6; zust iven 5
+-> ende
+@behalten
+erzaehler: Du sagst nichts. Du weißt selbst nicht genau, warum. Draußen auf der Bank dreht jemand den Kopf, als hätte er etwas gehört, das nicht passiert ist.
+! versprechen an_brief gebrochen; quest an_brief 2; zust hedda -4; zust sefka -3; zust iven -3; zust ilune -3
+-> ende
+=== an_grund_an
+@start
+{quest:an_bote>=7} -> ende
+erzaehler: Hier unten ist es nicht dunkel. Es ist voll. Alles, was die sechs Städte nicht haben wollten, ist hierhergeflossen: jeder Sturm, jede Flut, jeder nasse Keller. Und jeder, der ertrunken wäre.
+{mit:hedda} hedda: Bleibt dicht bei mir. Wie heißt du noch mal? Egal. Bleib dicht bei mir.
+{mit:sefka} sefka: Mein Zettel sagt, du gehörst zu mir. Also lauf nicht so weit vor.
+-> ende
+=== an_kiste
+@start
+{flag:protokoll} erzaehler: Die Kiste ist leer. Sechs Siegel kleben noch am Deckel.
+{flag:protokoll} -> ende
+erzaehler: Eine Aktenkiste mit sechs Siegeln. Jemand hat sie hier heruntergeworfen, damit sie niemand findet, und sie dann doch beschriftet, weil er nicht anders konnte. „Beschluss. Betrifft: das Siebte.“
+zettel: „Anwesend: sechs. Entschuldigt: keine. Gefragt, ob man die Siebte gefragt habe: Gelächter. Antrag, sie zu streichen, weil die Erinnerung den Leuten aufs Gemüt schlage. Angenommen. Mittagspause. Es gab Fisch.“
+~ stille 2.0
+{mit:bente_g} bente_g: Es gab FISCH.
+{mit:dorrin} dorrin: Ich kenne niemanden von euch. Aber ich weiß, was das hier ist. Das ist die Quelle. Das ist DIE QUELLE. Und mir ist schlecht.
+erzaehler: Sechs Unterschriften. Der siebte Platz ist leer. Ganz unten, klein, in einer Handschrift, die du kennst: „Für die Richtigkeit: Wenk.“
+! flag protokoll; xp 200
+-> ende
+=== an_kleines
+@start
+{flag:an_hocker} erzaehler: Hier stand er. Man sieht noch die drei Abdrücke im Schlick.
+{flag:an_hocker} -> ende
+erzaehler: Zwischen Trümmern und Ankern steht ein Hocker. Er ist klein, glatt geschliffen, mit einem Kissen darauf. Daran hängt ein Zettel, dreihundertdreiundsechzig Jahre alt.
+zettel: „Für den Boten. Falls er müde ist. Falls er lange fragen muss.“
+~ stille 2.6
+erzaehler: Sie hatten auf dich gewartet. Nicht auf irgendeinen. Auf dich. Mit Kissen.
+> Den Hocker mitnehmen. -> mit
+> Ihn stehen lassen. -> ende
+@mit
+{mit:sefka} sefka: Da passt du doch gar nicht mehr drauf.
+{mit:sefka} erzaehler: Sie trägt ihn trotzdem. Sie lässt niemand anderen.
+! flag an_hocker; xp 150; zust sefka 4
+-> ende
+=== an_gewicht
+@start
+erzaehler: In der Mitte des Grundes steht es. Es hat ungefähr die Form eines Menschen, der sehr viele Mäntel übereinander trägt. Die Mäntel sind aus Bronze. Es sind Glocken. Bei jedem Atemzug läuten sie, leise, alle sechs.
+~ stille 1.8
+{flag:an_leicht>=4} erzaehler: Einige hängen nur noch lose. Es schwankt, als hätte es vergessen, wie man mit weniger steht.
+{!flag:an_leicht>=2} erzaehler: Es kniet beinahe. Es hat sich in den Boden gedrückt, bis zu den Knien, und es hält trotzdem still.
+{flag:an_hocker} > Den Hocker hinstellen, dich setzen und fragen. -> fragen
+> Dich danebenstellen und die Schulter darunterschieben. -> tragen
+> Es zu Fall bringen. -> kampf
+> Noch warten. -> ende
+@fragen
+erzaehler: Du passt wirklich nicht mehr darauf. Du setzt dich trotzdem. Das Gewicht sieht auf dich herunter. Niemand hat sich je vor es hingesetzt.
+> Wem gehörst du? -> gehoert
+@gehoert
+~ stille 2.4
+erzaehler: Eine Glocke antwortet. Dann noch eine. Karrheim. Treib. Sirr. Umbra. Salm. Du sagst jeden Namen laut, und bei jedem hört die Glocke auf zu läuten und hängt still, wie ein Mantel, den endlich jemand an die Garderobe gehängt hat.
+erzaehler: Bei der sechsten zögerst du.
+> Varn. Das ist meine. -> varn
+@varn
+~ stille 2.4
+erzaehler: Das Gewicht setzt sich hin. Es tut es sehr langsam, wie jemand, der es dreihundert Jahre lang nicht getan hat. Dann ist da nur noch ein Haufen alter Bronze, und in der Kuppel über euch atmet das Meer aus.
+! flag an_gewicht_ruhig; quest an_bote 7; item s7_gewicht; zust sefka 6; zust hedda 6; zust yarel 6; zust ilune 6; zust iven 6; zust brack 5; xp 460; karte an_glocke
+-> danach
+@tragen
+{flag:an_leicht>=3} -> geht
+erzaehler: Du schiebst die Schulter darunter. Einen Augenblick lang trägst du, was sechs Städte wiegen. Dann liegst du auf dem Rücken und siehst Sterne, und das Gewicht beugt sich über dich und kann sich nicht mehr halten.
+-> kampf
+@geht
+erzaehler: Du schiebst die Schulter darunter. Es ist schwerer als alles, was du je gehoben hast. Neben dir ächzt jemand. Dann noch jemand. Sie kennen dich nicht. Sie haben nur gesehen, dass da einer etwas trägt.
+{mit:brack} brack: Zwei Handbreit nach links. Jetzt. Es ist gleichmäßig.
+{mit:hedda} hedda: Auf drei! Ich weiß nicht, wieso ich das kann! EINS!
+~ stille 2.2
+erzaehler: Ihr tragt es bis an den Rand der Grube. Dort stellt ihr es ab. Es steht jetzt von allein. Es ist nicht weg. Aber es drückt auf niemanden mehr, nur noch auf den Boden, wie alle anderen Dinge auch.
+! flag an_gewicht_ruhig; quest an_bote 7; item s7_gewicht; zust brack 8; zust hedda 8; zust sefka 5; zust pippa 5; xp 460; karte an_glocke
+-> danach
+@kampf
+erzaehler: Es hebt den Kopf. Du hast das Gefühl, dass es sich entschuldigt.
+! flag an_gewicht_kampf
+-> ende
+@danach
+erzaehler: Oben, sehr weit oben, streckt in einem gelben Haus jemand den Rücken durch und sagt: „Oh.“
+-> ende
+=== an_gewicht_tot
+@start
+erzaehler: Es fällt nicht. Es legt sich hin. Die Glocken rollen auseinander, jede in eine andere Richtung, und keine läutet mehr.
+~ stille 2.0
+{mit:sefka} sefka: Es hat sich gar nicht richtig gewehrt.
+{mit:sefka} erzaehler: Sie wischt ihre Netze ab, länger als nötig.
+erzaehler: Oben, sehr weit oben, streckt in einem gelben Haus jemand den Rücken durch und sagt: „Oh.“
+! flag an_gewicht_tot; quest an_bote 7; karte an_glocke
+-> ende
+=== an_glocke_an
+@start
+{flag:an_ende} -> ende
+erzaehler: Die Da-Glocke ist klein. Du hattest eine große erwartet. Sie hängt in einem offenen Turm, neben einem Apfelbaum, und die Kante ist blank gerieben von sehr vielen Händen.
+erzaehler: Lioba ist schon da. Sie steht ganz gerade. Neben ihr, drei Schritte entfernt, steht Herr Wenk und sieht auf seine Schuhe.
+! karte an_glocke
+-> ende
+=== an_gl_lioba
+@start
+{flag:an_ende} lioba: Es ist so hell da oben. Gehört das auch uns?
+{flag:an_ende} -> ende
+{flag:lioba_zettel} lioba: Ich habe heute einen Zettel gelesen. An meiner Tür. Ich habe ihn noch nicht hereingebeten. Ich übe noch.
+{!flag:lioba_zettel} lioba: Der nette Herr ist mit heraufgekommen. Er sagt nichts. Ich glaube, er hat Angst um mich. Ist das nicht seltsam, bei einem Fremden?
+lioba: Mein Rücken tut nicht mehr weh. Waren Sie das? Dann möchte ich jetzt nachfragen. Es steht auf meinem Zettel.
+-> ende
+=== an_gl_wenk
+@start
+{flag:an_ende} -> ende
+~ blick wenk weg
+wenk: Ich dachte immer, ich will, dass Sie es ihnen sagen. Heute Nacht habe ich zugesehen, wie sie ihre Zettel geschrieben haben. „Sei nett.“ Sie haben es wieder nachgezogen.
+wenk: Fragen Sie mich bitte nicht, was richtig ist. Ich habe mich einmal verrechnet und bin seitdem vorsichtig.
+-> ende
+=== an_glocke_wahl
+@start
+{flag:an_ende} erzaehler: Sie schwingt noch ein wenig. Sie hat nur ein Wort, und es ist das erste, das es je gab.
+{flag:an_ende} -> ende
+lioba: Sie wollten es mir erzählen. Aber nicht im Stehen.
+{flag:an_hocker} erzaehler: Du stellst ihr den kleinen Hocker hin. Sie setzt sich darauf, als hätte er immer ihr gehört, und streicht über das Kissen. „Das habe ich genäht“, sagt sie. Dann sieht sie ihre Hand an. „Habe ich das?“
+erzaehler: Unter dem Turm hat sich die Stadt versammelt. Sie wissen nicht, warum. Alle hatten das Gefühl, dass heute etwas ist.
+~ stille 1.4
+> Es allen sagen. Wer sie sind, was sie tragen, wer es war. -> alle
+> Es niemandem sagen. Sie sind glücklich. Die Schuld nimmst du mit nach Varn. -> keinem
+{flag:an_gefragt & !flag:v_an_brief=2} > Es Lioba sagen. Und sie jeden Morgen fragen lassen: Wollt ihr es heute wissen? -> fragen
+> Noch nicht. -> ende
+@alle
+erzaehler: Du sagst es. Du brauchst nicht lange. Es sind nur ein paar Sätze, und das Schlimmste daran ist, wie kurz sie sind.
+~ stille 2.6
+erzaehler: Eine Frau fängt an zu weinen. Ein Mann lacht, weil er es nicht glaubt, und hört dann auf. Ein Kind fragt: „Und haben sie Danke gesagt?“
+> Nein. -> nein
+@nein
+lioba: Und morgen haben wir es vergessen.
+~ stille 1.6
+lioba: Jemand müsste es uns jeden Tag wieder sagen. Jeden Morgen. Wer macht so was?
+> Schreibt es auf. Alle. An jede Tür. -> w_zettel
+{flag:sa_sprache} > Die Salzlinge. Ihnen hat nie jemand befohlen zu vergessen. -> w_steine
+{flag:veit_liest} > Ich kenne einen sehr gründlichen Mann. -> w_veit
+@w_zettel
+erzaehler: Sie holen ihre Stifte. Es dauert den ganzen Nachmittag. Am Abend steht es an jeder Tür, in vierhundert verschiedenen Handschriften, und jede klingt ein wenig anders. Manche schreiben: „Es ist schlimm.“ Manche schreiben: „Wir waren stark.“
+! setz an_wache 1
+-> a_ende
+@w_steine
+erzaehler: Es dauert nur ein paar Tage, dann sitzen sie am Brunnen, sechs kleine Gestalten mit einem Sack Kiesel. Jeden Morgen legen sie denselben Satz. Und wer nicht lesen kann, setzt sich dazu, bis er ihn versteht.
+! setz an_wache 2; zust dreistein 10
+-> a_ende
+@w_veit
+erzaehler: Veit kommt mit einem Koffer und einem Klapptisch. Er führt eine Liste, wem er es schon gesagt hat. Er sagt es jedem einzeln. Er hat gelernt, sich dabei hinzusetzen.
+! setz an_wache 3
+-> a_ende
+@a_ende
+! flag ansil_alle; setz an_pfand 1; scherbe a; zust hedda 4; zust brack 6; zust yarel 5; zust iven -2; zust ilune 2; zust pippa 5; zust dorrin 5
+-> laeuten
+@keinem
+erzaehler: Du siehst sie an, alle vierhundert. Dann sagst du: „Es ist alles in Ordnung. Ihr könnt euch ausruhen.“
+~ stille 2.2
+lioba: Wirklich? Das ist alles?
+> Ja. -> luege
+@luege
+erzaehler: Sie glauben dir. Natürlich glauben sie dir. Jemand holt Äpfel. Herr Wenk hebt den Kopf und sieht dich an, zum ersten Mal, seit du ihn kennst, wie einen Kollegen.
+wenk: Jetzt sind wir zwei.
+! flag ansil_keiner; setz an_pfand 2; scherbe b; zust bente_g 4; zust iven 3; zust ilune -3; zust brack -5; zust yarel -5; zust hedda -2
+-> laeuten
+@fragen
+erzaehler: Du setzt dich vor sie auf den Boden und sagst es ihr leise. Sie unterbricht dich nicht. Einmal sieht sie zu dem Mann mit den Tintenfingern hinüber, und er nickt, ganz klein.
+~ stille 2.8
+lioba: Das ist sehr viel für einen Tag.
+lioba: Und ich soll jeden Morgen fragen, wer es wissen will. Und wer Nein sagt, darf Nein sagen. Ja. Das gefällt mir. Das hätte man damals auch so machen können.
+~ stille 1.6
+lioba: Aber ich vergesse es doch selbst.
+erzaehler: Die kleine Glocke bewegt sich, ohne dass jemand sie berührt. Du verstehst sie. Sie hält alles fest, was man ihr gibt. Man muss ihr nur etwas geben, das schon fest ist. Etwas Eigenes.
+> Ihr deine früheste Erinnerung geben. -> geben
+> Lieber doch nicht. -> start
+@geben
+erzaehler: Ein Steg, Regen, ein Mädchen von fünf Jahren mit nassen Zöpfen, das dir ein Lied vorsingt, damit du aufhörst zu schreien. Du hältst es noch einmal. Dann legst du die Hand an die Glocke.
+~ stille 2.8
+erzaehler: Da war etwas. Du weißt, dass da etwas war. Es hatte mit Regen zu tun.
+lioba: Ich weiß es noch. Ich glaube, ich weiß es morgen auch noch. Und da ist ein Lied, von dem ich nicht weiß, woher ich es habe.
+! flag ansil_geteilt; flag erinnerung_weg; setz an_pfand 3; scherbe c; zust ilune 10; zust yarel 8; zust iven 6; zust hedda 5; zust sefka 2
+-> laeuten
+@laeuten
+~ stille 1.4
+erzaehler: Du legst den Siebenklang an die Glocke. Er passt. Er war immer nur ein Stück von ihr. Sie sagt ihr Wort.
+! klang glocke
+alle: „Da.“
+~ stille 2.8
+erzaehler: Unter euren Füßen bewegt sich die Stadt. Ganz sachte, wie ein Boot, das von der Sandbank freikommt. Über euch wird das Meer heller. Dann noch heller. Ansil steigt.
+{mit:sefka} sefka: He. HE! Du bist ... Ich kenn dich! Natürlich kenn ich dich, was guckst du so?
+{mit:hedda} hedda: Fünf! Es sind fünf, und ich weiß von jedem den Namen!
+{mit:yarel} yarel: Da ist es wieder. Alles. Es war ein sehr leichter Vormittag. Ich werde ihn nie vergessen.
+{mit:dorrin} dorrin: Wenn die Stadt steigt ... Das Wasser, das hier gestanden hat. Das ganze Wasser! Wo geht das denn hin?
+~ stille 2.0
+erzaehler: Ihr seht euch nach Herrn Wenk um. Die Stelle, an der er stand, ist leer. Auf der Bank liegt eine abgerissene Buchseite. Es stehen sechs Zahlen darauf und darunter ein Strich, aber keine Summe.
+zettel: „Varn, heute Nacht. Ich halte die letzte Glocke. Kommen Sie an den Tisch. Bringen Sie alle mit. W.“
+! quest an_bote 8; flag an_ende; flag post_ende; kapitel k8; karte f_kai; heile
+-> ende
+=== an_feuer_yarel
+@start
+yarel: Ich hatte nichts aufgeschrieben. Du hast es gemerkt.
+~ stille 1.4
+yarel: Ich bin aufgewacht, und da war ein Fenster, und das Licht war grün. Ich habe gedacht: Wie schön. Ich habe nicht gedacht: wie am vierten Mai. Nur: Wie schön.
+> Wärst du gern geblieben? -> geblieben
+> Ich hatte Angst um dich. -> angst
+@geblieben
+yarel: Ja. Einen Vormittag lang. Dann hat jemand gelacht, und ich wollte wissen, ob ich die Person kenne.
+! zust yarel 5; xp 60
+-> ende
+@angst
+yarel: Ich weiß. Du hast mich angesehen wie einen Stuhl, der wackelt. Das war um neun Uhr zwölf. Ich habe es wieder.
+! zust yarel 7; xp 60
+-> ende
+=== an_feuer_sefka
+@start
+erzaehler: Sefka hat den Zettel auf dem Knie. Sie streicht ihn glatt, immer wieder.
+sefka: Das hier hab ich geschrieben. Ich weiß das nicht mehr. Aber ich hab offenbar gedacht: Was ist das Wichtigste, das ich morgen wissen muss.
+~ stille 1.6
+sefka: Und da steht nicht: Du heißt Sefka.
+! zust sefka 6; xp 60
+-> ende
