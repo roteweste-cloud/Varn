@@ -361,6 +361,8 @@ func gespraeche() -> void:
 	for f: String in DirAccess.get_files_at("res://world"): if f.ends_with(".gd"): for m: RegExMatch in re.search_all(FileAccess.get_file_as_string("res://world/" + f)): g[m.get_string(1) + m.get_string(2) + m.get_string(3)] = true
 	for x: String in ["torschluessel", "marke_da", "bente_fertig", "v_lichter", "licht1", "licht2", "pegel", "pegel_folge", "ausgang"]: g[x] = true
 	for u: String in Abilities.UNITS: for k: String in ["anfaellig", "widersteht"]: for t: String in Abilities.UNITS[u].get(k, []): ok(Texts.TAG.has(t), "%s: unbekannte Schule %s" % [u, t])
+	for u: String in Abilities.GEFAEHRTEN:   # jeder Gefaehrte laesst sich mit voller Ausruestung darstellen
+		var h := Hero.neu(u); var c := CharacterBuilder.build(h.bild() if CharacterBuilder.LOOKS.has(h.bild()) else str(Abilities.UNITS[u].look), {"ruestung": ["panzer", 3], "stiefel": 2, "handschuhe": 2}); ok(c.has_node("Skeleton3D"), u + " mit Ausruestung"); c.free()
 	# Wortwechsel beim Gehen: Kennung nur einmal, Sprecher bekannt, kurz genug, Flags werden irgendwo gesetzt
 	var uw := {}
 	for q: Array in Unterwegs.D:

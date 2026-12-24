@@ -46,7 +46,7 @@ func _miss(p: Party, d: float) -> void:
 		_kampf.summe = minf(_kampf.summe, hat / voll)
 	elif not _kampf.is_empty():
 		var z := {}; for u: String in _kampf.wer.values(): z[u] = z.get(u, 0) + 1
-		if _kampf.t > 1.0: bericht.append("Kampf %.0f s in %s gegen %s: Schaden %d, Gruppe tief %d %%, Einzelne tief %d %%, gefallen %s, Stufe %d" % [_kampf.t, m.id, z, _taken - _kampf.vor, _kampf.summe * 100.0, _kampf.min * 100.0, _kampf.tot.keys(), State.held().stufe()])
+		if _kampf.t > 1.0: bericht.append("Kampf %.0f s in %s gegen %s: Schaden %d, Gruppe tief %d %%, Einzelne tief %d %%, gefallen %s, Stufe %d" % [_kampf.t, m.id, z, _taken - _kampf.vor, _kampf.summe * 100.0, _kampf.min * 100.0, _kampf.tot.keys(), State.held().stufe()]); if "--spur" in OS.get_cmdline_user_args(): print("KAMPF %d Leute, " % State.gruppe.size(), bericht[-1])
 		_kampf = {}
 func _ready() -> void:
 	super(); var a := OS.get_cmdline_user_args(); art = (int(a[a.find("--ziele") + 1]) + _versatz) % 3; seed(7 + art); State.rng.seed = 7 + art; _paused = true

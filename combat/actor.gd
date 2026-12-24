@@ -99,7 +99,7 @@ static func gegner(u: String, f: float) -> Actor:
 ## Staerke eines Gegners, auch nachtraeglich: Der Lebensanteil bleibt erhalten.
 func setze_staerke(f: float) -> void:
 	var teil := hp / max_hp; staerke_f = f; d = Abilities.UNITS[unit].duplicate()
-	d.hp = roundf(d.hp * f * float(Kapitel.wert("boss").get(unit, 1.0))); d.base = d.base * (1.0 + (f - 1.0) * 0.55); d.poise = d.poise * (1.0 + (f - 1.0) * 0.4)
+	d.hp = roundf(d.hp * f * float(Kapitel.wert("boss").get(unit, 1.0)) * float(Kapitel.zaeh[int(d.has("meister"))])); d.base = d.base * (1.0 + (f - 1.0) * 0.55); d.poise = d.poise * (1.0 + (f - 1.0) * 0.4)
 	if is_inside_tree(): max_hp = d.hp; hp = maxf(max_hp * teil, 1.0); poise = minf(poise, d.poise)
 
 func _faehigkeiten() -> void:

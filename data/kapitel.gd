@@ -29,6 +29,11 @@ static func vorrat(t: String) -> float:
 	return s
 ## Kraft der Gegner nach Stufe der Hauptfigur, eingestellt mit dem Bot
 static func gegner(stufe: int) -> float: return 0.75 + 0.105 * maxi(stufe - 4, 0) + 0.0035 * pow(maxi(stufe - 4, 0), 2.0)
+## Feineinstellung je Kapitelteil, gemessen mit tools/eichen.sh: [Schaden und Kraft, Leben gewoehnlicher Gegner, Leben der Bosse].
+## Ziel auf "Abenteuer" mit voller Gruppe: ein Kampf 10 bis 25 s, ein Boss 50 bis 100 s, der Schwaechste faellt dabei unter die Haelfte
+const MASS := {"k1": [1.3, 7.0, 5.5], "k2": [1.4, 5.5, 3.5], "tr": [2.0, 7.0, 2.0], "si": [2.0, 6.5, 1.8], "um": [2.0, 6.5, 2.0], "zs": [1.8, 5.5, 2.0], "sa": [1.7, 7.0, 2.0], "an": [1.2, 4.0, 1.9], "f": [1.1, 2.8, 1.7]}
+static func mass(g: String) -> Array: return MASS.get(g.get_slice("_", 0), [1.0, 1.0, 1.0])
+static var zaeh := [1.0, 1.0]   # Leben im jetzigen Gebiet: gewoehnlich, Boss
 const GRUND := {
 	"prolog": {"name": "Prolog", "schwellen": [0, 170, 460, 900], "start": 0, "je_stufe": 3, "plaetze": 0, "tiefe": 14, "ausbau": false, "zufall": false, "trank": 0.07, "kampf": {"watt": 0.8, "markt": 0.8, "archiv": 0.6, "turm": 0.5, "flut": 0.6}, "boss": {"zoellner": 0.9, "stimme": 0.85}},
 	"weite": {"name": "Das weite Meer", "schwellen": [0, 110, 290, 560, 930, 1420], "start": 8, "je_stufe": 7, "plaetze": 4, "tiefe": 99, "ausbau": true, "zufall": true, "trank": 0.0, "kampf": {}, "boss": {}},

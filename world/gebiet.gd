@@ -41,7 +41,7 @@ func _gefallen(_a: Actor, _nr: int) -> void: pass
 func _tick(_d: float) -> void: pass
 
 func _ready() -> void:
-	_einrichten(); Materials.kulisse = bild != ""; Game.kulisse = bild != ""; if bild != "": kulisse = Kulisse.new("res://art/kulisse/" + bild)
+	Kapitel.zaeh = Kapitel.mass(State.gebiet).slice(1); _einrichten(); Materials.kulisse = bild != ""; Game.kulisse = bild != ""; if bild != "": kulisse = Kulisse.new("res://art/kulisse/" + bild)
 	_ground.seed = 33; _ground.frequency = 0.07; seed(hash(id))
 	_environment()
 	_nav = NavigationRegion3D.new(); add_child(_nav); _nav.bake_finished.connect(func() -> void: _frei = Vector3.INF)   # neue Wege, neuer Anhalt
@@ -70,7 +70,7 @@ func _ready() -> void:
 	if "--bilder" in a: add_child((load("res://tools/bilder.gd") as GDScript).new())
 	if "--ansicht" in a: add_child((load("res://tools/ansicht.gd") as GDScript).new())
 	if "--karten" in a: add_child((load("res://tools/karten.gd") as GDScript).new())
-	if "--bot" in a: add_child((load("res://tools/%s.gd" % ("entdecker" if "--entdecker" in a else ("geschichte" if "--ziele" in a else "bot"))) as GDScript).new())
+	if "--bot" in a: add_child((load("res://tools/%s.gd" % ("entdecker" if "--entdecker" in a else "eichen" if "--eichen" in a else ("geschichte" if "--ziele" in a else "bot"))) as GDScript).new())
 
 ## Sparstufe der Grafik ein- oder ausschalten
 var _env: Environment

@@ -15,7 +15,7 @@ const UNTER_KAPUZE := {"sefka": "Hair_Long", "schatten": "Hair_Buzzed", "schatte
 const STABART := {"glut": "glut", "glut_w": "glut", "moench": "kerze", "moench_w": "kerze", "iven": "kerze", "dorrin": "salz"}
 
 static func aussehen(look: String, teile: Dictionary) -> Dictionary:
-	var d: Dictionary = CharacterBuilder.LOOKS[look].duplicate(true); if teile.is_empty(): return d
+	var d: Dictionary = CharacterBuilder.LOOKS[look].duplicate(true); if teile.is_empty() or not d.has("body"): return d   # Wesen ohne Menschenleib tragen ihre Sachen unsichtbar
 	var g := "Female_" if "Female" in d.body else "Male_"; var schalen := []; var faerben := {}
 	var weg := func(w: Array) -> void: d.parts = (d.parts as Array).filter(func(x: String) -> bool: return not w.any(func(y: String) -> bool: return y in x))
 	if teile.has("ruestung"):

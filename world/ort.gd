@@ -21,7 +21,7 @@ func _einrichten() -> void:
 	grenze = Rect2(lo, hi - lo); feld = grenze.grow(10.0); raster = 0.7; stille = o.get("stille", "")
 	tore = {"": Vector3.ZERO}; for n: String in o.tore: tore[n] = Vector3(o.tore[n].x, 0.0, o.tore[n].y)
 	if not o.tore.has(""): tore[""] = tore[o.tore.keys()[0]]
-	blick = float(o.get("blick", 135.0)); stufe_f = Kapitel.gegner(State.held().stufe()) * float(o.get("kraft", 1.0)); klang = o.get("klang", t.klang)
+	blick = float(o.get("blick", 135.0)); stufe_f = Kapitel.gegner(State.held().stufe()) * float(o.get("kraft", 1.0)) * float(Kapitel.mass(id)[0]); klang = o.get("klang", t.klang)
 	_rechne(); for n: String in tore: tore[n].y = hoehe(tore[n].x, tore[n].z) + 0.3
 
 func _formen() -> Array:
