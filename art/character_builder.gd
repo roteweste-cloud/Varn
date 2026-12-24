@@ -40,6 +40,16 @@ const LOOKS := {
 	"zoellner": {"body": "Superhero_Male_FullBody", "head_only": true, "parts": ["Male_Ranger_Arms", "Male_Ranger_Arms_Bracer", "Male_Ranger_Body", "Male_Ranger_Body_Belts", "Male_Ranger_Legs", "Male_Ranger_Feet_Boots", "Male_Ranger_Feet_KneePads", "Male_Ranger_Acc_Pauldron", "Hair_Beard"], "skin": "T_Ranger_2_BaseColor", "tint": Color(0.70, 0.72, 0.62), "drowned": true, "hands": true, "right": "hammer", "scale": 1.62, "schein": Color(1.0, 0.72, 0.35)},
 }
 
+## Neue Gestalten vor gemalter Kulisse, siehe Gewand. umhang und rock = [Farbe, Fetzen am Saum, Laenge]
+const NEU := {
+	"sefka": {"tint": Color(0.78, 0.74, 0.62), "faerben": {"Hood": Color(0.27, 0.50, 0.45), "Legs": Color(0.42, 0.33, 0.25), "Peasant_Body": Color(0.62, 0.46, 0.34), "Boots": Color(0.62, 0.48, 0.38)}, "umhang": [Color(0.13, 0.26, 0.23), 0.16, 0.80], "rock": [Color(0.19, 0.24, 0.17), 0.10, 0.92], "netz": true, "kragen": Color(0.155, 0.30, 0.265), "tuch": {"Hood": Color(0.15, 0.29, 0.255)}},
+	"held": {"umhang": [Color(0.10, 0.17, 0.27), 0.06, 0.95], "rock": [Color(0.27, 0.20, 0.13), 0.04, 0.62]},
+	"held_w": {"umhang": [Color(0.10, 0.17, 0.27), 0.06, 0.95], "rock": [Color(0.27, 0.20, 0.13), 0.04, 0.62]},
+	"schatten": {"umhang": [Color(0.095, 0.085, 0.13), 0.22, 0.62], "tuch": {"Hood": Color(0.11, 0.10, 0.15)}},
+	"schatten_w": {"umhang": [Color(0.095, 0.085, 0.13), 0.22, 0.62], "tuch": {"Hood": Color(0.11, 0.10, 0.15)}},
+	"glut": {"rock": [Color(0.34, 0.095, 0.05), 0.06, 1.35], "kragen": Color(0.20, 0.06, 0.04)},
+	"glut_w": {"rock": [Color(0.34, 0.095, 0.05), 0.06, 1.35], "kragen": Color(0.20, 0.06, 0.04)},
+}
 static func library() -> AnimationLibrary:
 	if _lib: return _lib
 	_lib = AnimationLibrary.new()
@@ -59,7 +69,7 @@ static func library() -> AnimationLibrary:
 
 ## teile: angelegte Ausruestung, siehe Tracht
 static func build(look: String, teile := {}) -> Node3D:
-	var d: Dictionary = Tracht.aussehen(look, teile)
+	var d: Dictionary = Tracht.aussehen(look, teile); if Materials.kulisse and NEU.has(look): d = d.duplicate(true); d.merge(NEU[look], true)
 	var root := Node3D.new()
 	root.name = "Figur"
 	var drowned: bool = d.get("drowned", false)
@@ -87,7 +97,15 @@ static func build(look: String, teile := {}) -> Node3D:
 			if p.begins_with("Hair"): o.tint = Color(0.5, 0.42, 0.36) if not drowned else Color(0.3, 0.42, 0.4)
 			else: o.skin = d.skin if ("Peasant" in p) == ("Peasant" in d.skin) else ("T_Ranger_2_BaseColor" if "Ranger" in p else "T_Peasant_2_BaseColor")
 			_dress(mi, o)
+			for q: String in d.get("tuch", {}): if q in p: mi.material_override = Gewand.stoff(d.tuch[q])
 		s.free()
+	if Materials.kulisse:
+		for mi in netze: if mi.skin and mi.mesh.get_surface_count() > 0: mi.mesh = Gewand.schlank(mi.mesh, mi.skin, skel)
+		var st := Gewand.Stand.new(); st.name = "Stand"; skel.add_child(st)
+		if d.has("kragen"): Gewand.kragen(skel, d.kragen)
+		if d.has("umhang"): Gewand.umhang(skel, d.umhang[0], d.umhang[1], d.umhang[2])
+		if d.has("rock"): Gewand.rock(skel, d.rock[0], d.rock[1], d.rock[2])
+		if d.get("netz", false): Gewand.schaerpe(skel, Gewand.stoff(Color(0.34, 0.27, 0.17), "netz")); Gewand.schaerpe(skel, Gewand.stoff(Color(0.12, 0.085, 0.055), "netz"), 0.10, 0.006)
 	for q: Array in d.get("schalen", []):
 		for mi in netze:
 			if mi.mesh.get_surface_count() == 0 or mi.skin == null: continue
@@ -102,6 +120,9 @@ static func build(look: String, teile := {}) -> Node3D:
 		var b := Beidhand.new(); b.name = "Beidhand"; b.griff = _grip(skel, "_r", ""); b.links = _grip(skel, "_l", ""); b.ort = {"grossklinge": -0.17, "grossaxt": -0.30, "stab": -0.34, "harpune": -0.36}[d.right[0]]; b.ruhe = d.right[0] in ["grossklinge", "grossaxt"]; skel.add_child(b)
 	root.scale = Vector3.ONE * d.get("scale", 1.0)
 	if d.has("schein"): var li := OmniLight3D.new(); li.light_color = d.schein; li.light_energy = 1.3; li.omni_range = 4.0; li.position.y = 1.2; root.add_child(li)
+	if Materials.kulisse:
+		var dm := ShaderMaterial.new(); dm.shader = load("res://art/shaders/durchblick.gdshader"); for mi: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false): mi.material_overlay = dm
+		var fl := MeshInstance3D.new(); var pl := PlaneMesh.new(); pl.size = Vector2(1.15, 1.0); fl.mesh = pl; var fm := ShaderMaterial.new(); fm.shader = load("res://art/shaders/fleck.gdshader"); fl.material_override = fm; fl.position.y = 0.09; fl.name = "Fleck"; root.add_child(fl)
 	var ap := AnimationPlayer.new()
 	ap.name = "Anim"; root.add_child(ap); ap.root_node = NodePath("..")
 	ap.add_animation_library("", library())

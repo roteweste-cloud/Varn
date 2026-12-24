@@ -13,6 +13,8 @@ var tiefste := 0.0                        # tiefer stehen Figuren und Beute nie
 var stufe_f := 1.0                        # Grundstaerke der Gegner im Gebiet
 var rudel_f := 1.0                        # Zuschlag fuer gewoehnliche Gegner aus Listen, damit ein Kampf lang genug zum Nachdenken dauert
 var klang := "ambiente"
+var bild := ""                            # gemalte Kulisse aus art/kulisse/, leer = alte 3D-Darstellung
+var kulisse: Kulisse
 var stille := ""                          # Meldung, wenn kein Gegner mehr lebt
 var party: Party
 var hud: Hud
@@ -39,11 +41,14 @@ func _gefallen(_a: Actor, _nr: int) -> void: pass
 func _tick(_d: float) -> void: pass
 
 func _ready() -> void:
-	_einrichten(); _ground.seed = 33; _ground.frequency = 0.07; seed(hash(id))
+	_einrichten(); Materials.kulisse = bild != ""; Game.kulisse = bild != ""; if bild != "": kulisse = Kulisse.new("res://art/kulisse/" + bild)
+	_ground.seed = 33; _ground.frequency = 0.07; seed(hash(id))
 	_environment()
 	_nav = NavigationRegion3D.new(); add_child(_nav); _nav.bake_finished.connect(func() -> void: _frei = Vector3.INF)   # neue Wege, neuer Anhalt
 	_stat = Node3D.new(); _nav.add_child(_stat)
-	_terrain(); _bauen()
+	if kulisse: add_child(kulisse); _aus_plan()
+	else: _terrain()
+	_bauen()
 	var nm := NavigationMesh.new(); nm.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
 	nm.agent_radius = 0.5; nm.agent_height = 1.75; nm.agent_max_climb = 0.25; nm.cell_size = 0.25; nm.cell_height = 0.25
 	_nav.navigation_mesh = nm
@@ -78,7 +83,7 @@ func _schlank() -> void:
 		elif not s and l.has_meta("schatten"): l.shadow_enabled = true; l.remove_meta("schatten")
 
 func _ankunft() -> void: Game.speichere("auto")
-func _exit_tree() -> void: Game.vor_speichern = Callable(); Game.talking = false
+func _exit_tree() -> void: Game.vor_speichern = Callable(); Game.talking = false; if kulisse: Game.kulisse = false; Materials.kulisse = false
 
 ## Jeden Effekt einmal hinter der Aufblende zeichnen, damit im Kampf nichts nachladen muss.
 func _warm_up() -> void:
@@ -116,6 +121,10 @@ func reise(ziel: String, tor: String) -> void:
 	Gebiete.lade()
 
 # --- Boden, Licht und Bauteile ---
+## Feste Koerper aus dem Bauplan der Kulisse: Mitte, Groesse, Drehung, Neigung
+func _aus_plan() -> void:
+	for q: Array in kulisse.ort.plan.get("fest", []): _solid(Vector3(q[0], q[1], q[2]), Vector3(q[3], q[4], q[5]), deg_to_rad(q[6])).rotation.x = deg_to_rad(q[7])
+func platz(n: String) -> Vector3: var q: Array = kulisse.ort.plan.orte[n]; return Vector3(q[0], q[1], q[2])
 func _environment() -> void:
 	var e := Environment.new(); _env = e
 	e.background_mode = Environment.BG_COLOR; e.background_color = Color(0.012, 0.03, 0.038)
@@ -127,12 +136,14 @@ func _environment() -> void:
 	e.adjustment_enabled = true; e.adjustment_contrast = 1.08; e.adjustment_saturation = 1.06
 	var moon := DirectionalLight3D.new(); moon.rotation_degrees = Vector3(-52, -28, 0); moon.light_color = Color(0.56, 0.76, 0.88); moon.light_energy = 0.85
 	moon.shadow_enabled = true; moon.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL; moon.directional_shadow_max_distance = 34.0 * _fern(); moon.shadow_blur = 1.4
+	if kulisse: kulisse.umwelt(e, moon)
 	_mond = moon; Game.kamera_geaendert.connect(_weite); _umwelt(e, moon); var w := WorldEnvironment.new(); w.environment = e; add_child(w); add_child(moon)
 
 var _mond: DirectionalLight3D
 ## Steht die Kamera weiter weg, reichen auch Mondschatten und Lampen weiter
 static func _fern() -> float: return maxf(Game.kamera * 1.1 / Game.NAH, 1.0)
 func _weite() -> void:
+	if kulisse: return
 	_mond.directional_shadow_max_distance = 34.0 * _fern()
 	for o: OmniLight3D in get_tree().get_nodes_in_group("lampen"): o.distance_fade_begin = 26.0 * _fern(); o.distance_fade_shadow = 24.0 * _fern()
 
@@ -338,9 +349,11 @@ func _party() -> void:
 	var mitte: Vector3 = Vector3(State.platz.x, 0.3, State.platz.z) if State.platz.has("x") else tore.get(State.platz.get("tor", ""), tore[""]); var i := 0
 	for u: String in State.gruppe: _stelle(u, mitte + (Rules.formation(0, i - 1).rotated(Vector3.UP, deg_to_rad(blick)) if i > 0 else Vector3.ZERO)); i += 1
 	var cam := Camera3D.new(); cam.fov = 38.0; cam.near = 0.5; cam.far = 80.0; add_child(cam); cam.make_current()
+	if kulisse: cam.projection = Camera3D.PROJECTION_ORTHOGONAL; cam.near = 14.0; cam.far = 70.0; cam.size = Party.sicht(Game.kamera); kulisse.kamera = cam; var ohr := AudioListener3D.new(); cam.add_child(ohr); ohr.position.z = 13.0 - Party.FERN; ohr.make_current()
 	party.start(cam)
 	var layer := CanvasLayer.new(); layer.process_mode = Node.PROCESS_MODE_ALWAYS; add_child(layer)
 	_lamp = _omni(Vector3.ZERO, Color(1.0, 0.80, 0.58), 2.3, 8.0, false); _lamp.light_specular = 0.02
+	if kulisse: _lamp.light_energy = 0.0; _lamp.visible = false; kulisse.fuelle()
 	hud = Hud.new(); hud.party = party; layer.add_child(hud)
 
 ## Neue Figuren landen immer auf begehbarem Boden.

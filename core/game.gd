@@ -154,8 +154,15 @@ func _ready() -> void:
 	RenderingServer.viewport_set_measure_render_time(get_window().get_viewport_rid(), true)
 	get_window().size_changed.connect(bild_anpassen); bild_anpassen()
 
+## In gemalten Kulissen kostet die Landschaft fast nichts: Figuren in voller Schaerfe mit Kantenglaettung
+var kulisse := false:
+	set(v): kulisse = v; _einlauf = 14.0 if v else 0.0; _gpu.clear(); bild_anpassen()
+var _einlauf := 0.0   # so lange braucht die Grafikkarte nach dem Laden, bis sie hochtaktet. Vorher taeuscht die Messung
 func bild_anpassen() -> void:
 	var w := get_window(); var s := render_scale(w.size) * (SPAR if grafik == 2 or (grafik == 0 and gesenkt) else 1.0)
+	if kulisse: s = 0.8 if ist_schlank() else 1.0
+	w.msaa_3d = Viewport.MSAA_DISABLED if not kulisse else (Viewport.MSAA_2X if grafik == 2 or (grafik == 0 and gesenkt) else Viewport.MSAA_4X)
+	w.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED if kulisse else Viewport.SCREEN_SPACE_AA_FXAA
 	w.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if s < 0.99 else Viewport.SCALING_3D_MODE_BILINEAR
 	w.scaling_3d_scale = s; bild_geaendert.emit()
 func ist_schlank() -> bool: return grafik == 2 or (grafik == 0 and schlank)
@@ -173,6 +180,7 @@ func sichere() -> void:
 func _beobachte() -> void:
 	if grafik != 0 or schlank or Engine.max_fps == 40 or talking or menu_open: return
 	var g := RenderingServer.viewport_get_measured_render_time_gpu(get_window().get_viewport_rid()); if g <= 0.0: return
+	if _einlauf > 0.0: _einlauf -= get_process_delta_time(); return
 	_gpu.append(g)
 	if _gpu.size() < 240: return
 	_gpu.sort(); var zu_viel := _gpu[120] > 15.5; _gpu.clear()

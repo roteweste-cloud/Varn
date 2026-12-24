@@ -3,6 +3,8 @@ class_name Materials
 const TEX := "res://art/textures/"
 const ALIAS := {"Banner": "Trim_Cloth", "MetalOrnaments": "Trim_Metal", "Page_Empty": "Plaster", "WindowGlass": "Trim_Metal"}
 static var _cache := {}
+## Figuren vor gemalter Kulisse bekommen weicheres, gemaltes Licht
+static var kulisse := false
 static var _noise: NoiseTexture2D
 
 static func noise() -> NoiseTexture2D:
@@ -23,10 +25,10 @@ static func _tex(name: String) -> Texture2D:
 
 ## opts: skin (Texturvariante), tint, wetness, salt, rim, glow, character
 static func make(mat_name: String, opts := {}) -> ShaderMaterial:
-	var key := mat_name + str(opts)
+	var figur: bool = kulisse and opts.get("character", false); var key := mat_name + str(opts) + ("K" if figur else "")
 	if _cache.has(key): return _cache[key]
 	var m := ShaderMaterial.new()
-	m.shader = preload("res://art/shaders/varn_master.gdshader")
+	m.shader = preload("res://art/shaders/figur.gdshader") if figur else preload("res://art/shaders/varn_master.gdshader")
 	var base := mat_name.trim_prefix("MI_").trim_suffix("_Vertex").trim_suffix("_Wear")
 	base = ALIAS.get(base, base)
 	var albedo: Texture2D = _tex(opts.get("skin", "T_%s_BaseColor" % base))

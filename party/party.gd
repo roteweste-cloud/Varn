@@ -181,6 +181,9 @@ func _push(a: Actor, c: Dictionary) -> bool:
 	Sfx.ui("befehl" if ok else "nein")
 	return ok
 
+## Sichtbare Hoehe in Metern vor gemalter Kulisse, aus der Zoomstellung. Naeher als das Bild scharf ist geht es nicht
+const FERN := 40.0
+static func sicht(k: float) -> float: return remap(k, Game.NAH, Game.WEIT, 10.0, 18.0)
 func _camera(delta: float) -> void:
 	var l := leader()
 	var weit := 1.0; var goal := l.global_position + Vector3(l.velocity.x, 0, l.velocity.z) * 0.16
@@ -196,7 +199,9 @@ func _camera(delta: float) -> void:
 	_cam_at = _cam_at.lerp(goal, 1.0 - exp(-5.5 * delta))
 	_zoom = lerpf(_zoom, Game.NAH * 0.62 if Game.talking else Game.kamera * (1.18 if Game.tactical else weit), 1.0 - exp((-5.0 if Game.talking or Game.tactical else -4.5) * delta))
 	var z := _zoom
-	cam.size = z
+	if cam.projection == Camera3D.PROJECTION_ORTHOGONAL:   # gemalte Kulisse: kein Fluchtpunkt, in Gespraechen nur leicht naeher
+		z = FERN; cam.size = sicht(lerpf(Game.kamera, Game.NAH, 0.55) if Game.talking else Game.kamera) * (1.12 if Game.tactical else lerpf(1.0, weit, 0.7)) if delta >= 1.0 else lerpf(cam.size, sicht(lerpf(Game.kamera, Game.NAH, 0.55) if Game.talking else Game.kamera) * (1.12 if Game.tactical else lerpf(1.0, weit, 0.7)), 1.0 - exp(-4.5 * delta))
+	else: cam.size = z
 	var rot := Basis.from_euler(Vector3(deg_to_rad(-50.0), deg_to_rad(45.0), 0))
 	var tgt := _cam_at + Vector3.UP * 0.9 + rot * Vector3(0, 0, z)
 	cam.global_transform = Transform3D(rot, tgt if delta >= 1.0 else cam.global_position.lerp(tgt, 1.0 - exp(-18.0 * delta)))

@@ -3,3 +3,6 @@ art_raw/*
 !art_raw/.gdignore
 build/
 *.tmp
+__pycache__/
+# Probe der Kulisse, erst abgenommene Orte kommen ins Repo
+art/kulisse/kaiprobe*/
