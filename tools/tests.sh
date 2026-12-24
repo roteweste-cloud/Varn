@@ -12,7 +12,7 @@ g() { n=$1; shift; t0=$(date +%s); timeout 80 sh tools/godot.sh --headless --fix
   echo "ZEIT $n $(( $(date +%s) - t0 )) s" >> "$T/$n"
   wait $p || echo "FEHLER  Teil $n endete mit Fehler" >> "$T/$n"; }
 g regeln res://tests/run.tscn & g systeme res://tests/systems.tscn &
-for i in anfang stand ende; do g ablauf_$i res://tests/ablauf.tscn -- $i & done; g journal res://tests/journal.tscn &
+for i in anfang stand ende; do g ablauf_$i res://tests/ablauf.tscn -- $i & done; g journal res://tests/journal.tscn & g musik res://tests/musik.tscn &
 # Kampf: fuenf Laeufer holen sich 15 Teile aus einer Schlange, die langen (Umwandlungen) zuerst. Mehr gleichzeitig gibt der Speicher nicht her
 Q=$(mktemp -d); for w in 1 2 3 4 5; do { for i in 7 8 9 10 11 12 13 14 0 1 2 3 4 5 6; do mkdir "$Q/$i" 2>/dev/null && g kampf$i res://tests/kampf.tscn -- $i; done; } & done
 # Der Geschichtenbot ohne Punkte und Ausruestung, eine halbe Minute Watt

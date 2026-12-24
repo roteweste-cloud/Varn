@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://b2qc67rtani76"
-path="res://.godot/imported/boss.wav-7fd1c39b6a5e76c66cfa1db0b4a29c5a.sample"
+uid="uid://bf4wg8wdnqb8q"
+path="res://.godot/imported/boss_tier.wav-451623f4db1e9d7ea954379043638ce0.sample"
 
 [deps]
 
-source_file="res://audio/musik/boss.wav"
-dest_files=["res://.godot/imported/boss.wav-7fd1c39b6a5e76c66cfa1db0b4a29c5a.sample"]
+source_file="res://audio/musik/boss_tier.wav"
+dest_files=["res://.godot/imported/boss_tier.wav-451623f4db1e9d7ea954379043638ce0.sample"]
 
 [params]
 

@@ -1,6 +1,6 @@
 """Erzeugt die Musik von Varn, alles selbst berechnet: python tools/make_musik.py [Name ...]
-Alle Stuecke teilen Takt (7/4 bei 84), Laenge (8 Takte = 40 s) und Harmonie, deshalb lassen sich Gebiet, Kampf und Boss
-jederzeit uebereinanderlegen. Das Lied hat je Takt sechs Toene, der siebte fehlt. Erst im Abspann erklingt er.
+Gebiete und Kampf teilen Takt (7/4 bei 84), Laenge (8 Takte = 40 s) und Harmonie, deshalb lassen sie sich jederzeit
+uebereinanderlegen. Die Bosse haben eigene Stuecke mit eigenem Takt und Tempo: make_bossmusik.py. Das Lied hat je Takt sechs Toene, der siebte fehlt. Erst im Abspann erklingt er.
 Alles wird ringfoermig geschrieben (auch der Hall), so hat keine Schleife eine Naht."""
 import os, sys, wave
 import numpy as np
@@ -16,11 +16,13 @@ LIED = ["A4 D5 C5 A4 G4 F4", "G4 A4 F4 E4 D4 D4", "F4 Bb4 A4 F4 G4 D4", "E4 G4 C
 SIEBTE = ["D4", "A3", "Bb3", "C4", "A4", "D4", "E4", "F#4"]
 
 class Spur:
-    def __init__(s, saat): s.t = np.zeros((2, N)); s.h = np.zeros((2, N)); s.r = np.random.default_rng(saat)
+    def __init__(s, saat, bpm=84, takt=7, takte=8):
+        s.beat, s.takt, s.takte = 60 / bpm, takt, takte; s.n = round(SR * s.beat * takt * takte); s.t = np.zeros((2, s.n)); s.h = np.zeros((2, s.n)); s.r = np.random.default_rng(saat)
     def rein(s, x, takt, schlag, laut, links=0.0, hall=0.4):
-        i = (int(((takt * 7 + schlag) * BEAT) * SR) + np.arange(len(x))) % N; p = (links + 1) * np.pi / 4
+        i = (int(((takt * s.takt + schlag) * s.beat) * SR) + np.arange(len(x))) % s.n; p = (links + 1) * np.pi / 4
         for c, g in ((0, np.cos(p)), (1, np.sin(p))): np.add.at(s.t[c], i, x * laut * g); np.add.at(s.h[c], i, x * laut * g * hall)
-    def fertig(s, name, ziel_db, hall_s=3.2, dunkel=3200):
+    def fertig(s, name, ziel_db, hall_s=3.2, dunkel=3200, offen=False):   # offen: keine Schleife, klingt am Ende aus
+        N = s.n
         L = int(SR * hall_s * 1.6); t = np.arange(L) / SR; f = np.fft.rfftfreq(N, 1 / SR); out = np.zeros_like(s.t)
         for c in range(2):
             ir = np.zeros(N); ir[:L] = s.r.standard_normal(L) * np.exp(-6.9 * t / hall_s) * np.minimum(t / 0.02, 1)
@@ -28,9 +30,10 @@ class Spur:
             out[c] = np.fft.irfft(np.fft.rfft(s.t[c]) + np.fft.rfft(s.h[c]) * H * (f > 90), N)
         F = np.fft.rfft(out); F *= (f / 45) ** 2 / (1 + (f / 45) ** 2) * (1 + 1.1 * f ** 2 / (f ** 2 + 1300 ** 2) + 1.6 * f ** 2 / (f ** 2 + 3500 ** 2)) * (1 - .35 / (1 + (f / 90) ** 2)); out = np.fft.irfft(F, N)
         out *= 10 ** (ziel_db / 20) / np.sqrt(np.mean(out ** 2)); out = np.tanh(out * 1.05) / 1.05
+        if offen: out[:, -SR:] *= np.linspace(1, 0, SR) ** 2
         os.makedirs(AUS, exist_ok=True); w = wave.open(os.path.join(AUS, name + ".wav"), "wb"); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR)
         w.writeframes((np.clip(out, -1, 1).T * 32000).astype("<i2").tobytes()); w.close()
-        k = SR * 5; naht = np.abs(out[:, 0] - out[:, -1]).max(); print(f"{name:8s} Spitze {np.abs(out).max():.2f}  RMS {20*np.log10(np.sqrt(np.mean(out**2))):.1f} dB  Naht {naht:.3f}  Takte", " ".join(f"{20*np.log10(np.sqrt(np.mean(out[:, j*k:(j+1)*k]**2))+1e-9):.0f}" for j in range(8)))
+        k = N // 8; naht = np.abs(out[:, 0] - out[:, -1]).max(); print(f"{name:8s} Spitze {np.abs(out).max():.2f}  RMS {20*np.log10(np.sqrt(np.mean(out**2))):.1f} dB  Naht {naht:.3f}  Takte", " ".join(f"{20*np.log10(np.sqrt(np.mean(out[:, j*k:(j+1)*k]**2))+1e-9):.0f}" for j in range(8)))
 
 def huelle(n, an, ab):
     e = np.ones(n); a, b = min(int(an * SR), n // 2), min(int(ab * SR), n // 2)
@@ -71,6 +74,7 @@ def pauke(s, f=62, dauer=1.1, hart=1.0):
     return (np.sin(ph) + .35 * np.sin(1.59 * ph) * np.exp(-t * 7)) * np.exp(-t * 4.6) + hart * filt(s.r.standard_normal(n), 200, 1800) * np.exp(-t * 48) * .8
 def rahmen(s, hoch=1500, ab=26, dauer=.35): n = int(dauer * SR); t = np.arange(n) / SR; return filt(s.r.standard_normal(n), hoch * .35, hoch) * np.exp(-t * ab) * 1.6 + .5 * np.sin(2 * np.pi * 185 * t) * np.exp(-t * 30)
 def wind(s, laut, mitte=500):
+    N = s.n
     f = np.fft.rfftfreq(N, 1 / SR); t = np.arange(N) / N
     for c in range(2): x = np.fft.irfft(np.fft.rfft(s.r.standard_normal(N)) * np.exp(-((np.log2(np.maximum(f, 1) / mitte)) / .7) ** 2), N); s.t[c] += x / x.std() * laut * (.6 + .4 * np.sin(2 * np.pi * (3 * t + c * .2)))
 T7 = 7 * BEAT
@@ -126,11 +130,6 @@ def kampf():
     for b in range(8):
         for i in range(14): s.rein(filt(s.r.standard_normal(1600), 5000, 10500) * np.exp(-np.arange(1600) / 260), b, i * .5, (.34 if i in (0, 4, 7, 10) else .15), .5 if i % 2 else -.5, .1)
     s.fertig("kampf", -21, 1.6, 3000)
-def boss():
-    s = Spur(7); flaeche(s, chor("a"), .22, 1, .25, .7, stimmen=5, bass=False); flaeche(s, streicher(800), .16, .5, .1, .6)
-    lied(s, lambda f: klang(s, f, BEAT * 1.05, chor("a"), .06, .2, .008, 5), .32, range(8), hall=.6)
-    for b in range(8): s.rein(glocke(s, hz(HARM[b][0]) * 2, 6), b, 6, .42, 0, .6); s.rein(pauke(s, 48, 1.8, 1.6), b, 0, .7, 0, .5)
-    s.fertig("boss", -21.5, 2.8, 3200)
 def flucht():
     s = Spur(8); _trommeln(s, True); _ostinato(s, .36, 2); flaeche(s, streicher(1300), .13, 1, .3, .6)
     lied(s, lambda f: klang(s, f, BEAT * 1.1, streicher(2200), .05, .2, .006, 4), .22, range(8), hall=.45, links=.1); s.fertig("flucht", -20, 1.8, 3600)
@@ -145,7 +144,7 @@ def abspann():
         for i, k in enumerate([0, 1, 2, 1, 2, 1, 2]): s.rein(zupf(s, hz("F#4") if b == 7 and k == 2 else hz(HARM[b][1][k]), 2.6, .9), b, i, .26, [-.4, .2, .4][k], .4)
     lied(s, lambda f: zupf(s, f, 3, 1.2), .36, range(8), sieben=True, links=.15); lied(s, lambda f: klang(s, f, BEAT * 1.6, chor("u"), .15, .5, .005, 3), .18, range(4, 8), sieben=True, hall=.8)
     s.fertig("abspann", -22, 3.4)
-ALLE = [kai, watt, markt, archiv, turm, kampf, boss, flucht, titel, abspann]
+ALLE = [kai, watt, markt, archiv, turm, kampf, flucht, titel, abspann]
 if __name__ == "__main__":
     from concurrent.futures import ThreadPoolExecutor
     li = [f for f in ALLE if len(sys.argv) < 2 or f.__name__ in sys.argv[1:]]

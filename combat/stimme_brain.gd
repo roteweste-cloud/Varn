@@ -13,6 +13,9 @@ const STILL := 2.7
 const VORLAUF := 4.6
 func setup(a: Actor) -> EnemyBrain: me = a; a.boden = 0.75; return self
 
+## Fuer die Musik: Waehrend Maren freikommt, haelt sie den Atem an, danach faellt der siebte Ton
+func druck() -> int: return {1: 0, 2: 1, 3: -1, 4: 2, 5: 2}.get(stand, -2)
+
 func think(delta: float) -> void:
 	if not me.alert: return
 	if State.grad > 0 and not me.buffs.has("gewalt"): me.staerke("gewalt", {"schaden": 12, "schutz": 8}, 9999.0)   # ab "Abenteuer" singt sie mit voller Stimme

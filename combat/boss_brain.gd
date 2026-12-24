@@ -10,6 +10,8 @@ var _frist := 80.0
 var mahnung := 0
 func setup(a: Actor) -> EnemyBrain: me = a; a.boden = 0.66; return self
 
+## Fuer die Musik
+func druck() -> int: return [0, 0, 1, 1, 2][stand]
 func gesiegelt() -> bool: return stand == 2
 func think(delta: float) -> void:
 	if not me.alert: return
