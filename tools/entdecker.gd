@@ -72,6 +72,7 @@ func _ziel(l: Actor) -> void:
 	if _it and m.party.nah == _it and wo == _it.global_position:
 		var k := _key(_it); var alt: Array = _war.get(k, [0, 0]); _war[k] = [int(alt[0]) + 1, _stand()]; if "--spur" in OS.get_cmdline_user_args(): print("SPUR %.0f %s: %s" % [ges, m.id, _it.text])
 		_z = 0.0; _fest = 0.0; var i := _it; _it = null; _such = 0.3; i.tun.call(); return
+	if _fest > 1.5 and Engine.get_process_frames() % 45 == 0: l._nav.target_position = l.global_position   # steckt fest: Weg neu suchen, der alte fuehrt durch das Hindernis
 	if l._nav.target_position.distance_to(wo) > 0.5: l._nav.target_position = wo
 	var n := l._nav.get_next_path_position() - l.global_position; n.y = 0.0
 	if n.length() < 0.15: n = wo - l.global_position; n.y = 0.0
