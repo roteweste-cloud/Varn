@@ -1,6 +1,6 @@
-# Varn 2.0.0 – Die Lange Ebbe
+# Varn 3.0.0 – Die Lange Ebbe
 
-Der ganze Prolog am Stück: **Laternenkai**, **Das Watt**, **Ertrunkener Markt**, **Gezeitenarchiv** und **Glockenturm**. Drei Klassen, vier Gefährten und ein Gast, zwölf Aufträge, drei Bosskämpfe, drei Ausgänge.
+Der ganze Prolog am Stück: **Laternenkai**, **Das Watt**, **Ertrunkener Markt**, **Gezeitenarchiv** und **Glockenturm**. Drei Klassen, eine Begleiterin, vier Versprechen, drei große Bosskämpfe und ein offenes Ende. Der Prolog ist der Auftakt, spätere Kapitel bauen auf deinen Entscheidungen auf.
 
 ## Auf Windows starten
 1. Das passende Paket wählen: `Varn-Windows-ARM64.zip` für Rechner mit Snapdragon-Prozessor, `Varn-Windows-x64.zip` für Rechner mit Intel oder AMD. Welcher es ist, steht unter **Einstellungen → System → Info → Systemtyp**.
@@ -15,7 +15,7 @@ Das Spiel startet im Vollbild. **F11** oder **Alt + Eingabe** schaltet auf ein F
 3. Beim ersten Mal in Steam: **Spiele → Steam-fremdes Spiel hinzufügen → Durchsuchen** und `Varn/Varn.x86_64` wählen. Controller-Vorlage **Gamepad mit Maus-Trackpad**, dann zeigt das rechte Trackpad wie eine Maus.
 
 ## Aktualisieren
-Ab Version 1.1.0 aktualisiert sich Varn selbst. Beim Start fragt das Spiel bei GitHub nach der neuesten Version. Gibt es eine, steht im Titelbild **„Update auf … verfügbar“**. Dort **Jetzt aktualisieren** wählen: Varn lädt das Paket, prüft es, startet neu und zeigt, was sich geändert hat. Spielstände bleiben erhalten.
+Ab Version 1.1.0 aktualisiert sich Varn selbst. Beim Start fragt das Spiel bei GitHub nach der neuesten Version. Gibt es eine, steht im Titelbild **„Update auf … verfügbar“**. Dort **Jetzt aktualisieren** wählen: Varn lädt das Paket, prüft es, startet neu und zeigt, was sich geändert hat. Spielstände bleiben erhalten. **Ausnahme:** Stände aus Version 2 lassen sich in Version 3 nicht fortsetzen, weil Gruppe, Punkte und Geschichte nicht mehr passen. Sie werden angezeigt und als `vor_version_3_….json` gesichert, bevor etwas sie überschreibt.
 
 - **Von 1.0.0** geht es einmal von Hand: neues Paket herunterladen und den alten Ordner ersetzen.
 - Die Suche beim Start lässt sich unter **Neuigkeiten → Beim Start suchen** abschalten. Übertragen wird nur die Anfrage an GitHub, keine Spieldaten.
@@ -52,17 +52,15 @@ Alle Tasten außer den Sticks lassen sich ändern: **Menü → System → Tasten
 - Jede Klasse hat einen eigenen Baum mit 685 Knoten und sechs Pfaden, auch die Gefährten.
 - Linker Stick bewegt den Zeiger, rechter Stick hoch/runter zoomt. A lernt den ganzen angezeigten Weg auf einmal.
 - Form und Farbe kleiner Knoten zeigen, was sie bringen: Raute Angriff, Schild Schutz, Perlenring Attribut, Kreis Kraft und Abklingzeit, Tropfen Zustände. R3 oder Tab hebt eine Gruppe hervor, mit der Maus geht es per Klick in die Legende.
-- Fähigkeiten liegen im Pfad. Die stärkste liegt ganz außen und kostet insgesamt 29 Punkte.
-- Zwischen zwei Nachbarpfaden liegt eine Synergie. Sie braucht 14 Punkte in beiden Pfaden.
-- Auf Stufe 6 hast du bis zu 45 Punkte. Das reicht für eine Endfähigkeit mit etwas Beiwerk oder für zwei Pfade samt Synergie, nicht für beides.
+- **Im Prolog** beginnst du mit zwei Fähigkeiten und ohne freie Punkte. Jede Stufe bringt drei. Zweimal öffnet dir die Geschichte einen neuen Platz und gibt drei Punkte dazu. Am Ende sind es 15 Punkte und vier Fähigkeiten.
+- Es lassen sich nur so viele Fähigkeiten lernen, wie Plätze offen sind. Passive Knoten gehen immer.
+- Was im Nebel liegt, öffnet sich erst in späteren Kapiteln. Du kannst es dir trotzdem ansehen.
 - Umlernen kostet am Lager nichts, unterwegs 5 Gold je Knoten.
 
-## Fähigkeiten ausbauen
-- Jede Fähigkeit hat einen eigenen kleinen Baum, auch der Grundangriff. So öffnest du ihn: im großen Baum **A** (F) auf einer gelernten Fähigkeit, in der Mitte für den Grundangriff, oder im Reiter „Fähigkeiten“ mit **Ausbauen**.
-- Bezahlt wird mit denselben Punkten wie im großen Baum. Knoten kosten hier 2, Umwandlungen 3 Punkte.
-- Ebene 2 öffnet sich ab 4 Punkten in dieser Fähigkeit, die Umwandlungen ab 8. Je Fähigkeit gilt höchstens **eine Umwandlung**, sie verändert, wie die Fähigkeit wirkt.
-- Links steht jeder Wert vorher und nachher, bevor du dich entscheidest.
-- 45 Punkte reichen für eine Endfähigkeit und eine gut ausgebaute Fähigkeit, oder für zwei Umwandlungen und viele Passive.
+## Versprechen
+- Wer dich um etwas bittet, gibt dir ein Pfand mit. Im Reiter „Aufträge“ siehst du es zusammen mit der Bitte in den Worten der Person.
+- Ein Versprechen lässt sich halten, brechen oder anders einlösen. Eine Meldung sagt, was davon es geworden ist.
+- Du musst nichts versprechen. Wer Nein sagt, wird nicht bestraft, aber man merkt es sich.
 
 ## Gegner lesen
 - Zeichen am Gegner und am Bossbalken zeigen seine Eigenschaften. In der taktischen Pause erklärt ein Blatt den anvisierten Gegner und nennt Fähigkeiten deiner Gruppe, die jetzt helfen.
@@ -80,14 +78,14 @@ Alle Tasten außer den Sticks lassen sich ändern: **Menü → System → Tasten
 - **Kampfstile** ergeben sich aus beiden Händen: Zweihandwaffen treffen härter und brechen Haltung, ein Schild blockt, zwei Waffen sind schneller, ein Fokus stärkt Zauber.
 
 ## Gut zu wissen
-- Neue Figuren starten mit 8 freien Punkten. Am Kai ist es ruhig, dort bleibt Zeit, sie zu verteilen.
-- Allein lässt die Treppenwache dich nicht hinunter. Wie viele mitkommen, entscheidest du. Kleinere Gruppen treffen auf schwächere Gegner.
+- Normale Gegner lassen nur Gold und selten einen Trank fallen. Ausrüstung findest du an wenigen festen Stellen, bei Bossen und für Versprechen.
+- In Gesprächen verschwindet das Fenster manchmal für einen Moment. Das ist Absicht. Wer die Szene kennt, drückt weiter.
+- Sefka kann dich im Archiv verlassen. Das Spiel geht dann trotzdem weiter, die Gegner werden schwächer.
 - In den Zollhof führen zwei Wege: durch das Tor und am Wasser entlang.
 - Gespeichert wird automatisch nach Kämpfen, Gesprächen, Reisen und Rast, dazu auf drei eigenen Plätzen.
-- **Spielstände aus 0.3.0** laden weiter. Wer dort schon hinter dem Zöllner steht, geht durch das Archivtor im Osten des Markts.
 - Im Turm rückt das Meer nach. Vor dem Aufstieg liegt das letzte Feuer zum Rasten.
 - Unter **Menü → System** steht die Grafik auf „Automatisch“. Wird es zu langsam, rechnet das Spiel innen mit 85 % Auflösung, reicht das nicht, ohne weiche Schatten. „Scharf“ und „Flüssig“ legen es fest.
-- Nach dem Zöllner ruft die Glocke im Süden des Markts immer stärkere Wellen. Dort lassen sich Bäume ausprobieren.
+- Nach dem Zöllner ruft die Glocke im Süden des Markts immer stärkere Wellen. Dort lassen sich Fähigkeiten ausprobieren.
 
 ## Leistung messen (Steam Deck)
 `Varn/Leistungslauf.sh` spielt den Kampf gegen den Zöllner mit fünf Figuren von selbst. Ergebnis: `~/.local/share/godot/app_userdata/Varn/leistung.txt`. Deine Spielstände bleiben unberührt.
@@ -95,7 +93,11 @@ Alle Tasten außer den Sticks lassen sich ändern: **Menü → System → Tasten
 ## Bitte prüfen
 - [ ] Bildrate auf dem Deck, vor allem im Archiv, beim Kampf im Turm und mit weit herausgezogener Kamera
 - [ ] Schwierigkeit: Lohnt sich das Nachdenken, ohne zu bremsen?
-- [ ] Ausbau: Fühlen sich die Umwandlungen im Kampf wirklich anders an?
+- [ ] Ton: Klingen die Gespräche nach dieser Welt? Wo ist es zu viel, wo zu knapp?
+- [ ] Sefka: Willst du wissen, wie es mit ihr weitergeht?
+- [ ] Versprechen: War klar, was du wem zugesagt hast?
+- [ ] Tempo: Kommen neue Fähigkeiten zur richtigen Zeit?
+- [ ] Bossmusik: bedrohlich genug?
 - [ ] Musik: Lautstärke, Übergang in den Kampf, geht sie dir irgendwann auf die Nerven?
 - [ ] Das Rad im Archiv: Wird klar, was man tun muss?
 - [ ] Stimmgeberin: Erkennst du die stillen Stellen beim siebten Schlag rechtzeitig?

@@ -1,5 +1,18 @@
 # Neuigkeiten
 
+## 3.0.0 – 24.12.2026
+Der Prolog ist neu erzählt. Er ist jetzt der Auftakt eines größeren Spiels und keine abgeschlossene Geschichte mehr. **Spielstände aus Version 2 lassen sich nicht fortsetzen.** Sie bleiben sichtbar und werden gesichert, bevor etwas sie überschreibt.
+- **Eine Marke für zwei:** Nur Sefka geht mit dir hinunter, und sie hat einen Grund, es nicht zu wollen. Ob sie bis zum Turm bleibt, hängt daran, wie ehrlich du bist. Hedda, Iven und Dorrin triffst du weiterhin, jeder mit etwas, das er verschweigt.
+- **Sechs Glockenschläge** gliedern die Nacht. Jeder Schlag öffnet einen Abschnitt.
+- **Versprechen statt Nebenaufträge:** Vier Leute geben dir etwas mit und bitten dich um etwas. Du kannst es halten, brechen oder anders einlösen. Oben auf der Treppe warten sie auf dich.
+- **Alle Gespräche neu geschrieben,** mit Pausen, Blicken und kurzen Wortwechseln beim Gehen.
+- **Offenes Ende:** Die drei Entscheidungen an der Glocke bleiben. Was daraus wird, zeigt sich erst später.
+- **Ein ruhigerer Anfang:** Du beginnst mit zwei Fähigkeiten. Zwei weitere kommen in der Geschichte dazu, bis zum Ende sind es 15 Punkte. Der äußere Baum liegt im Nebel, der Ausbau bleibt vorerst geschlossen.
+- **Weniger Beute:** Nur noch wenige, von Hand gesetzte Funde. Dazu ein einziges legendäres Stück, und auch das nur als erste von sieben Scherben.
+- **Eigene Bossmusik:** Zum Kampf reißt das Stück ab, dann beginnt ein anderes, das sich mit dem Boss steigert.
+- **Kämpfe** neu abgestimmt für zwei Figuren. Der Glutball des Glutwebers trifft härter.
+- Ein Salzling, der nicht angreift.
+
 ## 2.0.0 – 24.12.2026
 Das große Update nach dem ersten Durchspielen. Alte Spielstände laden weiter: Ausrüstung zieht auf die neuen Plätze um, Baumpunkte gibt es zurück.
 - **Große Bäume:** Jede der sieben Klassen hat jetzt 685 Knoten und sechs Pfade, auch die Gefährten. 36 neue Gefährtenfähigkeiten, bis zu 45 Punkte im Prolog. Kleine Knoten zeigen an Bild, Form und Farbe, was sie bringen.

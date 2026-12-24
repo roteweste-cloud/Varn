@@ -41,7 +41,7 @@ func _tick(_d: float) -> void: pass
 func _ready() -> void:
 	_einrichten(); _ground.seed = 33; _ground.frequency = 0.07; seed(hash(id))
 	_environment()
-	_nav = NavigationRegion3D.new(); add_child(_nav)
+	_nav = NavigationRegion3D.new(); add_child(_nav); _nav.bake_finished.connect(func() -> void: _frei = Vector3.INF)   # neue Wege, neuer Anhalt
 	_stat = Node3D.new(); _nav.add_child(_stat)
 	_terrain(); _bauen()
 	var nm := NavigationMesh.new(); nm.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
@@ -410,6 +410,18 @@ func _regie(t: PackedStringArray) -> void:
 	if t[0] == "blick": _wende(a, party.leader() if t[2] == "weg" else _figur(t[2]), t[2] == "weg")
 	elif a is Npc: a._ap.play(t[2], 0.4)
 
+## Wer in eine Ecke geraet, aus der kein Weg fuehrt (Stoss, Nebelschritt), steht nach drei Sekunden wieder dort, wo er zuletzt frei war
+var _frei := Vector3.INF
+var _rett_t := 0.0
+var _gefangen := 0.0
+func _rette(d: float) -> void:
+	_rett_t -= d; if _rett_t > 0.0 or Game.talking or _over or hud.fade > 0.02: return
+	_rett_t = 0.5; var l := party.leader(); if l.is_dead(): return
+	if _frei == Vector3.INF: _frei = l.global_position; _gefangen = 0.0; return
+	var w := NavigationServer3D.map_get_path(get_world_3d().navigation_map, l.global_position, _frei, true); if w.is_empty(): return
+	if w[-1].distance_to(_frei) < 1.8: _frei = l.global_position; _gefangen = 0.0; return
+	_gefangen += 0.5; if _gefangen >= 3.0: l.global_position = _frei + Vector3.UP * 0.2; l.velocity = Vector3.ZERO; l.reset_physics_interpolation(); _gefangen = 0.0
+
 ## Wortwechsel beim Gehen, siehe Unterwegs
 var _uw_pause := 6.0
 func _unterwegs(d: float) -> void:
@@ -541,7 +553,7 @@ func _process(d: float) -> void:
 	if party == null or party.members.is_empty(): return
 	_lamp.position = party.leader().global_position + Vector3(0.9, 2.3, 0.9)
 	if not get_tree().paused:
-		State.zeit += d; _pruefe_fallen(); _unterwegs(d)
+		State.zeit += d; _pruefe_fallen(); _unterwegs(d); _rette(d)
 		# Netz unter der Welt: wer durch den Boden rutscht, steht sofort wieder obenauf
 		for m in party.members: if m.global_position.y < hoehe(m.global_position.x, m.global_position.z) - 6.0: m.global_position = party.leader().global_position + Vector3(0.6, 0.6, 0.4) if m != party.leader() else Vector3(m.global_position.x, hoehe(m.global_position.x, m.global_position.z) + 0.6, m.global_position.z); m.velocity = Vector3.ZERO
 	_tick(d)

@@ -1,6 +1,6 @@
 # Varn – Die Lange Ebbe
 
-Ein Gruppen-Rollenspiel mit Echtzeitkampf und taktischer Pause, für Windows und das Steam Deck. Das Meer hat sich zurückgezogen und eine versunkene Stadt freigegeben. In einer einzigen Nacht steigst du mit deiner Bergungsgruppe hinab, bevor das Wasser wiederkommt.
+Ein Gruppen-Rollenspiel mit Echtzeitkampf und taktischer Pause, für Windows und das Steam Deck. Das Meer hat sich zurückgezogen und eine versunkene Stadt freigegeben. In einer einzigen Nacht steigst du hinab, bevor das Wasser wiederkommt. Die Marke, die dich hinunterlässt, gilt nur für zwei.
 
 ![Titelbild von Varn](docs/titel.jpg)
 
@@ -16,11 +16,12 @@ Die fertigen Pakete liegen unter **[Releases](../../releases/latest)**:
 Entpacken, `Varn.exe` starten, fertig. Ab Version 1.1.0 aktualisiert sich das Spiel auf Knopfdruck selbst, was neu ist, steht im [Changelog](CHANGELOG.md). Einzelheiten, Steuerung und Tipps stehen in der [Anleitung](ANLEITUNG.md).
 
 ## Was drin ist
-- Der ganze Prolog mit fünf Gebieten, drei Bosskämpfen und drei Ausgängen
-- Drei Klassen und vier Gefährtenklassen, jede mit einem radialen Fähigkeitenbaum aus 685 Knoten
-- Dazu ein eigener kleiner Baum je Fähigkeit, mit Umwandlungen, die sie neu denken
-- Zwölf Ausrüstungsplätze, Kampfstile, Gegenstände in fünf Stufen mit Zusatzwerten und Bürden, sichtbar an der Figur
-- Gefährten mit eigener Meinung und einstellbaren Taktiken
+- Der Prolog mit fünf Gebieten, drei großen Bosskämpfen und einem offenen Ende
+- Eine Begleiterin, die einen Grund hat, dir aus dem Weg zu gehen
+- Vier Versprechen, die du halten, brechen oder anders einlösen kannst
+- Drei Klassen mit radialem Fähigkeitenbaum, im Prolog bewusst nur der innere Teil
+- Wenige, von Hand gesetzte Funde, sichtbar an der Figur
+- Einstellbare Taktiken für die Gruppe
 - Gegner mit Eigenschaften, die eine Antwort verlangen
 - Journal, das festhält, was du erlebt und entschieden hast
 - Minimap und Gebietskarte, die sich beim Erkunden aufdeckt
@@ -30,7 +31,7 @@ Entpacken, `Varn.exe` starten, fertig. Ab Version 1.1.0 aktualisiert sich das Sp
 | | |
 |---|---|
 | ![Taktische Pause beim Zöllner](docs/kampf.jpg) | ![Fähigkeitenbaum](docs/baum.jpg) |
-| ![Ausbau einer Fähigkeit](docs/ausbau.jpg) | ![Ausrüstung](docs/ausruestung.jpg) |
+| ![Ein Versprechen](docs/versprechen.jpg) | ![Ausrüstung](docs/ausruestung.jpg) |
 | ![Gespräch](docs/gespraech.jpg) | ![Laden](docs/laden.jpg) |
 
 ## Selbst bauen

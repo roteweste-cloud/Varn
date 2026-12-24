@@ -64,7 +64,7 @@ func _lauf() -> void:
 	var a := OS.get_cmdline_user_args(); var teile := ["anfang", "stand", "ende"].filter(func(x: String) -> bool: return x in a); if teile.is_empty(): teile = ["anfang", "stand", "ende"]
 	if "anfang" in teile: await _anfang()
 	if "stand" in teile: await _stand()
-	if "ende" in teile: State.kapitel = "weite"; State.neues_spiel("schattengaenger", 1); State.flags["feuer_markt"] = 1; Gebiete.lade(); await _da("markt"); await _einstellungen(); await _finale()
+	if "ende" in teile: State.kapitel = "weite"; State.neues_spiel("schattengaenger", 1); State.flags["feuer_markt"] = 1; Gebiete.lade(); await _da("markt"); await _einstellungen(); await _ecke(); await _finale()
 	Save.probe_weg(); fertig("ABLAUF " + "+".join(teile))
 func _anfang() -> void:
 	get_tree().change_scene_to_file("res://ui/title.tscn"); await _w(10)
@@ -135,6 +135,12 @@ func _einstellungen() -> void:
 	ok(await _zu(me, "tasten"), "Tasten waehlbar"); await _knopf(JOY_BUTTON_A); await _w(3); ok(me._belegen, "Belegung offen"); await _foto("tasten"); ok(await _zu(me, "bdodge"), "Ausweichen waehlbar"); await _knopf(JOY_BUTTON_A); ok(me._warte == "dodge", "Wartet auf Taste"); await _knopf(JOY_BUTTON_Y); await _w(15)
 	ok(Game.belegt("dodge", true) == JOY_BUTTON_Y and Game.belegt("core", true) == JOY_BUTTON_B and Ui.taste("dodge") == "Y", "Ausweichen und Kernfaehigkeit getauscht"); await _foto("tasten_neu"); ok(me.offen and me._belegen, "Neue Taste loest nichts aus")
 	await _knopf(JOY_BUTTON_Y); ok(not me._belegen and me.offen, "Neue Zuruecktaste gilt sofort"); Game.tasten_zurueck(); await _w(3); await _knopf(JOY_BUTTON_B); ok(not me.offen, "Menue zu")
+## Abgeschlossene Ecke im Magazin: niemand bleibt dort stehen
+func _ecke() -> void:
+	State.neuer_anfang(1); State.aufnehmen("sefka"); State.gebiet = "archiv"; for f: String in ["archiv_begonnen", "schlag3", "magazin_offen"]: State.flags[f] = 1
+	State.flags["pegel"] = 0; State.flags["pegel_folge"] = 1; for i in 40: State.flags["archiv_tot%d" % i] = 1
+	Gebiete.lade(); ok(await _da("archiv"), "Archiv geladen"); await _w(60); var l: Actor = szene().party.leader(); var vor := l.global_position
+	l.global_position = Vector3(20.8, -2.2, -0.6); await _w(90); ok(l.flach(vor) > 5.0, "Sitzt in der Ecke"); ok(await _bis(func() -> bool: return l.flach(vor) < 2.5, 300), "Kommt wieder heraus"); await _w(120); ok(l.flach(vor) < 2.5, "Und bleibt draussen"); State.kapitel = "weite"
 ## Von der Glocke ueber die Flucht in den Abspann und zurueck zur Entscheidung
 func _finale() -> void:
 	State.neues_spiel("klingenwacht", 1); State.gebiet = "turm"; for i in 21: State.flags["turm_tot%d" % i] = 1
