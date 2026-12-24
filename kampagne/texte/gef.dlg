@@ -120,7 +120,7 @@ held: Was?
 hedda: Frag ich mich auch.
 -> wahl
 @rike
-hedda: Piet Vossen. Schwimmlehrer. Er hat Tomma das Schwimmen beigebracht. Hat es ihr geholfen? Siebzehn Minuten länger als den anderen.
+hedda: Boje Vossen. Schwimmlehrer. Er hat Tomma das Schwimmen beigebracht. Hat es ihr geholfen? Siebzehn Minuten länger als den anderen.
 hedda: Ich habe es Rike nie erzählt. Ich dachte, sie will es nicht wissen. Dachte ich das? Nein. Ich wollte es nicht sagen.
 -> wahl
 @drei
@@ -387,6 +387,7 @@ yarel: „Setz dich, wenn du magst.“ Das hast du zu mir gesagt, am ersten Aben
 {flag:yarel_abende} yarel: Haben wir heute etwas gefunden?
 -> wahl
 @wahl
+{flag:yarel_abende & flag:sirr_ende} > Ja. Setz dich, Yarel. -> gefunden
 {!flag:gy_alles} > Erinnerst du dich wirklich an alles? -> alles ! flag gy_alles
 {!flag:gy_beruf} > Wie verzeiht man als Beruf? -> beruf ! flag gy_beruf
 {flag:yarel_wahrheit & !flag:gy_wahr} > Wie lebst du damit? -> wahr ! flag gy_wahr
@@ -395,6 +396,22 @@ yarel: „Setz dich, wenn du magst.“ Das hast du zu mir gesagt, am ersten Aben
 {mit:yarel} > Bleib heute an Bord, Yarel. -> bleib
 {!mit:yarel & gruppe<=4} > Ich hätte dich gern dabei. -> mit
 > Bis später. -> ende
+@gefunden
+held: Der Mann, den du suchst, hat dein Fläschchen in deine Tasche gesteckt. Und deine Schuhe geputzt.
+~ stille 2.4
+yarel: Meine Schuhe putze nur ich.
+erzaehler: Er sitzt lange da. Dann nimmt er Arus Brief, liest ihn, und streicht das Papier glatt, obwohl es schon glatt ist.
+yarel: Du hast es gewusst. Jeden Abend. Einundzwanzig Uhr, einundzwanzig Uhr zehn. „Nein, Yarel.“ Ich habe mich jedes Mal bei dir bedankt.
+> Ich wollte dich schützen. -> schuetzen
+> Es war falsch. -> falsch
+@schuetzen
+yarel: Ja. Das wollte ich auch. Ihn. Man sollte uns beiden das Wort wegnehmen.
+! setz yarel_abende 0; flag yarel_wahrheit; flag yarel_spaet; zust yarel -4
+-> wahl
+@falsch
+yarel: Ja. „Es war falsch.“ Drei Wörter. Ich habe Leute gekannt, die brauchten dafür vierzig Jahre und eine Nummer.
+! setz yarel_abende 0; flag yarel_wahrheit; flag yarel_spaet; zust yarel 3
+-> wahl
 @alles
 yarel: An alles, was war. An jedes Wetter. An jeden Hut. Es ist nicht so großartig, wie es klingt. Es ist ein sehr voller Schrank, und in jeder Tasche steckt noch ein Taschentuch.
 -> wahl

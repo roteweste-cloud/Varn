@@ -60,7 +60,7 @@ func prolog() -> void:
 	# Funde: vollstaendig, schwach, tragbar, jedes nur einmal
 	var legendaer := 0; State.neuer_anfang(); State.aufnehmen("sefka")
 	for id: String in Items.Dinge.FUNDE:
-		var it := Items.einzel(id); _ding(it); legendaer += int(int(it.rar) == 3); ok(it.tier <= 3 and Items.spruch(it) != "" and not "–" in Items.spruch(it), id + ": schwach und mit Spruch"); ok(ResourceLoader.exists("res://art/ui/ding/%s.png" % Items.bild(it)) or ResourceLoader.exists("res://art/ui/ding/%s.webp" % Items.bild(it)), id + ": Bild " + Items.bild(it))
+		var it := Items.einzel(id); _ding(it); legendaer += int(int(it.rar) == 3); ok((it.tier <= 3 or not Items.Dinge.FUNDE_PROLOG.has(id)) and Items.spruch(it) != "" and not "–" in Items.spruch(it), id + ": schwach und mit Spruch"); ok(ResourceLoader.exists("res://art/ui/ding/%s.png" % Items.bild(it)) or ResourceLoader.exists("res://art/ui/ding/%s.webp" % Items.bild(it)), id + ": Bild " + Items.bild(it))
 		ok(["held", "sefka"].any(func(u: String) -> bool: return Abilities.KLASSEN.keys().any(func(k: String) -> bool: return Items.passt(it, Hero.neu(u, k if u == "held" else "")))), id + ": jemand traegt es")
 	ok(legendaer == 1, "Genau ein legendaeres Stueck"); for q: Dictionary in Items.Dinge.JE_WAFFE.values(): for w: String in q: ok(Items.Dinge.FUNDE.has(q[w]) and Items.Dinge.FUNDE[q[w]][2] == w, "Fund je Waffe " + w)
 	State.gib_stueck("zoll"); State.gib_stueck("zoll"); ok(State.beutel.size() == 1 and State.beutel[0].einzel == "zoll_klinge", "Fund passt zur Waffe und kommt einmal")
@@ -371,8 +371,8 @@ func gespraeche() -> void:
 	for q: String in Quests.D: g["v_" + q] = true
 	for q: String in Kapitel.D: g["posten_" + q] = true
 	for q: String in Kampagne.WERKE: g["fertig_" + q] = true
-	for u: String in Abilities.GEFAEHRTEN: g["fort_" + u] = true
-	for x: String in ["nie", "klang_a", "klang_b", "klang_c", "posten"]: g[x] = true
+	for u: String in Abilities.GEFAEHRTEN: for x: String in ["fort_", "verrat_", "zurueck_"]: g[x + u] = true
+	for x: String in ["nie", "klang_a", "klang_b", "klang_c", "posten", "market_tot3", "market_tot4", "market_tot5", "market_tot8", "market_tot9", "market_tot15", "archiv_tot4", "archiv_tot5", "verrat", "verrat_vorbei"]: g[x] = true
 	_gesetzt = g; _gelesen = l
 	ok(n >= 40, "Gespraeche gefunden"); for x: String in l: ok(g.has(x), "%sFlag %s wird gelesen, aber nie gesetzt" % [l[x], x])
 	var k := Dialog.new(); k.id = "falsch"; k.lies("@start\nheld: Hallo\n@tot\nheld: x\n-> weg"); var fe := k.pruefe({}, {}); ok(fe.size() >= 2, "Pruefer erkennt Sackgasse und tote Marke")

@@ -4,6 +4,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS; var a := OS.get_cmdline_user_args(); var i := a.find("--ansicht"); var m: Gebiet = get_parent(); get_window().size = Vector2i(1280, 800); Game.using_pad = true
 	for k in 70: await get_tree().process_frame
 	if "--tief" in a: await _tief(m, a[i + 1], a[i + 2]); return
+	if "--wege" in a: _wege(m); return
 	var t := PackedInt32Array()
 	for e: Actor in get_tree().get_nodes_in_group("team1"): e.sicht = 0.0; e.alert = false
 	for q: String in a[i + 2].split(","):
@@ -15,6 +16,19 @@ func _ready() -> void:
 		await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_jpg("%s/%s_%s.jpg" % [a[i + 1], m.id, q.replace(":", "_")], 0.86); t.append(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1000)
 	if "--zerlege" in a: await _zerlege(m)
 	print("ANSICHT ", m.id, " Dreiecke in Tausend ", t); Save.probe_weg(); get_tree().quit()
+
+## Kommt man vom Eingang zu allem, was im Plan steht? Auch zu dem, was erst spaeter erscheint
+func _wege(m: Gebiet) -> void:
+	var o: Dictionary = Kampagne.PLAN.get(m.id, {}); var li := []; var karte := m.get_world_3d().navigation_map; var ab := m.party.leader().global_position; var n := 0
+	for q: Array in o.get("leute", []): li.append([q[6], q[2], q[3], 2.4])
+	for k: String in ["dinge", "funde", "ausgaenge"]: for q: Array in o.get(k, []): li.append([q[2], q[0], q[1], 2.2])
+	for k: String in o.tore: li.append(["Tor " + k, o.tore[k].x, o.tore[k].y, 0.8])
+	if o.has("lager"): li.append(["Lager", o.lager[0], o.lager[1], 2.2])
+	for f: Dictionary in o.get("feinde", []): for q: Array in f.liste: li.append(["Gegner " + q[0], q[1], q[2], 1.2])
+	for q: Array in li:
+		var p := Vector3(q[1], m.hoehe(q[1], q[2]), q[2]); var w := NavigationServer3D.map_get_path(karte, ab, p, true); var z: Vector3 = w[-1] if w.size() else ab; var d := Vector2(z.x - p.x, z.z - p.z).length()
+		if d > q[3]: n += 1; print("WEG %s: %s bei %.1f/%.1f, Weg endet %.1f/%.1f (%.1f)" % [m.id, q[0], p.x, p.z, z.x, z.z, d])
+	print("WEGE %s geprueft: %d, offen %d" % [m.id, li.size(), n]); Save.probe_weg(); get_tree().quit()
 
 ## Gemaelde-Vorlagen: tiefe Kamera ohne Figuren und Anzeigen. Orte als x:z:blick:hoehe:neigung:oeffnung
 func _tief(m: Gebiet, ordner: String, orte: String) -> void:

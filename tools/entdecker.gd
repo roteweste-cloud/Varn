@@ -25,7 +25,7 @@ func _davor(p: Party, l: Actor) -> bool:
 	if State.flags.has(_wert("--endflag", "ende")): _sichere("ende"); _aus("GESCHAFFT"); return true
 	if int(State.flags.get("posten", 0)) > _posten: _posten = int(State.flags.posten); bericht.append("NIEDERLAGE (Posten %d) in %s nach %.0f s" % [_posten, m.id, ges])
 	for c: Node in m.hud.get_parent().get_children():
-		if c is Reisekarte: _reise(c); return true
+		if c is Reisekarte and not Game.talking: _reise(c); return true
 	for c: Node in m.hud.get_children(): if c is Werkbank: _bank(c); return true
 	return super(p, l)
 func _bank(w: Werkbank) -> void:
@@ -35,7 +35,13 @@ func _reise(k: Reisekarte) -> void:
 	if k._fahrt >= 0.0: return
 	var li := Reisekarte.ziele(k.blatt, m.id); if li.is_empty(): k._zu(); return
 	li.sort_custom(func(a: String, b: String) -> bool: return _rang(a) < _rang(b)); k.waehle(li[0])
-func _rang(g: String) -> float: return (float(_orte.get(g, 0)) * 100000.0 if not State.flags.has("war_" + g) or _orte.get(g, 0) > 0 else 0.0) * 0.0 + (0.0 if not _orte.has(g) else 1000.0 + float(_zuletzt.get(g, 0.0)))
+## Zuerst Neues, dann der laengste Abschied. Fertige Orte kommen zuletzt, und jeder Bot nimmt die freie Mitte in anderer Reihenfolge
+const FERTIG := {"k1": "k1_ende", "k2": "k2_ende", "tr": "tr_ende", "si": "sirr_ende", "um": "umbra_ende", "zs": "zs_ende", "sa": "sa_ende", "an": "an_ende", "f": "ende"}
+const REIHEN := [["tr", "si", "um"], ["si", "um", "tr"], ["um", "tr", "si"], ["tr", "um", "si"], ["si", "tr", "um"], ["um", "si", "tr"]]
+func _rang(g: String) -> float:
+	var p := g.get_slice("_", 0); var r: int = maxi(REIHEN[int(_wert("--reihe", str(art))) % 6].find(p), 0)
+	if p in ["zs", "k2"]: r = -1
+	return (50000.0 if State.flags.has(FERTIG.get(p, "-")) else 0.0) + (0.0 if not State.flags.has("war_" + g) and not _orte.has(g) else 1000.0 + float(_zuletzt.get(g, 0.0))) + r * 5000.0
 func _antworte() -> void:
 	var b: DialogBox = m.hud.dialog; if b.d == null: return
 	_zug += 1; if _zug % 2: return
@@ -83,7 +89,7 @@ func _naechster(l: Actor) -> Interact:
 			w += 5000.0 + int(alt[0]) * 300.0 + (0.0 if i.ziel == "" or not _orte.has(i.ziel) else 200.0)
 		elif i.text == "Rasten": w += 0.0 if int(alt[0]) == 0 or m.party.members.any(func(a: Actor) -> bool: return a.hp < a.max_hp * 0.5) else (4000.0 if int(alt[0]) < 3 else 90000.0)
 		elif int(alt[0]) == 0: w += 0.0
-		elif int(alt[0]) < 7 and int(alt[1]) != st: w += 1000.0 + int(alt[0]) * 200.0
+		elif int(alt[0]) < 13 and int(alt[1]) != st: w += 1000.0 + int(alt[0]) * 200.0
 		else: continue
 		if w < wert and w < 80000.0: wert = w; best = i
 	return best

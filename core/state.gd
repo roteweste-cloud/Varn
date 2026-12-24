@@ -45,6 +45,15 @@ func in_reserve(u: String) -> void:
 func hole(u: String) -> void:
 	if helden.has(u) and not u in gruppe and gruppe.size() < platzzahl(): flags.erase("fort_" + u); gruppe.append(u); beitritt.emit(u); geaendert.emit()
 	elif helden.has(u) and not u in gruppe: Game.message.emit("Mehr als vier gehen nicht mit. Die anderen warten auf dem Schiff.", Color(0.8, 0.8, 0.74))
+## Einer geht fuer eine Weile: wer den Helden am meisten schaetzt, wenn Posten offen sind, sonst wer selbst die groesste Schuld hat
+func verrate(wie: String) -> void:
+	if wie == "geht":
+		var li := helden.keys().filter(func(u: String) -> bool: return not u in ["held", "sefka", "dreistein"] and not flags.has("fort_" + u)); if li.is_empty() or flags.has("verrat"): return
+		li.sort_custom(func(a: String, b: String) -> bool: return int(zustimmung.get(a, 0)) > int(zustimmung.get(b, 0))); var w: String = "dorrin" if "dorrin" in li and int(flags.get("posten", 0)) == 0 else li[0]
+		flags["verrat"] = 1; flags["verrat_" + w] = 1; entlassen(w)
+	else:
+		for f: String in flags.keys(): if f.begins_with("verrat_") and helden.has(f.trim_prefix("verrat_")): var u := f.trim_prefix("verrat_"); flags.erase("fort_" + u); flags["zurueck_" + u] = 1; if gruppe.size() < platzzahl() and not u in gruppe: gruppe.append(u); beitritt.emit(u)
+		flags["verrat_vorbei"] = 1; geaendert.emit()
 ## Neues Kapitel: Wer viel ausgelassen hat, wird auf die Mindeststufe gehoben
 func beginne(k: String) -> void:
 	kapitel = k; var b: int = Hero.schwellen()[mini(int(Kapitel.wert("boden")), Hero.schwellen().size()) - 1]

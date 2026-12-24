@@ -1,0 +1,546 @@
+# Zwischenspiel: Varn. Ein Herr trinkt keinen Tee
+=== zs_heim
+@start
+~ stille 0.8
+erzaehler: Varn. Der Kai ist gefegt. Die Netze hängen der Größe nach. An jeder dritten Laterne weht eine graue Fahne, und unter jeder Fahne steht jemand mit grauer Schärpe und hält Leuten die Tür auf.
+sefka: Wo ist der Gestank hin?
+{flag:ausgang=1} erzaehler: Das Wasser steht noch einen Fuß höher als früher. Jemand hat kleine Holzstege gelegt, genau in der richtigen Höhe, und an jedem steht: „Geliehen.“
+{flag:ausgang=2} erzaehler: Es ist Mittag, und du hörst sie trotzdem, ganz leise, unter allem: die Glocke. Du bist drei Schritte Richtung Wasser gegangen, ehe Sefka dich am Ärmel hat.
+{flag:ausgang=3} erzaehler: Ein Mahner führt eine Liste aller Ankommenden. Bei dir hebt er den Stift, sucht, und schreibt schließlich: „Noch jemand.“
+{flag:rat_buch} erzaehler: Vor dem Rathaus liegt das offene Buch auf seinem Pult. Es hat jetzt zwei Spalten. Die zweite Handschrift ist sehr sauber.
+{flag:rat_bleibt} erzaehler: Am Rathaus hängt ein Schild: „Der Rat tagt. Bitte nicht stören.“ Darunter, grau und höflich: „Der Rat stört nicht.“
+{flag:rat_markt} erzaehler: Auf dem Fischmarkt wird noch gestritten, aber mit Redezeit. Ein Mahner hält die Sanduhr.
+{flag:kinder_heim} erzaehler: Am Ende des Kais verabschieden Leute fünf Reisende. Einer trägt Dachschindeln unter dem Arm. Er winkt dir. Er weiß wohl gar nicht, warum.
+{flag:fremde_schuld} varnerin: Entschuldigen Sie. Haben Sie Ihren Bruder am Steg stehen lassen? Verzeihung. Man sieht es Ihnen an.
+{flag:gesicht_offen} erzaehler: Ein Kind bleibt vor dir stehen, sieht dir ins Gesicht und legt dir dann, sehr ernst, einen halben Keks in die Hand.
+! flag zs_da; quest zs_tee 1; heile
+-> ende
+=== zs_pegel
+@start
+erzaehler: Der Pegelstein. Man hat ihn geputzt. Jemand hat neben jede Marke ein Datum geschrieben und neben jedes Datum einen Ort.
+{flag:treib_zurueck} erzaehler: „Treib. Pfand zurück.“ Drei Finger hoch.
+{flag:sirr_zurueck} erzaehler: „Sirr. Pfand zurück.“ Drei Finger hoch.
+{flag:umbra_zurueck} erzaehler: „Umbra. Pfand zurück.“ Drei Finger hoch.
+{flag:karr_zurueck} erzaehler: „Karrheim. Pfand zurück.“ Zwei Finger hoch.
+erzaehler: Darunter steht: „Es muss irgendwo hin.“ Und darunter, mit anderem Stift: „Es kam auch irgendwoher.“
+{mit:brack} brack: Das stimmt. Wasser geht nicht weg. Es geht woandershin.
+{mit:hedda} hedda: Und wer steht da, wo es hingeht?
+! flag zs_pegel; xp 60
+-> ende
+=== zs_pell
+@start
+{quest:zs_pell>=2} -> fertig
+{quest:zs_pell=1 & flag:zs_stempel} -> stempel
+{quest:zs_pell=1} pell: Der Antrag auf Fässer läuft. Er läuft bei mir. Ich bin in einem Interessenkonflikt.
+{quest:zs_pell=1} -> ende
+erzaehler: Aus einem Heringsfass sieht Pell. Vor ihm liegt ein Brett, darauf ein halber Stempel.
+pell: Lizenzamt Varn, Nebenstelle Hering. Was darf ich zur Hälfte genehmigen?
+> Was ist passiert, Pell? -> passiert
+@passiert
+pell: Sie haben die Tür aufgehalten, und ich bin hinausgegangen, weil man das so macht, wenn einem jemand die Tür aufhält. Und dann war ich draußen.
+pell: Sie arbeiten gut. Das ist das Schlimme. Es gibt keine Schlange mehr. Elf Jahre lang gab es eine Schlange! Die Leute haben sich darin verlobt!
+{flag:pell_offen} pell: Ich hatte alles offengelegt. Alles. Und Herr Wenk hat gesagt: Sehr ordentlich. Und dann hat er weitergelesen.
+{flag:pell_radiert} pell: Er hat die Stellen gefunden, an denen ich radiert habe. Er hat kein Wort gesagt. Er hat sie nachgezogen.
+{flag:pell_laut} pell: Sie haben mich damals den Satz laut sagen lassen. Vor allen. Seitdem kann ich laut. Ich war nur noch nicht wieder in der Lage dazu.
+pell: Die andere Hälfte liegt in meinem Fach. Im Amt, hinten. Wenn Sie ohnehin hineingehen ... Ohne Stempel bin ich nur ein Mann mit einer Meinung.
+! quest zs_pell 1
+-> ende
+@stempel
+erzaehler: Du legst die zweite Hälfte neben die erste. „IGT“. Sie passen nicht ganz zusammen. Sie haben nie ganz zusammengepasst, das ist nur keinem aufgefallen.
+> Hier. Genehmigen Sie etwas. -> gib
+> Was würden Sie sagen, wenn Sie keinen Stempel hätten? -> ohne
+> Ich behalte meine Hälfte. Zur Sicherheit. -> behalt
+@gib
+erzaehler: Er haucht darauf. Er sieht sich um. Es regnet ein wenig. Pell sieht nach oben und stempelt sehr entschlossen in die Luft.
+pell: So. Der ist jetzt offiziell.
+! versprechen zs_pell gehalten; quest zs_pell 2; zust sefka 2; zust brack 2
+-> ende
+@ohne
+~ stille 1.4
+pell: Ich würde sagen: Ja, wenn Sie vorsichtig sind.
+> Dann sagen Sie das. -> sagen
+@sagen
+erzaehler: Er sieht den Stempel lange an. Es platscht. Danach riecht das Fass zum ersten Mal nicht nach Amt.
+! versprechen zs_pell anders; quest zs_pell 2; zust sefka 4; zust pippa 3; zust hedda 3
+-> ende
+@behalt
+pell: Das ist ... ja. Das ist vermutlich vernünftig. Ich habe das auch immer gesagt, wenn ich etwas behalten habe.
+! versprechen zs_pell gebrochen; quest zs_pell 2; zust sefka -3; zust hedda -2
+-> ende
+@fertig
+{flag:v_zs_pell=1} pell: Herein! Also, heran. Ich komme dann heraus.
+{flag:v_zs_pell=2} pell: Genehm. Mehr kann ich Ihnen nicht sagen.
+{flag:v_zs_pell=3} pell: Ich habe heute vierzehnmal Ja gesagt und einmal Nein. Zu dem Nein kam jemand zurück und hat sich bedankt. Ich verstehe diesen Beruf überhaupt nicht.
+-> ende
+=== zs_maren
+@start
+{flag:maren_kran} maren: Ich bediene noch den Kran. Ein Herr in Grau hat gefragt, ob ich eine Quittung möchte. Für den Kran!
+{flag:maren_datum} maren: Noch steht das Datum im Kalender. Ich habe es nicht verschoben. Ich sehe nur manchmal hin.
+{flag:maren_feige} maren: Sefka hat mir einen Brief geschrieben. „Es regnet. Mir geht es gut.“ Das ist mein Satz. Sie hat meinen Satz genommen.
+{mit:sefka} ~ blick maren sefka
+{mit:sefka} maren: Du hast was im Gesicht.
+{mit:sefka} sefka: Das ist mein Gesicht.
+> Dieser Herr Wenk. Kennst du ihn von früher? -> kennst
+> Wir sehen uns später. -> ende
+@kennst
+~ stille 1.4
+maren: Vor elf Jahren stand er auf der Treppe zum Turm. Er sah genauso aus. Er hat gesagt: „In dem Bündel ist ein Kind. Wenn Sie es nicht holen, holt es niemand.“ Und dann hat er mir die Laterne gehalten.
+maren: Ich hab gedacht, er ist einer von den Lotsen. Er hatte so saubere Schuhe.
+sefka: Das hast du nie erzählt!
+maren: Ich hab ja auch elf Jahre gefehlt.
+! flag wenk_maren; xp 80
+-> ende
+=== zs_ollo
+@start
+ollo: Neutral! Ich bin neutral! Ich habe eine graue Schärpe, eine rote und eine mit Fischen!
+> Was hast du da? -> laden
+> Seit wann bist du neutral? -> seit
+@seit
+ollo: Seit sie meine Schulden bezahlt haben. Alle! Weißt du, wie sich das anfühlt? Furchtbar! Ich habe niemanden mehr, vor dem ich weglaufen kann!
+-> laden
+@laden
+! ereignis handel_ollo3
+-> ende
+=== zs_mahner
+@start
+{flag:zs_ende} mahner: Man hat uns nicht gesagt, wie es weitergeht. Ich fege solange.
+{flag:zs_ende} -> ende
+mahner: Bitte nach Ihnen.
+> Wohin denn? -> wohin
+> Was wollen Sie hier alle? -> wollen
+@wohin
+mahner: Das ist mir gleich. Ich halte nur gern etwas auf.
+-> wollen
+@wollen
+mahner: Er hat jedem von uns etwas bezahlt. Bei mir war es das Boot. Dafür passen wir auf, dass aufgemacht wird, was zu war. Es ist ruhige Arbeit. Niemand schreit.
+{flag:kein_vielleicht} mahner: Sie sprechen so ohne Umweg. Das gefällt mir. Haben Sie es sich angewöhnt oder verloren?
+mahner: Er ist in der Küche, falls Sie ihn suchen. Er spült.
+-> ende
+=== zs_nele
+@start
+{flag:k2_haus_gut} nele: Ich hab bei dir auf das Haus aufgepasst! Es ist noch da!
+{flag:jonte_da} nele: Jonte sagt, die Grauen sind nett. Er sagt es so, wie man sagt, dass Wasser nass ist.
+{flag:jonte_tot} nele: Ein Grauer hat mir Jontes Marke gebracht. Er hat sie poliert. Ich hätte sie lieber dreckig gehabt.
+nele: Der in der Küche, der spült Teller, die schon sauber sind. Ich hab ihn gefragt, ob er Kinder hat. Da hat er den Teller noch mal gespült.
+-> ende
+=== zs_brink
+@start
+{flag:rat_buch} ratsfrau: Das offene Buch war Ihre Idee. Und es war gut. Jetzt schreibt noch jemand mit, und er schreibt nichts Falsches hinein. Ich weiß nur nicht, wie man jemandem widerspricht, der nur richtige Zahlen kennt.
+{flag:rat_bleibt} ratsfrau: Der Rat tagt seit neun Tagen. Es war noch nie so still in dem Saal. Er hat jedem seine Akte hingelegt. Die eigene.
+{flag:rat_markt} ratsfrau: Der Markt hat abgestimmt, ob die Grauen gehen sollen. Vierhundert zu vier. Und dann hat einer gefragt, wer den Kai fegt.
+{flag:vogt_lebt} ratsfrau: Molk hat gestern zum ersten Mal seine Enkelin von der Schule abgeholt. Er hat vor dem Tor gestanden und nicht gewusst, wie man das macht.
+-> ende
+=== zs_tee1
+@start
+{flag:zs_kueche_da} -> ende
+erzaehler: Es riecht nach Suppe. Das ist der letzte Ort in Varn, an dem es noch nach etwas riecht.
+erzaehler: Am Spülstein steht Herr Wenk. Er hat die Ärmel hochgekrempelt. Seine Unterarme sind voller Tinte, bis zum Ellbogen, in kleinen sauberen Reihen. Es sind Zahlen.
+harm: Er kommt jeden Tag um vier. Er isst nichts. Ich hab ihn gefragt, ob ihm meine Suppe nicht schmeckt, da hat er gesagt, er hat kein Recht darauf.
+harm: Kein RECHT. Auf SUPPE.
+wenk: Guten Abend. Bitte, setzen Sie sich. Ich bin gleich fertig. Es ist nur noch die Kelle.
+! flag zs_kueche_da
+-> ende
+=== zs_harm
+@start
+{!flag:zs_harm} -> neu
+{quest:zs_tee>=2} harm: Er hat seine Tasse stehen lassen. Sie war voll. Er hat sie nur festgehalten, damit er etwas zum Festhalten hat.
+{flag:zs_bund} harm: Du hast ihm die Hand gegeben. Ich sag nichts dazu. Ich mach nur gerade sehr laut den Schrank zu.
+-> ende
+@neu
+~ blick harm held
+harm: Komm her. Du bist dünner. Nein, du bist länger. Setz dich.
+{flag:topf_in_treib} harm: Und in meinem Topf liegt ein Kind, hör ich. Das ist ein guter Topf dafür. Da hast du auch schon dringelegen.
+{flag:v_tr_topf=1} harm: Mein Topf hat eine Beule mehr. Und er riecht nach Pauke.
+{flag:v_tr_topf=2} harm: Mein Topf ist wieder da. Man hat ihn einem Kind unterm Hintern weggezogen, hab ich gehört. Ich koch heut in einem anderen.
+harm: Hör zu. Ich hab in meinem Leben schon jeden bekocht, Schmuggler, Räte, einen Bischof. Aber der da macht mir Angst. Nicht, weil er böse ist. Weil er so aufräumt.
+! flag zs_harm
+-> ende
+=== zs_wenk
+@start
+~ blick wenk held
+erzaehler: Er trocknet sich die Hände ab, Finger für Finger. Dann setzt er sich dir gegenüber und legt das Buch zwischen euch, genau in die Mitte.
+wenk: Sie haben zwei Orte gesehen. Und Karrheim. Ich glaube, jetzt haben Sie genug Fragen. Ich beantworte sie. Ich lüge nicht, das wissen Sie. Ich weise Sie auch darauf hin, wenn Sie etwas nicht gefragt haben.
+{mit:yarel & flag:yarel_abende} -> yarel
+-> fragen
+@yarel
+~ blick yarel wenk
+yarel: Darf ich zuerst? Es ist nur eine kleine. Wer hat Lumen Aru getötet?
+~ stille 2.4
+erzaehler: Herr Wenk sieht dich an. Es ist kein Vorwurf darin. Er gibt dir nur die Zeit, die man jemandem gibt, der noch etwas sagen könnte.
+> Yarel, komm kurz mit hinaus. -> hinaus
+> Schweigen. -> schweigen
+@hinaus
+erzaehler: Ihr steht auf dem Kai, zwischen gefegten Netzen. Du sagst es ihm. Er nickt bei jedem Satz, als würde er mitschreiben.
+yarel: Du wusstest es. Seit dem Turm der Vei. Ich habe einundvierzigmal gefragt. Ich habe jedes Mal Danke gesagt.
+~ stille 1.6
+yarel: Ich gehe ein Stück. Nicht weit. Ich bin sehr zornig, und ich möchte es ordentlich machen.
+! flag yarel_wahrheit; setz yarel_abende 0; flag yarel_spaet; zust yarel -8; reserve yarel
+-> fragen
+@schweigen
+wenk: Sie, Herr Yarel. Er hatte Sie siebenunddreißigmal darum gebeten. Ich habe Ihnen das Glas gegeben. Es tut mir leid. Es war als Erleichterung gedacht.
+~ stille 2.4
+erzaehler: Yarel steht auf. Er schiebt den Stuhl an den Tisch, so wie er stand. Er sieht nicht Wenk an. Er sieht dich an.
+yarel: „Nein, Yarel. Nichts.“ Neunzehn Uhr vier.
+erzaehler: Dann ist er fort. Man hört nicht einmal die Tür.
+! flag yarel_wahrheit; setz yarel_abende 0; flag yarel_fort; zust yarel -25; abschied yarel; zust hedda -6; zust sefka -4
+-> fragen
+@fragen
+{!flag:zw_wer} -> wer
+{!flag:zw_leben} > Sie standen damals auf der Treppe zum Turm. -> leben ! flag zw_leben
+{!flag:zw_siebte} > Es waren sieben Städte. Wer ist die siebte? -> siebte ! flag zw_siebte
+{!flag:zw_glocken} > Was passiert, wenn alle Glocken schweigen? -> glocken ! flag zw_glocken
+{flag:thole_tot & !flag:zw_thole} > Thole ist an Ihrer Rückgabe gestorben. -> thole ! flag zw_thole
+{flag:posten>=1 & !flag:zw_posten} > Sie sagen immer „notiert“. Was steht da über mich? -> posten ! flag zw_posten
+> Und was wollen Sie von mir? -> will
+@will
+{!flag:zw_leben} -> leben
+{!flag:zw_siebte} -> siebte
+-> angebot
+@wer
+! flag zw_wer
+wenk: Teodor Wenk. Erster Amtsschreiber von Varn. Seit dreihundertneunundachtzig Jahren im Dienst. Ich habe nie gekündigt. Ich habe nur irgendwann aufgehört, älter zu werden.
+{mit:dorrin} dorrin: Der erste Amtsschreiber! Aber ... die erste Akte! Die Tinte! Das sind SIE?
+{mit:dorrin} wenk: Die Tinte war schlecht. Ich entschuldige mich dafür.
+wenk: Es ist keine Gnade und kein Fluch. Es ist nur eine offene Rechnung. Ich habe sie ausgestellt. Wer die Rechnung ausstellt, darf nicht gehen, bevor sie bezahlt ist.
+-> fragen
+@leben
+! flag zw_leben
+~ stille 1.4
+wenk: Ja. Das ist das eine Mal. Sie lagen im Schlick, und niemand würde Sie vermissen. Das stand so in meinem Buch, es war sogar der Grund, weshalb ich Sie ausgesucht hatte. Es musste ein Kind sein, das niemandem fehlt.
+{kennt:sefka} sefka: Sag das noch mal.
+wenk: Ich habe mich dabei verrechnet. Sie sehen es ja. Es stehen jetzt sehr viele Teller auf diesem Tisch.
+wenk: Das andere Mal war früher. Eine Glöcknerin kam nachts zu mir und fragte, was sie tun soll, damit man ihr das Kind nicht nimmt. Ich war ein junger Mann mit einer guten Handschrift. Ich habe gesagt: Halten Sie die Glocke an. Dann schläft es.
+~ stille 1.6
+erzaehler: Harm lässt etwas fallen. Es ist die Kelle.
+wenk: Ich habe Ihnen also das Leben gerettet. Zweimal. Ich erwarte keinen Dank. Ich führe es nur auf, damit es nicht fehlt.
+! xp 120; flag wenk_leben
+-> fragen
+@siebte
+! flag zw_siebte
+wenk: Die siebte war „          “.
+~ stille 1.4
+erzaehler: Er hat etwas gesagt. Du hast seinen Mund gesehen. Es war ein Wort, zwei Silben. Und es war, als hätte jemand für die Dauer eines Wortes die Welt zugehalten.
+wenk: Sehen Sie? Ich kann es sagen. Es kommt nur nicht an. Dreihundertdreißig Jahre lang habe ich es allen gesagt, die ich traf.
+{flag:si_loch} held: Nocturne Vei sagt, es hat Kanten.
+{flag:si_loch} wenk: Ja. Sie sind mit dem Lineal gezogen. Es war mein Lineal.
+{flag:um_form} held: Da war ein Gesicht in der Gussform.
+{flag:um_form} erzaehler: Er steht auf, geht zum Spülstein und spült eine Tasse, die schon sauber ist. „Ja“, sagt er, mit dem Rücken zu dir. „Sie hatte einen Schnupfen an dem Tag.“
+wenk: Man hat beschlossen, dass es sie nicht gab. Einstimmig. Ich habe den Strich gezogen. Ich sage Ihnen nicht, dass ich musste. Ich habe gefragt, ob es ein gerader Strich sein soll.
+! xp 120; flag wenk_strich
+-> fragen
+@glocken
+wenk: Dann kommt das Wasser zurück. Dorthin, wo es hingehört. Gleich verteilt, auf sechs.
+> Dann ertrinken sechs Städte. -> ertrinken
+@ertrinken
+wenk: Zum Teil. Ich habe es ausgerechnet. Möchten Sie die Zahl? Die meisten Leute möchten die Zahl nicht.
+> Nennen Sie sie. -> zahl
+> Nein. -> keine
+@zahl
+~ stille 1.6
+wenk: Vierunddreißigtausendzweihundertundsechs. Bei gutem Wind. Und auf der anderen Seite steht auch eine Zahl. Die hat noch nie jemand hören wollen.
+{mit:hedda} hedda: Er hat uns gezählt.
+! flag wenk_zahl; zust hedda 2
+-> fragen
+@keine
+wenk: Das ist in Ordnung. Ich trage sie so lange.
+-> fragen
+@thole
+~ blick wenk weg
+wenk: Eins.
+erzaehler: Er sagt nichts weiter. Er schlägt das Buch auf, zeigt dir eine Seite, auf der nur eine einzige Ziffer steht, und schlägt es wieder zu.
+-> fragen
+@posten
+erzaehler: Er schlägt eine Seite auf. Es ist deine. Sie ist sehr ordentlich.
+{flag:si_tropfen} wenk: Ein Fläschchen, Sirr. Unentgeltlich.
+wenk: Dann Niederlagen, bei denen Sie wieder aufgestanden sind. Es ist jedes Mal bezahlt worden. Haben Sie sich nie gefragt, von wem?
+wenk: Ich mahne es heute nicht an. Es liest es nur manchmal jemand mit, der Sie gernhat. Das kann ich nicht verhindern.
+-> fragen
+@angebot
+wenk: Ich brauche jemanden, der fragen kann. Dafür waren Sie bestellt. Nicht zum Versinken. Zum Fragen. Man hat damals nur bis „ein Kind“ gelesen.
+wenk: Kommen Sie mit mir. Wir halten an, was noch läutet, und dann gehen wir gemeinsam nachsehen, wer da unten seit dreihundert Jahren für uns bezahlt. Ich bitte Sie. Ich habe das Wort lange nicht benutzt.
+> Ich gehe mit Ihnen. Man muss es wenigstens wissen. -> ja
+> Ich will es auch wissen. Aber nicht für vierunddreißigtausend Leute. -> halb
+> Nein. Und lassen Sie die Glocken in Ruhe. -> nein
+@ja
+erzaehler: Er gibt dir die Hand. Sie ist kühl und trocken, und er drückt sie genau einmal.
+wenk: Danke. Das notiere ich nicht.
+harm: Was machst du da, Kind?
+! flag zs_bund; zust hedda -5; zust sefka -4; zust brack -4; zust bente_g 3; zust iven -4
+-> fehlt
+@halb
+wenk: Dann wollen wir dasselbe und können nicht zusammen gehen. Das ist die ärgerlichste Sorte.
+! flag zs_halb; zust hedda 4; zust sefka 3; zust iven 4
+-> fehlt
+@nein
+wenk: Ich habe damit gerechnet. Ich hatte die Antwort mit Bleistift eingetragen, für alle Fälle.
+! flag zs_nein; zust brack 4; zust sefka 3; zust hedda 2
+-> fehlt
+@fehlt
+erzaehler: Er steht auf, spült seine volle Tasse aus und nimmt den Mantel. „Um sechs ist Niedrigwasser“, sagt er. „Man kann dann zum Turm hinüberlaufen. Eine Glocke halte ich noch selbst an. Ich möchte niemanden schicken, der es nicht will.“
+! verrat geht; quest zs_tee 2; karte zs_amt; stunden 2
+{flag:verrat} erzaehler: Erst als die Tür zu ist, siehst du es. Ein Stuhl ist leer, der eben noch besetzt war. Auf dem Teller liegt ein Zettel.
+{!flag:verrat} erzaehler: Erst als die Tür zu ist, merkst du, dass er etwas liegen gelassen hat. Eine Karte: „Lizenzamt. Frau Vossen erwartet Sie.“
+{flag:verrat_hedda} zettel: „Ich hab nachgezählt, was du ihm schuldest. Das geht nicht. Ich mach das. Iss was. Hedda.“
+{flag:verrat_brack} zettel: „Du schuldest ihm etwas. Ich habe zwei Arme. Es dauert elf Tage. Warte hier. Brack.“
+{flag:verrat_iven} zettel: „Er war es. Seine Stimme, damals, hinter der Kapellenwand. Ich muss ihn etwas fragen. Und deine Seite ist so voll. Verzeih mir. Iven.“
+{flag:verrat_dorrin} zettel: „Er hat meine Abschrift gekauft! Ohne ihn hätte das alles nie jemand erfahren! Ich muss das in Ordnung bringen! Entschuldigung! D.“
+{flag:verrat_bente_g} zettel: „Schulden kauft man ab, bevor sie teurer werden. Sei nicht böse. Oder doch, aber iss vorher. B.“
+{flag:verrat_pippa} zettel: „Deine Schulden sind jetzt MEINE. Hab ich mir genommen. Kannst nichts machen. Pippa.“
+{flag:verrat_yarel} zettel: „Zwanzig Uhr zwei. Ich habe viele Kränkungen getragen. Eine Rechnung ist auch nur eine. Yarel.“
+{flag:verrat_ilune} zettel: „Ich habe gefragt, ob ich etwas für dich tun darf. Du hast geschlafen. Ich nehme das als Vielleicht. Ilune.“
+{flag:verrat & flag:posten>=1} sefka: Das ist kein Verrat. Oder? Das ist ... sag mir, wie das heißt. Ich hau ihm trotzdem eine runter.
+-> ende
+=== zs_amt_an
+@start
+erzaehler: Das Lizenzamt. Es ist gelüftet. Die Akten liegen auf Kante, und an der Wand, wo elf Jahre lang „Heute geschlossen“ hing, hängt nichts. Das ist beinahe das Unheimlichste.
+-> ende
+=== zs_empfang
+@start
+{flag:zs_amt_frei} kellnerin: Wir haben geöffnet. Ich weiß nur nicht mehr, wofür.
+{flag:zs_amt_frei} -> ende
+{flag:zs_schaerpe} kellnerin: Frau Vossen ist hinten im Lesesaal. Den Gang links. Möchten Sie einen Keks?
+{flag:zs_schaerpe} -> ende
+kellnerin: Willkommen. Bitte nehmen Sie keine Nummer. Wir nehmen Sie gleich dran.
+> Ich suche jemanden, der zu mir gehört. -> suche
+{flag:zs_bund} > Herr Wenk hat mir die Hand gegeben. -> bund
+{geist>=6} > [Geist 6] Ich komme wegen der Beschwerde. -> beschwerde
+> Aus dem Weg. -> weg
+@suche
+kellnerin: Hinten, im Lesesaal. Aber die Herren im Gang sind angewiesen, niemanden durchzulassen, der laut ist. Sind Sie laut?
+{mit:brack} brack: Ja.
+{!mit:brack} sefka: Ja!
+-> ende
+@bund
+kellnerin: Oh. Dann gehören Sie ja zu uns. Hier. Sie steht Ihnen bestimmt.
+erzaehler: Du bekommst eine graue Schärpe. Sefka sieht sehr demonstrativ aus dem Fenster.
+! flag zs_schaerpe; zust sefka -1
+-> ende
+@beschwerde
+kellnerin: Welche Beschwerde?
+held: Über die Beschwerdestelle.
+~ stille 1.4
+kellnerin: Die Beschwerdestelle hat eine Beschwerde. Das ist ... darauf sind wir nicht vorbereitet. Bitte. Gehen Sie durch. Gehen Sie ganz schnell durch.
+! flag zs_schaerpe; xp 80
+-> ende
+@weg
+kellnerin: Selbstverständlich. Die Herren im Gang kümmern sich um alles Weitere.
+-> ende
+=== zs_fach
+@start
+{flag:zs_mantel} erzaehler: Das Fach ist leer. Unten klebt ein Bonbon. Es ist genehmigt.
+{flag:zs_mantel} -> ende
+erzaehler: Pells Fach. Es ist das einzige in diesem Raum, das noch unordentlich ist. Ein halber Stempel: „IGT“. Drei Bonbons. Und ganz hinten, in Packpapier, ein Lotsenmantel, so sorgfältig gefaltet, dass er beinahe viereckig ist.
+{flag:rike_mann} held: Das ist Bojes Mantel.
+{!flag:rike_mann} erzaehler: Im Kragen steht ein Name, mit Wäschetinte. „Boje Vossen.“
+{mit:hedda} hedda: Boje. Der Schwimmlehrer. Er hat jedem Kind in Varn gesagt: Nicht zappeln. Er hat ihn am Kai abgelegt, bevor er hineinging. Gefaltet. Damit er nicht nass wird.
+! flag zs_mantel; flag zs_stempel; xp 60
+-> ende
+=== zs_verrat
+@start
+{flag:verrat_hedda} -> hedda
+{flag:verrat_brack} -> brack
+{flag:verrat_iven} -> iven
+{flag:verrat_dorrin} -> dorrin
+{flag:verrat_bente_g} -> bente
+{flag:verrat_pippa} -> pippa
+{flag:verrat_yarel} -> yarel
+-> ilune
+@hedda
+hedda: Ich zähle seine Akten. Für jede hundert streicht er dir einen Posten. Ich bin bei siebentausend. Es ist eine sehr ruhige Arbeit.
+-> wahl
+@brack
+brack: Ich trage Regale. Warum bist du hier? Ich habe geschrieben, wie lange es dauert.
+-> wahl
+@iven
+iven: Er war es. Ich habe ihn gefragt, und er hat Ja gesagt. Er hat mich damals gebeten, das Kind nicht zu melden. Das war die Stimme, für die ich elf Jahre lang Kerzen angezündet habe. Ein Schreiber hinter einer Wand.
+iven: Und weißt du, was das Schlimmste ist? Es war ein guter Rat.
+-> wahl
+@dorrin
+dorrin: Er hat sehr gutes Papier. Ich schreibe alles noch einmal ab, was ich ihm verkauft habe. Diesmal mit den Stellen, die ich weggelassen hatte. Es sind viele Stellen.
+-> wahl
+@bente
+bente_g: Ich handle ihn herunter. Er lässt nicht mit sich handeln, das ist das Furchtbare. Er sagt die Zahl, und sie stimmt.
+-> wahl
+@pippa
+pippa: Meine Schulden! Finger weg! Ich falte Papier. Er sagt, für jeden Stapel wird es weniger. Es wird aber gar nicht weniger. Es wird ordentlicher.
+-> wahl
+@yarel
+yarel: Ich höre mir die Leute an, die anstehen. Es steht nur keiner mehr an. Also höre ich den Mahnern zu. Sie haben alle eine Tür, durch die jemand nicht wiederkam.
+-> wahl
+@ilune
+ilune: Ich verbinde den Mahnern die Füße. Sie stehen zu viel. Sie haben mich nie gefragt, zu wem ich gehöre. Das war angenehm und nicht richtig.
+-> wahl
+@wahl
+> Du gehörst nicht hierher. Komm nach Hause. -> haus
+> Du hättest es mir sagen müssen. -> sagen
+> Die Posten gehören mir. Ich will sie behalten. -> behalten
+@haus
+~ stille 1.4
+erzaehler: Eine Schärpe fällt auf den Boden. Jemand hebt sie auf und legt sie zusammen. Es ist ein höfliches Haus.
+-> kommt
+@sagen
+~ stille 1.4
+erzaehler: „Dann hättest du Nein gesagt.“ Das stimmt. Man sieht euch beiden an, dass es stimmt.
+-> kommt
+@behalten
+~ stille 1.6
+erzaehler: „Das ist die dümmste Antwort, die du geben konntest.“ Es klingt aber nicht so. Es klingt, als hätte jemand sehr lange auf genau die gewartet.
+! flag posten_stolz
+{flag:verrat_hedda} ! zust hedda 5
+{flag:verrat_brack} ! zust brack 5
+{flag:verrat_iven} ! zust iven 5
+{flag:verrat_bente_g} ! zust bente_g 5
+{flag:verrat_pippa} ! zust pippa 5
+{flag:verrat_ilune} ! zust ilune 5
+{flag:verrat_yarel} ! zust yarel 5
+{flag:verrat_dorrin} ! zust dorrin 5
+-> kommt
+@kommt
+sefka: Und jetzt hau ich dir eine runter.
+erzaehler: Sie tut es nicht. Sie sucht nur sehr umständlich etwas in ihrer Tasche und findet ein Stück Käse.
+! verrat kommt; quest zs_tee 3; xp 120
+{gruppe>=5} erzaehler: Ihr seid jetzt einer mehr, als ins Boot passt. Der Rückkehrer geht an Bord und sieht dort nach dem Rechten.
+-> ende
+=== zs_rike1
+@start
+{quest:zs_tee=2 & flag:verrat} rike: Da drüben sitzt jemand von euch. Redet erst mal miteinander. Das hier läuft nicht weg. Leider.
+{quest:zs_tee=2 & flag:verrat} -> ende
+{quest:zs_tee=2} ! quest zs_tee 3
+{quest:zs_rike=1} -> wieder
+rike: Dritte Sandbank, südlich. Ihr habt es also zurückgeschafft. Setzt euch. Oder steht. Hier wird keinem mehr vorgeschrieben, was er tun soll. Es ist sehr anstrengend.
+{flag:rike_frage} rike: Du hast mich mal gefragt, was er dafür haben will. Ich hab die Antwort jetzt. Nichts. Er will nichts dafür haben. Das ist das Schlimmste an ihm.
+> Er wird sechs Städte ertränken. -> ertrinken
+> Warum hilfst du ihm? -> warum
+@ertrinken
+rike: Ja. Er hat mir die Zahl gesagt. Ich habe gefragt. Kannst du dir vorstellen, wie lange es her ist, dass mir jemand eine Zahl gesagt hat und sie hat gestimmt?
+-> warum
+@warum
+~ stille 1.2
+rike: Mein Mann war einer der Neunundzwanzig. Das Amt hat mir elf Jahre lang geschrieben, er sei „vorübergehend nass“. Weißt du, wer als Erster gesagt hat: Er ist ertrunken, Frau Vossen, und es hat jemand daran verdient? Der da.
+rike: Er hat für Boje gerechnet. Keiner sonst. Und jetzt soll ich ihn aufhalten, weil euch das Ergebnis nicht gefällt?
+> Es muss etwas geben, das nicht in seine Spalten passt. -> grund
+> Dann muss ich an dir vorbei. -> kampf
+@grund
+rike: Dann bring es mir. Einen Grund. Einen einzigen, der sich nicht zusammenzählen lässt. Hier. Halt das mal, mir ist warm.
+erzaehler: Sie zieht die graue Schärpe aus und drückt sie dir in die Hand. Darunter trägt sie noch die Lotsenjacke.
+! quest zs_rike 1; flag zs_schaerpe
+-> wieder
+@wieder
+rike: Und? Hast du was gefunden?
+{flag:zs_mantel} > Bojes Mantel. Gefaltet. Da steckt noch etwas in der Tasche. -> mantel
+{flag:zs_mantel} > Er lag elf Jahre in einem Fach. Was willst du jetzt tun, Rike? Nicht er. Du. -> du
+> Nein. Nur Zahlen. -> zahlen
+> Ich will nicht mehr reden. -> kampf
+> Noch nicht. -> ende
+@mantel
+~ stille 1.8
+erzaehler: Sie erkennt ihn, bevor er ausgepackt ist. An den Falten. Sie greift in die linke Tasche, ohne zu suchen, und zieht einen Zettel heraus.
+zettel: „Dritte Sandbank, südlich. Bin zum Essen da.“
+~ stille 2.4
+rike: Er war nicht zum Essen da.
+rike: Er hat es aber vorgehabt. Das steht hier. Das steht in keinem Buch. Das kann man nicht ... Wo soll man das denn hinschreiben?
+held: Nirgends.
+rike: Nein. Nirgends.
+! versprechen zs_rike gehalten; zust hedda 6; zust sefka 4; zust brack 4
+-> seite
+@du
+rike: Ich ...
+~ stille 2.0
+rike: Das hat mich auch noch keiner gefragt. Alle haben mir gesagt, was mir zusteht.
+rike: Ich will auf ein Boot. Ich will jemanden anschreien, weil er zu nah an der Sandbank ist. Und ich will, dass er danach noch da ist, damit er mir widersprechen kann.
+erzaehler: Sie geht in den Gang hinaus. „Feierabend!“, hört man. „Ja, ihr alle! Geht nach Hause! Nein, ohne Quittung!“
+! versprechen zs_rike anders; zust hedda 5; zust pippa 5; zust sefka 4
+-> seite
+@zahlen
+rike: Ja. Das hatte ich mir gedacht.
+erzaehler: Sie nimmt ihre Schärpe wieder und bindet sie um. Sie macht zwei Knoten.
+rike: Geht trotzdem durch. Er will, dass ihr zum Turm kommt. Ich halte keinen auf, der gern wohin möchte.
+! versprechen zs_rike gebrochen; quest zs_rike 2; quest zs_tee 4; flag zs_amt_frei; karte zs_turm
+-> ende
+@seite
+! quest zs_rike 2; flag rike_seite; flag zs_amt_frei; quest zs_tee 4; karte zs_turm; xp 150
+rike: Er ist schon drüben. Beim Turm. Er wollte es allein machen, damit keiner von uns es getan hat. So einer ist das. Beeilt euch. Und südlich halten.
+-> ende
+@kampf
+rike: Schade. Bitte nach dir.
+! flag zs_rike_kampf
+-> ende
+=== zs_rike_aus
+@start
+rike: Gut. Gut! Ich hab ... ich bin Lotsin, verdammt. Ich steche doch keine Leute.
+~ stille 1.2
+{!flag:zs_mantel} erzaehler: Sie sitzt auf dem Boden, den Speer über den Knien, und sieht auf ihre Schärpe, als hätte ihr die jemand im Schlaf umgebunden.
+{flag:zs_mantel} erzaehler: Du legst ihr den Mantel um. Sie erkennt ihn an den Falten. Sie sagt sehr lange nichts.
+{flag:zs_mantel} ! flag rike_seite; zust hedda 4
+rike: Er ist drüben, beim Turm. Er wollte es allein machen. Geht schon. Südlich halten.
+{!quest:zs_rike>=1} ! quest zs_rike 1
+{!quest:zs_rike>=2 & flag:zs_mantel} ! versprechen zs_rike gehalten; quest zs_rike 2
+{!quest:zs_rike>=2 & !flag:zs_mantel} ! versprechen zs_rike gebrochen; quest zs_rike 2
+! quest zs_tee 4; flag zs_amt_frei; karte zs_turm; xp 100
+-> ende
+=== zs_turm_an
+@start
+erzaehler: Das Watt liegt offen, viel weiter als damals. Hier bist du mit einer Laterne hinübergelaufen. Die Laterne hatte Sefka. Du hattest Angst.
+{flag:ausgang=1} erzaehler: Im Turm hängt eine Schiffsglocke an der Stelle, an der die große hing. Der Rat hat sie dort aufhängen lassen. „Damit es nicht so leer aussieht.“
+{flag:ausgang=2} erzaehler: Sie läutet. Hier hört man es mit den Füßen. Jemand da unten zieht am Seil, seit Wochen, ohne Pause, und trifft jedes Mal.
+{flag:ausgang=3} erzaehler: Die Glocke hängt wieder. An der Stelle, wo dein Name im Metall stand, ist es glatt. Man könnte sich darin spiegeln.
+{flag:rike_seite} erzaehler: Auf den Steinen liegen graue Schärpen, sorgfältig gefaltet. Hier hat jemand Feierabend gemacht.
+-> ende
+=== zs_turm_wenk
+@start
+~ blick wenk weg
+erzaehler: Er hat den Mantel ausgezogen und über das Geländer gelegt. In Hemdsärmeln sieht er aus wie jemand, der gleich eine Leiter hinaufsteigt, obwohl ihm davon schwindlig wird.
+wenk: Sie sind gekommen. Ich habe noch nie eine selbst angehalten, wissen Sie das? Ich habe immer nur jemandem gezeigt, wie es geht.
+{flag:thole_tot} wenk: Nach Umbra dachte ich, das ist nicht in Ordnung. Wenn etwas daraus folgt, soll es bei mir stehen.
+{flag:ausgang=2} wenk: Sie dort unten läutet seit sechs Wochen. Ich möchte nur, dass sie sich einmal hinsetzen kann. Eine Stunde. Sie hat mir damals vertraut.
+{flag:zs_bund} > Ich halte mit. -> mit
+> Tun Sie es nicht. -> nicht
+> Dann tun Sie es. Und bleiben Sie hier stehen und sehen hin. -> hin
+@mit
+erzaehler: Es braucht vier Hände. Seine zittern. Als der Klöppel stillsteht, merkst du, dass er leise mitgezählt hat.
+! setz zs_wenk 1
+-> still
+@nicht
+wenk: Bitte verzeihen Sie.
+erzaehler: Er sagt es und tut es im selben Augenblick. Er ist schneller, als man denkt. Er ist sehr lange sehr geduldig gewesen.
+! setz zs_wenk 2; zust brack 2
+-> still
+@hin
+~ stille 1.4
+wenk: Ja. Das ist angemessen.
+erzaehler: Er greift nach dem Klöppel, wie man nach einer Hand greift. Er sieht hin. Er macht die Augen nicht einmal zu.
+! setz zs_wenk 3; zust hedda 3; zust iven 3
+-> still
+@still
+! klang glocke
+~ stille 2.4
+erzaehler: Dann geht das Meer. Es geht nicht zurück wie bei einer Ebbe. Es geht wie jemand, der gerufen wurde. Weit draußen, wo sonst nur Wasser ist, kommt ein Dachfirst heraus. Dann noch einer. Dann ein ganzer Markt.
+{mit:dorrin} dorrin: Tiefvarn. In der Sonne. In der SONNE!
+sefka: Da sind wir gewesen. Da war es dunkel.
+wenk: Eine Woche ungefähr. Dann kommt es wieder, und mehr davon. Darunter liegt noch etwas. Es ist älter als Varn und spricht nicht. Die dort haben nie gelernt zu vergessen, weil man vergessen hat, es ihnen zu sagen.
+wenk: Fragen Sie sie. Sie können das ja. Ich darf es nicht mehr. Sie fürchten mich. Sie haben recht.
+erzaehler: Er nimmt seinen Mantel. Auf der Treppe bleibt er noch einmal stehen, dreht sich halb um und findet kein Wechselgeld.
+! quest zs_tee 5; flag zs_ende; xp 200; heile
+{flag:pfade3} ! karte sa_markt
+{!flag:pfade3} obrecht: Einer der drei Orte fehlt noch. Dort läutet es noch. Oder eben nicht mehr. Wir sollten nachsehen, bevor wir hinuntersteigen.
+{flag:pfade3} obrecht: Ich kann das Schiff nicht über Land fahren. Ich habe es überlegt. Ihr müsst laufen.
+! geh schiff:
+-> ende
+=== zs_feuer_sefka
+@start
+erzaehler: Sefka hat drei Stücke Holz so gelegt, dass sie aussehen wie ein Haus. Dann zündet sie es an.
+sefka: „Ein Kind, das niemandem fehlt.“ Das hat er gesagt.
+~ stille 1.4
+> Damals hat es gestimmt. -> damals
+> Er hat auch gesagt, er hat sich verrechnet. -> verrechnet
+@damals
+sefka: Elf Minuten lang hat es gestimmt! So lange hat Maren gebraucht!
+-> ich
+@verrechnet
+sefka: Um EINS. Er hat sich um eins verrechnet. Um mich.
+-> ich
+@ich
+sefka: Ich hab mal gefragt, ob wir dich zurückbringen können. Da warst du drei Wochen da und hast geschrien. Maren hat gesagt: Wohin denn? Und da hab ich nachgedacht, und mir ist nichts eingefallen.
+sefka: Und dann warst du halt meins.
+! zust sefka 5; xp 60
+-> ende

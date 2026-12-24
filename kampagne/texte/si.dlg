@@ -1,0 +1,757 @@
+# Freie Mitte: Sirr. Ein Prozess
+=== si_heim
+@start
+erzaehler: Es ist Mittag, und die Stadt schläft. Vor jedem Fenster hängt dunkles Tuch. Am Kai steht ein Schild: „Bitte leise anlegen. Man erinnert sich daran.“
+{flag:pfade2} erzaehler: Eine Frau kehrt den Kai. Sie kehrt immer dieselben drei Steine. Dann sieht sie den Besen an, als hätte er etwas gefragt.
+obrecht: Ich habe leise angelegt. Es waren vierzig Tonnen. Leiser geht es nicht.
+~ stille 0.8
+erzaehler: Als die Sonne fort ist, gehen die Tücher auf, alle zugleich. Dahinter stehen Leute, sehr groß, sehr schmal, und sehen zu euch herunter. Jeder einzelne merkt sich euch.
+{mit:sefka} sefka: Ich hab mir die Nase abgewischt. Mit dem Ärmel. Das wissen die jetzt für immer, oder?
+{mit:hedda} hedda: Ja.
+{flag:treib_zurueck} erzaehler: Auf dem Schiff hängt noch ein Zettel aus Treib. „Mein Platz.“ Er klebt an der Reling, und keiner hat ihn abgemacht.
+! flag sirr_da; karte si_terrassen
+-> ende
+=== si_empfang
+@start
+{quest:si_prozess>=1} schoeffin: Das Gericht sitzt auf den Terrassen. Es sitzt seit elf Nächten. Bitte beeilen Sie sich in angemessener Weise.
+{quest:si_prozess>=1} -> ende
+schoeffin: Guten Abend. Siebzehn Uhr einundfünfzig. Sie haben mit dem linken Fuß zuerst den Kai betreten. Das ist nicht wichtig. Ich sage es nur, weil es jetzt da ist.
+> Sie merken sich wirklich alles? -> alles
+> Wir suchen Ihre Glocke. -> glocke
+@alles
+schoeffin: Alles. Vor dreihundertdreiundsechzig Jahren haben wir das Vergessen hergegeben. Man fand, es sei das Entbehrlichste, was man hat.
+schoeffin: Versuchen Sie einmal, mit jemandem verheiratet zu sein, der noch weiß, wie Sie am elften März geseufzt haben.
+-> glocke
+@glocke
+schoeffin: Die Bleib-Glocke. Niemand geht dort hinauf, solange der Prozess dauert. Und er dauert, weil uns etwas fehlt.
+~ stille 1.0
+schoeffin: Lumen Aru ist tot. Unser oberster Verzeiher. Vor zwölf Nächten, in seinem Zimmer. Und in einer Stadt, in der niemand vergisst, erinnert sich niemand, wer es war.
+> Das ist nicht möglich. -> moeglich
+> Und was habe ich damit zu tun? -> ich
+@moeglich
+schoeffin: Nein. Deshalb schlafen wir so schlecht.
+-> ich
+@ich
+schoeffin: Wir brauchen einen Vorsitz. Er muss unbefangen sein. Das ist hier keiner. Der letzte Richter wusste noch, dass ihm der Angeklagte als Kind die Mütze versteckt hat. Aber Sie! Sie haben heute Morgen etwas gegessen. Was war es?
+> Brot. Glaube ich. -> brot
+> Das weiß ich nicht mehr. -> brot
+@brot
+erzaehler: Hinter ihr raunen zwanzig Leute. Es klingt beinahe neidisch.
+schoeffin: „Glaube ich.“ Hören Sie das? Großartig. Sie sind ernannt.
+{mit:hedda} hedda: Man hat dich zum Richter gemacht, weil du dir nichts merken kannst.
+{flag:karr_zurueck} schoeffin: Aus Karrheim kam ein Brief. Darin stand „vielleicht“. Wir haben ihn neunzigmal gelesen. Man kann sich an ein Vielleicht so schlecht erinnern.
+! quest si_prozess 1; karte si_terrassen
+-> ende
+=== si_hafen1
+@start
+{flag:sirr_ende} -> danach
+sirrin: Ihre Laterne pendelt genauso wie die von einem Mann, der am dritten Mai vor sechzehn Jahren hier war. Er hat mir ein Seil nicht zurückgegeben.
+> Das tut mir leid. -> leid
+> Wie sah er aus? -> aus
+@aus
+sirrin: Schmal. Grau. Er hat es durchaus zurückgeben wollen, sagte er, und er hat es notiert. Neulich kam er und brachte zwei.
+-> ende
+@leid
+sirrin: Sie waren es ja nicht. Aber es ist schön, dass es jemandem leidtut. Ich lege es dazu.
+-> ende
+@danach
+{flag:sirr_zurueck} sirrin: Jemand schuldet mir ein Seil. Oder ich jemandem. Was für ein milder Abend.
+{flag:sirr_bleibt} sirrin: Zwei Seile. Eins geliehen am dritten Mai. Es ist alles noch da.
+{flag:sirr_geteilt} sirrin: Ich habe das mit dem Seil abgegeben. Meine Frau trägt es jetzt. Sie sagt, es wiegt fast nichts. Dafür nehme ich ihre Schwester.
+-> ende
+=== si_terr_an
+@start
+{quest:si_prozess<=1} erzaehler: Die Terrassen sind voll. Achthundert Leute sitzen auf Stufen und schweigen einander an. Es ist kein leeres Schweigen. Es ist ein vollgestelltes.
+{quest:si_prozess<=1} erzaehler: In der Mitte steht ein Mann hinter einem kleinen Zaun und bewegt die Lippen.
+{quest:si_prozess<=1 & mit:pippa} pippa: Warum guckt der da die da so an?
+{quest:si_prozess<=1 & mit:pippa} sirrina: Sie hat ihm beim Essen das größere Stück gegeben. Und es dann gesagt.
+{quest:si_prozess=4} erzaehler: Als du kommst, stehen sie auf. Alle achthundert. Es macht fast kein Geräusch.
+-> ende
+=== si_gericht
+@start
+{quest:si_prozess<=0} schoeffin: Sind Sie der Vorsitz? Jemand soll am Kai gewartet haben. Nun, dann hier. Sie wissen noch, was Sie gestern anhatten? Nicht genau? Wunderbar.
+{quest:si_prozess<=0} ! quest si_prozess 1
+{quest:si_prozess<=1} -> eroeffnen
+{quest:si_prozess=2 & flag:si_spur>=3} -> drei
+{quest:si_prozess=2} schoeffin: Uns fehlen Aussagen. Die Saite im Klanggarten, Nocturne Vei in ihrem Turm und der Angeklagte selbst. In beliebiger Reihenfolge. Wir vergessen sie nicht.
+{quest:si_prozess=2} -> ende
+{quest:si_prozess=3} schoeffin: Das Verzeihhaus. Oben auf dem Hügel. Man geht dort gebückt hinein und etwas weniger gebückt wieder hinaus. Früher jedenfalls.
+{quest:si_prozess=3} -> ende
+{quest:si_prozess=4} -> urteil
+schoeffin: Das Gericht ist geschlossen. Man hat die Stühle hochgestellt. Zum ersten Mal seit zweihundert Jahren weiß niemand, auf welchem er gesessen hat.
+-> ende
+@eroeffnen
+schoeffin: Der Fall. Lumen Aru, zweihunderteinundsechzig Jahre alt, Verzeiher. Gefunden am Morgen in seinem Stuhl. Kein Kampf. Ein leeres Glas. Und eine Tür, die abgeschlossen war.
+schoeffin: Angeklagt: Ovi, Dichter. Er hatte als Einziger ein Motiv. Also, als Einziger ein ausgesprochenes.
+ovi: Zweihundertzwölf Jahre!
+schoeffin: Wir wissen, wo jeder in jener Nacht war. Von jedem. Nur neun Leute haben eine Lücke. Eine Stunde, einen Abend. Sauber, wie ausgeschnitten.
+{!flag:pfade2} schoeffin: Es gibt seit kurzem Fläschchen. Ein Tropfen, und eine Sache ist fort. Ein Herr verschenkt sie. Er ist sehr höflich.
+{flag:pfade2} schoeffin: Es gab Fläschchen. Ein Tropfen, und eine Sache ist fort. Ein Herr hat sie verschenkt. Seit die Glocke schweigt, braucht man sie nicht mehr. Wir haben gestern vergessen, das Gericht zu lüften. So etwas ist noch nie vorgekommen.
+> Dann fange ich mit den Aussagen an. -> los
+{geist>=6} > [Geist 6] Eine Tür, die von wo abgeschlossen war? -> tuer
+@tuer
+~ stille 1.0
+schoeffin: Von außen.
+erzaehler: Man merkt, dass das bisher keinem aufgefallen ist. Nicht, weil sie es vergessen hätten. Weil es jeder wusste und jeder dachte, die anderen hätten es schon bedacht.
+! xp 60
+-> los
+@los
+schoeffin: Die Saite im Klanggarten hat in jener Nacht etwas aufgefangen. Nocturne Vei hatte Besuch. Und Ovi möchte etwas vortragen. Er möchte immer etwas vortragen.
+! quest si_prozess 2; karte si_garten; karte si_archivar
+-> ende
+@drei
+schoeffin: Drei Aussagen. Was haben wir?
+held: Eine Stimme, die Bitte sagt. Einen Dichter, der vor der Tür stand und kein Mörder ist. Und einen Schüler mit einem Loch im Abend.
+~ blick schoeffin held
+schoeffin: Und Nocturne Vei?
+held: Hat mir etwas über Briefe erzählt.
+erzaehler: Das stimmt. Es ist nur nicht alles. Achthundert Leute merken sich, wie du dabei geklungen hast.
+schoeffin: Dann fehlt das Zimmer. Das Verzeihhaus ist seit Arus Tod geschlossen. Man hört darin jemanden. Es ist niemand, den wir kennen. Und wir kennen jeden.
+! quest si_prozess 3; karte si_haus
+-> ende
+@urteil
+schoeffin: Der Vorsitz hat das Zimmer gesehen. Der Vorsitz hat das Wort. Es wird bleiben, wie immer es lautet.
+{quest:si_yarel=2} -> yarel
+-> spruch
+@yarel
+~ blick yarel held
+yarel: Haben wir heute etwas gefunden?
+erzaehler: Er steht am Rand der ersten Stufe, das leere Fläschchen in der Hand. Er fragt es nicht für das Gericht. Er fragt es so, wie er es immer fragt.
+> Ja. Komm kurz mit hinter die Säule. -> sagen
+> Hier. Der Brief lag in seinem Tisch. Lies ihn, bevor ich rede. -> brief
+> Nein, Yarel. Nichts. -> nein
+@sagen
+! rede si_yarel_sagen
+-> ende
+@brief
+! rede si_yarel_brief
+-> ende
+@nein
+~ stille 1.4
+yarel: Neunzehn Uhr vier. „Nein, Yarel. Nichts.“ Danke. Dann suche ich weiter.
+! versprechen si_yarel gebrochen; quest si_yarel 3; flag yarel_abende; zust hedda -4; zust sefka -3
+-> spruch
+@spruch
+schoeffin: Wer war es?
+{flag:yarel_wahrheit} > Yarel. Weil Aru ihn darum gebeten hat. -> wahr
+> Lumen Aru hat es selbst so gewollt. Mehr gehört niemandem. -> aru
+> Ovi. -> ovi
+> Ich brauche noch einen Moment. -> ende
+@wahr
+~ stille 1.8
+erzaehler: Es geht durch die Reihen wie ein Wind, der an jedem einzeln vorbeimuss.
+{mit:yarel} yarel: Es stimmt. Ich weiß es nicht mehr. Aber es stimmt.
+schoeffin: Er hat ihn gebeten?
+held: „Bevor ich noch einmal Bitte sagen muss.“ Sie haben es alle gehört. Es hängt seit zwölf Nächten im Klanggarten. Niemand wollte wissen, wer da spricht.
+erzaehler: Eine alte Frau in der dritten Reihe steht auf. „Ich habe es gewusst“, sagt sie. „Dass er nicht mehr konnte. Ich habe ihm trotzdem noch die Sache mit meiner Schwester gebracht.“ Dann steht noch einer auf. Dann hundert.
+! setz si_urteil 1; flag si_traegt; zust yarel 8; zust hedda 4; zust iven 4
+-> frei
+@aru
+~ stille 1.6
+schoeffin: Und wer hat ihm geholfen?
+held: Das ist die Frage, die ich nicht beantworte.
+erzaehler: Achthundert Leute merken sich, dass du es weißt. Es wird immer da sein. Man wird dich noch in hundert Jahren grüßen als den, der es wusste und den Mund hielt. Es gibt schlechtere Grüße.
+! setz si_urteil 2; zust yarel 4; zust bente_g 4; zust brack -4
+{flag:yarel_wahrheit} ! flag si_traegt
+-> frei
+@ovi
+~ stille 2.0
+ovi: Was? Aber ich ... ich war doch vor der Tür. Ich habe gereimt!
+{mit:brack} brack: Das ist falsch.
+erzaehler: Er sagt es laut. Alle hören es. Alle werden es immer gehört haben.
+schoeffin: Der Vorsitz hat gesprochen.
+erzaehler: Ovi bekommt ein Fläschchen. Es ist das Strengste, was sie haben, jetzt, wo sie es haben. Er trinkt. Dann sieht er das Blatt in seiner Hand an und fragt, von wem das schöne Gedicht sei.
+! setz si_urteil 3; flag si_ovi_leer; zust brack -10; zust hedda -8; zust sefka -8; zust yarel -10; zust iven -6; zust pippa -8
+-> glocke
+@frei
+schoeffin: Ovi, Sie sind frei. Es wird Ihnen niemand vergessen, dass Sie es fast nicht waren.
+ovi: Darf ich dazu etwas vortragen?
+schoeffin: Nein.
+-> glocke
+@glocke
+schoeffin: Und nun das andere. Solange die Glocke bleibt, wie sie ist, geht diese Nacht nie vorbei. Wir hatten eine Abstimmung. Achthundert Stimmen, jede mit Begründung, seit dreihundert Jahren. Wir trauen uns nicht mehr.
+{!flag:pfade2} schoeffin: Gehen Sie hinauf. Entscheiden Sie. Sie können es ja nachher vergessen.
+{flag:pfade2} schoeffin: Sie schweigt schon. Der Höfliche war oben. Gehen Sie hinauf und sagen Sie uns, ob es so bleiben soll. Bitte bald. Ich habe eben den Namen meines Sohnes gesucht. Er war gleich wieder da. Aber er war weg.
+! quest si_prozess 5; xp 150
+-> ende
+=== si_yarel_sagen
+@start
+erzaehler: Hinter der Säule ist es dunkel. Er stellt das Fläschchen auf den Sims, sehr gerade, neben einen Riss, den er vermutlich seit seiner Kindheit kennt.
+held: Du warst nicht krank an dem Abend.
+~ blick yarel weg
+~ stille 2.0
+yarel: Nein.
+erzaehler: Er sagt es nicht, als hätte er es gewusst. Er sagt es wie jemand, der eine Stufe erwartet hat und auf die Straße tritt.
+> Er hat dich gebeten. Er hat es aufgeschrieben. -> gebeten
+> Du bist zu Vei gegangen und hast es ihr gesagt, damit es einer weiß. -> vei
+@gebeten
+yarel: „Aufgeschrieben“. Wo?
+held: „Tu es, bevor ich noch einmal Bitte sagen muss.“
+-> ende1
+@vei
+yarel: Das war klug von mir. Das war sehr ... Ich hätte mich gern dabei gekannt.
+-> ende1
+@ende1
+~ stille 1.6
+yarel: Er war mein Lehrer. Er konnte sehr gut Tee kochen und sehr schlecht Nein sagen. Neunzehn Uhr und sechs Minuten. Ich werde mich an diese Säule erinnern.
+yarel: Danke, dass du es warst. Und nicht achthundert.
+! versprechen si_yarel gehalten; quest si_yarel 3; flag yarel_wahrheit; setz yarel_abende 0; zust yarel 12; zust hedda 3
+-> ende
+=== si_yarel_brief
+@start
+erzaehler: Er nimmt den Brief. Du gehst ein paar Schritte. Man sieht nicht hin, wenn jemand so etwas liest. Du siehst also zu den achthundert, und die sehen alle zu ihm.
+~ stille 2.4
+erzaehler: Er liest ihn dreimal. Beim dritten Mal bewegt er die Lippen. Dann faltet er ihn auf genau dieselbe Weise zusammen, wie er gefaltet war.
+yarel: Die Schrift ist zittrig. Das ist mir nie aufgefallen. Er hat gezittert, und ich habe gedacht, es ist der Tee.
+yarel: Ich habe das getan. Ich lese es von einem Zettel ab. So muss es sein, wenn man bei euch lebt.
+! versprechen si_yarel anders; quest si_yarel 3; flag yarel_wahrheit; setz yarel_abende 0; zust yarel 8
+-> ende
+=== si_ovi
+@start
+{flag:si_ovi_leer} ovi: Ich habe hier ein Blatt. Zwei Zeilen. Die zweite reimt sich nicht. Ich finde das sehr mutig von dem, der es war.
+{flag:si_ovi_leer} -> ende
+{quest:si_prozess<=1} ovi: Psst. Der Vorsitz soll gleich kommen. Ich hoffe, er mag Lyrik.
+{quest:si_prozess<=1} -> ende
+{!flag:si_a_ovi} -> aussage
+-> wahl
+@aussage
+ovi: Endlich! Eine Aussage! Darf sie Strophen haben?
+> Wo waren Sie in der Nacht? -> wo
+@wo
+ovi: Vor seiner Tür! Wie jede Nacht seit zweihundertzwölf Jahren. Ich stelle mich hin und sage die erste Zeile. Er sagt nichts. Ich sage die zweite Zeile. Er sagt nichts. Dann gehe ich nach Hause. Es ist eine sehr innige Feindschaft.
+held: Und in dieser Nacht?
+~ stille 1.0
+ovi: In dieser Nacht hat er gelacht. Drinnen. Ganz leise. Und dann hat er gesagt: „Lass ihn. Eigentlich ist es doch schön.“
+ovi: Er hat es nicht zu mir gesagt. Es war noch jemand da.
+> Wer? -> wer
+@wer
+ovi: Der andere hat geweint. Ein weinender Mann klingt wie der andere, das ist das Unpoetische daran. Und dann ging die Tür auf, und jemand hat sie hinter sich abgeschlossen und ist an mir vorbeigelaufen. Ich habe mein Gesicht zur Wand gedreht.
+held: Warum?
+ovi: Weil ich es sonst immer gewusst hätte.
+! flag si_a_ovi; plus si_spur 1; xp 80
+-> wahl
+@wahl
+{!quest:si_reim>=1} > Worum ging es damals eigentlich? -> reim
+{quest:si_reim=1} > Wegen der zweiten Zeile ... -> zeile
+> Danke, das genügt. -> ende
+@reim
+ovi: Um diese zwei Zeilen. Das Lichterfest. Tausend Gäste. Ich war hundertvier Jahre alt, ein Kind fast. Und ich habe vorgetragen:
+ovi: „Ich sah im Meer ein einzeln Licht. / Und dachte mir: Das ist ein Fisch.“
+~ stille 1.6
+{mit:sefka} sefka: Ist doch gut. Man weiß Bescheid.
+ovi: Und da hat Aru gesagt, in die Stille hinein: „Das reimt sich nicht.“ Er hatte recht. Das ist das Furchtbare. Er hat sich sechsundneunzigmal entschuldigt. Aber alle wissen es noch.
+! quest si_reim 1
+-> zeile
+@zeile
+ovi: Zweihundertzwölf Jahre suche ich. Es gibt nichts! Wicht. Pflicht. Gicht. Ein Fisch mit Gicht!
+{mit:dorrin} > Dorrin, dir liegt doch etwas auf der Zunge. -> dorrin
+{geist>=5} > [Geist 5] „Es war ein Fisch. Ich wusst es nicht.“ -> selbst
+> Es muss sich nicht reimen. Sagen Sie es noch einmal, vor allen. -> alle
+> Aru hatte recht. Lassen Sie es. -> recht
+> Ich denke darüber nach. -> ende
+@dorrin
+~ blick dorrin ovi
+dorrin: „Ich sah im Meer ein einzeln Licht. / Es war ein Fisch. Er sprach es nicht.“
+~ stille 1.4
+ovi: „Er sprach es nicht.“ Er SPRACH es nicht!
+dorrin: Er kann ja nicht. Es ist ein Fisch.
+erzaehler: Die beiden sehen einander an. Es ist die Sorte Blick, für die andere Leute Musik bestellen.
+! zust dorrin 6
+-> gut
+@selbst
+~ stille 1.4
+ovi: „Ich wusst es nicht.“ Das ist ... Das ist ja auch wahr!
+-> gut
+@gut
+ovi: Zweihundertzwölf Jahre. Und es lag am Ende. Man musste nur das Ende ändern!
+! versprechen si_reim gehalten; quest si_reim 2; zust sefka 1
+-> ende
+@alle
+erzaehler: Er steigt auf den Zaun. Er sagt es noch einmal, ganz genau so, Wort für Wort. Achthundert Leute kennen beide Zeilen auswendig. Bei der zweiten sprechen sie mit. Alle. „Das ist ein Fisch.“
+~ stille 1.2
+erzaehler: Und dann lacht jemand, und es ist das erste Mal, dass dieser Satz ein freundliches Lachen bekommt.
+! versprechen si_reim anders; quest si_reim 2; zust pippa 3; zust iven 3; zust sefka 3
+-> ende
+@recht
+ovi: Ja. Gut. Ja. Das ist dann der zweite.
+erzaehler: Er schreibt etwas auf den Rand des Blatts. Es ist ein Datum. Es ist heute.
+! versprechen si_reim gebrochen; quest si_reim 2; zust sefka -2; zust dorrin -4
+-> ende
+=== si_yarel1
+@start
+yarel: Siebzehn Uhr einundfünfzig, linker Fuß. Man hat es mir schon erzählt. Yarel. Ich war Arus Schüler. Dreißig Jahre.
+yarel: Ich möchte Ihnen suchen helfen. Ich bin dafür geeignet. Ich weiß von jedem hier, worüber er weint. Und ich habe ein Interesse.
+> Sie haben auch eine Lücke, oder? -> luecke
+> Wie war Aru? -> aru
+@aru
+yarel: „Man muss nicht gutheißen, was man verzeiht. Man muss nur aufhören, es anzusehen, während man isst.“ Neunter November, vor sechs Jahren, bei Linsen.
+yarel: Er hat fünfundvierzigtausend Kränkungen getragen. Keine war von ihm. Zuletzt hat er manchmal mitten im Satz innegehalten und eine Schulter bewegt, als säße da jemand.
+-> luecke
+@luecke
+yarel: Einen Abend. Ich war krank, sagt man mir. Es muss eine schwere Krankheit gewesen sein. Ich habe am Morgen meine Schuhe geputzt vorgefunden, und das hier in der Tasche.
+erzaehler: Er zeigt dir ein Fläschchen, klein, leer, sehr kühl. Er fragt, ob du weißt, wem es gehört.
+{mit:hedda} ~ blick hedda held
+{mit:hedda} erzaehler: Hedda sieht dich an. Sie sagt nichts. Bei Hedda ist das viel.
+> Dann suchen wir zusammen. -> ja ! beitritt yarel
+> Warten Sie hier. Ich hole Sie, wenn ich Sie brauche. -> warte
+@ja
+yarel: „Zusammen.“ Gut. Ich nehme meinen Mantel. Den blauen. Es war immer der blaue, wenn es wichtig war.
+! quest si_yarel 1; zust yarel 4; flag si_yarel_dabei
+-> ende
+@warte
+yarel: Natürlich. Ich kann gut warten. Wir alle können das. Es ist hier eine Art Volkssport.
+{!quest:si_yarel>=1} ! quest si_yarel 1
+-> ende
+=== si_wenk
+@start
+{flag:si_wenk} wenk: Ich will Sie nicht aufhalten. Der Vorsitz hat zu tun.
+{flag:si_wenk} -> ende
+wenk: Guten Abend. Bitte, nach Ihnen. Nein? Dann setze ich mich. Ein sehr schöner Prozess. So etwas sieht man heute kaum noch: Leute, die es genau wissen wollen.
+> Die Fläschchen sind von Ihnen. -> flaschen
+> Sie sind immer schon da, wenn ich komme. -> da
+@da
+wenk: Das ist eine Frage der Vorbereitung. Und ich schlafe schlecht.
+-> flaschen
+@flaschen
+wenk: Ja. Ich habe sie verschenkt. Neun Stück. Diese Leute haben etwas hergegeben, das ihnen zusteht, und niemand hat es ihnen je zurückgebracht. Ich bringe zurück. Das ist im Grunde alles, was ich tue.
+> Eines davon hat einen Mord verdeckt. -> mord
+> Wissen Sie, wer es war? -> wissen
+@mord
+wenk: Einen Tod. Über das Wort entscheiden Sie, wenn ich es recht sehe. Ich habe es notiert, unter „ungeklärt“. Es ist eine Spalte, die ich nicht gern habe.
+-> wissen
+@wissen
+{flag:pfade1} wenk: Ja. Danach haben Sie jetzt gefragt, also sage ich es: Ich weiß es. Und ich werde nichts sagen, weil der Mann, um den es geht, noch nicht gefragt hat.
+{!flag:pfade1} wenk: Man fragt mich das selten so gerade. Ich habe jemandem das Glas gegeben. Was er damit vorhatte, hat er mir nicht gesagt. Ich habe ihn angesehen und es mir gedacht. Das ist kein Beweis. Es ist nur kein gutes Gefühl.
+~ stille 1.2
+wenk: Ich habe auch eine Tochter gehabt, die ... Verzeihen Sie. Das gehört nicht hierher.
+> Was ist mit Ihrer Tochter? -> tochter
+> Warum tun Sie das alles? -> warum
+@tochter
+~ blick wenk weg
+wenk: Sie ist sehr freundlich zu mir. Jedes Mal.
+! flag wenk_tochter
+-> warum
+@warum
+wenk: Weil eine Rechnung offen ist. Eine große. Ich habe sie nicht gemacht, aber ich habe die Feder gehalten. Wenn die Glocken schweigen, kann man endlich nachsehen, was drinsteht.
+wenk: Hier. Es ist noch eins übrig. Falls Sie im Laufe des Abends etwas erfahren, das Sie nicht behalten wollen. Es kostet nichts.
+> Nehmen. -> nehmen
+> Behalten Sie es. -> nein
+@nehmen
+wenk: Bitte sehr. Ich notiere es nur der Ordnung halber.
+! flag si_tropfen; plus posten 1; flag si_wenk; zust hedda -2
+-> ende
+@nein
+wenk: Das hatte ich gehofft. Verzeihen Sie, dass ich es trotzdem angeboten habe. Man soll niemanden vorher einschätzen.
+! flag si_wenk; xp 60; zust hedda 2
+-> ende
+=== si_nuri
+@start
+{quest:si_hose>=2} nuri: Heute hat mich jemand gefragt, ob ich schon groß genug bin, um ein Boot zu führen. Einfach so! Ohne Zusatz!
+{quest:si_hose>=2} -> ende
+{quest:si_hose=1} -> wahl
+nuri: Wenn Sie es schon wissen, sagen Sie es bitte nicht. Wenn Sie es nicht wissen, fragen Sie bitte nicht.
+> Was denn? -> was
+> Gut. Schönen Abend noch. -> ende
+@was
+erzaehler: Eine Dame geht vorbei. „Guten Abend, Nuri“, sagt sie freundlich. „Trocken heute?“
+~ stille 1.0
+nuri: Ich war VIER. Beim Lichterfest. Es war kalt, und ich war aufgeregt, und da waren achthundert Leute. Und die sind alle noch da!
+nuri: Bei euch, wenn da so was passiert, ist das nach einer Woche weg, oder?
+{mit:sefka} sefka: Kommt drauf an. Ich wohn über einem Fischladen.
+! quest si_hose 1
+-> wahl
+@wahl
+{flag:si_tropfen} > Wenk hat mir ein Fläschchen gegeben. In den Festwein, und es ist vergessen. -> tropfen
+{gewandt>=4} > [Gewandtheit 4] Pass auf. Ich lenke sie ab. -> ablenken
+{kraft>=4} > [Kraft 4] Pass auf. Ich lenke sie ab. -> ablenken
+> Beim nächsten Fest erzählt jeder so eine Geschichte. Du fängst an. -> brauch
+> Ich lasse mir etwas einfallen. -> ende
+@tropfen
+erzaehler: Achthundert kleine Becher. Niemand schmeckt etwas. Am nächsten Abend sagt die Dame nur: „Guten Abend, Nuri.“ Er strahlt.
+erzaehler: Dann fragt er sie nach dem Lichterfest, dem mit den blauen Laternen, bei dem sein Vater noch gesungen hat. „Welches Fest?“, sagt die Dame.
+~ stille 1.4
+! versprechen si_hose gebrochen; quest si_hose 2; setz si_tropfen 0; zust yarel -4; zust hedda -4
+-> ende
+@ablenken
+erzaehler: Du gehst in die Mitte der Terrasse, räusperst dich, verbeugst dich vor dem Gericht und trittst auf deinen eigenen Mantel. Was dann mit dem Zaun, der Suppenschüssel und der Schöffin geschieht, dauert vier Sekunden und wird vierhundert Jahre halten.
+schoeffin: Neunzehn Uhr elf.
+nuri: Das haben Sie mit ABSICHT gemacht?
+held: Den Mantel. Die Schüssel nicht.
+! versprechen si_hose gehalten; quest si_hose 2; flag si_suppe; zust sefka 5; zust pippa 6; zust yarel 3; zust brack 2
+-> ende
+@brauch
+nuri: Jeder? Auch die Schöffin?
+held: Die zuletzt. Die muss sich vorbereiten.
+erzaehler: Es dauert keine zwei Stunden, bis es sich herumgesprochen hat. Man sitzt auf den Stufen und sieht einander an. Alle haben etwas. Alle wissen es schon. Es hat nur noch nie jemand selbst gesagt, freiwillig, mit einem Becher in der Hand.
+{mit:iven} iven: Im Orden nennen wir das Beichte. Es wird dabei zu wenig gelacht.
+! versprechen si_hose anders; quest si_hose 2; zust iven 4; zust sefka 3; zust yarel 5
+-> ende
+=== si_laden
+@start
+sirrin: Der Nachtmarkt. Guten Abend. Ihre Preise richten sich danach, wie Sie sich benommen haben.
+{flag:v_si_hose=1} sirrin: Sie sind das mit der Suppe. Es war mir eine Freude.
+{flag:si_urteil=3} sirrin: Sie sind das mit Ovi. Es ist alles vorrätig. Es ist nichts reduziert.
+> Zeigen Sie mir, was Sie haben. -> laden
+> Danke, nein. -> ende
+@laden
+! ereignis handel_nachtmarkt
+-> ende
+=== si_buergerin
+@start
+{flag:sirr_ende} -> danach
+sirrina: Da drüben sitzt mein Mann. Wir reden seit neunzig Jahren nicht miteinander. Er weiß, warum. Ich weiß, warum. Wir haben beide recht. Es ist sehr eng zu Hause.
+> Und wenn einer von Ihnen es vergäße? -> vergaesse
+> Haben Sie es mit Verzeihen versucht? -> verzeihen
+@verzeihen
+sirrina: Viermal. Bei Lumen Aru. Danach war es immer drei Wochen gut. Dann sieht man, wie er die Tasse abstellt. Genau so. Wie an dem Tag.
+-> ende
+@vergaesse
+~ stille 1.0
+sirrina: Dann wäre der andere ganz allein damit.
+-> ende
+@danach
+{flag:sirr_zurueck} sirrina: Da drüben sitzt ein Mann. Er sieht nett aus. Er hat mir eben zugenickt. Ich glaube, ich setze mich einmal dazu.
+{flag:sirr_bleibt} sirrina: Er stellt die Tasse immer noch so ab. Aber heute hat er vorher gezögert. Ich merke mir das.
+{flag:sirr_geteilt} sirrina: Er hat den Tag genommen und ich die Tasse. Jeder trägt jetzt ein Stück vom anderen. Wir haben gestern gesprochen. Übers Wetter. Achtzehn Minuten!
+-> ende
+=== si_ilo
+@start
+{flag:v_si_lampe=1} ilo: Vier Junge in der Laterne. Sie heißen Eins bis Vier. Drei beißt.
+{flag:v_si_lampe=2} ilo: Einundvierzigtausend. Jede Nacht. Sie war gestern wieder da, wer immer es ist. Sie lässt mir immer die letzte stehen. Das ist höflich.
+{flag:v_si_lampe=3} ilo: Ich stelle ihr eine hin, mit dem guten Öl. Sie sitzt dann da. Ich sitze auch da. Man muss nicht immer reden.
+{quest:si_lampe>=2} -> ende
+{quest:si_lampe=1} ilo: Die Schlucht, unten im Osten. Nehmen Sie nicht das helle Licht mit. Das mag sie zu gern.
+{quest:si_lampe=1} -> ende
+ilo: Hundert Jahre zünde ich die Lampen in der Schlucht an. Einundvierzigtausend. Und seit der großen Ebbe sind sie morgens leer. Nicht kaputt. Ausgetrunken.
+> Wer trinkt Licht? -> wer
+@wer
+ilo: Etwas Großes mit etwas Kleinem dabei. Ich höre es schmatzen. Es ist nicht das unangenehmste Geräusch. Aber mein Rücken macht das nicht mehr lange mit.
+> Ich sehe nach. -> ja
+> Vielleicht später. -> ende
+@ja
+{flag:kein_vielleicht} ilo: Sie sagen das, als wäre es schon passiert. Das gefällt mir.
+! quest si_lampe 1; karte si_schlucht
+-> ende
+=== si_garten_an
+@start
+erzaehler: Zwischen den Bäumen sind Saiten gespannt, hunderte, so dünn, dass man sie nur hört. Jeder Laut, der hier je gemacht wurde, hängt noch darin. Du gehst durch Gelächter. Du gehst durch einen Streit von vor sechzig Jahren.
+{mit:sefka} sefka: Ha!
+~ stille 0.8
+erzaehler: „Ha“, sagt der Garten. Er wird es behalten.
+{flag:pfade2} erzaehler: Manche Saiten sind schlaff geworden. Sie sehen erleichtert aus.
+-> ende
+=== si_gaertnerin
+@start
+sirrina: Bitte nicht husten. Wir haben hier noch einen Husten von 1204, der stört genug.
+{quest:si_prozess=2 & !flag:si_a_saite} sirrina: Die längste Saite, in der Mitte. Die reicht bis zum Verzeihhaus hinauf. Seit zwölf Nächten geht keiner mehr daran vorbei. Man will ja nichts gehört haben.
+{mit:brack} brack: Wie stimmt man sie?
+{mit:brack} sirrina: Gar nicht. Man wartet, bis alle anderen falsch sind.
+-> ende
+=== si_saite
+@start
+{flag:si_a_saite} erzaehler: Du fasst sie nicht noch einmal an. Du weißt, was darin ist.
+{flag:si_a_saite} -> ende
+erzaehler: Du legst den Finger auf die Saite. Sie ist kalt. Dann spricht sie, sehr leise, mit der Stimme eines müden alten Mannes.
+aru: „Tu es, bevor ich noch einmal Bitte sagen muss.“
+~ stille 1.6
+erzaehler: Dann Atem. Zwei Leute. Eine Weile lang zwei Leute. Dann einer.
+{mit:yarel} ~ blick yarel weg
+{mit:yarel} yarel: Das ist seine Stimme. Die zweite kenne ich nicht. Seltsam. Ich kenne hier jeden Atem.
+{mit:hedda} hedda: Komm weiter, Yarel.
+{mit:iven} iven: Er bittet. Man hört, dass er lange geübt hat, es nicht zu tun.
+! flag si_a_saite; plus si_spur 1; xp 80
+-> ende
+=== si_turm_an
+@start
+erzaehler: Der Turm ist aus einem Stück. Drinnen steht kein Buch, das jemals aufgeschlagen wurde. Sie lagen nur hier, damit Besucher etwas zum Ansehen haben.
+{mit:dorrin} dorrin: Nichts anfassen. Ich sage das zu mir.
+-> ende
+=== si_vei
+@start
+{flag:si_vei} -> wahl
+vei: Setz dich nicht auf den Stuhl. Den hat Aldis nie benutzt, aber sie hat geschrieben, dass sie es würde.
+~ stille 1.0
+> Sie kannten Aldis? -> aldis
+@aldis
+vei: Nocturne Vei. Vierhundertdrei. Wir haben uns nie gesehen. Wir haben uns geschrieben, zweiunddreißig Jahre lang. Sie hat furchtbar geschrieben. Lauter Tinte. Ich kann alle Briefe auswendig. „Liebe Vei, es regnet, und das Kind hat den ersten Zahn, und ich habe Angst.“
+{!flag:ausgang=3} vei: Das bist du, das mit dem Zahn. Du hast ihren Gang. Ungeduldig ab dem Knie.
+{flag:ausgang=3} vei: Das warst du, mit dem Zahn. Ich weiß, dass sonst niemand mehr weiß, wer du bist. Ich habe deinen Namen auch nicht. Aber ich habe den Zahn.
+{flag:ausgang=1} vei: Ich habe gehört, dass ihre Glocke zerbrochen ist. Dann schläft sie jetzt vielleicht. Sie hat immer geschrieben, sie wolle nur einmal ausschlafen.
+{flag:ausgang=2} vei: Sie läutet noch, sagt man. Ja. Das sieht ihr ähnlich.
+! flag si_vei; xp 80
+-> wahl
+@wahl
+{quest:si_prozess=2 & !flag:si_a_vei} > In der Nacht, als Aru starb, hatten Sie Besuch. -> besuch
+{!quest:si_post>=1 & !flag:si_loch} > Sie wissen alles. Was wissen Sie über den siebten Ort? -> loch
+{quest:si_post=1} > Wegen der Briefe ohne Absender. -> post
+> Guten Abend, Nocturne Vei. -> ende
+@besuch
+{mit:yarel} vei: Yarel, Lieber. In der Küche steht ein Topf, der gleich überkocht. Er tut es nicht wirklich. Geh trotzdem.
+{mit:yarel} erzaehler: Yarel geht. Er lächelt, wie man über alte Leute lächelt. Als die Tür zu ist, hört Nocturne Vei auf, alt zu sein.
+vei: Was ich dir jetzt sage, sage ich nicht dem Gericht. Ich sage es dir, weil du wieder fortgehst.
+~ stille 1.4
+vei: Er kam um halb elf. Er war sehr ruhig. Er hat sich dort hingestellt und gesagt: „Ich habe Lumen getötet, weil er mich darum gebeten hat. Siebenunddreißig Abende lang. Ich sage es Ihnen, damit es jemand weiß. Und jetzt trinke ich das, weil ich sonst morgen nicht aufstehen kann.“
+vei: Und dann hat er sich umgesehen und gefragt, ob er mir irgendwie behilflich sein könne.
+> Yarel. -> yarel
+@yarel
+vei: Er sucht sich selbst, und er macht es gründlich. Das tut mir mehr weh als alles, was ich in vierhundert Jahren behalten habe. Und das ist eine lange Liste.
+> Warum haben Sie es ihm nicht gesagt? -> warum
+> Und jetzt soll ich es entscheiden. -> jetzt
+@warum
+vei: Weil ich ihn nur einmal belügen wollte. Wenn ich es ihm sage, muss ich dazusagen, dass ich ihm zwölf Nächte lang Tee gekocht habe.
+-> jetzt
+@jetzt
+vei: Du hast den Vorteil, dass du es falsch machen kannst und es irgendwann verblasst. Arus Brief liegt in seinem Tisch. Er schreibt alles auf, was er sich nicht traut. Lies ihn, bevor du redest.
+{!quest:si_yarel>=1} ! quest si_yarel 1
+! flag si_a_vei; plus si_spur 1; quest si_yarel 2; flag yarel_abende; xp 120
+{mit:yarel} yarel: Der Topf war kalt.
+{mit:yarel} vei: Dann hast du ihn gut bewacht.
+-> wahl
+@loch
+~ stille 1.6
+vei: Darüber spreche ich ungern, weil es nichts zu sprechen gibt. In meinem Kopf ist jeder Tag seit vierhundert Jahren. Und an manchen Tagen ist ein Loch. Und das Loch hat Kanten.
+vei: Es ist kein Vergessen. Vergessen franst aus, sagt man mir. Das hier ist geschnitten. Mit einem Lineal.
+{flag:k2_protokoll} held: In Varn gab es ein Protokoll. Man hat es beschlossen. Mit Mittagspause.
+{flag:k2_protokoll} vei: Mit Mittagspause. Ja. Ich weiß noch, dass es Suppe gab. Ich weiß nicht, weswegen wir da waren.
+vei: Und von dort bekomme ich Post.
+! flag si_loch; quest si_post 1
+-> ende
+@post
+vei: Hast du sie gelesen? Er liegt da, der Stapel. Der letzte ist neu.
+{!flag:si_briefe} -> ende
+> Ich werfe eine Antwort ins Meer. Mit einem Stein daran. -> meer
+> Geben Sie mir einen mit. Falls ich dort vorbeikomme. -> mitnehmen
+> Verbrennen Sie sie. Es zieht Sie nur hinein. -> brennen
+@meer
+vei: Was schreibt man jemandem, den man nicht kennt und dem man seit dreihundert Jahren etwas schuldet?
+held: Dass es angekommen ist.
+erzaehler: Sie diktiert. Es sind vier Wörter: „Es ist angekommen. Vei.“ Als der Stein sinkt, sieht sie ihm nach, viel länger, als man einen Stein sehen kann.
+! versprechen si_post gehalten; quest si_post 2; flag vei_antwort; zust dorrin 3; zust iven 3
+-> ende
+@mitnehmen
+vei: „Falls du dort vorbeikommst.“ Du sagst das, als wäre es eine Straße.
+erzaehler: Sie sucht lange, welchen. Dann gibt sie dir den mit dem gepressten Seegras.
+! versprechen si_post anders; quest si_post 2; flag vei_brief; zust sefka 3; zust dorrin 3
+-> ende
+@brennen
+erzaehler: Es brennt gut. Es riecht nach Tang und nach etwas Blumigem. Sie steht dabei, die Hände gefaltet, und bewegt die Lippen. Sie sagt sie auf. Alle.
+vei: Siehst du. Jetzt sind sie nirgends mehr als in mir. Das war dumm von uns beiden.
+! versprechen si_post gebrochen; quest si_post 2; zust dorrin -6; zust iven -3
+-> ende
+=== si_briefe
+@start
+{quest:si_post>=2} erzaehler: Der Stapel ist aufgeräumt. In der Mitte des Tisches ist ein heller Fleck, so groß wie ein Umschlag.
+{quest:si_post>=2} -> ende
+erzaehler: Es sind viele. Alle in anderer Schrift, alle freundlich. Die Absender hat jemand sorgfältig geschrieben. Wenn du hinsiehst, rutscht dein Blick daran ab wie an einer nassen Stufe.
+zettel: „Liebe Unbekannte. Ich habe Ihren Namen auf einem Zettel an meiner Tür gefunden. Darunter steht: Schreib ihr, sie freut sich. Also schreibe ich. Wer sind Sie? Es ist schön hier. Hell. Manchmal knirscht es.“
+{mit:sefka} sefka: Knirscht?
+{mit:dorrin} dorrin: Der hier ist hundert Jahre alt und klingt genauso. Und der. Und der. „Ich habe Ihren Namen auf einem Zettel gefunden.“ Jedes Mal zum ersten Mal.
+{flag:flasche_behalten} erzaehler: Das Papier kennst du. Du hast einen solchen Zettel in der Tasche. Er kam mit einer Flasche.
+{flag:flasche_antwort} erzaehler: Auf dem obersten Blatt steht unten etwas anderes: „PS: Uns hat jemand geantwortet! Vier Unterschriften! Wir haben es an die Tür gehängt.“
+! flag si_briefe; xp 80
+-> ende
+=== si_schlucht_an
+@start
+erzaehler: Links und rechts hängen Lampen an der Wand, eine neben der anderen, bis hinunter. Alle sind aus. An manchen sind Zahnabdrücke.
+{mit:hedda} hedda: Kleine Zähne unten. Große oben. Es hat Kinder.
+-> ende
+=== si_mutter_tot
+@start
+{!quest:si_lampe>=1} ! quest si_lampe 1
+erzaehler: Sie liegt auf der Seite und flackert. In ihrem Bauch glimmen vier kleine Lichter. Nein: hinter ihr. Vier Junge, jedes so groß wie eine Faust. Sie halten sich an ihr fest und sind sehr, sehr dunkel. Sie haben Hunger.
+> Ihr ein Ende machen. Die Jungen nimmt Ilo. -> ende_machen
+> Deine Laterne vor sie hinstellen und zurückgehen. -> laterne
+> Gehen und Ilo sagen, da sei niemand. -> gehen
+@ende_machen
+{mit:hedda} hedda: Dreh dich um, Sefka.
+{mit:sefka} sefka: Nein.
+erzaehler: Es geht schnell. Dann ist es so finster, dass ihr einander an der Hand nehmen müsst.
+! versprechen si_lampe gehalten; quest si_lampe 2; zust sefka -2; zust brack 2
+-> ende
+@laterne
+~ stille 1.4
+erzaehler: Sie sieht die Laterne an. Dann schiebt sie sie mit der Schnauze zu den Jungen. Erst als alle vier hell sind, trinkt sie den Rest.
+{mit:brack} brack: Eine Lampe am Abend. Statt einundvierzigtausend. Man hätte sie fragen müssen.
+! versprechen si_lampe anders; quest si_lampe 2; flag lichtmutter_lebt; zust sefka 5; zust brack 4; zust pippa 5; zust iven 3
+-> ende
+@gehen
+erzaehler: Oben sagst du Ilo, da sei niemand. Er nickt. Er sieht dein Gesicht an und wird sich immer daran erinnern, wie jemand aussieht, der das sagt.
+! versprechen si_lampe gebrochen; quest si_lampe 2; flag lichtmutter_lebt; zust hedda -2; zust brack -5
+-> ende
+=== si_haus_an
+@start
+erzaehler: Innen ist es kühl. Eine Bank, ein Schild, ein Kästchen mit Nummern. Dahinter gehen Türen ab. Hinter jeder hat einmal jemand gesagt: „Es ist gut.“ Und dann ist er gegangen, und das andere ist hiergeblieben.
+{mit:yarel} yarel: Bitte die Füße abtreten. Er mochte es, wenn man die Füße abtrat.
+-> ende
+=== si_nummer
+@start
+erzaehler: Du ziehst eine Nummer. Es ist die Elftausendvierhundertzwei. An der Wand hängt eine Tafel: „Es wird bedient: 7.“
+{!flag:si_nummer & mit:sefka} sefka: Sieben. Und wie lange dauert einer?
+{!flag:si_nummer & mit:yarel} yarel: Vierzig Jahre. Aber manche gehen zwischendurch.
+! flag si_nummer
+-> ende
+=== si_kraenkung_tot
+@start
+~ stille 1.4
+erzaehler: Sie wird leiser. Sie sagt noch einmal, was sie immer gesagt hat, aber sie weiß nicht mehr, zu wem. „Schon gut“, sagt sie. Diesmal klingt es fast so.
+erzaehler: Wo sie stand, liegt ein Schlüssel. Es hängt ein Schildchen daran, in zittriger Schrift: „Mein Tisch. Bitte vorher Tee.“
+{mit:yarel} yarel: Sie hat ihn nicht bewacht. Sie hat nur darauf gewartet, dass er wiederkommt und sie weiterträgt.
+! flag si_schluessel; xp 100
+-> ende
+=== si_schreibtisch
+@start
+{!flag:si_schluessel} erzaehler: Der Tisch ist abgeschlossen. Weiter hinten im Haus sagt jemand sehr laut etwas Beleidigtes. Vielleicht hat er den Schlüssel.
+{!flag:si_schluessel} -> ende
+{quest:si_prozess>=4} erzaehler: Die Schublade ist leer. Auf dem Tisch steht noch der Tee.
+{quest:si_prozess>=4} -> ende
+{mit:yarel} yarel: Ich ... warte draußen. Es ist sein Tisch.
+erzaehler: In der Schublade liegen zwei Dinge. Ein Teebeutel. Und ein Brief, viermal gefaltet.
+aru: „Wer immer das liest: Er war es nicht. Ich war es, mit seinen Händen. Fünfundvierzigtausend. Heute kam eine Frau und brachte die Sache mit der Schwester, zum sechsten Mal, und ich habe gelächelt, und da wusste ich, dass ich keinen Platz mehr habe.“
+aru: „Ich habe siebenunddreißig Abende gefragt. Yarel hat siebenunddreißigmal Nein gesagt. Er ist ein guter Schüler. Man soll ihm sagen, dass er am Ende Ja gesagt hat, weil er gut zugehört hat. Tu es, bevor ich noch einmal Bitte sagen muss.“
+aru: „Ich möchte einmal einschlafen, ohne dass jemand anderes darin wach liegt.“
+~ stille 2.0
+{mit:sefka} sefka: Und das sagst du ihm?
+{mit:hedda} hedda: Wenn einer das Seil durchschneidet, weil der andere ihn bittet ... Man will es wissen. Man will es nicht. Man will es wissen.
+{!flag:si_a_vei} ! quest si_yarel 2; flag yarel_abende
+! quest si_prozess 4; flag aru_brief; xp 150
+> Den Brief einstecken. -> weiter
+@weiter
+{mit:yarel} yarel: Haben wir etwas gefunden?
+{mit:yarel} held: Einen Teebeutel.
+{mit:yarel} yarel: Minze. Er hat immer gesagt, Minze sei für Gäste.
+-> ende
+=== si_glocke_an
+@start
+erzaehler: Die Bleib-Glocke ist aus dunklem Glas. Sie wurde vor sehr langer Zeit angeschlagen und hat seither nicht aufgehört. Man hört es erst, wenn man danebensteht: ein Ton, so dünn wie ein Haar.
+{flag:pfade2} erzaehler: Das heißt: Man hörte ihn. Jemand hat ein weiches Tuch darumgelegt und den Knoten sehr ordentlich gebunden. „Sirr. Geprüft.“ steht auf dem Zettel. „Es ist jetzt still. Es wird anfangs ungewohnt sein.“
+{flag:pfade2 & mit:sefka} sefka: Diesmal waren wir zu spät.
+-> ende
+=== si_gl_vei
+@start
+{flag:sirr_zurueck} vei: Es regnet, und das Kind hat den ersten Zahn, und ... Wie ging es weiter? Ach. Es war sicher etwas Schönes.
+{flag:sirr_bleibt} vei: „Und ich habe Angst.“ Alles noch da, Liebes. Ich halte es fest. Einer muss ja.
+{flag:sirr_geteilt} vei: Ich habe einen Tag abgegeben. Einen einzigen. Die Schöffin trägt ihn. Ich weiß nicht, welcher es war. Ist das nicht herrlich?
+{flag:sirr_ende} -> ende
+vei: Wenn sie schweigt, gehen die bösen Tage. Und Aldis' Briefe auch. Man kann ein Sieb nicht bitten, etwas zu behalten.
+vei: Ich sage dir nicht, was du tun sollst. Du würdest dich daran erinnern.
+-> ende
+=== si_gl_ovi
+@start
+{flag:si_ovi_leer} ovi: Guten Abend. Sind Sie auch zum ersten Mal hier?
+{flag:si_ovi_leer} -> ende
+{flag:sirr_ende} ovi: Ich arbeite an etwas Neuem. Es kommt kein Fisch darin vor.
+{flag:sirr_ende} -> ende
+ovi: Wenn wir vergessen, vergessen wir auch, dass sich etwas gereimt hat. Und dann müsste ich alles noch einmal schreiben. Zum ersten Mal. Das wäre schrecklich. Oder?
+-> ende
+=== si_gl_alte
+@start
+{flag:sirr_geteilt} traeger: Sie haben ihn stehen lassen, nicht wahr? Meinen Bruder. Ich weiß es nicht mehr, aber man sieht es Ihnen an. Danke.
+{flag:sirr_ende} -> ende
+traeger: Am vierten März vor hundertelf Jahren habe ich meinem Bruder gesagt, er soll am Steg warten. Ich habe jemanden getroffen. Ich habe geredet. Als ich zurückkam, war der Steg fort.
+{mit:brack} brack: Warte hier.
+{mit:brack} traeger: Ja. Genau das habe ich gesagt.
+traeger: Ich denke jeden Tag daran. Ich möchte nicht, dass es niemand mehr weiß. Ich möchte nur, dass es einmal, eine Nacht lang, nicht ich bin.
+! flag si_traegerin
+-> ende
+=== si_glocke_wahl
+@start
+{flag:sirr_ende} erzaehler: Es ist entschieden. Du weißt noch, wie. Das ist mehr, als mancher hier sagen kann, oder weniger.
+{flag:sirr_ende} -> ende
+erzaehler: Du legst die Hand auf das Glas. Alles ist darin: jeder Kuss, jede Kränkung, jeder verschüttete Tee.
+{!flag:pfade2} > Das Tuch um sie legen. Sirr darf wieder vergessen. -> zurueck
+{flag:pfade2} > Das Tuch lassen. Sirr darf wieder vergessen. -> zurueck
+{!flag:pfade2} > Sie klingen lassen. Es soll bleiben, was war. -> bleibt
+{flag:pfade2} > Das Tuch abnehmen und sie anschlagen. Es soll bleiben, was war. -> bleibt
+{flag:si_traegt & flag:si_traegerin} > Einmal im Leben eine Sache. Und ein anderer trägt sie weiter. -> geteilt
+> Noch nicht. -> ende
+@zurueck
+~ stille 2.4
+erzaehler: Der Ton hört auf. Es ist, als würde eine sehr lange angehaltene Luft ausgelassen.
+erzaehler: Unten auf den Terrassen hebt jemand den Kopf. Dann lacht jemand, ohne Grund. Der Mann mit der Tasse sieht seine Tasse an. Vieles wird leicht heute Nacht. Eine Frau steht vor einem Bild und fragt, wer das sei. „Mein Großvater“, sagt ihr Mann. „Er hat dich sehr gern gehabt.“ „Wie schön“, sagt sie.
+{mit:yarel} yarel: Ich wollte mir eben merken, wie spät es ist. Und dann wollte ich es nicht mehr.
+! flag sirr_zurueck; setz si_pfand 1; scherbe a; zust yarel 4; zust iven -3; zust dorrin -6; zust hedda -2; zust sefka 2
+-> fertig
+@bleibt
+! klang glocke
+erzaehler: Der Ton wird fester. Die Kanten der Dinge werden scharf. Unten weiß jeder wieder, warum er schweigt.
+schoeffin: Es ist besser so. Wir haben die ganze Nacht überlegt, was wir verlieren würden, und es war immer das Falsche dabei.
+{mit:yarel & flag:yarel_wahrheit} yarel: Dann bleibt auch der Brief. Gut. Ich möchte ihn nicht noch einmal zum ersten Mal lesen.
+erzaehler: Als du dich umdrehst, haben sie das Verzeihhaus wieder geöffnet. Neun Leute stehen davor. Sie wollen nicht verziehen bekommen. Sie wollen es lernen.
+! flag sirr_bleibt; setz si_pfand 2; scherbe b; zust dorrin 6; zust brack 4; zust hedda 2; zust yarel -2
+-> fertig
+@geteilt
+traeger: Ein anderer? Wer nimmt denn so etwas?
+~ stille 1.6
+{mit:yarel} yarel: Ich habe das dreißig Jahre lang gemacht. Aber immer nur einer für alle. So macht man Leute kaputt. Man müsste ... jeder nur eine. Nur eine!
+held: Ich fange an.
+~ blick traeger held
+erzaehler: Die alte Frau sagt dir den Satz. Sie sagt ihn nicht laut. Du nickst. Dann schlägst du die Glocke an, ganz leicht, mit dem Fingernagel.
+~ stille 2.0
+erzaehler: Am vierten März vor hundertelf Jahren hast du zu deinem Bruder gesagt, er soll am Steg warten. Du weißt genau, dass es nicht deiner war. Es hilft ein bisschen.
+erzaehler: Die alte Frau sieht über das Meer. „Schöner Steg“, sagt sie.
+erzaehler: Unten stellen sie sich auf, immer zwei und zwei. Es ist eine lange Schlange. Es ist die leiseste Schlange, die du je gesehen hast.
+! flag sirr_geteilt; flag fremde_schuld; setz si_pfand 3; scherbe c; zust yarel 12; zust hedda 6; zust brack 6; zust iven 6; zust sefka 3
+-> fertig
+@fertig
+erzaehler: Ein Splitter löst sich aus dem Rand, so dünn wie eine Fischschuppe. Er klingt noch, als du ihn einsteckst.
+{!flag:pfade2} erzaehler: Auf der Treppe kommt dir ein Mann in Grau entgegen, mit einem weichen Tuch über dem Arm. Er sieht zur Glocke hinauf und zieht den Hut. „Dann war ich umsonst hier“, sagt er. „Das kommt vor. Ich notiere es.“
+! quest si_prozess 6; flag sirr_ende; rede si_abschied
+-> ende
+=== si_abschied
+@start
+{!kennt:yarel & !flag:si_urteil=3} yarel: Man hat mir gesagt, dass Sie heute Nacht fahren. Drei Uhr. Ich habe eine Tasche dabei. Sie ist sehr klein. Ich habe ja alles im Kopf.
+{!kennt:yarel & !flag:si_urteil=3} ! beitritt yarel
+{mit:yarel & flag:yarel_wahrheit} yarel: Ich fahre mit. Hier kennt mich jeder. Ich würde gern eine Weile unter Leuten sein, die mich erst kennenlernen müssen. So wie ich.
+{mit:yarel & flag:yarel_abende} yarel: Ich fahre mit. Sie suchen gründlich. Irgendwo muss er ja sein, dieser Mensch.
+schoeffin: Drei Uhr zwölf. Sie gehen mit dem rechten Fuß zuerst. Gute Fahrt.
+{flag:v_si_hose=1} erzaehler: Vom Kai winken achthundert Leute. Einer ruft: „Vorsicht, die Planke!“ Es wird nett gelacht. Es wird immer so sein.
+{flag:umbra_da} erzaehler: Im Kielwasser liegt noch ein wenig Schwarz aus der Tiefe. Die Sterne spiegeln sich darin besser.
+! rede pfad_ende
+-> ende
+=== reise_stern
+@start
+erzaehler: Die Nacht ist so still, dass die Sterne im Wasser stehen bleiben. Obrecht hat das Segel losgemacht. Es gibt nichts zu tun. Das passiert selten.
+sefka: Harro hat gesagt, der da ist die Kelle. Und das ist der Mann, der die Kelle sucht.
+> Und was ist das da unten? -> unten
+> Vermisst du ihn? -> harro
+@harro
+sefka: Ja. Er hat immer das Falsche gesagt und das Richtige getan. Bei den meisten ist es andersrum.
+! zust sefka 2
+-> unten
+@unten
+erzaehler: Unter dem Kiel, sehr tief, ist auch ein Licht. Es ist kein Stern. Es ist warm, wie ein Fenster. Es steht dort, wo auf Dorrins Karte der Tintenfleck ist.
+~ stille 1.6
+{!mit:dorrin} sefka: Da unten ist noch jemand wach.
+{mit:dorrin} dorrin: Das ist eine Spiegelung. Von ... von nichts. Oh.
+> Winken. -> winken
+> Die Stelle notieren. -> notieren
+@winken
+erzaehler: Du winkst. Es ist albern. Sefka winkt auch. Das Licht geht aus, wie wenn jemand ins Bett geht.
+! flag licht_unten; xp 90; zust sefka 3
+-> ende
+@notieren
+erzaehler: Du machst einen Punkt auf die Karte. Am Morgen ist da nur ein nasser Fleck.
+! flag licht_unten; xp 90
+-> ende
+=== reise_hut
+@start
+dorrin: Mein Hut! MEIN HUT!
+erzaehler: Eine Möwe hat ihn. Sie trägt ihn nicht im Schnabel. Sie trägt ihn auf dem Kopf, und man muss zugeben, dass er ihr steht.
+> Mit Fisch tauschen. -> fisch
+{gewandt>=5} > [Gewandtheit 5] Klettern. -> klettern
+> Ihr den Hut lassen. -> lassen
+@fisch
+erzaehler: Sie nimmt den Fisch. Sie behält den Hut. Es kommt eine zweite Möwe, ohne Hut, und sieht deine Taschen an.
+! xp 60; zust dorrin -1; flag moewe_hut
+-> ende
+@klettern
+erzaehler: Du bist fast oben, da legt sie ihn dir in die Hand. Darin liegt ein Ei.
+dorrin: Dann ... dann braucht sie ihn ja.
+erzaehler: Drei Tage lang fährt das Schiff mit einem Hut im Ausguck. Obrecht steuert auffallend sanft.
+! xp 90; zust dorrin 5; flag moewe_hut
+-> ende
+@lassen
+dorrin: Es war ein Geschenk meiner Mutter!
+{mit:hedda} hedda: Sie sieht aus wie jemand, dem deine Mutter auch einen Hut geschenkt hätte.
+! xp 60; zust dorrin -3; flag moewe_hut
+-> ende

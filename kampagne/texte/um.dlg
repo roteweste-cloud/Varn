@@ -1,0 +1,727 @@
+# Freie Mitte: Umbra. Ein Schrecken mit guten Manieren
+=== um_heim
+@start
+erzaehler: Die Tauchglocke hängt an einer Kette, so dick wie Obrechts Arm. Drinnen sind zwei Bänke, eine Laterne und ein Schild: „Bitte ruhig atmen. Es reicht für alle.“
+obrecht: Neunhundert Faden. Ich lasse euch langsam hinunter. Wenn ihr zieht, ziehe ich. Wenn ihr nicht zieht, ziehe ich auch.
+~ stille 1.2
+erzaehler: Dann ist da nur noch Schwarz, die Laterne und euer Atem. Einer ein. Einer aus. Man hört jeden.
+{mit:hedda} hedda: Fünf.
+{mit:hedda} sefka: Was?
+{mit:hedda} hedda: Wir atmen zu fünft. Wir sind zu viert. Still. Noch mal.
+{!mit:hedda} sefka: Zähl mal mit. Einer. Zwei. Drei ... Das ist einer zu viel. Hörst du? Da atmet einer zu viel.
+~ stille 2.4
+stimme_u: Bitte lassen Sie sich nicht stören.
+{mit:pippa} pippa: AAAAH! Wer hat das gesagt? Hat das gerade jemand?
+{mit:brack} brack: Unter der Bank.
+erzaehler: Unter der Bank liegt ein Mann. Er hat eine sehr freundliche Maske und einen Fahrschein, der überall Löcher hat.
+onno: Onno. Guten Tag. Es tut mir leid. Ich hätte vor vier Tagen aussteigen müssen.
+> Vor vier Tagen? -> tage
+> Warum sind Sie nicht ausgestiegen? -> warum
+@tage
+onno: Es waren schon Leute in der Tür. Ich wollte nicht drängeln. Und dann fuhr sie wieder.
+-> warum
+@warum
+~ stille 1.0
+onno: Meine Frau hat in so einen Spiegel gesehen. Sie hängen jetzt auf dem Markt. Und sie hat gesagt: Komm heute ohne Maske nach Hause, Onno. Ich möchte es wissen. Dreißig Jahre sind wir verheiratet. Sie hat mich noch nie gesehen.
+onno: Und wenn sie schreit?
+! quest um_einer 1; quest um_spiegel 1; karte um_markt; flag umbra_da
+erzaehler: Es rumpelt. Ihr seid unten. Onno rutscht ein Stück tiefer unter die Bank, um euch nicht im Weg zu sein.
+-> ende
+=== um_onno
+@start
+{flag:v_um_einer=2} onno: Achtundachtzig Fahrten. Der Schaffner grüßt schon. Man richtet sich ein.
+{flag:v_um_einer=2} -> ende
+onno: Haben Sie sie getroffen? Wie geht es ihr? Nein, sagen Sie nichts. Doch. Nein.
+{flag:um_merle} > Sie hält Ihr Essen warm. Seit vier Tagen. Kommen Sie. -> hol
+{flag:um_merle} > Soll sie zu Ihnen kommen? -> komm
+{flag:um_merle} > Bleiben Sie ruhig sitzen, wenn es Ihnen lieber ist. -> bleib
+> Ich suche sie noch. -> ende
+@hol
+onno: Vier Tage? Das ist Eintopf. Der wird ja immer besser.
+erzaehler: Er steht auf. Er ist viel größer, als man denkt. Auf halbem Weg nimmt er deine Hand, ohne zu fragen, und entschuldigt sich dafür.
+erzaehler: Du siehst nicht zu, als er die Tür hinter sich schließt. Man hört nichts. Lange. Dann eine Frauenstimme: „Ach. Du hast ja eine Knubbelnase.“ Und dann etwas, das kein Schrei ist.
+! versprechen um_einer gehalten; quest um_einer 2; zust hedda 2; zust ilune 4; zust sefka 2
+-> ende
+@komm
+erzaehler: Merle kommt mit dem Topf. Sie setzt sich auf die Bank über ihm und sagt: „Ich sehe nicht hin.“ Die Glocke fährt hinauf. Die Glocke fährt hinunter. Beim dritten Mal sitzen beide auf der Bank.
+! versprechen um_einer anders; quest um_einer 2; zust ilune 5; zust pippa 3; zust sefka 3
+-> ende
+@bleib
+onno: Danke. Sie sind sehr rücksichtsvoll.
+erzaehler: Er sagt es so höflich, dass du erst später merkst, wie enttäuscht er war.
+! versprechen um_einer gebrochen; quest um_einer 2; zust ilune -4; zust hedda -2
+-> ende
+=== um_waerterin
+@start
+{flag:umbra_zurueck} umbrerin: Guten Tag. Das ist mein Gesicht. Man hat mir gesagt, es zeigt Treppen. Haben viele Leute Angst vor Treppen?
+{flag:umbra_bleibt} umbrerin: Guten Tag. Sie sehen gut aus, nehme ich an.
+{flag:umbra_geteilt} umbrerin: Guten Tag. Heute hat mich jemand gefragt. Ich habe Ja gesagt. Er hat sich hingesetzt und dann noch mal hingesehen.
+{flag:umbra_ende} -> ende
+umbrerin: Willkommen in Umbra. Bitte leuchten Sie niemandem ins Gesicht. Bitte erschrecken Sie leise. Bitte nach Ihnen.
+> Warum tragen Sie Masken? -> masken
+> Danke. -> ende
+@masken
+umbrerin: Aus Höflichkeit. Wer uns ins Gesicht sieht, sieht, wovor er sich fürchtet. Jeder etwas anderes. Wir selbst merken nichts davon, wir sehen nur, wie die Leute dann gucken.
+umbrerin: Vor dreihundertdreiundsechzig Jahren haben wir unser Gesicht hergegeben, das richtige. Es stand in der Vereinbarung. Das hier ist, was übrig war.
+{flag:karr_zurueck} umbrerin: Aus Karrheim hört man, dass sie ihres wiederhaben. Also, nicht Gesicht. Vielleicht. Sie haben jetzt ein Vielleicht. Es soll viel Arbeit machen.
+{flag:treib_geteilt} umbrerin: Die Molen dürfen jetzt eins behalten, sagt man. Ich würde die Nase nehmen.
+-> ende
+=== um_markt_an
+@start
+{quest:um_spiegel<=1} erzaehler: Es ist der leiseste Markt, auf dem du je warst. Leute mit freundlichen Masken stehen an Ständen und handeln mit den Fingern. Dazwischen hängen Spiegel, hoch, in schönen Rahmen. Niemand steht vor ihnen. Jeder macht einen kleinen Bogen.
+{quest:um_spiegel<=1 & flag:pfade2} erzaehler: Über den meisten Spiegeln hängen Decken. Auch über den meisten Leuten.
+{quest:um_spiegel<=1 & flag:sirr_zurueck} erzaehler: Eine Frau trägt eine Laterne aus Sirr. Sie hält sie sehr tief, damit sie nur Füße beleuchtet.
+{quest:um_spiegel>=5} erzaehler: Man wartet auf dich. Man macht das hier sehr unauffällig. Zweihundert Leute sehen in ihre Körbe.
+-> ende
+=== um_thole
+@start
+{flag:umbra_ende} erzaehler: Den Spiegel hat man umgedreht. Auf der Rückseite hängt jetzt ein Fahrplan.
+{flag:umbra_ende} -> ende
+{quest:um_spiegel>=2} erzaehler: Ein Tuch hängt darüber. Davor liegt eine Maske, mit dem Gesicht nach unten, und daneben eine kleine Laterne. Jemand hält sie am Brennen.
+{quest:um_spiegel>=2} -> ende
+{flag:pfade2} -> spaet
+erzaehler: Vor dem großen Spiegel steht ein Mann mit einer Angel über der Schulter. Er heißt Thole, sagt jemand leise. Er hat gleich Feierabend. Er wollte nur kurz.
+~ stille 1.0
+thole: So schlimm kann es ja nicht sein.
+erzaehler: Er nimmt die Maske ab. Im Spiegel ist zuerst nichts. Dann beschlägt das Glas von innen, und als es klar wird, hat Thole ein Gesicht. Es ist ein ganz gewöhnliches. Er hat Lachfalten. Es ist das erste Mal in dreihundert Jahren, dass das hier jemand sieht.
+thole: Ach. Das bin ja ...
+~ stille 2.4
+erzaehler: Er hebt die Hand an die Wange. Er sieht nicht erschrocken aus. Er sieht aus wie jemand, der in ein Zimmer kommt und merkt, dass man dort die ganze Zeit auf ihn gewartet hat. Jahrelang. Und dass er es nicht wusste.
+erzaehler: Dann setzt er sich hin, ganz vorsichtig, als wolle er niemanden wecken. Er steht nicht wieder auf.
+{mit:hedda} hedda: Er atmet nicht. Er atmet nicht!
+{mit:iven} iven: Bitte. Bitte.
+sefka: Er hat doch nur reingeguckt.
+-> wenk
+@wenk
+erzaehler: Hinter dem Spiegel steht Herr Wenk. Er hat sein Buch in der Hand und den Stift schon angesetzt. Er schreibt nicht.
+~ stille 1.6
+wenk: Das war nicht ... Er hat es doch zurückbekommen.
+! quest um_spiegel 2; flag thole_tot; xp 100
+-> ende
+@spaet
+erzaehler: Vor dem großen Spiegel liegt eine Maske, daneben eine kleine Laterne. Am Rahmen hängt ein Zettel, in einer Handschrift, die du inzwischen im Schlaf erkennst.
+zettel: „Umbra. Zurückgegeben. Ein Mann namens Thole hat hineingesehen. Er hat sich gefreut, glaube ich. Er ist daran gestorben. Ich hatte mit Erleichterung gerechnet. Ich habe mich verrechnet. Es ist das erste Mal.“
+~ stille 1.8
+erzaehler: Darunter hat er etwas durchgestrichen. Man kann es noch lesen. „Es tut mir leid“ steht da. Er hat es wohl für keine Angabe gehalten.
+{mit:sefka} sefka: Er war schon da. Er war schon fertig. Und dann ist er einfach weitergefahren.
+! quest um_spiegel 2; flag thole_tot; flag wenk_verrechnet; xp 100
+-> ende
+=== um_wenk
+@start
+{flag:um_wenk} wenk: Eins. Ich habe es eingetragen. Es ist eine sehr kleine Zahl. Sie füllt die ganze Seite.
+{flag:um_wenk} -> ende
+erzaehler: Er sucht in seiner Tasche nach etwas. Zum ersten Mal hat er kein passendes Wechselgeld. Er merkt es und hört auf zu suchen.
+wenk: Ich hatte mit Schrecken gerechnet. Bei einigen. Und danach mit Erleichterung. Das ist die übliche Reihenfolge, wenn man jemandem etwas zurückgibt.
+> Er ist tot. -> tot
+> Haben Sie ihn gekannt? -> gekannt
+@gekannt
+wenk: Er hat mir am Vormittag einen Fisch geschenkt. Einfach so. Ich habe ihn als Einnahme notiert.
+-> tot
+@tot
+~ stille 1.4
+wenk: Ja. Ich habe ihm sein Gesicht gegeben, und er hat gesehen, wer die ganze Zeit gefehlt hat. Daran habe ich nicht gedacht. Ich, ausgerechnet.
+> Hängen Sie die Spiegel ab. -> abhaengen
+> Es war nicht Ihre Absicht. -> absicht
+> Wie viele stehen in Ihrer Rechnung noch? -> rechnung
+@abhaengen
+wenk: Es sind nicht mehr meine. Ich habe einen gebracht. Eine Frau hat gesehen, wie es geht. Die anderen sechs hat sie gegossen, und heute Nacht werden es neun sein.
+! zust hedda 2
+-> frau
+@absicht
+wenk: Nein. Das ist es ja. Absichten stehen in keiner Spalte. Ich habe das immer für einen Vorzug gehalten.
+! flag wenk_trost
+-> frau
+@rechnung
+~ blick wenk weg
+wenk: Danach haben Sie noch nie gefragt.
+erzaehler: Er schlägt das Buch zu, nicht heftig. Aber er hat vergessen, die Tinte trocknen zu lassen, und als er es später öffnet, wird auf zwei Seiten dasselbe stehen.
+! flag wenk_rechnung; xp 60
+-> frau
+@frau
+wenk: Sie heißt Sunna. Sie trägt keine Maske, und sie hat keine Angst vor mir. Das kommt selten vor. Suchen Sie bei den Schloten.
+wenk: Verzeihen Sie. Ich muss jemandem Bescheid sagen. Er hatte einen Bruder.
+! flag um_wenk; flag wenk_verrechnet
+-> ende
+=== um_ilune1
+@start
+ilune: Nicht anfassen, bitte. Noch nicht. Er war gern warm.
+erzaehler: Eine Frau kniet neben dem Toten. Sie hat seine Hand genommen und hält sie, wie man eine Hand hält, die noch etwas sagen könnte. Dann legt sie sie hin.
+{flag:pfade2} erzaehler: Es sind Tage vergangen. Sie sitzt trotzdem jeden Abend eine Stunde hier.
+ilune: Ilune. Ich bin die Hebamme. Ich habe ihm auf die Welt geholfen. Er kam mit den Füßen zuerst und hat sich gewundert.
+{kennt:sefka} ~ blick ilune sefka
+{kennt:sefka} ilune: Du hast kalte Hände. Darf ich?
+{kennt:sefka} erzaehler: Sefka nickt. Sefka, die sich sonst von niemandem die Hände halten lässt.
+> Was ist mit ihm passiert? -> passiert
+> Wer macht diese Spiegel? -> wer
+@passiert
+ilune: Man hat ihm alles auf einmal gegeben. Bei der Geburt machen wir das Licht langsam an. Das hat einen Grund.
+-> wer
+@wer
+~ stille 1.0
+ilune: Meine Schwester. Sunna. Sie nennt sich unverhüllt. Sie findet, man soll uns fürchten. Wenn alle rennen, sagt sie, kommt keiner und nimmt uns etwas.
+> Wer hat Ihnen etwas genommen? -> genommen
+> Und was finden Sie? -> finden
+@finden
+ilune: Ich finde, man soll fragen. Vorher. Es ist keine große Philosophie. Es passt auf eine Hand.
+-> genommen
+@genommen
+ilune: Vor dreiunddreißig Jahren kamen Leute von oben. Aus Varn. Freundlich, trockene Stiefel. Sie sagten, sie seien Heiler, und ob ich ihnen den Weg zu den Kindern zeige.
+~ stille 1.8
+ilune: Vierzehn. Sie haben kleine Lungen gesucht. Für die Perlen in den engen Spalten.
+ilune: Alle sagen seitdem: das Unglück. Meine Schwester sagt: Varn. Und niemand sagt: Ilune hat ihnen den Weg gezeigt. Weil es niemand weiß.
+! quest um_haende 1; quest um_spiegel 3; karte um_garten; karte um_kinder
+> Kommen Sie mit uns. Wir reden mit Ihrer Schwester. -> mit
+> Warum erzählen Sie es mir? -> warum
+@warum
+ilune: Du hast nicht gefragt, was unter meiner Maske ist. Alle fragen das zuerst.
+-> mit2
+@mit2
+> Dann kommen Sie mit uns. -> mit
+> Ich finde Ihre Schwester allein. -> allein
+@mit
+ilune: Darf ich?
+erzaehler: Sie legt dir zwei Finger ans Handgelenk und zählt.
+ilune: Ja. Ich komme mit. Du bist auch jemand, dem man das Licht langsam anmachen sollte.
+! beitritt ilune; zust ilune 6
+-> ende
+@allein
+ilune: Gut. Ich bleibe bei ihm. Wenn du mich brauchst: Ich bin die mit der Laterne unten am Boden.
+-> ende
+=== um_quill
+@start
+{quest:um_lachen>=2 & flag:v_um_lachen=2} quill: Drei Einbrüche letzten Monat. Diesen Monat keinen. Er schreckt sogar die Muscheln ab.
+{quest:um_lachen>=2 & !flag:v_um_lachen=2} quill: Alle wollen sie! Die Leute setzen sie auf und fragen: Lache ich gerade? Und ich sage: Ja! Sie sind überwältigend heiter!
+{quest:um_lachen>=2} -> ende
+{quest:um_lachen=1} -> wahl
+quill: Masken! Guten Tag! Aufmerksam, höflich aufmerksam, aufmerksam mit Brauen. Ich habe ein breites Angebot.
+> Das ist dreimal dieselbe. -> dreimal
+@dreimal
+~ stille 1.0
+quill: Ja.
+quill: Vierzig Jahre schnitze ich. Ich kann nur ein Gesicht, weil ich nur eins gesehen habe: meine eigenen Masken. Ich möchte einmal eine, die lacht! Man hört es doch! Alle machen dieses Geräusch! Aber was macht dabei der Mund?
+quill: Nach oben? Zur Seite? Auf? Es muss etwas sehr Schönes sein. Oder tut es weh?
+! quest um_lachen 1
+-> wahl
+@wahl
+{mit:sefka} > Sefka, erzähl den Witz mit dem Hering. -> sefka
+{mit:brack} > Brack, lach mal. -> brack
+> Es ihm selbst vormachen. -> selbst
+> Ich suche jemanden. -> ende
+@sefka
+sefka: Den kann ich nicht. Da muss ich immer vorher ...
+sefka: Also, kommt ein Hering zum Pfandamt ... und sagt ... er sagt ...
+erzaehler: Sie kommt nicht bis zur zweiten Zeile. Sie hält sich am Tisch fest. Es ist kein schönes Lachen, sie grunzt dabei. Quill schnitzt wie ein Besessener. „Nicht aufhören!“, ruft er. „Was macht die NASE?“
+! versprechen um_lachen gehalten; quest um_lachen 2; zust sefka 4; zust ilune 2; zust pippa 3
+-> ende
+@brack
+brack: Worüber?
+> Eine Tür ohne Haus. -> tuer
+> Obrecht hat dem Schiff heute „Gute Nacht“ gesagt. -> obrecht
+@tuer
+~ stille 1.8
+brack: Man geht hinein. Und ist draußen.
+-> lacht
+@obrecht
+~ stille 1.8
+brack: Und das Schiff hat nicht geantwortet.
+-> lacht
+@lacht
+erzaehler: Dann passiert es. Es dauert zwei Sekunden. Die Gläser auf dem Regal klirren, und irgendwo weiter unten löst sich ein Stein. Danach ist Bracks Gesicht wieder wie vorher.
+quill: Das war ... Können Sie das noch mal?
+brack: Nächstes Jahr.
+! versprechen um_lachen anders; quest um_lachen 2; zust brack 6; zust sefka 3
+-> ende
+@selbst
+erzaehler: Du lachst. Auf Kommando, in absoluter Stille, vor einem Mann mit einem Messer und achtzehn aufmerksamen Masken. Du spürst selbst, dass etwas daran nicht stimmt.
+quill: Aha. Aha! So viele Zähne!
+! versprechen um_lachen gebrochen; quest um_lachen 2; zust sefka 1; zust ilune -1
+-> ende
+=== um_laden
+@start
+umbrer: Drei Finger heißen teuer. Zwei heißen zu teuer. Einer heißt: Das ist mein Finger, bitte loslassen.
+{flag:treib_zurueck} umbrer: Neulich waren Molen hier. Sie haben gesagt: Das ist meins, was kostet es? Sehr liebe Leute.
+> Zeigen Sie mir Ihre Waren. -> laden
+> Ein andermal. -> ende
+@laden
+! ereignis handel_dunkel
+-> ende
+=== um_merle
+@start
+{quest:um_einer>=2 & flag:v_um_einer=1} merle: Eine Knubbelnase. Dreißig Jahre, und er sagt nichts! Ich hätte ihm doch andere Kissen genäht.
+{quest:um_einer>=2 & flag:v_um_einer=2} merle: Er schreibt mir von oben. Es geht ihm gut, sagt er. Er hat jetzt ein Kissen.
+{quest:um_einer>=2} -> ende
+{!quest:um_einer>=1} merle: Möchten Sie etwas Eintopf? Es ist für zwei gekocht. Seit vier Tagen.
+{!quest:um_einer>=1} -> ende
+merle: Er sitzt in der Glocke, nicht wahr? Unter der Bank. Ich weiß es. Der Schaffner hat gefragt, ob ich für ihn mitzahlen möchte.
+> Er hat Angst, dass Sie schreien. -> schreien
+> Was haben Sie im Spiegel gesehen? -> spiegel
+@spiegel
+merle: Nur ganz kurz. Eine Ohrspitze. Ich habe gedacht: So. Und wenn ich das bin, wer ist dann der, neben dem ich einschlafe?
+-> schreien
+@schreien
+~ stille 1.2
+merle: Wer ihm ins Gesicht sieht, sieht, wovor er sich fürchtet. So ist das bei uns. Wissen Sie, wovor ich mich fürchte? Dass abends keiner heimkommt. Also was soll da schon zu sehen sein, wenn er da ist?
+! flag um_merle; xp 40
+-> ende
+=== um_maro
+@start
+{quest:um_fenster>=2 & flag:v_um_fenster=1} maro: Drei Haken. Ich habe sie wieder angeschraubt. Man weiß nie, wer einen Mantel hat.
+{quest:um_fenster>=2 & flag:v_um_fenster=2} maro: Weitergezogen. Ja. Sie waren immer so unruhig. Hatten sie die Schals um?
+{quest:um_fenster>=2 & flag:v_um_fenster=3} maro: Er isst. Er sagt nichts, und er isst für drei. Ich koche für drei. Es geht genau auf.
+{quest:um_fenster>=2} -> ende
+{flag:um_graben_g2} -> sagen
+{quest:um_fenster=1} maro: Bestellen Sie ihnen, sie sollen die nassen Sachen vor der Tür ausziehen.
+{quest:um_fenster=1} -> ende
+maro: Haben Sie drei junge Leute gesehen? Zwei große, einer klein, alle zu dünn angezogen. Sie sind auf Fang. Seit der Ebbe.
+> Wohin wollten sie? -> wohin
+@wohin
+maro: In den Graben. Da unten brennt neuerdings ein Licht. Gelb, sehr gemütlich. Wie ein Fenster, hinter dem jemand kocht. Ich dachte: Wie schön. Da sind sie bestimmt eingekehrt.
+{mit:ilune} ~ blick ilune held
+{mit:ilune} erzaehler: Ilune sagt nichts. Sie hat Maros Hand genommen. Nur zwei Finger, am Puls.
+> Ich sehe nach. -> ja
+> Da unten wohnt niemand, Maro. -> niemand
+@niemand
+maro: Nein. Das hat meine Nachbarin auch gesagt. Aber sehen Sie, es brennt ja Licht.
+-> ja
+@ja
+! quest um_fenster 1; karte um_graben
+-> ende
+@sagen
+maro: Sie waren unten. Man sieht es an den Schuhen. Und?
+{geist>=4} > Einer lebt. Er heißt Jolle. Er ist sehr leise. -> jolle
+{!geist>=4 & mit:ilune} > Einer lebt. Ilune hat ihn atmen hören. -> jolle
+> Es war kein Fenster, Maro. -> wahr
+> Sie sind weitergezogen. -> luege
+@jolle
+erzaehler: Er sitzt draußen auf einem Stein, in deinen Mantel gewickelt. Ihr habt ihn erst auf dem Rückweg gefunden: eine Nische, eine Handvoll Luft, zwei Augen. Er hat die ganze Zeit nicht hingesehen. „Weil es nach Suppe roch“, hat er gesagt. „Und Maro kocht nie mit Kümmel.“
+~ stille 1.4
+maro: Einer.
+erzaehler: Sie geht hinaus. Sie zieht ihm die nassen Schuhe aus, vor der Tür. Erst dann hält sie sich an ihm fest.
+! versprechen um_fenster anders; quest um_fenster 2; zust ilune 6; zust sefka 4; zust hedda 4
+-> ende
+@wahr
+~ stille 2.0
+maro: Nein. Das hatte ich mir ... Danke. Dann kann ich die Suppe vom Feuer nehmen.
+erzaehler: Sie nimmt sie nicht vom Feuer.
+! versprechen um_fenster gehalten; quest um_fenster 2; zust hedda 5; zust ilune 4; zust brack 4
+-> ende
+@luege
+maro: Weiter? Hatten sie genug an?
+held: Ja.
+{mit:brack} erzaehler: Brack geht hinaus. Man hört ihn draußen auf und ab gehen, acht Schritte hin, acht zurück.
+! versprechen um_fenster gebrochen; quest um_fenster 2; zust brack -8; zust hedda -5; zust ilune -4
+-> ende
+=== um_mutter
+@start
+{flag:v_um_haende=1} mutter: Sie war hier, die Ilune. Dreiunddreißig Jahre hat sie bei mir am Tisch gesessen und mir die Schulter eingerieben. Und jetzt das. Heute Abend kommt sie wieder. Ich weiß noch nicht, ob ich die Schulter hinhalte.
+{flag:v_um_haende=3} mutter: Ein Brief aus Varn. Von einem Mann, der heißt Rusk und flickt Dächer. Er schreibt, er mag keine Perlen. Er schreibt: Liebe Mutter, vermutlich.
+{flag:v_um_haende=2} mutter: Ein Unglück. Man muss es so nennen, sonst kann man nicht schlafen.
+{quest:um_haende>=2} -> ende
+mutter: Meiner hieß Rusk. Vierzehn sind gegangen, und meiner war der dreizehnte, da hat er noch gewinkt. Es war ein Unglück. Die Strömung.
+{mit:ilune} erzaehler: Ilune steht sehr still.
+-> ende
+=== um_aushang
+@start
+{flag:um_quittung} erzaehler: Wo die Quittung hing, ist jetzt ein helles Rechteck.
+{flag:um_quittung} -> ende
+erzaehler: Lauter alte Zettel. „Tausche Aal gegen Gesellschaft.“ „Gefunden: ein Zahn. Freundlich.“ Ganz unten, unter zwanzig Schichten, klebt ein Papier, das nicht von hier ist. Es ist von oben. Es ist gestempelt.
+zettel: „Erhalten: vierzehn Taucher, klein, gesund. Bezahlt: nichts. Karsk und Söhne, Varn.“
+erzaehler: Darunter steht eine Unterschrift. Sie ist rund und sorgfältig und zwischen zwei Bleistiftlinien geschrieben, damit sie gerade wird. Es ist die Unterschrift eines Kindes. „Bente.“
+~ stille 1.8
+{mit:bente_g} -> bente
+{mit:hedda} hedda: Neun, höchstens. Er hat sie unterschreiben lassen. Damit es nicht seine Hand war.
+! flag um_quittung; flag bente_quittung; xp 80
+{flag:um_abdruecke} ! rede um_haende_wahl
+-> ende
+@bente
+~ blick bente_g weg
+bente_g: Ich war acht. Er hat gesagt: Schreib hier deinen Namen, das ist jetzt dein erstes Geschäft. Ich durfte die gute Feder nehmen.
+~ stille 1.6
+bente_g: Ich war so stolz. Ich habe drei Tage lang meinen Namen auf alles geschrieben.
+! flag um_quittung; flag bente_quittung; xp 80; zust bente_g 2
+{flag:um_abdruecke} ! rede um_haende_wahl
+-> ende
+=== um_garten_an
+@start
+erzaehler: Aus den Schloten steigt Hitze, und um die Hitze herum wächst alles: rote Büschel, weiße Krabben, Blumen, die keine sind. Hier unten dreht sich niemand zur Sonne. Man dreht sich zu dem, was warm ist.
+{mit:ilune} ilune: Da hinten gießt jemand Glas. Man riecht es.
+-> ende
+=== um_sunna1
+@start
+{quest:um_spiegel<=2} sunna: Verlaufen? Der Markt ist da drüben. Hier gibt es nichts, wofür du schon die Nerven hättest.
+{quest:um_spiegel<=2} -> ende
+~ blick sunna held
+erzaehler: Sie dreht sich nicht weg und hält sich keine Hand vor. Du siehst ihr ins Gesicht, bevor du es dir überlegen kannst.
+~ stille 1.6
+sunna: Na? Was ist es bei dir? Sag's ruhig. Ich merke es sowieso, ihr haltet alle die Luft an derselben Stelle an.
+> Dass man mich vergisst. Dass es wäre, als hätte es mich nie gegeben. -> a ! setz angst 1
+> Dass jemand untergeht, weil ich mich falsch entschieden habe. -> b ! setz angst 2
+> Eine Küche. Es ist gedeckt. Es fehlt kein Teller, und keiner ist für mich. -> c ! setz angst 3
+@a
+sunna: Das ist eine alte Angst. Älter als du. Die haben wir hier unten manchmal, und keiner weiß, woher.
+-> weiter
+@b
+sunna: Dann würde ich an deiner Stelle keine Glocken anfassen.
+-> weiter
+@c
+~ stille 1.0
+sunna: Hm. Die ist neu. Meistens sind es Spinnen.
+-> weiter
+@weiter
+{mit:ilune} ~ blick sunna ilune
+{mit:ilune} sunna: Und du hast wieder das nette Brett vor dem Kopf, Schwester.
+{mit:ilune} ilune: Guten Abend, Sunna. Hast du gegessen?
+> Thole ist tot. -> thole
+> Warum gießen Sie Spiegel? -> warum
+@thole
+~ stille 1.4
+sunna: Ich weiß. Er hat mir früher Muscheln gebracht. Ich wollte, dass sie sich ansehen und dann nie wieder etwas vorhalten müssen. Ich wollte nicht, dass einer ...
+sunna: Aber ich höre jetzt nicht auf. Dann wäre er für nichts gestorben, und dann ist es noch schlimmer.
+-> warum
+@warum
+sunna: Weil vierzehn Kinder nett waren. Sie haben die Leute von oben nett angesehen, mit netten kleinen Masken, die wir ihnen extra aufgesetzt haben, damit der Besuch sich nicht erschreckt. Und der Besuch hat sich nicht erschreckt. Er hat zugegriffen.
+sunna: Wenn jeder, der hier herunterkommt, das sieht, was du eben gesehen hast: Dann rennen sie. Und kommen nicht wieder. Das ist kein schönes Leben. Aber es sind dann alle da.
+{mit:hedda} hedda: Sie hat nicht unrecht.
+> Und wer sich selbst nicht erträgt? -> ertraegt
+> Was haben Sie vor? -> vor
+@ertraegt
+sunna: Der soll wegsehen. Ich zwinge keinen.
+{mit:ilune} ilune: Du hast sie auf den Marktplatz gehängt.
+-> vor
+@vor
+sunna: Neun Spiegel reichen nicht. Ich habe die alte Grube wieder angeheizt. Da liegt noch die Form von damals, von den Glocken. Ich gieße einen, der so groß ist, dass man ihn von oben sieht. Vom Schiff aus. Durch neunhundert Faden Wasser.
+sunna: Komm und halt mich auf, wenn du musst. Aber sieh dir vorher die Form an. Da ist ein Gesicht drin. Es macht keinem Angst. Nicht einmal mir. Ich weiß nicht, was das heißt.
+! quest um_spiegel 4; karte um_guss; xp 80
+-> ende
+=== um_kinder_an
+@start
+erzaehler: Hier ist es heller. An den Wänden wächst etwas, das leuchtet, und jemand hat ihm Augen aufgemalt. Kinder schwimmen und krabbeln durcheinander, und keins trägt eine Maske.
+~ stille 1.0
+erzaehler: Die Amme sieht, wie du zusammenzuckst. „Das geht vorbei“, sagt sie. „Man muss nur zu Ende hinsehen.“
+-> ende
+=== um_tinka
+@start
+{flag:um_tinka} tinka: Du guckst schon viel besser!
+{flag:um_tinka} -> ende
+tinka: Wir spielen Wovor-hast-du-Angst. Du guckst mich an, und ich rate. Du bist dran!
+> Gut. Ich sehe hin. -> hin
+> Lieber nicht. -> nicht
+@nicht
+tinka: Das sagen alle Großen. Dann tun sie so, als müssten sie ihre Schuhe zubinden.
+> Also gut. -> hin
+> Ich muss meine Schuhe zubinden. -> ende
+@hin
+~ stille 2.0
+erzaehler: Es ist noch da, dasselbe wie immer. Du siehst zu Ende hin. Dann ist es noch da und dahinter ein Kind mit einer Zahnlücke, das vor Anstrengung schielt.
+tinka: Ist es was mit Wasser?
+held: Ein bisschen.
+tinka: Bei Oma ist es was mit Wasser. Bei Onno ist es seine Frau. Bei den Leuten mit dem grauen Schal ist es immer eine Tür. Alle haben eine Tür!
+{mit:sefka} sefka: Und bei mir?
+{mit:sefka} tinka: Ein Stuhl, wo keiner draufsitzt.
+{mit:sefka} erzaehler: Sefka lacht. Sie muss danach ihre Schuhe zubinden.
+! flag um_tinka; xp 80; zust ilune 5; zust sefka 1
+-> ende
+=== um_amme
+@start
+{quest:um_haende>=1} umbrerin: Hinten an der Wand sind die Hände. Von jedem Jahrgang. Sie drücken sie in den Lehm, wenn sie sieben werden, bevor sie die Maske bekommen. Bei dem einen Jahr sind es vierzehn. Und dann kommt nichts.
+{!quest:um_haende>=1} umbrerin: Leise. Die Kleinen schlafen, und die Großen spielen, dass sie schlafen.
+{flag:umbra_zurueck} umbrerin: Die Kleinen fragen, warum die Großen jetzt auch Gesichter haben. Ich sage: Sie sind nicht fertig geworden.
+-> ende
+=== um_abdruecke
+@start
+{flag:um_abdruecke} erzaehler: Vierzehn Hände. Eine davon hat gewinkt, als sie gedrückt wurde. Sie ist verwischt.
+{flag:um_abdruecke} -> ende
+erzaehler: Reihen kleiner Hände, Jahr um Jahr. Dann vierzehn nebeneinander, und danach eine Wand, so glatt, als hätte jemand lange überlegt, ob man sie wieder benutzen darf. Erst zwei Jahre später fangen sie wieder an.
+{mit:ilune} ~ blick ilune weg
+{mit:ilune} ilune: Rusk. Pella. Die beiden Jannis. Oke, der gebissen hat. Ich habe jede als Erste gehalten. Da waren sie so.
+{mit:ilune} erzaehler: Sie zeigt es mit zwei Fingern. Es ist sehr klein.
+{mit:hedda} hedda: Namen aufsagen. Ja. Das hilft nicht. Man macht es trotzdem.
+! flag um_abdruecke; xp 80
+{flag:um_quittung} ! rede um_haende_wahl
+-> ende
+=== um_haende_wahl
+@start
+erzaehler: Eine Wand voller Hände. Eine Quittung. Zusammen ist es kein Unglück mehr. Es ist ein Geschäft.
+{mit:ilune} ilune: Jetzt weiß ich, wie es geschrieben aussieht. „Klein, gesund.“ Das habe ich ihnen gesagt. Sie haben gefragt, ob die Kinder gesund sind, und ich war stolz.
+{!mit:ilune} erzaehler: Du bringst Ilune beides. Sie liest die Quittung mit den Fingerspitzen, als könnte die Schrift Fieber haben.
+> Sag es den Eltern. Alles. Auch deinen Teil. -> eltern
+{mit:bente_g} > Bente, was wurde aus den vierzehn? -> bente
+{!mit:bente_g} > Zuerst schreiben wir nach Varn. Vielleicht lebt noch jemand. -> brief
+> Leg es zurück. Es heilt niemanden mehr. -> zurueck
+@eltern
+ilune: Ja. Ich hatte gehofft, dass du etwas anderes sagst. Danke, dass du es nicht tust.
+erzaehler: Sie geht von Tür zu Tür. Sie nimmt vor jeder die Maske ab. Es dauert bis zum Morgen, und danach zittern ihre Hände, die sonst nie zittern.
+! versprechen um_haende gehalten; quest um_haende 2; zust ilune 10; zust hedda 6; zust brack 6
+-> ende
+@bente
+bente_g: Neun sind nicht wieder hochgekommen. Das steht in den Büchern meines Vaters unter „Verlust“. Fünf wurden zu groß für die Spalten. Die leben. Einer flickt Dächer in der Unterstadt. Ich habe ihm jedes Jahr zu viel bezahlt und nie gesagt, warum.
+~ stille 1.4
+ilune: Fünf.
+erzaehler: Sie sieht Bente an. Sehr lange. Dann holt sie Papier.
+! zust bente_g 6
+-> brief2
+@brief
+erzaehler: Obrecht nimmt den Brief mit nach oben, und eine Möwe nimmt ihn mit nach Norden. Du rechnest nicht mit einer Antwort. Sie kommt nach vier Tagen, von Pell, mit drei Stempeln: „Fünf leben. Ich habe die Anschriften beigelegt. Ich habe außerdem geweint, das ist aber nicht amtlich.“
+-> brief2
+@brief2
+! versprechen um_haende anders; quest um_haende 2; flag kinder_heim; zust ilune 12; zust hedda 4; zust sefka 4
+ilune: Ich sage den Eltern meinen Teil. Aber erst, wenn ich ihnen etwas mitbringen kann. Das ist feige. Es ist auch freundlich. Es kommt oft zusammen vor.
+-> ende
+@zurueck
+~ stille 1.8
+ilune: Du meinst es gut.
+erzaehler: Sie reibt weiter jeden Abend einer alten Frau die Schulter ein. Sie drückt dabei etwas zu fest.
+! versprechen um_haende gebrochen; quest um_haende 2; zust ilune -10; zust hedda -8; zust brack -8; zust bente_g -2
+-> ende
+=== um_graben_an
+@start
+erzaehler: Hier hört Umbra auf. Der Boden geht in Stufen hinunter, und auf der untersten brennt ein Licht. Gelb. Man sieht beinahe den Vorhang.
+~ stille 1.0
+sefka: Riecht ihr das? Suppe.
+{mit:brack} brack: Unter Wasser riecht man nichts.
+-> ende
+=== um_angler_tot
+@start
+~ stille 1.6
+erzaehler: Das Licht geht aus. Es hing an einem Faden, der Faden an einer Stirn und die Stirn an sehr vielen Zähnen. Zwei Mäntel liegen da, ordentlich, einer über dem anderen. Der, zu dem das Licht gehörte, hat sie offenbar nicht gemocht.
+{!quest:um_fenster>=1} ! quest um_fenster 1
+{mit:ilune} ilune: Zwei Mäntel. Sie sagte drei Leute. Still. Bitte einmal alle nicht atmen.
+{mit:ilune} ~ stille 2.4
+{mit:ilune} ilune: Da. In der Wand. Einer atmet noch.
+{!mit:ilune} erzaehler: Zwei Mäntel. Maro hat von dreien gesprochen. Auf dem Rückweg solltest du in jede Nische leuchten.
+! xp 100
+-> ende
+=== um_guss_an
+@start
+erzaehler: Die Grube ist so groß wie ein Kirchenschiff. An den Wänden hängen Kellen, für Leute mit sehr langen Armen. Es ist dreihundertdreiundsechzig Jahre her, dass hier gearbeitet wurde. Es ist wieder heiß.
+{mit:brack} brack: Sauber gebaut. Wer das gebaut hat, wollte, dass es hält. Man sieht selten beides: große Eile und gute Arbeit.
+-> ende
+=== um_krebs_tot
+@start
+~ stille 1.2
+erzaehler: Er bricht auf wie ein Laib Brot. Innen ist er nur Glut. Er hat hier drin gewohnt, seit die Grube kalt wurde, und war sehr zufrieden, als jemand wieder einheizte.
+erzaehler: Dahinter führt ein Gang zur alten Gussform. Es brennt Licht. Jemand summt.
+! xp 60
+-> ende
+=== um_form
+@start
+{flag:um_form} erzaehler: Sieben Felder. Sechs Namen. Das Gesicht sieht dich an, und es macht dir keine Angst.
+{flag:um_form} -> ende
+erzaehler: Die Form liegt offen wie eine halbe Walnuss. Rundherum laufen sieben Felder. In sechs davon stehen Namen: Varn. Karrheim. Treib. Sirr. Umbra. Salm. Das siebte Feld ist leer. Nein: ausgemeißelt. Von jemandem, der dabei sehr gründlich war und trotzdem abgerutscht ist.
+{mit:dorrin} dorrin: Salm? Es gibt kein Salm. Also, es gibt auch kein ... Ich brauche mehr Papier.
+~ stille 1.4
+erzaehler: In den Boden der Form ist ein Gesicht gedrückt, eine junge Frau, mit geschlossenen Augen. Jemand muss sich hineingelegt haben, damit man es abnehmen konnte. Es ist kein Schmuck. Es ist eine Unterschrift.
+{flag:wenk_tochter} erzaehler: Du hast sie nie gesehen. Aber du kennst die Art, wie dieses Gesicht höflich ist. Du kennst jemanden, der genau so höflich ist.
+{mit:ilune} ilune: Sie war zwanzig, höchstens. Ruhig. Sie hat gewusst, wozu.
+{flag:karr_geteilt} erzaehler: In Karrheim war es ein Loch in der Liste. Hier ist es ein Loch im Metall. Es sind dieselben Kanten.
+! flag um_form; flag siebte_gesicht; xp 120
+-> ende
+=== um_sunna2
+@start
+sunna: Da bist du. Der Krebs war mir auch lästig.
+erzaehler: Hinter ihr steht das Becken, bis zum Rand voll mit weißem Glas. Es ist so hell, dass sie dagegen aussieht wie ausgeschnitten.
+{flag:um_form} sunna: Du hast sie gesehen. Die in der Form. Wer ist das?
+{flag:um_form} held: Ich weiß es nicht. Jemand hat sich viel Mühe gegeben, dass es keiner weiß.
+sunna: Noch drei Handgriffe, dann gieße ich. Und dann hat jeder ein Gesicht, und jeder rennt, und dann ist Ruhe.
+{flag:v_um_haende=1} > Ilune hat es den Eltern gesagt. Frag sie, ob sie Ruhe wollen. -> eltern
+{flag:v_um_haende=3} > Fünf von den vierzehn leben. Sie wollen nach Hause. Wohin sollen sie kommen? -> fuenf
+{flag:um_quittung} > Hier. Damit hast du jemanden, der es bezahlt. Nicht alle. -> quittung
+> Dann gieß. Aber häng ihn dorthin, wo nur hineinsieht, wer will. -> giess
+> Ich lasse dich nicht gießen. -> kampf
+> Ich sehe mir erst noch die Form an. -> ende
+@eltern
+~ stille 1.6
+sunna: Ilune hat was?
+{mit:ilune} ilune: Ich habe ihnen den Weg gezeigt, Sunna. Damals. Ich dachte, es sind Heiler. Ich habe es heute Nacht allen gesagt. Dir wollte ich es zuletzt sagen. Weil ich vor dir die meiste Angst hatte.
+{!mit:ilune} held: Sie hat ihnen damals den Weg gezeigt. Sie hielt sie für Heiler. Heute Nacht hat sie an jeder Tür gestanden, ohne Maske.
+erzaehler: Sunna sieht auf ihre Hände. Dann tut sie etwas, das du bei ihr noch nicht gesehen hast. Sie hält sich eine davon vors Gesicht.
+sunna: Dreiunddreißig Jahre habe ich allen Angst gemacht. Und die Einzige, die ich hätte erschrecken müssen, saß neben mir und hat Tee gekocht.
+-> ruhig
+@fuenf
+~ stille 2.0
+sunna: Fünf.
+held: Einer flickt Dächer. Er mag keine Perlen.
+sunna: Rusk mochte noch nie ... Rusk? RUSK?
+erzaehler: Sie setzt sich auf den Beckenrand, viel zu nah an das Glas. Dann steht sie auf und legt den Schieber um. Es dauert lange, bis so viel Helligkeit abgeflossen ist.
+sunna: Sie sollen nicht nach Hause kommen, und alle rennen weg.
+! zust ilune 8
+-> ruhig
+@quittung
+erzaehler: Sie liest. Sie kommt bis zur Unterschrift.
+sunna: Das ist ein Kind. Das hat ein KIND unterschrieben.
+> Ja. -> kindja
+@kindja
+sunna: Sie haben es überall so gemacht. Immer schieben sie ein Kind vor. Und ich habe Kinderspiegel gegossen.
+erzaehler: Sie faltet das Papier zusammen und steckt es ein. „Das hänge ich in Varn auf“, sagt sie. „An die Tür. Bei Tag. Mit dem Gesicht dazu.“
+! flag sunna_varn; zust hedda 3; zust bente_g -4
+-> ruhig
+@giess
+sunna: Du hilfst mir?
+held: Ich helfe dir, einen zu gießen. Nicht, ihn jemandem vor die Nase zu halten.
+~ stille 1.2
+erzaehler: Ihr gießt ihn zu zweit. Er wird nicht groß. Er wird so groß wie eine Tür. Sunna hängt ihn in einen Gang, an dessen Anfang ein Schild steht: „Hier kann man sich ansehen. Man muss nicht. Es wartet jemand draußen.“
+! flag sunna_spiegel; zust ilune 5; zust yarel 3
+-> ruhig
+@ruhig
+! flag sunna_ende; quest um_spiegel 5; xp 150
+sunna: Und jetzt? Die Glocke hängt immer noch da. Solange sie so hängt, haben wir keins. Kein richtiges. Nur das, was ihr darin seht.
+> Dann entscheiden wir es dort. -> ende
+@kampf
+{mit:ilune} ilune: Nicht. Bitte. Ihr beide nicht.
+sunna: Gut. Ich hatte schon Angst, du wärst nett.
+! flag um_sunna_kampf; zust ilune -3
+-> ende
+=== um_sunna_aus
+@start
+~ stille 1.4
+erzaehler: Sie taumelt zurück, bis an den Beckenrand. Das Glas hinter ihr ist weiß. Sie sieht hinein. Sie hat ihr Leben lang gesehen, wie andere gucken, und jetzt sieht sie, was sie gesehen haben.
+sunna: Ach so. Ach so. Ich bin ja ... wie Ilune.
+erzaehler: Der Rand gibt nach.
+> Ihre Hand greifen. -> greifen
+> Stehen bleiben. -> stehen
+@greifen
+erzaehler: Du fragst nicht vorher. Sie ist schwer und verbrannt und schimpft, und dann liegt ihr beide auf dem Boden, und das Glas läuft an euch vorbei in die Tiefe und wird dunkel.
+sunna: Man fragt, bevor man jemanden anfasst.
+held: Darf ich?
+sunna: ... Ja.
+! flag sunna_ende; zust ilune 8; zust hedda 5; zust sefka 3
+-> weiter
+@stehen
+erzaehler: Es geht schnell, und es ist nicht laut. Das Glas schließt sich und wird langsam klar. Man sieht hindurch. Man sieht nichts.
+{mit:ilune} ~ stille 2.4
+{mit:ilune} ilune: Ich habe ihr die Haare gemacht. Als wir klein waren. Sie hat nie stillgehalten.
+! flag sunna_ende; flag sunna_tot; zust ilune -12; zust hedda -6; zust sefka -5
+-> weiter
+@weiter
+! quest um_spiegel 5; xp 150
+-> ende
+=== um_glocke_an
+@start
+erzaehler: Die Schau-Glocke hängt verkehrt herum, mit der Öffnung nach oben wie eine Schale. Darin steht Wasser, ganz still. Wer sich darüberbeugt, sieht niemanden.
+{flag:pfade2} erzaehler: Im Wasser schwimmt eine Haut aus Öl. Jemand hat es sorgfältig hineingegossen und danach den Rand abgewischt. Sie klingt nicht mehr. Seit einer Woche haben die Leute hier Gesichter. Man sieht es daran, dass überall Decken hängen.
+{flag:pfade2 & mit:sefka} sefka: Wir kommen zu spät.
+{flag:pfade2} held: Er auch. Das hat er selbst geschrieben.
+-> ende
+=== um_gl_sunna
+@start
+{flag:umbra_zurueck} sunna: Ich habe Sommersprossen. Weiß das eigentlich jemand? Ich habe überall Sommersprossen. Und keiner rennt.
+{flag:umbra_bleibt} sunna: Dann eben Masken. Aber die Kinder bekommen keine mehr mit freundlichem Mund.
+{flag:umbra_geteilt} sunna: Es haben mich heute drei gefragt. Zwei sind gerannt. Einer hat gesagt: Noch mal.
+{flag:umbra_ende} -> ende
+sunna: Wenn du uns die Gesichter gibst, sind wir Leute. Vor Leuten rennt keiner. Denk daran, bevor du nett bist.
+-> ende
+=== um_gl_mutter
+@start
+{flag:umbra_ende} mutter: Ich gehe jetzt heim. Es war ein langer Tag für einen einzigen Tag.
+{flag:umbra_ende} -> ende
+mutter: Ich weiß nicht mehr, wie meiner aussah. Ich habe ihn ja nie gesehen. Ich weiß nur, was ich sah, wenn ich ihn ansah. Dass er fortgeht. Und dann ging er fort.
+-> ende
+=== um_gl_tinka
+@start
+{flag:umbra_ende} tinka: Kann ich jetzt schlafen gehen?
+{flag:umbra_ende} -> ende
+tinka: Wenn die Großen Gesichter kriegen, dürfen sie dann auch mitspielen?
+-> ende
+=== um_glocke_wahl
+@start
+{flag:umbra_ende} erzaehler: Es ist entschieden. Das Wasser in der Schale ist so still, wie Wasser sein kann, in das gleich jemand hineinsieht.
+{flag:umbra_ende} -> ende
+erzaehler: Du beugst dich über die Schale. Dreihundertdreiundsechzig Jahre lang haben hier Gesichter gelegen, so viele, dass man sie nicht mehr auseinanderhält.
+{!flag:pfade2} > Die Schale leeren. Umbra bekommt seine Gesichter. -> zurueck
+{flag:pfade2} > Das Öl im Wasser lassen. Umbra behält seine Gesichter. -> zurueck
+{!flag:pfade2} > Das Wasser stehen lassen. Es bleibt bei den Masken. -> bleibt
+{flag:pfade2} > Das Öl abschöpfen. Wer sich versteckt, soll es dürfen. -> bleibt
+{!flag:sunna_tot & quest:um_haende>=2 & !flag:v_um_haende=2} > Man fragt. Und man zeigt es dem, der gefragt hat. Einem nach dem anderen. -> geteilt
+> Noch nicht. -> ende
+@zurueck
+~ stille 1.8
+erzaehler: Es läuft über den Rand, und dann ist es fort. Neben dir fasst sich jemand ans Kinn. „Ist das ein Bart?“, fragt er.
+erzaehler: Nicht alle halten es aus. Die Hebammen gehen von Haus zu Haus und machen das Licht langsam an. Aber gegen Morgen hörst du ein Geräusch, das du hier noch nie gehört hast. Es ist ein ganzer Markt, der durcheinanderredet.
+{mit:ilune} ilune: Ich habe eine Narbe. Hier. Ich weiß gar nicht, wovon. Wie seltsam, dass man die Letzte ist, die es erfährt.
+! flag umbra_zurueck; setz um_pfand 1; scherbe a; zust ilune 5; zust sefka 3; zust iven 4; zust pippa 5
+-> fertig
+@bleibt
+! klang glocke
+erzaehler: Das Wasser schwingt einmal hin und her, ohne überzulaufen. Überall auf dem Markt greifen Hände nach Masken, und als sie sitzen, atmet die ganze Stadt aus. Vier ein, sechs aus.
+{mit:ilune} ilune: Es ist kein Versteck. Es ist eine Tür. Man kann sie von innen aufmachen. Wir üben das noch.
+{mit:brack} brack: Die Kette hält. Das ist auch etwas.
+! flag umbra_bleibt; setz um_pfand 2; scherbe b; zust hedda 3; zust brack 3; zust pippa -4; zust ilune 1
+-> fertig
+@geteilt
+mutter: Und wer fängt an?
+~ stille 2.0
+{mit:ilune} ilune: Ich.
+{!mit:ilune} erzaehler: Ilune ist euch nachgegangen. Sie stellt ihre Laterne auf den Boden. „Ich“, sagt sie.
+erzaehler: Sie streckt die Hand aus, zu der alten Frau. Die nimmt sie. Dann nimmt Ilune die Maske ab, ganz langsam, so wie man in einem Zimmer mit einem Schlafenden das Licht anmacht.
+~ stille 2.4
+mutter: Ach. Du bist ja alt geworden.
+ilune: Ja. Du auch.
+erzaehler: Du schöpfst mit der hohlen Hand Wasser aus der Schale und gibst es weiter. Jeder gibt es dem Nächsten, und jeder fragt vorher. Als es wieder bei dir ankommt, fragt dich Tinka.
+tinka: Und du? Darf ich bei dir auch gucken? Wenn einer fragt, muss man es zeigen. Das ist jetzt so.
+> Ja. -> ja
+@ja
+{flag:angst=1} erzaehler: Sie sieht dich an. „Du hast Angst, dass dich keiner merkt“, sagt sie. „Das steht da. Ganz groß.“ Jetzt weiß es der ganze Markt. Es ist sehr still und nicht unfreundlich.
+{flag:angst=2} erzaehler: Sie sieht dich an. „Du hast Angst, dass du schuld bist“, sagt sie. „Das steht da. Ganz groß.“ Jetzt weiß es der ganze Markt. Es ist sehr still und nicht unfreundlich.
+{flag:angst=3} erzaehler: Sie sieht dich an. „Du hast Angst, dass kein Teller für dich da ist“, sagt sie. „Das steht da. Ganz groß.“ Jetzt weiß es der ganze Markt. Eine Frau stellt dir wortlos eine Schüssel hin.
+erzaehler: Du kannst es nicht mehr verstecken. Von nun an sieht es jeder, der dich fragt.
+! flag umbra_geteilt; flag gesicht_offen; setz um_pfand 3; scherbe c; zust ilune 14; zust sefka 5; zust hedda 4; zust pippa 4; zust yarel 4
+-> fertig
+@fertig
+erzaehler: Auf dem Grund der Schale liegt ein Splitter. Man sieht ihn erst jetzt. Er spiegelt etwas, das nicht da ist: ein Fenster, warm, sehr tief unten.
+! quest um_spiegel 6; flag umbra_ende; rede um_abschied
+-> ende
+=== um_abschied
+@start
+{!kennt:ilune} ilune: Ihr fahrt. Ich habe gefragt, ob ich gehen darf. Alle haben genickt, das sieht man hier schlecht. Darf ich mitkommen?
+{!kennt:ilune} ! beitritt ilune
+{flag:v_um_einer=2} onno: Bitte nach Ihnen. Ich fahre ohnehin gleich wieder hinunter.
+{!flag:v_um_einer=2} erzaehler: In der Tauchglocke ist es eng. Sefka zählt die Atemzüge. Diesmal stimmt es.
+{flag:kinder_heim} erzaehler: Auf halber Höhe kommt euch die andere Glocke entgegen, die, die hinunterfährt. Hinter dem Glas sitzen fünf Leute mit Reisetaschen, sehr gerade. Einer hat Dachschindeln dabei. Als Geschenk, wahrscheinlich.
+erzaehler: Oben ist die Sonne. Sie ist unhöflich hell. Obrecht hält die Kette noch in beiden Händen.
+obrecht: Ihr habt nicht gezogen. Ich habe trotzdem gezogen.
+! rede pfad_ende
+-> ende
+=== reise_wal
+@start
+erzaehler: Neben dem Schiff taucht etwas auf, das länger ist als das Schiff. Es schnauft. Es sieht euch an, mit einem Auge, das so groß ist wie ein Suppenteller und ungefähr so böse.
+obrecht: Vierzig Schritt. Er hat Vorfahrt.
+erzaehler: An seiner Flanke steckt eine alte Harpune. Um die Harpune herum ist die Haut längst wieder zugewachsen. Nur ein Seil hängt heraus.
+> Das Seil kappen, damit er nicht mehr daran hängen bleibt. -> kappen
+> Hinüberspringen und die Harpune ziehen. -> ziehen
+> Ihn vorbeilassen. -> vorbei
+@kappen
+{mit:hedda} hedda: Gib her. Wenn hier jemand ein Seil schneidet, dann ich.
+{mit:hedda} erzaehler: Sie macht es mit einem einzigen Schnitt. Dann bleibt sie noch einen Augenblick knien, die Hand auf dem Tier. „Siehst du“, sagt sie. „Manchmal ist es richtig.“
+{!mit:hedda} erzaehler: Ein Schnitt, und es ist fort. Der Wal geht einen Schritt tiefer, wenn man das bei Walen so sagen kann.
+! xp 100; zust hedda 4; flag wal_frei
+-> ende
+@ziehen
+erzaehler: Es ist die dümmste halbe Minute deines Lebens. Dann hast du eine Harpune in der Hand, und der Wal hat ein Loch, und beide seid ihr überrascht. Er bläst. Es riecht nach dreißig Jahren Hering.
+{mit:sefka} sefka: Noch mal!
+! xp 120; zust sefka 3; flag wal_frei
+-> ende
+@vorbei
+erzaehler: Er zieht vorbei, sehr lange. Als er fort ist, ist das Meer für einen Augenblick glatt wie ein Tischtuch.
+! xp 80
+-> ende
+=== reise_nebel
+@start
+erzaehler: Nebel. Man sieht den eigenen Bug nicht. Obrecht läutet die Schiffsglocke, alle hundert Atemzüge einmal, wie es sich gehört.
+~ stille 1.6
+erzaehler: Nach dem dritten Mal läutet es zurück.
+obrecht: Das ist kein Echo. Es ist einen halben Ton tiefer.
+> Antworten. -> antworten
+> Horchen, woher es kommt. -> horchen
+@antworten
+erzaehler: Du läutest zweimal. Es kommt zweimal zurück. Du läutest dreimal, mit einer Pause. Es kommt dreimal, mit einer Pause. Dann kommt etwas Neues, ein kleiner Lauf, wie jemand ihn spielt, der lange allein war und eine Melodie hat.
+{mit:pippa} pippa: Das kenn ich! Das ist eins von unseren neun Liedern! Wer kann das denn da unten?
+-> unten
+@horchen
+{mit:brack} brack: Unten.
+{!mit:brack} obrecht: Unten.
+-> unten
+@unten
+~ stille 1.2
+erzaehler: Es kommt nicht von vorn und nicht von der Seite. Es kommt von unten. Als der Nebel aufreißt, ist da nur Wasser. Auf Dorrins Karte ist es die Stelle mit dem Tintenfleck.
+! flag glocke_unten; xp 100
+-> ende

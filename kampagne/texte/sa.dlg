@@ -1,0 +1,810 @@
+# Kapitel 6: Salm. Hier redet fast niemand, und niemand ist stumm
+=== sa_heim
+@start
+! kapitel k6; quest sa_stein 1; flag sa_da; karte sa_markt
+erzaehler: Obrecht setzt die Zwieback neben einem Dachfirst ab, so vorsichtig, als wäre jemand zu Hause. Dann steht ihr auf dem Fischmarkt von Tiefvarn, und die Sonne scheint darauf.
+~ stille 1.6
+erzaehler: Es tropft von allem. An einem Marktstand liegen Teller. Auf dem Pflaster sind eure eigenen Fußspuren, die von damals. Das Salz hat sie aufgehoben.
+sefka: Da bin ich gerannt. Und da bist du gerannt. Du machst so große Schritte, wenn du Angst hast.
+{mit:hedda} hedda: Sieben Tage, sagt der Kerl mit dem Buch. Ich gebe ihm fünf. Keiner geht allein, keiner geht weit, und wer nasse Füße kriegt, der schreit.
+{mit:dorrin} dorrin: Ich habe dreißig Jahre über diesen Platz geschrieben. Der Brunnen steht auf der anderen Seite! Vier Bände. Vier!
+{flag:zs_bund} erzaehler: In deiner Tasche liegt Wenks Zettel. „Fragen Sie sie“ steht darauf. Sonst nichts, und das zweimal unterstrichen.
+{flag:zs_nein} erzaehler: Auf dem Brunnenrand liegt ein Zettel. „Fragen Sie sie. Auch wenn Sie mich nicht leiden können. W.“
+erzaehler: Hinter einem Fass ragt ein Fuß hervor. Er ist durchsichtig und hat drei Zehen. Es ist derselbe wie auf dem Schiff.
+-> ende
+=== sa_kleiner1
+@start
+erzaehler: Er steht mitten auf dem Platz, zum ersten Mal ganz zu sehen. Er reicht dir bis zur Hüfte. In der Sonne wirft er keinen Schatten, sondern einen kleinen Regenbogen.
+{!flag:sa_gesehen} sefka: Kleiner! Du bist ja ... Kleiner!
+{flag:salzling_zertreten & !flag:sa_gesehen} erzaehler: Über seinen rechten Arm läuft ein Sprung, sorgfältig mit Harz geflickt. Du weißt, wann das war. Er hat damals Splitter aufgesammelt, und du bist weitergegangen.
+{flag:salzling_gelegt & !flag:sa_gesehen} erzaehler: Er hält dir einen Kristall hin. Es ist der, den du ihm damals hingelegt hast. Er hat ihn die ganze Zeit mitgehabt.
+! flag sa_gesehen
+> Ihm die Hand geben. -> hand
+{flag:salzling_zertreten} > Dich hinknien. Es tut mir leid. -> leid
+> Einen kleinen Stein vor ihn legen. Daneben eine Lücke. -> stein
+@leid
+erzaehler: Er kennt die Wörter nicht. Er sieht sich an, wie du kniest, und überlegt. Dann nimmt er deine Hand und legt sie auf den Sprung. Er ist glatt. Schon lange.
+! zust dreistein 4; zust sefka 3
+-> hand
+@stein
+erzaehler: Du, bitte. Er klickt vor Freude, zweimal, und legt einen großen daneben. Ich auch, bitte.
+! zust dreistein 4; flag sa_hoeflich
+-> hand
+@hand
+~ blick dreistein weg
+erzaehler: Drei kalte Finger schließen sich um zwei von deinen. Er zieht. Er ist erstaunlich stark. Er zeigt auf die Mauer hinter den Häusern, dorthin, wo ein Spalt ist, den du für einen Schatten gehalten hast.
+{mit:brack} brack: Die Mauer ist zwei Klafter dick. Von außen. Von innen ist sie einen halben dick. Ich habe das damals nicht gemessen. Das war ein Fehler.
+sefka: Wo ist dann der Rest von der Mauer?
+-> ende
+=== sa_spalt
+@start
+{quest:sa_stein>=2} ! geh sa_mauern:
+{quest:sa_stein>=2} -> ende
+erzaehler: Der Spalt ist so breit wie zwei Hände. Die Kanten sind glatt. Es sind sehr viele Leute hier hindurchgegangen, sehr lange, und alle waren kleiner als du.
+> Seitlich hindurchgehen. -> durch
+> Noch nicht. -> ende
+@durch
+{mit:brack} brack: Ich passe nicht. Doch. Großmutter passt nicht. Moment. Jetzt.
+erzaehler: Es wird kühl, dann hell. Hinter der Mauer ist keine Straße und kein Hof. Hinter der Mauer ist ein Flur, mit Lampen aus Salz, und jemand hat vor Kurzem gefegt.
+sefka: Die wohnen hier. Die haben die ganze Zeit hier gewohnt. In der WAND!
+! quest sa_stein 2; geh sa_mauern:
+-> ende
+=== sa_alte_reihe
+@start
+{flag:salzling_zertreten} erzaehler: Hier hast du damals die Reihe zertreten. Jemand hat sie neu gelegt, aus den Splittern, so gut es ging. Ein großer, zwei kleine, ein großer. Sie wackelt ein bisschen.
+{flag:salzling_gelegt} erzaehler: Hier hast du damals einen Kristall dazugelegt. Die Reihe ist weitergegangen. Sie ist jetzt elf Schritte lang, biegt um eine Ecke und hört vor einem kleinen Fenster auf.
+{!flag:salzling_zertreten & !flag:salzling_gelegt} erzaehler: Eine Reihe Kristalle am Boden. Ein großer, zwei kleine, ein großer. Daneben ist Platz.
+{flag:sa_ende} > Lesen. -> lesen
+> Weitergehen. -> ende
+@lesen
+~ stille 1.4
+erzaehler: Ich. Ihr. Ich. Und der Abstand dazwischen ist kein Abstand, er ist eine Bitte. Es ist das Erste, was man in Salm lernt, und es heißt ungefähr: Bleibt ihr zum Essen?
+{!flag:sa_reihe_gelesen} ! flag sa_reihe_gelesen; xp 60
+-> ende
+=== sa_mahnerin
+@start
+{flag:sa_ende} mahnerin: Er hat uns nicht gesagt, dass sie Betten haben.
+{flag:sa_ende} -> ende
+{flag:sa_eimer} mahnerin: Vierundachtzig Eimer. Ich zähle nur, was ich hinaustrage. Es fühlt sich besser an als andersherum.
+{flag:sa_eimer} -> ende
+erzaehler: Eine junge Frau mit grauer Schärpe schöpft Wasser aus einem Keller. Eimer um Eimer, sehr ordentlich, obwohl der ganze Keller nächste Woche wieder unter dem Meer liegt.
+mahnerin: Ich weiß, wie das aussieht. Meine Großeltern haben hier gewohnt. Ich möchte nur einmal den Boden sehen.
+{flag:rike_seite} mahnerin: Rike sagt, wir müssen nicht mehr. Aber sie hat nicht gesagt, was wir stattdessen müssen.
+{flag:zs_rike_kampf} mahnerin: Sie haben Rike wehgetan. Ich sage das nur, damit es einmal jemand sagt.
+{flag:fremde_schuld} mahnerin: Und Sie sind das, der aus Sirr. Die Sache mit dem verkauften Garten. Ich weiß, dass Sie es nicht waren. Ich bin trotzdem böse. Das ist wohl der Sinn.
+> Was machen die Mahner hier unten? -> was
+> Mitschöpfen. -> schoepfen
+@was
+mahnerin: Wir begleiten Veit. Er sammelt Kristalle, für Herrn Wenk. Hinter dem Markt, wo die vielen Steine liegen. Herr Wenk sagt, es ist das einzige Archiv, das keiner je zensiert hat.
+mahnerin: Er selbst kommt nicht her. Sie gehen in die Wände, wenn sie ihn sehen. Alle auf einmal. Man hört nur noch das Klicken.
+> Mitschöpfen. -> schoepfen
+> Viel Glück mit dem Boden. -> ende ! flag sa_eimer
+@schoepfen
+erzaehler: Ihr schöpft eine halbe Stunde lang. Dann kommt der Boden zum Vorschein. Er hat blaue Kacheln, und auf einer ist ein Kratzer, wie ihn ein Stuhl macht, wenn jahrelang derselbe daraufsitzt.
+~ stille 1.4
+mahnerin: Ach.
+! flag sa_eimer; xp 120; zust sefka 2; zust hedda 2
+-> ende
+=== sa_aldis
+@start
+{quest:sa_aldis>=2 & flag:sa_ende} -> name
+{quest:sa_aldis>=2} aldis: Geh nur. Ich sitze gern hier. Dreihundert Jahre lang habe ich diese Stufen nur von unten gehört.
+{quest:sa_aldis>=2} -> ende
+{quest:sa_aldis=1} -> essen
+erzaehler: Auf den Stufen sitzt eine Frau in einem nassen Kleid und lässt es trocknen. Sie ist jünger, als ihre Stimme war. Sie ist jünger als du.
+{flag:ausgang=3} aldis: Guten Tag. Ich glaube, wir kennen uns nicht. Setz dich trotzdem. Du siehst aus, als hättest du einen weiten Weg hinter dir.
+{flag:ausgang=2} aldis: Ich habe gehört, wie du gelandet bist. Ich höre dich immer, seit du die Hand daraufgelegt hast. Du schläfst schlecht.
+{!flag:ausgang} aldis: Setz dich. Hier ist es fast trocken.
+sefka: Das ist ... Ich geh mal da drüben was angucken. Ganz lange.
+~ stille 2.0
+{flag:ausgang=3} > Ich bin dein Kind. Du weißt es nicht mehr. Ich habe die Zeile gestrichen. -> kind3
+> Du hast mich vor der Zeit weggelegt. -> weg
+> Ich weiß nicht, was ich sagen soll. -> nichts
+@kind3
+aldis: Oh.
+~ stille 2.0
+aldis: Dann bist du also groß geworden. Das ist schön. Das hätte ich wissen wollen, glaube ich. Erzählst du mir, wie es war?
+erzaehler: Du erzählst. Von der Treppe, von Sefka, vom Zimmer mit der Klappe. Sie hört zu, wie man einer Geschichte zuhört, die gut ausgeht, und an einer Stelle lacht sie, und du kennst dieses Lachen. Es ist deins.
+-> bitte
+@weg
+aldis: Ja. Ich habe die Glocke angehalten und dich in die einzige Nacht gelegt, die nicht weiterging. Ein junger Schreiber hat mir gesagt, wie. Er hatte Tinte an den Händen und hat geweint.
+aldis: Ich dachte an einen Tag. Oder zwei.
+> Es waren dreihundertdreißig Jahre. -> jahre
+> Er heißt Wenk. -> wenk
+@jahre
+aldis: Bist du mir böse?
+> Ja. -> boese
+> Nein. -> gut
+> Beides. -> beides
+@boese
+aldis: Gut. Setz dich trotzdem.
+-> bitte
+@gut
+aldis: Dann muss ich es allein sein. Das macht nichts. Ich habe Übung.
+-> bitte
+@beides
+aldis: Ja. So war es bei mir auch, die ganze Zeit.
+-> bitte
+@wenk
+aldis: Teodor. Er hatte ein Kind, etwas älter als du. Er hat gesagt: Ich würde es auch tun. Er hat es dann nicht gekonnt, glaube ich. Es ist etwas anderes, wenn man es selbst ist.
+! flag wenk_teodor
+-> bitte
+@nichts
+aldis: Ich auch nicht. Ich habe es ein paarmal geübt. Es war immer sehr feierlich. Jetzt sitzt du da und hast Tang am Knie.
+-> bitte
+@bitte
+erzaehler: Neben ihr liegt ein Bündel Tuch. Es ist leer. Sie hat es zusammengelegt, und es hat trotzdem noch die Form.
+aldis: Darf ich um etwas bitten? Es ist dumm. Ich habe dich nie essen sehen. Du warst drei Tage alt. Alles andere habe ich mir vorgestellt.
+! quest sa_aldis 1
+-> essen
+@essen
+> Brot aus der Tasche holen und mit ihr essen. -> brot
+{quest:zs_tee>=5} > An Bord ist noch Suppe von Harm. Warte. -> suppe
+> Später. Ich muss weiter. -> spaeter
+> Ich komme gleich wieder. -> ende
+@brot
+erzaehler: Es ist Schiffszwieback. Man kann ihn nicht elegant essen. Es kracht über den ganzen Markt. Sie sieht zu, als wäre es ein Konzert.
+~ stille 2.2
+aldis: Du kaust links.
+> Ist das schlimm? -> links
+@links
+aldis: Nein. Ich auch.
+! versprechen sa_aldis gehalten; quest sa_aldis 2; zust sefka 4
+-> ende
+@suppe
+erzaehler: Du bringst die Schüssel mit beiden Händen. Sie probiert, und dann hört sie auf zu reden, wie alle, die Harms Suppe zum ersten Mal essen.
+aldis: Wer kocht so für dich?
+> Harm. Sie hat mich großgezogen. Erst wollte sie nicht. -> harm
+@harm
+aldis: Erzähl mir von ihr. Alles. Fang mit den Händen an.
+erzaehler: Du erzählst, bis die Schüssel leer ist. Sie fragt nach dem Topf, nach dem Fäustling, nach dem Messer hinter der Theke. Am Ende stellt sie die Schüssel ab, sehr gerade.
+aldis: Sag ihr Danke. Nein. Sag ihr, ich wäre gern ihre Nachbarin gewesen.
+! versprechen sa_aldis anders; quest sa_aldis 2; flag harm_gruss; zust sefka 6
+-> ende
+@spaeter
+aldis: Natürlich. Das hattest du damals auch schon. Du bist drei Wochen zu früh gekommen.
+! versprechen sa_aldis gebrochen; quest sa_aldis 2; zust sefka -4
+-> ende
+@name
+{flag:sa_name_aldis} aldis: Ansil. Ansil, Ansil. Entschuldige. Es ist so lange her, dass ich es sagen durfte.
+{flag:sa_name_aldis} -> ende
+> Ansil. -> ansil
+> Ich wollte nur nach dir sehen. -> ende
+@ansil
+~ stille 2.4
+aldis: Da ist eine Bäckerei am Hafen. Sie haben Zöpfe mit Mohn. Ich war zweimal dort, mit dem Schiff, als Mädchen.
+> Du hast es die ganze Zeit gewusst? -> gewusst
+@gewusst
+aldis: Ich saß unter der Glocke, und sie stand still. Was in der Zeit draußen gestrichen wurde, ging an mir vorbei. Ich habe immer gewusst, wie sie heißt.
+aldis: Es hat mich nur nie einer gefragt.
+! flag sa_name_aldis; xp 150
+-> ende
+=== sa_aldis_still
+@start
+{flag:sa_ende & flag:v_sa_aldis} erzaehler: Du sagst den Namen leise vor dich hin. Auf den Stufen wird ein Fleck Sonne ein wenig größer. Mehr ist es nicht. Es ist genug.
+{flag:v_sa_aldis} -> ende
+erzaehler: Die Stufen, auf denen der Turm steht. Seit du die Glocke zerschlagen hast, schläft hier alles, was hier nicht schlafen konnte. Es ist sehr friedlich.
+{!quest:sa_aldis>=1} ! quest sa_aldis 1
+erzaehler: Auf der dritten Stufe liegt ein Bündel Tuch. Es ist leer, trocken und zusammengelegt. Das war vorhin noch nicht da.
+~ stille 1.8
+stimme: Ich habe dich nie essen sehen.
+> Dich hinsetzen und Brot essen. -> brot
+{quest:zs_tee>=5} > Eine Schüssel von Harms Suppe holen. -> suppe
+> Weitergehen. -> weiter
+@brot
+erzaehler: Du isst Zwieback, auf einer Treppe, in der Sonne. Niemand sitzt neben dir. Du rückst trotzdem ein Stück.
+stimme: Du kaust links. Das hast du von mir.
+! versprechen sa_aldis gehalten; quest sa_aldis 2; zust sefka 4
+-> ende
+@suppe
+erzaehler: Du stellst eine Schüssel neben dich und isst aus der anderen, und dabei erzählst du von Harm. Vom Topf. Vom Fäustling. Als du aufsiehst, ist die zweite Schüssel nicht leerer geworden. Aber sie dampft auch nicht mehr.
+stimme: Sag ihr, ich wäre gern ihre Nachbarin gewesen.
+! versprechen sa_aldis anders; quest sa_aldis 2; flag harm_gruss; zust sefka 6
+-> ende
+@weiter
+stimme: Natürlich. Das hattest du damals auch schon, du bist drei Wochen zu früh gekommen.
+! versprechen sa_aldis gebrochen; quest sa_aldis 2; zust sefka -4
+-> ende
+=== sa_harro
+@start
+{flag:harro_harm} harro: Sie ist hochgegangen, Kissen holen! Kissen! Für einen Steinboden! Die Frau ist verrückt!
+{flag:harro_harm} -> ende
+erzaehler: Auf einem umgedrehten Fass sitzt ein Ertrunkener, breit wie ein Schrank, in einem einzelnen Fäustling, und hält sein Gesicht in die Sonne. In der Faust hat er eine Marke.
+harro: Du! Du bist doch das vom Magazin! Mach mal die Tür zu! Ach nee. Hier ist ja gar keine!
+> Harm zahlt noch immer vier Gold im Monat für deinen Namen. -> gold
+> Es ist trocken, Harro. Eine Woche lang. Man kann hier herunterlaufen. -> laufen
+@gold
+harro: Immer noch? Sag ihr, sie soll sich einen Mantel kaufen! Nein! Sag ihr nichts! Sonst kauft sie den Mantel MIR!
+-> laufen
+@laufen
+~ stille 1.6
+harro: Wer kann?
+> Jeder. Harm zum Beispiel. -> harm
+> Vergiss es. Es wäre nicht gut für sie. -> nicht
+@harm
+harro: So! Wie seh ich aus? Sag nichts! Hab ich was im Bart?
+erzaehler: Er hat eine kleine Krabbe im Bart. Ihr entfernt sie zu zweit. Obrecht macht den Weg nach Varn in einer Stunde und den Weg zurück in zweien, weil Harm darauf bestanden hat, dass der Topf nicht schwappt.
+~ stille 1.4
+erzaehler: Sie steht am Rand des Marktes, in der guten Schürze, und sagt sehr lange nichts.
+harm: Du hast die Tür offen gelassen.
+harro: ICH WAR DAS NICHT!
+~ stille 2.0
+erzaehler: Sie lacht so, dass sie den Topf abstellen muss. Dann zieht sie den anderen Fäustling aus der Schürze, den mit dem gestopften Daumen, setzt sich neben ihn auf das Fass und zieht ihn ihm an. Ihr geht jetzt besser woandershin.
+! flag harro_harm; zust sefka 6; zust hedda 4; xp 180
+-> ende
+@nicht
+harro: Hast recht! Die ist froh, dass Ruhe ist!
+erzaehler: Er sagt es sehr laut. Dann dreht er die Marke um und reibt über den Namen, dorthin, wo er schon ganz glatt ist.
+! zust sefka -3; zust hedda -3; flag harro_allein
+-> ende
+=== sa_mauern_an
+@start
+{quest:sa_stein>=3} -> ende
+erzaehler: Die Gänge sind so hoch wie du und so breit wie drei von ihnen. In den Wänden sind kleine Fenster, nach draußen, mit Blick auf den Markt, das Archiv, die Treppe. Vor jedem steht ein Hocker.
+sefka: Die haben uns zugeguckt. Die ganze Zeit.
+{mit:iven} iven: Hinter dem Altar war so ein Spalt. Ich habe immer gedacht, da zieht es.
+{mit:dorrin} dorrin: Dreiundsechzig Zitate in meiner Arbeit über „das Klopfen in der Mauer“. Neunundfünfzig erklären es mit Holzwürmern. In einer STEINMAUER!
+erzaehler: Weiter hinten klirrt etwas. Es klingt nicht nach Salzlingen. Es klingt nach Stiefeln und nach Säcken.
+-> ende
+=== sa_tuer
+@start
+erzaehler: Eine Tür aus einem einzigen Kristall. Davor liegt ein Teller mit Steinen und eine Reihe: ein kleiner Stein, aufrecht. Dann eine Lücke. Dann ein leerer Platz mit einem Rand darum.
+{flag:zeichen_ich & flag:zeichen_bitte} sefka: Das kennen wir! Klein bist du. Und die Lücke ist Bitte. Du, bitte ... und dann?
+{flag:zeichen_ich & !flag:zeichen_bitte} sefka: Klein heißt: du. Das hatten wir bei den Fässern.
+{!flag:zeichen_ich} sefka: Das ist wie bei den Fässern auf dem Schiff. Nur dass wir da nie richtig hingeguckt haben.
+{mit:dreistein} erzaehler: Der Kleine sieht zur Decke. Er sagt nicht vor. Er sagt so laut nicht vor, dass es klirrt.
+-> wahl
+@wahl
+> Einen großen Stein auf den Platz stellen. Ich. -> ich
+> Einen großen Stein flach auf den Platz legen. Ich, nicht. -> nicht
+> Alle Steine auf den Platz häufen. -> alle
+{mit:brack} > Brack, wie dick ist die Tür? -> brack
+> Klopfen. -> klopfen
+> Weitergehen. -> ende
+@ich
+erzaehler: Du, bitte: Wer? Ich. Es ist die einfachste Frage, die eine Tür stellen kann.
+erzaehler: Etwas klickt. Die Tür geht auf, und zwar in eine Richtung, die du bei Türen noch nie gesehen hast.
+! flag sa_tuer; flag sa_sprache; zust sefka 3; xp 120
+-> offen
+@nicht
+~ stille 1.6
+erzaehler: Hinter der Tür ist es einen Augenblick lang still. Dann schiebt jemand unten durch den Spalt ein kleines Stück getrockneten Fisch.
+sefka: Ich glaube, du hast gesagt, du bist nicht da.
+! flag sa_nicht_da
+-> wahl
+@alle
+erzaehler: Du hast sehr laut etwas sehr Langes gesagt. Irgendwo hinter der Wand fällt jemandem etwas aus der Hand.
+-> wahl
+@brack
+brack: Vier Handbreit. Ich kann sie aufdrücken. Sie geht dann nicht mehr zu.
+> Mach. -> druecken
+> Lass. -> wahl
+@druecken
+erzaehler: Er drückt. Es knirscht so, dass man es in den Zähnen spürt. Auf der anderen Seite steht ein Salzling mit einem Teller in der Hand und sieht erst Brack an und dann seine Tür.
+brack: Ich mache eine neue. Ich habe ihm das gesagt. Er hat nichts gesagt. Ich glaube, das war ein Ja.
+! flag sa_tuer; flag sa_tuer_kaputt; zust dreistein -4; zust brack -2
+-> offen
+@klopfen
+erzaehler: Du klopfst. Es klopft zurück, genauso oft. Du klopfst zweimal. Es klopft zweimal. Nach einer Weile habt ihr beide großen Spaß, und dann macht jemand auf, um zu sehen, wer das ist.
+! flag sa_tuer; zust pippa 3; zust sefka 2; xp 80
+-> offen
+@offen
+! karte sa_halle
+-> ende
+=== sa_halle_an
+@start
+{quest:sa_stein>=3} -> spaeter
+{flag:market_tot3} ! plus sa_tote 1
+{flag:market_tot4} ! plus sa_tote 1
+{flag:market_tot5} ! plus sa_tote 1
+{flag:market_tot8} ! plus sa_tote 1
+{flag:market_tot9} ! plus sa_tote 1
+{flag:market_tot15} ! plus sa_tote 1
+{flag:archiv_tot4} ! plus sa_tote 1
+{flag:archiv_tot5} ! plus sa_tote 1
+erzaehler: Es ist eine Stadt. Sie steckt unter eurer wie eine Hand in einem Handschuh. Kristalle, so hoch wie Häuser, und in jedem brennt ein Licht. Hunderte von Salzlingen sitzen auf dem Boden, legen, schieben, warten, legen.
+~ stille 1.8
+sefka: Die reden. Guck doch mal. Die reden alle durcheinander!
+erzaehler: Dann sehen sie dich. Sie hören auf zu legen. Einer nach dem anderen steht auf und tritt zurück, bis in der Mitte nur noch ein Kreis bleibt, und in dem Kreis liegt etwas. Man hat es schon gelegt, bevor ihr gekommen seid.
+! quest sa_stein 3; quest sa_witz 1; karte sa_halle
+-> ende
+@spaeter
+{flag:salm_zurueck} erzaehler: Es ist laut geworden. Alle reden, und alle reden zugleich, und niemand hat gelernt, wann man damit aufhört.
+{flag:salm_geteilt} erzaehler: Neben den Lichtern hängen jetzt Tafeln. Drei Salzlinge bringen einem Fischer aus Varn das Wort für „Suppe“ bei. Er legt „Schwager“. Sie nehmen es ihm nicht übel.
+-> ende
+=== sa_anklage
+@start
+erzaehler: Es ist eine lange Reihe, sorgfältig gelegt. Am Anfang steht ein Stein in deiner Größe, mit einer Kerbe dort, wo du eine Narbe hast.
+{flag:sa_tote>=1} -> schuld
+-> gast
+@gast
+~ stille 1.4
+erzaehler: Dahinter kommt nichts. Nur ein Kreis aus kleinen Steinen, mit einer Öffnung, und in der Öffnung ein Teller. Du hast damals auf dem Markt mit allem gekämpft, was dich angriff, aber keiner von ihnen ist dabei gestorben. Jemand hat gezählt.
+sefka: Das heißt Gast. Oder? Das heißt doch Gast.
+> Dich in den Kreis setzen. -> gast2
+@gast2
+erzaehler: Hunderte kleiner Hände klicken. Es klingt wie Regen auf Glas. Der Kleine setzt sich neben dich und tut, als hätte er das alles eingefädelt. Vermutlich hat er.
+! setz sa_antwort 4; zust dreistein 12; zust sefka 5; zust hedda 5; zust iven 5
+-> los
+@schuld
+{flag:sa_tote=1} erzaehler: Dahinter liegt ein kleiner Stein. Flach. Er hat eine Laternenscherbe daneben, vom Fischmarkt.
+{flag:sa_tote=2} erzaehler: Dahinter liegen zwei kleine Steine. Flach.
+{flag:sa_tote=3} erzaehler: Dahinter liegen drei kleine Steine. Flach.
+{flag:sa_tote=4} erzaehler: Dahinter liegen vier kleine Steine. Flach.
+{flag:sa_tote=5} erzaehler: Dahinter liegen fünf kleine Steine. Flach.
+{flag:sa_tote=6} erzaehler: Dahinter liegen sechs kleine Steine. Flach. Drei nah beieinander, zwei weiter hinten, einer allein.
+{flag:sa_tote=7} erzaehler: Dahinter liegen sieben kleine Steine. Flach.
+{flag:sa_tote=8} erzaehler: Dahinter liegen acht kleine Steine. Flach. Drei nah beieinander, zwei weiter hinten, einer allein. Und zwei neben einem winzigen Bücherregal.
+~ stille 2.4
+sefka: Das sind ... Auf dem Markt. Die uns angegriffen haben. Das sind die.
+{mit:hedda} hedda: Ich habe Köpfe gezählt, an dem Tag. Eure. Ihre nicht.
+{mit:iven} iven: Ich habe sie gesegnet, danach. Ich habe gedacht, das zählt.
+erzaehler: Ganz am Ende ist eine Lücke. Sie ist so groß wie du. Hunderte sehen dich an, und keiner klickt.
+> Dich in die Lücke legen. -> legen
+> Die Waffe in die Lücke legen. -> waffe
+> Sie haben uns angegriffen. Wir haben uns gewehrt. -> gewehrt
+@legen
+erzaehler: Du gehst hin. Der Boden ist kalt. Du willst dich hinlegen, da ist die Lücke schon besetzt.
+! setz sa_antwort 1; zust sefka 3; zust iven 6; zust hedda 5; zust yarel 6
+-> kleiner
+@waffe
+erzaehler: Du legst sie hin. Sie ist länger als die Lücke. Sie passt nicht, auch nicht schräg. Während du sie noch drehst, schiebt sich jemand an dir vorbei.
+! setz sa_antwort 2; zust brack 5; zust ilune 6; zust hedda 3
+-> kleiner
+@gewehrt
+erzaehler: Es stimmt. Du sagst es laut. In der Halle ist niemand, der es verstehen kann, und du hörst deiner eigenen Stimme zu, wie sie von den Kristallen zurückkommt. Sie klingt jedes Mal ein bisschen weniger wie deine.
+! setz sa_antwort 3; zust bente_g 3; zust yarel -3; zust iven -4
+-> kleiner
+@kleiner
+~ stille 2.0
+erzaehler: Der Kleine legt sich in die Lücke. Er ist viel zu klein dafür. Er macht sich so breit, wie er kann, streckt die Arme aus und die drei Zehen, und schließt die Augen.
+{!flag:salzling_zertreten} erzaehler: Dann hebt er einen Arm und zeigt auf dich, ohne hinzusehen. Er legt einen Kiesel auf seine Brust. Es ist der vom Schiff. Aufrecht.
+{flag:salzling_zertreten} erzaehler: Man sieht den geflickten Sprung an seinem Arm. Er dreht ihn so, dass alle ihn sehen. Dann legt er einen Zwieback darauf. Es ist ein sehr komplizierter Satz.
+sefka: Was sagt er? Was sagt er denn?
+> Er sagt: Der gehört zu mir. -> gehoert
+> Er sagt: Ich bin auch schuld. Ich bin nicht dazwischengegangen. -> auch
+@gehoert
+sefka: „Nicht diskutieren.“
+-> urteil
+@auch
+{mit:yarel} yarel: Das ist ein Satz, für den man in Sirr vierzig Jahre braucht.
+-> urteil
+@urteil
+~ stille 1.8
+erzaehler: Ein alter Salzling tritt vor. Er geht so langsam, dass alle anderen Zeit haben, es sich anders zu überlegen. Er hebt den Stein auf, der du bist, dreht ihn um und stellt ihn wieder hin. Außen. An den Rand des Kreises, dorthin, wo die anderen sitzen.
+-> los
+@los
+erzaehler: Danach zeigt der alte Salzling nach oben, in Richtung Markt, und legt lauter kleine Steine nebeneinander, ordentlich, mit gleichem Abstand. Er wartet, ob du verstehst.
+{mit:hedda} hedda: Das sind Gräber.
+{!mit:hedda} sefka: Das sind Gräber. Oder?
+erzaehler: Der Kleine steht auf, klopft sich Salz von den Knien und stellt sich neben dich. Er hat ein Bündel dabei. Er hat schon gepackt.
+! beitritt dreistein; quest sa_stein 4; karte sa_friedhof; xp 250
+-> ende
+=== sa_kleiner2
+@start
+{quest:sa_stein<=3} erzaehler: Er sitzt am Rand des Kreises und sieht immer wieder hinüber. Dann schiebt er dir einen Stein hin. Er steht. Es heißt wahrscheinlich: Geh. Oder: Ich bin da.
+{quest:sa_stein>=4} erzaehler: Er hält sein Bündel fest und sieht dich an.
+-> ende
+=== sa_alte
+@start
+{flag:salm_zurueck} -> redet
+{flag:salm_bleibt} erzaehler: Er legt dir einen Stein hin, einen einzigen, sehr sorgfältig. Er bedeutet nichts Bestimmtes. Er wollte dir nur einen hinlegen.
+{flag:salm_bleibt} -> ende
+{flag:salm_geteilt} erzaehler: Neben ihm liegt eine Tafel, auf der jemand mit Kreide geübt hat. „GUTEN TAK“ steht da. Er zeigt darauf und dann auf dich und wartet, ob es stimmt.
+{flag:salm_geteilt} -> ende
+{quest:sa_stein<=3} erzaehler: Er ist sehr alt. In ihm sind Schichten, wie in einem Baum. Er zeigt mit dem ganzen Arm auf den Kreis in der Mitte.
+{quest:sa_stein<=3} -> ende
+erzaehler: Er sieht dich lange an. Dann holt er etwas hervor, das kein Kristall ist. Es ist ein Kiesel, viereckig geschliffen, mit einem Tintenfleck.
+> Herr Wenk? -> wenk ! flag sa_eckig
+{quest:sa_stein>=5} > Sechs große Steine legen, im Kreis. Und eine Lücke. -> sieben
+> Dich verbeugen. -> ende
+@wenk
+erzaehler: Er kennt das Wort nicht, aber er kennt dein Gesicht dabei. Er legt den eckigen Stein hin. Davor legt er hundert kleine, einen neben den anderen, alle flach, und dann schiebt er sie mit der Hand auf einen Haufen.
+erzaehler: Danach zählt er auf den Fingern ab. Eins, zwei, drei. Und dann nickt er, übertrieben, wie jemand, der einen anderen nachmacht.
+sefka: Er hat sie gefragt. Und sie haben nichts gesagt. Und er hat aufgeschrieben ...
+~ stille 1.4
+sefka: Er hat aufgeschrieben, sie sind einverstanden.
+! flag wenk_schweigen; xp 100
+-> ende
+@sieben
+~ stille 1.8
+erzaehler: Es klickt im ganzen Saal. Dann kein Laut mehr. Der alte Salzling legt den Finger in die Lücke und lässt ihn dort. Mit der anderen Hand zeigt er hinauf, zur Glocke.
+-> ende
+@redet
+salzalt: Du. Bist. Laut. Gegangen. Damals. Ich habe das sagen wollen. Dreihundert Jahre nicht. Ein Jahr sehr.
+~ stille 1.2
+salzalt: Jetzt ist es gesagt. Es ist kleiner, als ich dachte.
+-> ende
+=== sa_kinder
+@start
+{quest:sa_witz>=2} erzaehler: Sie legen ihn noch einmal, nur für dich. Und noch einmal. Er wird nicht schlechter.
+{quest:sa_witz>=2} -> ende
+{!quest:sa_witz>=1} ! quest sa_witz 1
+erzaehler: Drei sehr kleine Salzlinge legen einen großen Stein, dann zwölf kleine, dann eine Lücke. Sie sehen dich an. Dann nehmen sie den großen Stein und versuchen, ihn in die Lücke zu schieben. Er passt nicht. Sie versuchen es schräg. Er passt nicht. Sie fallen um vor Klirren.
+{mit:brack} brack: Der Stein ist zu groß.
+{mit:brack} sefka: Ja, Brack.
+{mit:brack} brack: Man hätte vorher messen müssen.
+> Der große ist Obrecht. Zwölf Leute rücken zusammen, und er passt nicht auf die Bank. -> obrecht
+> Laut lachen, bevor sie fertig sind. -> frueh
+> Selbst einen legen. -> selbst
+> Ich verstehe ihn nicht. -> nicht
+@nicht
+erzaehler: Sie sehen sich an. Sie haben offenbar noch nie jemanden getroffen, dem man das erklären muss. Sie legen ihn noch einmal, langsamer. Das macht ihn nicht verständlicher, aber dramatischer.
+-> ende
+@obrecht
+erzaehler: Du breitest die Arme aus, so weit es geht, und machst Obrechts Gesicht nach, wenn er sich setzt. Es ist einen Augenblick still. Dann klirrt es so laut, dass sich hinten ein Kristall löst.
+sefka: Das darf er NIE erfahren.
+! versprechen sa_witz gehalten; quest sa_witz 2; zust dreistein 6; zust pippa 5; zust sefka 3; flag sa_sprache
+-> ende
+@frueh
+erzaehler: Du lachst. Sie halten inne, der große Stein ist noch in der Luft. Einer legt ihn sehr behutsam ab. Sie klirren ein wenig mit, aus Höflichkeit.
+! versprechen sa_witz gebrochen; quest sa_witz 2; zust dreistein 1
+-> ende
+@selbst
+erzaehler: Du legst einen kleinen Stein. Einen kleinen Stein. Einen Schuh. Du hast keine Ahnung, was du da gesagt hast.
+~ stille 1.8
+erzaehler: Sie sehen den Schuh an. Sie sehen dich an. Dann bringt einer von ihnen seine Großmutter, damit sie es auch sieht.
+! versprechen sa_witz anders; quest sa_witz 2; zust dreistein 5; zust pippa 6; zust hedda 2; flag sa_sprache
+-> ende
+=== sa_laden
+@start
+erzaehler: Auf einem Tuch liegen Dinge, und neben jedem ein Häufchen Steine. Man legt etwas hin, der Salzling nimmt etwas weg. Es stimmt immer. Es gibt keinen Zettel, auf dem steht, warum.
+> Dir die Sachen ansehen. -> laden
+{flag:sa_nicht_da} > Ihm den getrockneten Fisch zurückgeben. -> fisch
+> Weitergehen. -> ende
+@laden
+! ereignis handel_salz
+-> ende
+@fisch
+{flag:sa_fisch} erzaehler: Er hat schon wieder einen neuen. Er schiebt ihn dir hin. Du bist jetzt der, der nicht da ist. Man meint es gut mit dir.
+{flag:sa_fisch} -> ende
+erzaehler: Er sieht den Fisch an und dann dich. Er hat gehört, dass jemand nicht da ist. Er schenkt dir einen zweiten.
+! flag sa_fisch; trank 1; zust dreistein 2
+-> ende
+=== sa_friedhof_an
+@start
+{quest:sa_stein>=5} -> ende
+erzaehler: Hinter dem Markt, wo die Mauer eine Bucht macht, stehen Steine. Hunderte. Jeder hat die Größe von dem, der darunter liegt. Damals, im Dunkeln, habt ihr gedacht, es sei Schutt.
+{mit:hedda} hedda: Und davor haben sie gestanden. Die auf dem Markt. Das war keine Falle.
+{mit:hedda} hedda: Das war Wache.
+{!mit:hedda} sefka: Und davor haben sie gestanden. Auf dem Markt. Die wollten uns gar nichts ... Die haben hier aufgepasst.
+erzaehler: Weiter hinten fehlt ein ganzes Feld. Dort sind nur noch Löcher, mit Nummern auf kleinen Fähnchen. Ein Mann pfeift.
+{!quest:sa_veit>=1} ! quest sa_veit 1
+-> ende
+=== sa_graeber
+@start
+{quest:sa_stein>=5} -> wieder
+{flag:sa_tote>=1} erzaehler: Die neuen Steine sind heller als die anderen. Vor jedem ist ein Fußabdruck im Salz, sorgfältig umrandet. Es ist nicht ihrer. Es ist deiner. Sie haben dazugelegt, wer da war.
+{!flag:sa_tote} erzaehler: Die neuen Steine sind heller als die anderen. Es sind die, die in der Nacht der Flut gestorben sind. Neben ihnen ist Platz für mehr. Man hat hier immer für ein paar mehr geplant.
+~ stille 2.0
+erzaehler: Daneben stehen drei, die zu groß sind für Salzlinge. Um jeden ist ein Stück Seil gelegt, mit demselben Knoten.
+{mit:hedda} -> hedda
+sefka: Das ist Heddas Knoten. Das sind ... Hedda muss das sehen. Hedda muss das unbedingt sehen.
+! flag sa_drei_melden
+-> legen
+@hedda
+~ blick hedda weg
+hedda: Das ist mein Knoten.
+~ stille 2.4
+hedda: Tomma war die Lange. Der hier ist der lange. Bero. Und die kleine Ina, mit den Füßen immer im Weg.
+hedda: Jemand hat sie hergetragen. Ich habe gedacht, sie liegen irgendwo. Dreiunddreißig Jahre habe ich gedacht: irgendwo.
+erzaehler: Der Kleine geht zu ihr. Er nimmt das Ende eines Seils und legt es ihr in die Hand. Sie steht lange so.
+! zust hedda 10; flag sa_drei
+-> legen
+@legen
+> Einen Stein dazulegen. -> stein
+> Den Namen sagen, den du kennst, und schweigen. -> schweigen
+> Die Wache übernehmen, bis es dunkel wird. -> wache
+@stein
+erzaehler: Du suchst lange nach einem, der passt. Es gibt keinen. Der Kleine reicht dir einen, der auch nicht passt. Ihr nehmt ihn.
+! setz sa_grab 1; zust dreistein 6; zust sefka 3
+-> fort
+@schweigen
+~ stille 2.4
+erzaehler: Es ist nicht viel. Als du aufsiehst, sitzen vierzig Salzlinge auf der Mauer und schweigen mit. Sie können das sehr gut.
+! setz sa_grab 2; zust iven 6; zust yarel 5; zust dreistein 4
+-> fort
+@wache
+erzaehler: Du stellst dich an die Bucht, dorthin, wo damals die anderen standen. Nach einer Stunde bringt dir jemand einen Hocker. Nach zweien löst dich jemand ab. Er hat dabei ein Holzschwert, das ihm viel zu groß ist.
+! setz sa_grab 3; zust hedda 5; zust brack 6; zust dreistein 7
+-> fort
+@fort
+erzaehler: In der Mitte des Friedhofs steht ein Stein, der niemandes Größe hat. Er ist hohl. Wenn man das Ohr daran legt, hört man es weit unten murmeln. Es sind Stimmen. Sehr viele, und alle sagen: „Guten Morgen.“
+{mit:dorrin} dorrin: Das ist die Sprache. Das ist IHRE Sprache! Man hat sie ihnen nicht genommen wie einen Hut. Man hat sie irgendwo abgelegt!
+sefka: Wo legt man denn so was ab?
+erzaehler: Der Kleine zeigt nach unten. Dann legt er sich flach hin und hält sich die Ohren zu.
+! flag friedhof; quest sa_stein 5; karte sa_mund; xp 250
+-> ende
+@wieder
+{flag:sa_drei_melden & !flag:sa_drei & mit:hedda} -> nachholen
+erzaehler: Es ist jemand da. Es ist immer jemand da. Er rückt ein Stück, damit du auch stehen kannst.
+-> ende
+@nachholen
+~ blick hedda weg
+hedda: Das ist mein Knoten.
+~ stille 2.4
+hedda: Tomma. Bero. Ina. Jemand hat sie hergetragen. Dreiunddreißig Jahre habe ich gedacht: irgendwo.
+! flag sa_drei; zust hedda 10
+-> ende
+=== sa_veit
+@start
+{flag:v_sa_veit=1} veit: Ich gehe gleich. Ich wollte nur ... Nummer elf lag schief.
+{flag:v_sa_veit=3} veit: Zweihundertsieben. Wissen Sie, was das heißt? „Du hast Mehl an der Nase.“ Jemand hat das aufgehoben! Jahrhunderte!
+{quest:sa_veit>=2} -> ende
+erzaehler: Ein gründlicher Mann mit grauer Schärpe hebt einen Kristall an, bläst Staub davon, klebt eine Nummer darauf und legt ihn in einen Sack.
+veit: Vorsicht, bitte. Dreihundertzwölf ist noch feucht.
+> Was tun Sie da? -> tun
+> Das ist ein Friedhof. -> fried
+@tun
+veit: Ich sichere Beweise. Herr Wenk sagt, es sind die einzigen Zeugen, die niemand zum Schweigen bringen konnte. Weil sie ja schon ...
+erzaehler: Er macht eine Handbewegung, die er selbst nicht schön findet.
+-> fried
+@fried
+veit: Ja. Ich weiß. Ich habe es bei hundert gemerkt. Da war ich aber schon bei hundert.
+veit: Er braucht sie auf dem Tisch in Varn. Wenn dort alle sitzen und sagen, sie haben nie etwas unterschrieben. Dann stelle ich den Sack hin.
+{flag:wenk_schweigen} > Er hat ihr Schweigen als Zustimmung gezählt. -> schweigen
+> Auf dem Tisch in Varn kann sie niemand lesen. -> lesen
+{flag:sa_sprache} > Nummer dreihundertvier. Lesen Sie sie mir vor. -> vor
+> Geben Sie mir den Sack. -> sack
+> Nehmen Sie sie mit. Er wird sie brauchen. -> mit
+> Ich komme wieder. -> ende
+@schweigen
+veit: Das steht aber nicht im Protokoll.
+~ stille 1.4
+veit: Es steht im Protokoll, dass keine Einwände vorgebracht wurden.
+erzaehler: Er sieht den Sack an. Man kann zusehen, wie er bei sich eine Spalte weiterrückt.
+-> gut
+@lesen
+veit: Man könnte sie doch später ... Es gibt da bestimmt jemanden.
+> Jemanden, der weiß, welcher neben welchem lag? -> neben
+@neben
+veit: Ich habe sie nummeriert.
+~ stille 1.2
+veit: In der Reihenfolge, in der ich sie aufgehoben habe.
+-> gut
+@vor
+veit: Vorlesen? Das ist ein Stein mit einer Schräge und zwei kleine.
+> Setz dich. Oder: Bleib. Es ist die Schräge, die es freundlich macht. -> bleib
+@bleib
+erzaehler: Er setzt sich tatsächlich. Er hält Nummer dreihundertvier in beiden Händen.
+veit: Das lag neben einem sehr kleinen Stein.
+~ stille 2.0
+veit: Ich bringe sie zurück. Jeden. Das dauert eine Woche. Ich habe eine Woche. Und Herrn Wenk schreibe ich, dass es Einwände gab.
+! versprechen sa_veit anders; quest sa_veit 2; zust dreistein 6; zust yarel 4; zust ilune 5; flag veit_liest
+-> ende
+@gut
+> Legen Sie sie zurück. Ich helfe Ihnen. -> helfen
+> Nehmen Sie sie trotzdem mit. -> mit
+@helfen
+erzaehler: Ihr legt bis zum Abend. Die Salzlinge sehen euch von der Mauer aus zu. Ab und zu springt einer herunter, schiebt einen Stein um eine Daumenbreite und springt wieder hinauf.
+! versprechen sa_veit gehalten; quest sa_veit 2; zust dreistein 5; zust hedda 4; zust brack 3
+-> ende
+@sack
+veit: Das kann ich nicht. Ich habe Herrn Wenk etwas zugesagt. Er hat meiner Mutter das Haus gerettet.
+> Dann nehme ich ihn. -> kampf
+> Dann reden wir. -> gut
+@kampf
+veit: Ich bin nicht gut im Kämpfen. Ich bin nur sehr gründlich.
+erzaehler: Hinter ihm klappen zwei Mahnerinnen ihre Notizbücher zu.
+! flag sa_veit_kampf
+-> ende
+@mit
+{mit:dreistein} erzaehler: Der Kleine zieht an deinem Ärmel. Dann lässt er los.
+veit: Danke. Es ist für einen guten Zweck. Das sagt man so. Ich sage das jetzt auch.
+! versprechen sa_veit gebrochen; quest sa_veit 2; zust dreistein -8; zust sefka -4; zust hedda -4; zust bente_g 2; flag veit_sack
+-> ende
+=== sa_veit_aus
+@start
+erzaehler: Er sitzt zwischen seinen Fähnchen und hält sich den Arm. Der Sack ist aufgegangen. Vierhundert Sätze liegen durcheinander.
+veit: Dreihundertvier. Haben Sie dreihundertvier gesehen? Bitte. Der war mir der liebste.
+> Ihm helfen, sie zurückzulegen. -> gut
+@gut
+erzaehler: Du findest ihn unter seinem Stiefel. Ein Stein mit einer Schräge, zwei kleine. Ihr legt ihn als Ersten zurück.
+! versprechen sa_veit gehalten; quest sa_veit 2; zust hedda 2; zust dreistein 3; setz sa_veit_kampf 2
+-> ende
+=== sa_mund_an
+@start
+{quest:sa_stein>=6} -> ende
+erzaehler: Es geht hinunter, dorthin, wo das Salz schwarz wird. Aus der Tiefe redet es. Nicht laut. Es ist das Geräusch, das ein voller Saal macht, kurz bevor jemand auf die Bühne kommt.
+mund: „... und dann hat sie gesagt und dann habe ich gesagt und dann ...“
+{mit:yarel} yarel: Dreihundertdreiundsechzig Jahre lang ungesagt. Ich höre „Danke“. Ich höre sehr oft „Danke“.
+{mit:ilune} ilune: Es hat Fieber.
+sefka: Wörter können Fieber haben?
+{mit:ilune} ilune: Alles, was man zu lange drin behält.
+-> ende
+=== sa_wort1
+@start
+{flag:sa_w1} erzaehler: Die Nische ist leer. Es hallt noch ein bisschen nach.
+{flag:sa_w1} -> ende
+erzaehler: In einem schwarzen Kristall sitzt ein Wort. Man sieht es nicht, man hört es, wenn man die Hand darauflegt. Es ist sehr klein. Es sagt: „Guten.“
+~ stille 1.4
+erzaehler: Es wartet offenbar auf etwas.
+> Es mitnehmen. -> mit
+> Es lassen. -> ende
+@mit
+erzaehler: Es passt in deine Tasche. Es sagt dort noch zweimal „Guten“ und dann nichts mehr. Es ist nicht unglücklich. Es ist gespannt.
+! flag sa_w1; xp 80
+-> ende
+=== sa_wort2
+@start
+{flag:sa_w2} erzaehler: Hier hat es einmal sehr freundlich gemurmelt.
+{flag:sa_w2} -> ende
+erzaehler: Noch ein schwarzer Kristall. Er ist warm. Du legst die Hand darauf, und jemand sagt dicht an deinem Ohr: „Morgen.“ Es klingt, als hätte er es sehr gern gesagt, und niemand war da.
+> Es mitnehmen. -> mit
+> Es lassen. -> ende
+@mit
+{flag:sa_w1} erzaehler: In deiner Tasche wird es unruhig. „Guten“, sagt es. „Morgen“, sagt es. Dann ist es still, und zwar wie ein Zimmer, in dem zwei sitzen, die sich kennen.
+{!flag:sa_w1} erzaehler: Es passt in deine Tasche. Es ist ganz allein dort und versucht, sich nichts anmerken zu lassen.
+! flag sa_w2; xp 80
+-> ende
+=== sa_mund_rede
+@start
+erzaehler: Vor euch, in einem Becken aus schwarzem Salz, steht jemand. Er hat keine Augen und keine Hände. Er besteht aus lauter offenen Mündern, und alle reden, und keiner hört zu.
+mund: „Hallo? Hallo. Ist da. Hat jemand. Hallo?“
+~ stille 1.6
+sefka: Der ist gar nicht böse. Der hat nur nie eine Antwort gekriegt.
+> „Hallo.“ -> hallo
+> Die Waffe ziehen. -> kampf
+> Noch einmal zurückgehen. -> ende
+@hallo
+erzaehler: Alle Münder drehen sich zu dir. Alle. Es ist wie ein Windstoß. Dann reden sie auf dich ein, dreihundertdreiundsechzig Jahre auf einmal, und du gehst in die Knie.
+{flag:sa_w1 & flag:sa_w2} > Die beiden Wörter aus der Tasche holen. -> worte
+{mit:dreistein} > Den Kleinen nach vorn lassen. -> kleiner
+> Die Ohren zuhalten und kämpfen. -> kampf
+@worte
+erzaehler: „Guten“, sagt das eine. „Morgen“, sagt das andere. Es ist nicht laut. Aber es ist ein ganzer Satz.
+~ stille 2.4
+mund: „Guten Morgen.“
+> „Guten Morgen. Haben Sie gut geschlafen?“ -> ruhig
+@ruhig
+erzaehler: Ein Mund schließt sich. Dann noch einer. Es geht durch das ganze Becken, wie Lichter, die jemand ausmacht, einer nach dem anderen, bis nur noch einer übrig ist.
+mund: „Nein“, sagt er. „Aber danke der Nachfrage.“
+! flag sa_mund_ruhig; quest sa_stein 6; zust sefka 6; zust ilune 6; zust iven 6; zust yarel 5; zust dreistein 6; item s6_mund; xp 420
+-> hinauf
+@kleiner
+{!flag:sa_sprache} erzaehler: Er geht nach vorn und legt einen Stein hin. Der Mund schreit den Stein an. Der Kleine kommt zurück und versteckt sich hinter deinem Bein. Er braucht jemanden, der ihm die Steine reicht. Du weißt nicht, welche.
+{!flag:sa_sprache} -> kampf
+erzaehler: Er geht nach vorn und legt einen Stein. Dann sieht er sich nach dir um, und du reichst ihm den nächsten. Den mit der Schräge. Zwei kleine. Setz dich. Bleib.
+~ stille 2.0
+erzaehler: Es dauert lange. Der Mund liest nicht schnell. Aber nach und nach hört er auf zu reden, weil man beim Lesen nicht reden kann.
+! flag sa_mund_ruhig; quest sa_stein 6; zust dreistein 12; zust sefka 5; zust yarel 5; zust pippa 4; item s6_mund; xp 420
+-> hinauf
+@kampf
+mund: „HÖRT MICH JEMAND?“
+! flag sa_mund_kampf
+-> ende
+@hinauf
+erzaehler: Unter ihm liegt nichts als eine Schale voll Licht, und darin schwimmen Wörter, so klar, dass man sie einzeln sehen kann. Der Kleine schöpft sie vorsichtig in einen Krug. Man muss sie hinauftragen, zur Glocke. Dort wurden sie abgegeben.
+! karte sa_glocke
+-> ende
+=== sa_mund_tot
+@start
+erzaehler: Zum Schluss ist nur noch ein Mund übrig. Er sagt etwas, sehr leise, und du musst dich hinunterbeugen.
+mund: „War das. Jetzt. Ein Gespräch?“
+~ stille 2.2
+> Ja. -> ja
+> Kein gutes. -> nein
+@ja
+mund: „Oh.“
+-> fort
+@nein
+mund: „Aber. Eins.“
+-> fort
+@fort
+erzaehler: Unter ihm liegt eine Schale voll Licht, und darin schwimmen Wörter, so klar, dass man sie einzeln sehen kann. Einige sind zerbrochen. Man muss sie hinauftragen, zur Glocke. Dort wurden sie abgegeben.
+! quest sa_stein 6; flag sa_mund_tot; karte sa_glocke; xp 200
+-> ende
+=== sa_glocke_an
+@start
+{flag:sa_ende} -> ende
+erzaehler: Es ist der höchste Kristall der Stadt, und er endet knapp unter eurem Himmel. Hier hängt die Hör-Glocke. Du siehst hinein. Da ist kein Klöppel.
+{mit:brack} brack: Es fehlt nichts. Da war nie eine Halterung.
+{mit:dorrin} dorrin: Eine Glocke, die man nicht läutet. Eine Glocke, die ... ZUHÖRT!
+erzaehler: Du hältst den Atem an. Die Glocke auch.
+-> ende
+=== sa_gl_alte
+@start
+{flag:sa_ende} erzaehler: Er sieht hinaus aufs Meer. Er hat heute sehr viel erlebt.
+{flag:sa_ende} -> ende
+erzaehler: Er stellt den Krug mit den Wörtern unter die Glocke. Dann legt er drei Steine. Einen großen: wir. Eine Lücke: bitte. Und einen kleinen: du.
+sefka: Sie wollen, dass du ... Nein. Sie bitten dich. Das ist etwas anderes.
+{flag:sirr_ende & flag:umbra_ende} erzaehler: In Sirr und in Umbra hat dich auch jemand gebeten. Dort hatten sie Wörter dafür. Es war trotzdem nicht leichter zu verstehen.
+-> ende
+=== sa_gl_kleiner
+@start
+erzaehler: Er hält einen Zwieback in der einen Hand und einen Stein in der anderen. Er kann sich sichtlich nicht entscheiden, was er dir zuerst geben soll.
+-> ende
+=== sa_glocke_wahl
+@start
+{flag:sa_ende} erzaehler: Die Glocke hängt still. Man hat trotzdem das Gefühl, sie habe einen gerade ausreden lassen.
+{flag:sa_ende} -> ende
+erzaehler: In dem Krug schimmert es. Dreihundertdreiundsechzig Jahre lang haben sie nichts gesagt, und jeder, der etwas von ihnen wollte, hat sich die Antwort selbst ausgedacht.
+> Den Krug in ihre Hände leeren. Sie sollen reden. -> zurueck
+> Den Krug unter die Glocke stellen. Sie haben eine Sprache. Sie brauchen unsere nicht. -> bleibt
+{quest:sa_witz>=2 & flag:sa_sprache & !flag:v_sa_veit=2} > Die Wörter bleiben hier. Wir lernen Steine. Alle. -> geteilt
+> Noch nicht. -> ende
+@zurueck
+~ stille 2.0
+erzaehler: Der alte Salzling trinkt als Erster. Er räuspert sich. Es klingt wie ein Riss in einem Teller.
+{flag:sa_tote>=1} salzalt: Du. Hast. Uns. Totgeschlagen.
+{!flag:sa_tote} salzalt: Ihr. Habt. Uns. Nie. Gefragt.
+~ stille 2.4
+erzaehler: Es ist das Erste, was in Salm seit dreihundertdreiundsechzig Jahren gesagt wird. Dann sagen es alle. Sie sagen es nicht zornig. Sie haben es nur sehr lange dabeigehabt.
+{flag:sa_tote>=1} > Ja. -> ja
+{!flag:sa_tote} > Nein. Wir haben nie gefragt. -> ja
+@ja
+salzalt: Gut. Das. Wollte. Ich. Hören.
+erzaehler: Unter euch geht es los, tausend Stimmen, dünn und kratzig. Jemand ruft einen Namen. Jemand antwortet. Unten auf dem Boden liegen Steine, um die sich keiner mehr kümmert.
+! flag salm_zurueck; setz sa_pfand 1; scherbe a; zust iven 4; zust yarel 5; zust pippa 5; zust dreistein -2; zust sefka 3
+-> lesen
+@bleibt
+! klang glocke
+erzaehler: Es klingt nicht. Es hört nur auf, still zu sein, für einen Augenblick, und dann ist es stiller als zuvor. Der alte Salzling nickt. Er legt dir einen Stein vor die Füße.
+{mit:dreistein} erzaehler: Der Kleine sieht dem Krug lange nach. Dann zuckt er mit den Schultern. Es klirrt.
+{mit:bente_g} bente_g: Wer nicht redet, kann auch nichts Falsches unterschreiben. Das ist nicht das Schlechteste.
+! flag salm_bleibt; setz sa_pfand 2; scherbe b; zust bente_g 4; zust brack 3; zust hedda 2; zust yarel -3; zust dreistein 3
+-> lesen
+@geteilt
+erzaehler: Du setzt dich auf den Boden. Du nimmst einen großen Stein, einen kleinen und lässt eine Lücke. Du brauchst sehr lange, und in der Mitte ist ein Fehler.
+~ stille 1.8
+sefka: Was hast du gesagt?
+> Bringt es uns bei. -> bei
+@bei
+erzaehler: Der alte Salzling sieht den Satz an. Er schiebt den Fehler zurecht, um eine Daumenbreite. Dann stellt er den Krug beiseite, offen, sodass jeder hineinlangen kann, der einmal ein Wort braucht.
+{!flag:pell_radiert} erzaehler: Drei Tage später wird Pell in Varn vor einem Haufen Kiesel sitzen und eine Dienstanweisung daraus machen wollen. Am vierten Tag gibt sie auf und lernt es einfach.
+erzaehler: Es kostet dich etwas. Von nun an redest du langsamer. Bevor du antwortest, siehst du nach, ob irgendwo eine Lücke ist. Es ist unbequem. Du merkst erst jetzt, wie oft du bisher dazwischengeredet hast.
+! flag salm_geteilt; flag hoert_zu; setz sa_pfand 3; scherbe c; zust dreistein 14; zust ilune 6; zust yarel 6; zust sefka 5; zust hedda 4; zust iven 5
+-> lesen
+@lesen
+~ stille 1.8
+erzaehler: Hinter der Glocke ist die Wand aus Kristall, und jetzt, mit dem Licht darin, sieht man, dass sie beschrieben ist. Nicht mit Steinen. Mit Buchstaben. Sie sind älter als das Schweigen.
+{mit:dorrin} dorrin: Das ist die Vereinbarung! Eine Abschrift! Sie haben sie eingeritzt, BEVOR sie ... Niemand hat ihnen befohlen, das hier zu löschen. Man hat gedacht, wer nicht reden kann, der kann auch nichts verraten!
+{!mit:dorrin} sefka: Da stehen die Städte. Karrheim. Treib. Sirr. Umbra. Salm. Varn. Das ist die Vereinbarung!
+erzaehler: Sechs Namen. Darüber, größer als die anderen, ein siebter. Der erste Buchstabe fehlt. Jemand hat hier einmal ein Stück herausgebrochen, einen Splitter, so groß wie ein Daumennagel.
+> Der Splitter aus meinem Bündel. -> splitter
+@splitter
+erzaehler: Du hast ihn, seit du denken kannst. Ein Stück Bronze, ein halber Buchstabe. Er lag bei dir im Tuch. Du drückst ihn in die Lücke, und er passt, wie ein Schlüssel passt, wenn man ein Leben lang die falschen Türen probiert hat.
+~ stille 2.4
+held: Ansil.
+~ stille 2.8
+! klang glocke
+erzaehler: In deiner Tasche antworten sechs Scherben gleichzeitig. Irgendwo weit draußen, in der Mitte des Meeres, dort, wo auf jeder Karte ein Tintenfleck ist, antwortet eine siebte.
+sefka: Das ist eine Stadt. Das war die ganze Zeit eine Stadt.
+{mit:dorrin} dorrin: Es ist kein Fleck. ES IST KEIN FLECK!
+{mit:yarel} yarel: Ansil. Das Loch in meinem Gedächtnis hatte Kanten. Jetzt hat es Fenster.
+{mit:hedda} hedda: Da wohnt wer. Und keiner hat angerufen. Dreihundertdreiundsechzig Jahre.
+{mit:iven} iven: Und wir haben alle gedacht, das Wasser wäre böse.
+erzaehler: Der alte Salzling legt den siebten Stein in den Kreis. Er steht aufrecht. Dann schiebt er dich ein kleines Stück in Richtung Treppe. Es heißt: Geh. Es heißt auch: Bitte.
+! quest sa_stein 7; flag sa_ende; flag name_ansil; punkt 4; kapitel k7; karte an_fall; heile
+-> ende
+=== sa_feuer_hedda
+@start
+erzaehler: Hedda sitzt am Feuer und knüpft einen Knoten, macht ihn auf und knüpft ihn wieder.
+hedda: Weißt du, was mich ärgert? Sie haben ihn richtig gemacht. Den Knoten. Hundert Hände ohne Daumen, und er sitzt.
+~ stille 1.4
+hedda: Die haben meine Leute aus dem Wasser geholt und abgeguckt, wie das Seil war, und sich gedacht: Das gehört wohl zu denen. Das machen wir ihnen wieder dran.
+> Willst du sie heimholen? -> heim
+> Sie liegen dort nicht allein. -> allein
+@heim
+hedda: Nee. Die liegen gut. Da passt wer auf. Das ist mehr, als ich von mir sagen kann.
+! zust hedda 5; xp 60
+-> ende
+@allein
+hedda: Nee. Das tun sie nicht. Das ist es ja. Ich muss jetzt dreiunddreißig Jahre lang umdenken, und ich hab nur noch zwanzig.
+! zust hedda 7; xp 60
+-> ende
+=== sa_feuer_sefka
+@start
+sefka: Auf dem Markt damals. Da hab ich gesagt: Hau drauf. Zu dir. Weißt du noch?
+~ stille 1.4
+> Ich habe ja auch gehauen. -> gehauen
+> Du konntest es nicht wissen. -> wissen
+@gehauen
+sefka: Ja. Aber ich hab's gesagt. Ich will das nur mit draufhaben. Leg meinen Stein neben deinen, wenn du da noch mal hingehst.
+! zust sefka 4; flag sefka_stein; xp 60
+-> ende
+@wissen
+sefka: Einer hat Steine gelegt. Mitten im Kampf. Ich hab das GESEHEN. Ich hab gedacht: komisch. Und dann hab ich nicht weitergedacht, weil's so laut war.
+sefka: Ich will nächstes Mal weiterdenken.
+! zust sefka 5; xp 60
+-> ende

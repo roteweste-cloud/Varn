@@ -183,7 +183,7 @@ func _ziele(sz: Vector2) -> void:
 	var y := 284.0; var n := 0
 	for id: String in Quests.geordnet():
 		var st := int(State.quests.get(id, 0)); if st < 1 or st > Quests.D[id].kurz.size() or n >= 3: continue
-		n += 1; var haupt := id in Quests.HAUPT; var kopf: String = Quests.D[id].name if haupt else Dialog.SPRECHER[Quests.D[id].von].get_slice(",", 0); var b := breite(kopf, 18); if haupt: symbol("m_auftrag", Vector2(sz.x - 34 - b, y - 7), 24)
+		n += 1; var haupt := id in Quests.HAUPT; var kopf: String = Quests.D[id].name if haupt or not Quests.D[id].has("von") else Dialog.SPRECHER[Quests.D[id].von].get_slice(",", 0); var b := breite(kopf, 18); if haupt: symbol("m_auftrag", Vector2(sz.x - 34 - b, y - 7), 24)
 		_text(Vector2(sz.x - 20 - b, y), kopf, 18, GOLD if haupt else STAHL); var g := Stil.px(16); var s: String = umbruch(Quests.D[id].kurz[st - 1], g, 320, _font); var o := Vector2(sz.x - 340, y + 21)
 		draw_multiline_string_outline(_font, o, s, HORIZONTAL_ALIGNMENT_RIGHT, 320, g, -1, 6, Color(0.01, 0.015, 0.02, 0.92)); draw_multiline_string(_font, o, s, HORIZONTAL_ALIGNMENT_RIGHT, 320, g, -1, BONE); y += 32.0 + absatzhoehe(s, 16, 320)
 
