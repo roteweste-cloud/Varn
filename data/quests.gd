@@ -2,16 +2,17 @@ class_name Quests
 ## Haupthandlung und Versprechen. Stufen zaehlen ab 1, die letzte schliesst ab und zahlt den Lohn genau einmal aus. kurz = Zeile im Bild je offener Stufe.
 ## Ein Versprechen hat dazu: von = wer bittet, pfand = [Name, Bild, Satz], worte = die Bitte, wie sie gesagt wurde, ausgang = wie es endete (GEHALTEN, GEBROCHEN, ANDERS).
 ## Versprechen werden mit State.loese() beendet, im Gespraech mit "versprechen <id> gehalten|gebrochen|anders".
-const HAUPT := ["abstieg", "markt", "archiv", "glocke"]
+static var HAUPT: Array = Kampagne.liste(["abstieg", "markt", "archiv", "glocke"], "HAUPT")
 const AUSGANG := ["", "gehalten", "gebrochen", "anders"]
 const WORT := {"gehalten": "gehalten", "gebrochen": "gebrochen", "anders": "anders eingelöst"}
-static func versprechen(q: String) -> bool: return not q in HAUPT
+static func versprechen(q: String) -> bool: return D[q].has("von")
 static func ausgang(q: String) -> String: return AUSGANG[int(State.flags.get("v_" + q, 0))]
 ## Laufende Haupthandlung, laufende Versprechen, dann alles Erledigte
 static func geordnet() -> Array:
 	var l: Array = D.keys().filter(func(q: String) -> bool: return int(State.quests.get(q, 0)) > 0)
 	return l.filter(func(q: String) -> bool: return not State.erledigt(q) and q in HAUPT) + l.filter(func(q: String) -> bool: return not State.erledigt(q) and not q in HAUPT) + l.filter(func(q: String) -> bool: return State.erledigt(q))
-const D := {
+static var D: Dictionary = Kampagne.dazu(PROLOG, "QUESTS")
+const PROLOG := {
 	"abstieg": {"name": "Eine Marke für zwei", "kurz": ["Hol dir eine Marke beim Lizenzamt", "Geh mit Sefka die Ebbtreppe hinunter", "Durchquert das Watt nach Osten"], "stufen": ["Unter dem großen Banner gibt das Amt die Marken für heute Nacht aus. Ohne Marke kommt niemand an Hedda Rauk vorbei.", "Es gab nur noch eine, und sie gilt für zwei. Sefka vom Steg kommt mit. Oder du mit ihr, je nachdem, wen man fragt.", "Hinter dem Schlick steht das Stadttor von Tiefvarn. Marens Marke hat es schon einmal gesehen.", "Ihr seid durch das Tor. Beide."], "lohn": {"xp": 45}},
 	"markt": {"name": "Der Zoll", "kurz": ["Findet einen Weg in den Zollhof und am Zöllner vorbei"], "stufen": ["Zum Archiv geht es nur durch den Zollhof, und das Zolltor ist zu. Den Schlüssel hat etwas gefressen, das zwischen den Ständen umgeht. Am Wasser gibt es noch einen vernagelten Steg.", "Der Zöllner hat aufgehört zu zählen."], "lohn": {"xp": 60}},
 	"archiv": {"name": "Was aufgeschrieben steht", "kurz": ["Finde einen Weg zum Kartenzimmer", "Öffne das Magazin auf dem Beckengrund", "Erreich die Taufkapelle über das hohe Wasser", "Steig hinter der Kapelle zum Glockenturm"], "stufen": ["Irgendwo hier liegt das Buch, in dem dein Name steht. Die Räume sind unter Wasser, aber ein Rad im Lesesaal stellt den Pegel. Das Findbuch auf dem Tisch kennt die Wege.", "Der Schlüssel zum Magazin ist gefunden. Das Magazin liegt auf dem Grund des Beckens und ist nur bei Ebbe zu erreichen.", "Mit der Kurbel lässt sich das Rad bis auf Flut drehen. Dann tragen die Flöße bis zur Kapelle. Ihr Tor will die Geschichte der Stadt sehen: „Zweimal kam das Meer. Dazwischen lag die Stadt trocken.“", "Dein Name steht im Taufbuch: das Kind der Glöcknerin, versprochen an die Glocke. Hinter der Kapelle führt eine Treppe in den Turm.", "Das Archiv liegt hinter euch."], "lohn": {"xp": 60}},

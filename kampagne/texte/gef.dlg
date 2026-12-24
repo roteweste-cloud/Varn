@@ -1,0 +1,503 @@
+# Gefaehrten am Feuer und an Bord. Themen kommen mit den Kapiteln dazu
+=== posten
+@start
+~ stille 1.2
+erzaehler: Du liegst auf dem Rücken und siehst den Himmel. Du hattest nicht damit gerechnet, ihn noch einmal zu sehen. Jemand hat dir eine Decke untergeschoben. Sie ist grau und sehr sauber.
+{!flag:posten>=2} erzaehler: Auf deiner Brust liegt ein Zettel. „Das ist bezahlt“, steht darauf. Die Schrift ist klein und ordentlich.
+{!flag:posten>=2} sefka: Von wem?
+{!flag:posten>=2} held: Es steht nicht da.
+{flag:posten>=2} erzaehler: Auf deiner Brust liegt wieder ein Zettel. „Das ist bezahlt.“ Diesmal steht eine Zahl daneben. Sie ist höher.
+{flag:posten>=4} sefka: Irgendwann will der das wiederhaben.
+-> ende
+=== gef_sefka
+@start
+{flag:maren_fort} sefka: Ich habe heute Morgen zwei Tassen hingestellt. Dann eine weggeräumt. Es wird.
+{!flag:maren_fort} sefka: Setz dich. Du stehst da wie einer, der gleich eine Rede hält.
+-> wahl
+@wahl
+{!flag:gs_steg} > Was machst du, wenn das alles vorbei ist? -> steg ! flag gs_steg
+{flag:k1_ende & !flag:gs_karr} > Wie fandest du die Karr? -> karr ! flag gs_karr
+{flag:k2_ende & !flag:gs_mama} > Wie ist es mit Maren? -> mama ! flag gs_mama
+{flag:pfade1 & !flag:gs_haende} > Du schläfst schlecht. -> haende ! flag gs_haende
+{flag:zs_ende & !flag:gs_wenk} > Glaubst du ihm? -> wenk ! flag gs_wenk
+{flag:sa_ende & !flag:gs_steine} > Was hat der Kleine dir heute gelegt? -> steine ! flag gs_steine
+{flag:an_ende & !flag:gs_letzte} > Hast du Angst vor Varn? -> letzte ! flag gs_letzte
+{mit:sefka & gruppe>=2} > Bleib heute an Bord, Sefka. -> bleib
+{!mit:sefka & gruppe<=4} > Komm mit. -> mit
+> Bis später. -> ende
+@steg
+sefka: Den Steg streichen. Er ist seit dreißig Jahren grau. Ich will ihn blau.
+held: Warum blau?
+sefka: Weil Mama Grün wollte. Sie war sieben Stunden da und hat schon wieder recht haben wollen.
+-> wahl
+@karr
+sefka: Anstrengend. Ich habe zwölf Tage lang nur Sachen gesagt, die stimmen. Dabei habe ich gemerkt, dass ich manche davon noch nie gesagt hatte.
+~ stille 0.8
+sefka: Frag nicht, welche.
+-> wahl
+@mama
+sefka: Sie bügelt meine Hemden. Ich habe keine Hemden, die man bügelt. Sie hat welche gekauft, damit sie sie bügeln kann.
+sefka: Ich bin achtunddreißig. Und wenn sie mir die Haare aus dem Gesicht streicht, halte ich still wie ein Pferd.
+! zust sefka 2
+-> wahl
+@haende
+sefka: Ich träume, dass ich auf dem Steg sitze und warte. Dann kommt sie, und ich merke, dass ich vergessen habe, worauf.
+sefka: Du kommst auch vor. Du sitzt daneben und machst Knoten. Schlechte.
+! zust sefka 2
+-> wahl
+@wenk
+sefka: Ich glaube ihm jedes Wort. Das ist ja das Furchtbare. Mama war elf Jahre lang im selben Buch wie du, und er hat das Lesezeichen verschoben.
+sefka: Ich habe ihm Tee eingeschenkt, weißt du das noch? Ich hab ihm noch Zucker angeboten.
+-> wahl
+@steine
+sefka: Zwei nebeneinander und einen obendrauf. Ich hab gefragt, was das heißt. Er hat den oberen runtergenommen und gegessen.
+sefka: Ich glaube, es war ein Zwieback.
+-> wahl
+@letzte
+sefka: Nein. Doch. Ich habe Angst, dass es wieder jemand ist, den ich kenne.
+~ stille 1.0
+sefka: Wenn wieder einer unten bleiben muss, dann zähle ich diesmal vorher ab. Hedda hat mir gezeigt, wie.
+! zust sefka 3
+-> wahl
+@bleib
+sefka: Wirfst du mich raus?
+held: Ich bitte dich, auf das Schiff aufzupassen.
+sefka: Mhm. Das hat sie damals auch gesagt. Wort für Wort.
+> Du hast recht. Komm mit. -> doch
+> Ich komme zurück, Sefka. -> zurueck ! reserve sefka
+@doch
+sefka: Dachte ich mir.
+-> ende
+@zurueck
+sefka: Das hat sie auch gesagt. Und sie ist gekommen. Hat nur etwas gedauert.
+-> ende
+@mit
+sefka: Ich hab die Stiefel gar nicht ausgezogen.
+! holt sefka
+-> ende
+=== gef_hedda
+@start
+hedda: Wie viele sind wir? Alle. Setz dich. Jetzt immer noch alle.
+-> wahl
+@wahl
+{!flag:gh_hand} > Welche Hand war es? -> hand ! flag gh_hand
+{flag:hedda_muetze & !flag:gh_muetze} > Steht Obrecht die Mütze? -> muetze ! flag gh_muetze
+{flag:jost_luege & !flag:gh_luege} > Ich habe dich angelogen, Hedda. Es gab einen Brief. -> luege ! flag gh_luege
+{flag:k2_ende & !flag:gh_treppe} > Fehlt dir die Treppe? -> treppe ! flag gh_treppe
+{flag:zs_ende & !flag:gh_rike} > Du kanntest Rikes Mann. -> rike ! flag gh_rike
+{flag:sa_ende & !flag:gh_drei} > Tomma, Bero und Ina. -> drei ! flag gh_drei
+{flag:an_ende & !flag:gh_zahl} > Zähl uns noch einmal. -> zahl ! flag gh_zahl
+{mit:hedda} > Bleib heute an Bord, Hedda. -> bleib
+{!mit:hedda & gruppe<=4} > Ich brauche dich. -> mit
+> Bis später. -> ende
+@hand
+hedda: Die rechte. Mit der linken habe ich mich festgehalten. Zählt man das? Ja. Beide.
+hedda: Seitdem schneide ich Brot mit links. Es wird schief. Es hat sich noch nie einer beschwert. Harm hat es gesehen und nichts gesagt. Das ist viel für Harm.
+! zust hedda 2
+-> wahl
+@muetze
+hedda: Nein. Sie steht ihm überhaupt nicht. Wem stand sie auch nicht? Jost.
+-> wahl
+@luege
+~ stille 1.8
+hedda: Wie lange weißt du das? Seit dem Ohr. Wie viele Abende waren das? Zu viele. Gib her.
+erzaehler: Sie liest ihn im Stehen. Danach faltet sie ihn so klein, wie es geht, und dann noch einmal.
+hedda: Dass er gelebt hat, ohne mir zu schreiben, das ist eins. Dass du es wusstest, das ist zwei. Mit eins kann ich leben, er ist tot. Mit zwei muss ich jeden Morgen frühstücken.
+> Es tut mir leid. -> leid
+> Ich wollte dich schützen. -> schutz
+@leid
+hedda: Wie sehr? Sag es nicht. Hol Holz.
+erzaehler: Du holst Holz. Als du zurückkommst, hat sie zwei Scheiben Brot geschnitten. Beide sind schief.
+! flag hedda_verziehen; zust hedda -4
+-> ende
+@schutz
+hedda: Das hat er auch geschrieben. Es hat bei ihm schon nicht gestimmt.
+! zust hedda -10
+-> ende
+@treppe
+hedda: Ob es mir fehlt, nachts um drei Leute zu fragen, wie viele sie sind? Ja. Und du weißt ja, was fehlt, wenn einem so etwas fehlt.
+held: Was?
+hedda: Frag ich mich auch.
+-> wahl
+@rike
+hedda: Piet Vossen. Schwimmlehrer. Er hat Tomma das Schwimmen beigebracht. Hat es ihr geholfen? Siebzehn Minuten länger als den anderen.
+hedda: Ich habe es Rike nie erzählt. Ich dachte, sie will es nicht wissen. Dachte ich das? Nein. Ich wollte es nicht sagen.
+-> wahl
+@drei
+hedda: Wir haben sie am Seil heraufgeholt, neben einer Mauer aus Salz. Drei Marken, drei Steine. Wer legt für Fremde Steine? Die, die wir für Ungeheuer gehalten haben.
+! zust hedda 3
+-> wahl
+@zahl
+erzaehler: Sie zeigt mit dem Finger auf jeden, reihum. Auf Obrecht. Auf die Kombüse. Auf dich. Zuletzt, etwas zögernd, auf sich selbst.
+hedda: Alle.
+~ stille 1.0
+hedda: Ich habe mich sonst nie mitgezählt. Ist dir das aufgefallen? Mir auch erst jetzt.
+! zust hedda 4
+-> wahl
+@bleib
+hedda: Einer weniger draußen, einer mehr hier. Die Summe stimmt. Geh.
+! reserve hedda
+-> ende
+@mit
+hedda: Wie lange brauche ich? Ich bin fertig.
+! holt hedda
+-> ende
+=== gef_brack
+@start
+{zust:brack<=-12} brack: Ich habe drei Dinge gezählt, die du gesagt und nicht getan hast. Ich bin noch hier. Das ist kein Lob.
+{!zust:brack<=-12} brack: Du bist seit vier Stunden wach. Ich habe hier eine Kiste. Sie hält dich.
+-> wahl
+@wahl
+{!flag:gb_haus} > Was würdest du für dich selbst bauen? -> haus ! flag gb_haus
+{flag:k2_ende & !flag:gb_varn} > Wie gefällt dir Varn? -> varn ! flag gb_varn
+{flag:kein_vielleicht & !flag:gb_wort} > Mir fehlt manchmal ein Wort. -> wort ! flag gb_wort
+{flag:pfade1 & !flag:gb_lachen} > Du hast heute gelacht. -> lachen ! flag gb_lachen
+{flag:zs_ende & !flag:gb_schuld} > Schuldest du Wenk etwas? -> schuld ! flag gb_schuld
+{flag:an_ende & !flag:gb_warten} > Würdest du wieder warten? -> warten ! flag gb_warten
+{mit:brack} > Warte bitte an Bord, Brack. -> bleib
+{!mit:brack & gruppe<=4} > Du musst nicht mehr warten. -> mit
+> Bis später. -> ende
+@haus
+brack: Zwei Räume. Eine Tür, ein Meter fünfundsechzig.
+held: Da passt du nicht durch.
+brack: Nein. Er schon. Ich habe die Tür nie geändert.
+! zust brack 2
+-> wahl
+@varn
+brack: Kein Haus ist gerade. Ich habe einen Mann gefragt, warum. Er hat gesagt: Das war schon so. Ich habe die Nacht davor gestanden und gesucht, was es hält. Ich habe nichts gefunden. Es steht trotzdem.
+brack: Ich denke noch darüber nach.
+-> wahl
+@wort
+brack: Ja. Ich habe es. Du hast es bezahlt, und ich habe es benutzt. Am Dienstag. Ich habe gesagt: Es wird vielleicht regnen. Es hat nicht geregnet. Nichts ist passiert.
+~ stille 1.0
+brack: Wenn du es brauchst, frag mich. Ich sage es dann für dich.
+! zust brack 4
+-> wahl
+@lachen
+brack: Das stimmt. Drei Sekunden. Pippa hat gesagt, das Schiff sei jetzt „ihrs“, und dann ist sie ins Wasser gefallen.
+-> wahl
+@schuld
+brack: Einen Hammer. Ich habe ihm das Geld hingelegt. Er hat gesagt: Das ist schon ausgeglichen. Ich habe es liegen lassen. Es liegt noch dort. Ich habe es ihm schriftlich mitgeteilt.
+-> wahl
+@warten
+brack: Auf wen?
+> Auf mich. -> mich
+> Auf irgendwen. -> irgend
+@irgend
+brack: Nein. Auf irgendwen wartet man nicht. Da steht man nur.
+-> wahl
+@mich
+brack: Ja. Aber du musst sagen, wie lange. Dann rechne ich es doppelt. Danach komme ich nachsehen.
+! zust brack 4
+-> wahl
+@bleib
+brack: Bis wann?
+held: Bis wir wieder da sind.
+brack: Das ist keine Uhrzeit. Gut. Ich setze mich diesmal hin.
+! reserve brack
+-> ende
+@mit
+brack: Danke, dass du es so sagst.
+! holt brack
+-> ende
+=== gef_iven
+@start
+iven: Kartoffeln? Ich habe ... ich habe wieder zu viele. Setz dich. Wenn du magst.
+-> wahl
+@wahl
+{!flag:gi_warum} > Warum bist du mitgekommen? -> warum ! flag gi_warum
+{flag:iven_antwort & !flag:gi_antwort} > Du weißt jetzt, wer damals geantwortet hat. -> antwort ! flag gi_antwort
+{flag:pfade1 & !flag:gi_beten} > Betest du noch? -> beten ! flag gi_beten
+{flag:zs_ende & !flag:gi_wand} > Er stand hinter der Wand. -> wand ! flag gi_wand
+{flag:an_ende & !flag:gi_stille} > Es ist still hier draußen. -> stille ! flag gi_stille
+{mit:iven} > Bleib heute an Bord, Iven. -> bleib
+{!mit:iven & gruppe<=4} > Kommst du mit? -> mit
+> Bis später. -> ende
+@warum
+iven: In der Kapelle war immer jemand, der gefragt hat, ob ich bete. Hier fragt mich Hedda, ob ich gegessen habe. Das ist ... es ist im Grunde dieselbe Frage. Nur hat sie eine Antwort.
+! zust iven 2
+-> wahl
+@antwort
+iven: Zwölf Jahre lang dachte ich, der Himmel hätte einmal mit mir geredet und dann aufgehört. Ich habe jede Nacht überlegt, was ich falsch gemacht habe.
+~ stille 1.0
+iven: Und es war ein Mann hinter einer Wand, der höflich sein wollte. Ich weiß nicht, ob ich ihn schlagen will. Oder fragen, wie es ihm geht.
+! zust iven 3
+-> wahl
+@beten
+iven: Ich ... rede. Beim Schälen. Ich weiß nicht, ob einer zuhört. Neulich hat Sefka „Mhm“ gesagt. Das war schon mehr, als ich gewohnt bin.
+-> wahl
+@wand
+iven: Ich habe ihn gefragt, warum er nicht einfach hereingekommen ist. Er hat gesagt: „Sie haben so gehofft. Ich wollte nicht stören.“
+iven: Weißt du, was das Schlimmste ist? Das hätte ich auch gesagt.
+! zust iven 2
+-> wahl
+@stille
+iven: Ja. Früher hätte ich gedacht, es fehlt etwas. Jetzt ist es ... nur leise.
+-> wahl
+@bleib
+iven: Natürlich. Ich koche. Für alle, auch für die, die nicht da sind. Man weiß ja nie.
+! reserve iven
+-> ende
+@mit
+iven: Ja. Gern. Ich meine, ich ... ja.
+! holt iven
+-> ende
+=== gef_dorrin
+@start
+dorrin: Ah! Gut, dass du kommst, ich habe gerade etwas herausgefunden, es ist falsch, aber auf eine sehr interessante Weise!
+-> wahl
+@wahl
+{!flag:gd_fenster} > Erzähl vom Fenster. -> fenster ! flag gd_fenster
+{flag:dorrin_brief & !flag:gd_brief} > Was wollte die Bibliothek von dir? -> brief ! flag gd_brief
+{flag:dorrin_geoeffnet & !flag:gd_brief} > Ich habe deinen Brief gelesen. Von W. -> brief ! flag gd_brief
+{flag:pfade1 & !flag:gd_kollegium} > Denkst du ans Kollegium? -> kollegium ! flag gd_kollegium
+{flag:zs_ende & !flag:dorrin_weg & !flag:gd_blatt} > Dein ausgerissenes Blatt hat er gekauft. -> blatt ! flag gd_blatt
+{flag:an_ende & !flag:gd_sechzehn} > Was steht in der nächsten Eingabe? -> sechzehn ! flag gd_sechzehn
+{mit:dorrin} > Bleib heute an Bord, Dorrin. -> bleib
+{!mit:dorrin & gruppe<=4} > Komm mit, ich brauche einen Gelehrten. -> mit
+> Bis später. -> ende
+@fenster
+dorrin: Erdgeschoss, wie gesagt. Der Dekan hat noch gefragt, ob ich meinen Hut will. Ich habe gesagt: Behaltet ihn, ihr werdet euch an mich erinnern! Sie haben ihn mir am nächsten Tag nachgeschickt.
+-> wahl
+@brief
+erzaehler: Er nimmt die Brille ab, die er nicht trägt.
+dorrin: Es ist so. Als ich das Taufbuchblatt hatte, da kam ein Herr. Ein sehr angenehmer Herr. Er hat meine Miete bezahlt. Drei Jahre rückwirkend! Und er wollte nichts. Nur eine Abschrift, wenn es sich einmal ergäbe.
+> Und das hast du ihm verkauft? -> verkauft
+@verkauft
+dorrin: Mit deinem Namen darauf, ja. Ich wusste noch nicht, dass es ein Mensch ist! Doch. Das wusste ich. Aber ich kannte ihn nicht. Dich. Und das ist gar keine Entschuldigung, wenn man es laut hört.
+> Danke, dass du es sagst. -> danke ! zust dorrin 8; flag dorrin_ehrlich
+> Das merke ich mir. -> merk ! zust dorrin -4
+@danke
+dorrin: Oh. Ich hatte mit dem Fenster gerechnet.
+-> wahl
+@merk
+dorrin: Ja. Tu das. Ich an deiner Stelle würde es mir in Stein hauen lassen.
+-> wahl
+@kollegium
+dorrin: Jeden Tag. Ich stelle mir vor, wie ich zurückkomme, mit allen Beweisen, und sie stehen auf. Alle. Und dann sagt einer: Asch, Ihre Schuhe.
+~ stille 0.8
+dorrin: Weiter komme ich nie.
+! zust dorrin 2
+-> wahl
+@blatt
+dorrin: Für drei Jahre Miete! Ich habe das Ende der Welt für ein Zimmer mit Blick auf einen Hof verkauft. Es war kein schlechter Hof. Es gab eine Katze.
+-> wahl
+@sechzehn
+dorrin: Ein Satz. Die anderen hatten im Schnitt vierzig Seiten. Diesmal steht da nur: „Ich war dort.“
+! zust dorrin 3
+-> wahl
+@bleib
+dorrin: Hervorragend. Ich ordne die Karten. Danach finde ich sie nicht wieder, aber geordnet sind sie.
+! reserve dorrin
+-> ende
+@mit
+dorrin: Einen Gelehrten! Hast du „Gelehrten“ gesagt? Würdest du es vor den anderen noch einmal sagen?
+! holt dorrin
+-> ende
+=== gef_bente_g
+@start
+bente_g: %name%. Setz dich, das kostet nichts. Noch nicht.
+-> wahl
+@wahl
+{!flag:gbe_geld} > Woran denkst du, wenn du Geld zählst? -> geld ! flag gbe_geld
+{flag:pfade1 & !flag:gbe_leute} > Deine Leute in Varn. Schreibst du ihnen? -> leute ! flag gbe_leute
+{flag:bente_quittung & !flag:gbe_kinder} > Die Quittung aus Umbra. -> kinder ! flag gbe_kinder
+{flag:zs_ende & !flag:gbe_wenk} > Hat Wenk dir ein Angebot gemacht? -> wenk ! flag gbe_wenk
+{flag:an_ende & !flag:gbe_ende} > Was kostet das alles am Schluss? -> kosten ! flag gbe_ende
+{mit:bente_g} > Halt mir an Bord den Rücken frei, Bente. -> bleib
+{!mit:bente_g & gruppe<=4} > Ich brauche dich draußen. -> mit
+> Bis später. -> ende
+@geld
+bente_g: An einen Tisch mit sechs Kindern und fünf Fischen. Mein Vater hat die Fische jeden Abend anders geteilt, damit es gerecht ist. Es hat trotzdem jeden Abend einer nichts bekommen. Es war nur nie derselbe.
+bente_g: Danach habe ich beschlossen, dass ich die mit dem Messer bin.
+! zust bente_g 2
+-> wahl
+@leute
+bente_g: Jede Woche. Namen, Beträge, wer krank ist. Sie denken, ich will wissen, ob das Geschäft läuft. Lass sie das denken, %name%, sonst kommen sie noch und umarmen mich.
+-> wahl
+@kinder
+~ stille 1.2
+bente_g: Dreiundzwanzig Jahre alt war ich. Mein Vater hat mir ein Blatt hingelegt. „Elf Taucher, gesund.“ Ich habe unterschrieben, dass ich sie erhalten habe. Da stand Taucher. Ich kann lesen, %name%. Ich konnte auch sehen, wie groß sie waren.
+bente_g: Ich habe seitdem nie wieder etwas unterschrieben, ohne es laut vorzulesen. Das hilft keinem von den elf.
+! zust bente_g 3
+-> wahl
+@wenk
+bente_g: Ein gutes. Alle Schulden der Karsks, gestrichen. Er hatte sogar eine Schleife darum.
+held: Und?
+bente_g: Und ich habe gefragt, was es ihn kostet. Er hat gesagt: nichts. Da bin ich aufgestanden. Was nichts kostet, bezahlt ein anderer.
+! zust bente_g 2
+-> wahl
+@kosten
+bente_g: Ich habe es zweimal überschlagen. Es geht nicht auf. Es geht nur auf, wenn einer mehr gibt, als er muss, und keiner es ihm vorrechnet.
+bente_g: Ich weiß nicht, wie man so etwas nennt. In meinem Buch heißt es Verlust.
+-> wahl
+@bleib
+bente_g: Rücken freihalten kostet extra. Ich schreibe es auf.
+! reserve bente_g
+-> ende
+@mit
+bente_g: Na endlich. Ich habe schon angefangen, Obrechts Zwieback zu inventarisieren.
+! holt bente_g
+-> ende
+=== gef_pippa
+@start
+pippa: Hast du gerade ein Messer? Und Käse? Und ein Brot? Dann haben wir gerade ein Abendessen!
+-> wahl
+@wahl
+{!flag:gp_mein} > Was ist jetzt alles deins? -> mein ! flag gp_mein
+{flag:fenn_name & !flag:gp_fenn} > Erzähl mir von Fenn. -> fenn ! flag gp_fenn
+{flag:pfade2 & !flag:gp_loeffel} > Zeigst du mir den Löffel? -> loeffel ! flag gp_loeffel
+{flag:zs_ende & !flag:gp_urkunde} > Wenk hat dir eine Urkunde gegeben. -> urkunde ! flag gp_urkunde
+{flag:an_ende & !flag:gp_unser} > Fehlt dir Treib? -> unser ! flag gp_unser
+{mit:pippa} > Bleib heute an Bord, Pippa. -> bleib
+{!mit:pippa & gruppe<=4} > Los, komm mit. -> mit
+> Bis später. -> ende
+@mein
+pippa: Mein Löffel. Mein Haken. Mein linker Schuh, der rechte ist geliehen. Mein Platz an der Reling. Meine schlechte Laune am Dienstag, die kriegt keiner!
+pippa: Es wird mehr, wenn man anfängt. Das hat mir vorher keiner gesagt.
+! zust pippa 2
+-> wahl
+@fenn
+pippa: Er war mein kleiner Bruder. Siehst du? Mein. Damals hieß das: ein kleiner Bruder. Einer von allen. Und wenn alle auf einen aufpassen, dann guckt jeder, wer guckt.
+~ stille 1.2
+pippa: Er hat gesagt, er hat schon gegessen. Vier Tage lang. Er wollte nicht nehmen, was andere brauchen. Das hatten wir ihm so beigebracht. Das hatte er gut gelernt.
+! zust pippa 3
+-> wahl
+@loeffel
+erzaehler: Sie zieht ihn aus dem Stiefel. Er ist aus Blech und an einer Seite plattgedrückt.
+pippa: Das war ein Zahn. Seiner. Er hat immer draufgebissen.
+-> wahl
+@urkunde
+pippa: Ein Zehntel Floß, steht da. Mit meinem Namen. Ich hab sie gefaltet und unter das Tischbein geschoben. Jetzt wackelt er nicht mehr. Das ist die nützlichste Urkunde der Welt.
+-> wahl
+@unser
+pippa: Der Lärm. Dass immer einer singt und du nicht weißt, wer. Hier weiß man immer, wer. Es ist immer Dorrin.
+-> wahl
+@bleib
+pippa: Dann pass ich auf dein Bett auf! Das ist jetzt erst mal meins!
+! reserve pippa
+-> ende
+@mit
+pippa: Ich hab dein Seil schon eingepackt! Also, deins. Unseres. Meins.
+! holt pippa
+-> ende
+=== gef_yarel
+@start
+yarel: „Setz dich, wenn du magst.“ Das hast du zu mir gesagt, am ersten Abend, zwei Stunden nach Sonnenuntergang. Ich gebe es zurück.
+{flag:yarel_abende} yarel: Haben wir heute etwas gefunden?
+-> wahl
+@wahl
+{!flag:gy_alles} > Erinnerst du dich wirklich an alles? -> alles ! flag gy_alles
+{!flag:gy_beruf} > Wie verzeiht man als Beruf? -> beruf ! flag gy_beruf
+{flag:yarel_wahrheit & !flag:gy_wahr} > Wie lebst du damit? -> wahr ! flag gy_wahr
+{flag:zs_ende & !flag:gy_flasche} > Wenk hatte noch mehr Fläschchen. -> flasche ! flag gy_flasche
+{flag:an_ende & !flag:gy_morgen} > Beneidest du die Leute von Ansil? -> morgen ! flag gy_morgen
+{mit:yarel} > Bleib heute an Bord, Yarel. -> bleib
+{!mit:yarel & gruppe<=4} > Ich hätte dich gern dabei. -> mit
+> Bis später. -> ende
+@alles
+yarel: An alles, was war. An jedes Wetter. An jeden Hut. Es ist nicht so großartig, wie es klingt. Es ist ein sehr voller Schrank, und in jeder Tasche steckt noch ein Taschentuch.
+-> wahl
+@beruf
+yarel: Man hört zu. Dann fasst man die Kränkung in einen Satz, den beide unterschreiben würden. Das dauert manchmal vierzig Jahre. Dann sagt man: Ich trage das jetzt mit. Und dann gehen sie, und es ist leichter, und man selbst geht etwas schiefer nach Hause.
+! zust yarel 2
+-> wahl
+@wahr
+~ stille 1.4
+yarel: „Tu es, bevor ich noch einmal Bitte sagen muss.“ Das waren seine Worte. Ich weiß sie nur, weil du sie mir vorgelesen hast. Ich selbst habe dort ein Loch, so groß wie ein Abend.
+yarel: Ich habe dreißig Jahre lang anderen gesagt, dass man mit allem leben kann, was man weiß. Es stimmt. Es ist nur sehr viel lauter, als ich dachte.
+! zust yarel 3
+-> wahl
+@flasche
+yarel: Ich habe eine davon in der Hand gehabt. Sie war kühl. Ich habe sie zurückgestellt. Ich sage dir das, weil es niemand gesehen hat, und bei uns zählt so etwas nur, wenn es einer weiß.
+! zust yarel 3
+-> wahl
+@morgen
+yarel: Am ersten Tag, ja. Am zweiten Morgen hat mich eine Frau gefragt, ob ich ihr Mann sei. Sie hoffte es so. Danach nicht mehr.
+-> wahl
+@bleib
+yarel: Gern. Ich werde mich an den Nachmittag erinnern.
+! reserve yarel
+-> ende
+@mit
+yarel: „Ich hätte dich gern dabei.“ Achtzehn Uhr zehn. Das hebe ich auf.
+! holt yarel
+-> ende
+=== gef_ilune
+@start
+ilune: Deine Schultern sind bei den Ohren. Darf ich?
+erzaehler: Sie legt zwei Finger in deinen Nacken. Es sind sehr kühle Finger. Nach einer Weile sind deine Schultern woanders.
+-> wahl
+@wahl
+{!flag:gil_licht} > Ist es dir hier zu hell? -> licht ! flag gil_licht
+{!flag:gil_maske} > Ist die Maske schwer? -> maske ! flag gil_maske
+{flag:sunna_ende & !flag:gil_sunna} > Denkst du an Sunna? -> sunna ! flag gil_sunna
+{flag:zs_ende & !flag:gil_harm} > Harm hat deine Hände erkannt. -> harm ! flag gil_harm
+{flag:an_ende & !flag:gil_kinder} > Wie viele Kinder waren es insgesamt? -> kinder ! flag gil_kinder
+{mit:ilune} > Bleib heute an Bord, Ilune. -> bleib
+{!mit:ilune & gruppe<=4} > Kommst du mit uns? -> mit
+> Bis später. -> ende
+@licht
+ilune: Ja. Aber man gewöhnt sich. Am Mittag stelle ich mir vor, ich sei in einem sehr lauten Zimmer.
+-> wahl
+@maske
+ilune: Vierzig Gramm. Sie wird schwerer, wenn jemand fragt.
+~ stille 0.8
+ilune: Das war ein Scherz. Ich übe die noch.
+! zust ilune 2
+-> wahl
+@sunna
+{flag:sunna_tot} ilune: Morgens. Ihre Hände waren wärmer als meine. Sie hat das immer für ein Zeichen gehalten, wer von uns beiden recht hat.
+{!flag:sunna_tot} ilune: Sie schreibt. Kurze Briefe. Der letzte war ein Wort. „Gut.“ Mit Punkt. Den Punkt habe ich lange angesehen.
+! zust ilune 2
+-> wahl
+@harm
+ilune: Vor dreißig Jahren kam eine Frau an die Küste, der ging es sehr schlecht. Ich habe zwei Nächte ihre Hand gehalten. Das Kind hat nicht gelebt. Ich hatte die Maske auf. Sie kannte nur die Hände.
+ilune: Sie hat mir in Varn Suppe gegeben und nichts gesagt. Dann hat sie die Schüssel noch einmal vollgemacht.
+! flag harm_wahrheit; zust ilune 3
+-> wahl
+@kinder
+ilune: Zweitausenddreihundertelf. Ich habe jedes als Erste angefasst. Man kann danach nicht mehr sehr schlecht von den Leuten denken. Man hat sie ja alle schon einmal nass gesehen.
+-> wahl
+@bleib
+ilune: Gut. Ich sehe nach den Vorräten. Und nach Obrechts Knie. Er sagt, es sei nichts. Bei ihm heißt das, dass er es noch nicht gemessen hat.
+! reserve ilune
+-> ende
+@mit
+ilune: Ja. Danke, dass du fragst und nicht nur winkst.
+! holt ilune
+-> ende
+=== gef_dreistein
+@start
+erzaehler: Der Kleine sitzt neben den Fässern und legt Steine. Als du dich hinsetzt, rückt er einen davon zu dir. Es ist deiner.
+-> wahl
+@wahl
+{!flag:gdr_wer} > Einen großen Stein legen, dann auf ihn zeigen. -> wer ! flag gdr_wer
+{flag:friedhof & !flag:gdr_fried} > Einen Stein hinlegen. Für die vom Markt. -> fried ! flag gdr_fried
+{flag:an_ende & !flag:gdr_kreis} > Fragend auf den Kreis zeigen. -> kreis ! flag gdr_kreis
+{mit:dreistein} > Auf das Schiff zeigen: Bleib hier. -> bleib
+{!mit:dreistein & gruppe<=4} > Ihm die Hand hinhalten: Komm mit. -> mit
+> Einen Zwieback dalassen und gehen. -> ende
+@wer
+erzaehler: Er überlegt. Dann legt er elf Kiesel um den großen und einen Zwieback daneben.
+sefka: Ich glaube, das heißt: Mir geht es gut.
+! zust dreistein 2
+-> wahl
+@fried
+~ stille 1.4
+erzaehler: Er sieht den Stein lange an. Dann legt er ihn hin. Liegend heißt: nicht. Er schiebt einen zweiten daran, aufrecht, bis sie einander berühren.
+erzaehler: Nicht allein. Du weißt nicht, ob er sie meint oder dich.
+! zust dreistein 4
+-> wahl
+@kreis
+erzaehler: Er zeigt auf jeden Stein und dann auf einen von euch. Für Harm, die er nur einmal gesehen hat, liegt eine Linse da.
+! zust dreistein 3
+-> wahl
+@bleib
+erzaehler: Er legt einen Stein auf die Planke, wo du stehst, und stellt sich daneben. Er wird dort stehen, bis du ihn abholst.
+! reserve dreistein
+-> ende
+@mit
+erzaehler: Seine Hand ist kalt und rau und hat drei Finger. Er hält sich sehr vorsichtig fest, als wäre deine die zerbrechliche.
+! holt dreistein
+-> ende

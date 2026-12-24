@@ -29,7 +29,7 @@ func _ready() -> void:
 	for g: Array in SEITEN:
 		var z := PackedStringArray(); for q: Array in g: if Dialog.gilt(q[0]): z.append(q[1])
 		if not z.is_empty(): _s.append("\n\n".join(z))
-	Musik.spiele("abspann"); merke(int(State.flags.get("ausgang", 1))); Save.schreiben("prolog")   # Figur, Entscheidung und Versprechen fuer Kapitel 1
+	Musik.spiele("abspann"); merke(int(State.flags.get("ausgang", 1))); State.nach_westen(); Save.schreiben("prolog")   # Figur, Entscheidung und Versprechen fuer Kapitel 1
 	Save.kopiere("wende", "auto")
 
 const DATEI := "ausgaenge.cfg"
@@ -54,8 +54,9 @@ func _draw() -> void:
 		knopf("weiter", Rect2(size.x * 0.5 - 110, size.y - 104, 220, 48), "Weiter", _weiter); return
 	if _i == _s.size(): _abrechnung(a); knopf("weiter", Rect2(size.x * 0.5 - 110, size.y - 104, 220, 48), "Weiter", _weiter); return
 	_schluss(a)
-	if not Save.daten("wende").is_empty(): knopf("wende", Rect2(size.x * 0.5 - 410, size.y - 104, 400, 48), "Vor der Glocke neu entscheiden", func() -> void: if Save.laden("wende"): Gebiete.lade())
-	knopf("ende", Rect2(size.x * 0.5 + 10, size.y - 104, 330, 48), "Zum Titelbild", func() -> void: get_tree().change_scene_to_file("res://ui/title.tscn"))
+	if not Save.daten("wende").is_empty(): knopf("wende", Rect2(size.x * 0.5 - 560, size.y - 104, 380, 48), "Vor der Glocke neu entscheiden", func() -> void: if Save.laden("wende"): Gebiete.lade())
+	knopf("weiter", Rect2(size.x * 0.5 - 165, size.y - 104, 330, 48), "Weiter: Kapitel 1", func() -> void: Gebiete.lade())
+	knopf("ende", Rect2(size.x * 0.5 + 180, size.y - 104, 330, 48), "Zum Titelbild", func() -> void: get_tree().change_scene_to_file("res://ui/title.tscn"))
 
 ## Was du versprochen hast: das Pfand, wer dich gebeten hat und wie es ausging
 static func versprechen() -> Array: return Quests.D.keys().filter(func(q: String) -> bool: return Quests.versprechen(q) and int(State.quests.get(q, 0)) > 0)

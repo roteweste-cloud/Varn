@@ -1,7 +1,8 @@
 class_name Unterwegs
 ## Kurze Wortwechsel beim Gehen. Sie halten das Spiel nicht an, kommen einmal und nur, wenn Sefka dabei ist und nicht gekaempft wird.
 ## [Kennung, Gebiet, Ort (x, z), Umkreis, Bedingung wie in Gespraechen, Zeilen]
-const D := [
+static var D: Array = Kampagne.liste(PROLOG, "UNTERWEGS")
+const PROLOG := [
 	["kai_schnur", "kai", Vector2(-1.0, -4.0), 4.0, "flag:marke", [["sefka", "Die Schnur ist wirklich sehr kurz."], ["held", "Pell hatte wohl keine längere."], ["sefka", "Pell hat eine ganze Schublade voll."]]],
 	["kai_aussen", "kai", Vector2(7.0, 4.0), 4.5, "flag:marke", [["sefka", "Ich gehe außen."], ["held", "Da ist es glatt."], ["sefka", "Deshalb."]]],
 	["watt_boden", "watt", Vector2(-21.0, 1.0), 6.0, "", [["sefka", "Nicht stehen bleiben, wenn der Boden einatmet."], ["held", "Woran merkt man das?"], ["sefka", "Daran, dass du kleiner wirst."]]],
@@ -21,7 +22,8 @@ const D := [
 	["turm_oben", "turm", Vector2(-12.0, -3.0), 6.0, "", [["sefka", "Wenn sie mich nicht erkennt, sagst du bitte nichts."], ["held", "Was mache ich dann?"], ["sefka", "Danebenstehen. Das kannst du."]]],
 ]
 static func passend(gebiet: String, p: Vector3) -> Array:
-	if not "sefka" in State.gruppe: return []
 	for q: Array in D:
-		if q[1] == gebiet and not State.flags.has("uw_" + q[0]) and Vector2(p.x, p.z).distance_to(q[2]) < q[3] and (q[4] == "" or Dialog.gilt(q[4])): return q
+		if (q[1] == gebiet or (str(q[1]).ends_with("*") and gebiet.begins_with(str(q[1]).trim_suffix("*")))) and not State.flags.has("uw_" + q[0]) and Vector2(p.x, p.z).distance_to(q[2]) < q[3] and (q[4] == "" or Dialog.gilt(q[4])) and _da(q[5]): return q
 	return []
+## Alle, die reden, gehen auch mit
+static func _da(z: Array) -> bool: return z.all(func(x: Array) -> bool: return x[0] == "held" or Dialog.EIGEN.get(x[0], x[0]) in State.gruppe)

@@ -73,11 +73,12 @@ func _process(d: float) -> void:
 	if _done: return
 	if int(ges / _puls) != int((ges + d) / _puls): print("PULS %d s, echt %d s, %s Ziel %d, Figur %s, Kampf %s, redet %s, Bild %.1f ms, Physik %.1f ms, Knoten %d, Musik %s" % [ges, Time.get_ticks_msec() / 1000, m.id, _i, m.party.leader().global_position.snapped(Vector3.ONE * 0.1), m.party.in_fight(), Game.talking, Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0, Performance.get_monitor(Performance.OBJECT_NODE_COUNT), "%s %d %s" % [Musik.jetzt, Musik.lage, Musik._db.map(func(x: float) -> int: return roundi(x))]])
 	ges += d; _miss(m.party, d); super(d)
-	if ges > limit and not _done: _aus("ZEIT UM bei %s" % str(ZIELE[m.id][mini(_i, ZIELE[m.id].size() - 1)]))
+	if ges > limit and not _done: _aus("ZEIT UM bei %s" % _wo())
 	if m.hud.banner != "" and not _done:
-		tode += 1; m.hud.banner = ""; bericht.append("GEFALLEN in %s bei %s nach %.0f s" % [m.id, ZIELE[m.id][mini(_i, ZIELE[m.id].size() - 1)], ges])
+		tode += 1; m.hud.banner = ""; bericht.append("GEFALLEN in %s bei %s nach %.0f s" % [m.id, _wo(), ges])
 		if tode >= int(_wert("--tode", "5")): _aus("ZU OFT GEFALLEN"); return
 		_done = true; Save.laden("auto"); Gebiete.lade()
+func _wo() -> String: return str(ZIELE[m.id][mini(_i, ZIELE[m.id].size() - 1)]) if ZIELE.has(m.id) else str(m.party.leader().global_position.snapped(Vector3.ONE * 0.1))
 func _finish(r: String) -> void: if r != "VERLOREN": _aus(r)
 func _aus(r: String) -> void:
 	if _done: return

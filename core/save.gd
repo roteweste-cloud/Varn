@@ -53,7 +53,7 @@ static func laden(p: String) -> bool:
 static func zeile(p: String) -> String:
 	var d := daten(p); var n := "Automatisch" if p == "auto" else "Platz " + p
 	if d.is_empty(): return n + "  ·  leer"
-	var h: Dictionary = d.helden.held; var s := Hero.stufe_bei(int(h.xp))
+	var h: Dictionary = d.helden.held; var war := Kapitel.jetzt; Kapitel.jetzt = str(d.get("kapitel", "prolog")) if Kapitel.D.has(d.get("kapitel", "prolog")) else "prolog"; var s := Hero.stufe_bei(int(h.xp)); Kapitel.jetzt = war
 	if veraltet(d): return "%s  ·  %s, Stufe %d  ·  aus Version 2, dort noch spielbar  ·  %s" % [n, h.name, s, str(d.wann).substr(0, 16)]
 	var ort: String = Gebiete.D.get(d.get("gebiet", "markt"), {"name": "?"}).name
 	return "%s  ·  %s, %s %d  ·  %s  ·  %d:%02d h  ·  %s" % [n, h.name, Abilities.klassenname(h.klasse, h.get("gestalt", "")), s, ort, int(d.zeit) / 3600, int(d.zeit) / 60 % 60, str(d.wann).substr(0, 16)]

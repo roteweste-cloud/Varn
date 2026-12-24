@@ -1,0 +1,726 @@
+# Freie Mitte: Treib. Ein Satz am Anfang, danach lebt man darin
+=== tr_heim
+@start
+erzaehler: Die Stadt kommt euch entgegen. Das ist kein Bild. Sie hat Segel, sie hat Wäscheleinen, sie hat ungefähr neunhundert Leute, und alle winken.
+{flag:pfade2} erzaehler: Heute winken nicht alle. Zwischen den Flößen sind Schnüre gespannt, und an jeder Schnur hängt ein Zettel. „Bis hier.“
+~ stille 0.6
+erzaehler: Es rumpelt. Dann sind sie an Bord. Sie reichen dir bis zur Brust und haben Schwänze, die sie zum Festhalten benutzen, und jeder von ihnen freut sich, als hätte er gerade dich verloren und wiedergefunden.
+alle_molen: Was habt ihr gerade? Was habt ihr gerade?
+{mit:sefka} sefka: Das ist mein Hut. Das ist mein ... das ist mein anderer Hut!
+{mit:brack} brack: Vier Molen tragen meinen Hammer weg. Sie tragen ihn richtig herum. Ich lasse sie.
+{mit:hedda} hedda: Wie viele sind an Bord? Zweiunddreißig. Wie viele waren es eben? Fünf. Wie viele Seile haben wir noch? Keins.
+{mit:dorrin} dorrin: Meine Notizen! Er liest sie! Er LIEST sie! Das hat noch nie jemand getan!
+erzaehler: Nach fünf Minuten sind sie wieder fort. Das Deck ist leer und sehr sauber. Obrecht steht am Heck und hält das Steuer mit beiden Armen umklammert.
+obrecht: Sie haben es zweimal angesehen.
+! quest tr_gib 1; karte tr_markt; flag tr_da
+-> ende
+=== tr_jaro1
+@start
+{flag:tr_jaro1} jaro: Der Tisch steht auf dem Markt! Man kann ihn nicht verfehlen, er ist der Markt!
+{flag:tr_jaro1} -> ende
+jaro: Willkommen! Willkommen! Du hast gerade Augenringe, ich hab gerade Suppe, das passt! Jaro. Alle sagen Ohm. Ich bin mit keinem verwandt.
+> Ihr habt eben mein Schiff ausgeräumt. -> raeum
+> Wem gehört diese Stadt? -> wem
+@raeum
+jaro: Ja! Gern geschehen! Es war so voll. Alles kommt wieder, wenn es wer braucht. Du brauchst doch gerade nichts, oder? Du stehst doch!
+-> wem
+@wem
+erzaehler: Er überlegt. Er überlegt sichtbar, von den Ohren bis zur Schwanzspitze.
+jaro: Gehört. Das ist so ein Wort von euch, oder? Was macht man damit?
+> Es heißt: Man hat es und muss es nicht hergeben. -> heisst
+> Vergiss es. -> vergiss
+@heisst
+jaro: Und wenn es ein anderer braucht?
+> Dann muss er fragen. -> fragen
+@fragen
+jaro: Und wenn er sich nicht traut?
+erzaehler: Es ist nur eine Frage. Er lacht dabei. Trotzdem hast du kurz das Gefühl, jemand habe eine Tür zu einem kalten Zimmer geöffnet und wieder geschlossen.
+-> fest
+@vergiss
+jaro: Schon passiert!
+-> fest
+@fest
+jaro: Heute Abend ist ein Fest. Für euch! Oder für den Dienstag, das klären wir noch. Komm auf den Markt und setz dich hin. Es wird keiner anfangen, bevor du sitzt. Es werden alle so tun, als ob.
+{flag:karr_zurueck} jaro: Seid ihr die von Karrheim? Da ist das Wasser gestiegen, sagen sie. Uns ist es ja gleich, wir schwimmen! Aber die Leine zum Grund war zu kurz. Wir haben eine Oma angeknotet. Es geht ihr gut.
+! flag tr_jaro1
+-> ende
+=== tr_kompass
+@start
+molenkind: Das Ding hier zeigt immer auf dasselbe. Ist es kaputt?
+> Das ist mein Kompass. -> mein
+> Es zeigt nach Norden. -> norden
+{gewandt>=5} > [Gewandtheit 5] Ihn einfach aus ihrer Hand pflücken. -> pflueck
+@norden
+molenkind: Was ist da?
+held: Sirr.
+molenkind: Und warum zeigt es drauf, wenn wir da gar nicht hinwollen?
+-> mein
+@mein
+molenkind: Dein was?
+{mit:sefka} sefka: Kompass.
+molenkind: Nein, das davor.
+> Nichts. Willst du ihn noch ein bisschen haben? -> lass
+> Gib ihn mir bitte zurück. -> gib
+@lass
+molenkind: Ich hab ihn ja schon!
+erzaehler: Eine Stunde später liegt er in deiner Tasche. Du hast nicht gemerkt, wie er dorthin kam. Daneben liegt ein getrockneter Apfelring.
+! flag tr_kompass_aus; flag tr_grosszuegig; xp 40
+-> ende
+@gib
+molenkind: Brauchst du ihn gerade?
+> Ja. -> ja
+@ja
+molenkind: Hier!
+erzaehler: Sie freut sich so sehr, dass sie dir helfen konnte, dass du dich ein wenig schlecht fühlst.
+! flag tr_kompass_aus; xp 30
+-> ende
+@pflueck
+molenkind: Oh! Noch mal!
+erzaehler: Ihr spielt das eine halbe Stunde. Am Ende hat sie den Kompass, deinen Gürtel und einen Knopf von Obrecht. Du bekommst alles zurück. Den Knopf nicht. Obrecht hat keine Knöpfe.
+! flag tr_kompass_aus; xp 60; zust sefka 1
+-> ende
+=== tr_doert
+@start
+{flag:tr_doert} alte_mole: Das Meer war hier schon mal. Ich merk mir so was nicht, aber mein Knie.
+{flag:tr_doert} -> ende
+alte_mole: Setz dich, Langer. Oder Lange. Alle sind lang. Muhme Dört. Ich bin die Älteste, da darf ich im Sitzen grüßen.
+> War vor uns noch jemand hier? Grauer Mantel, Tinte? -> wenk
+> Erzähl mir von der Gib-Glocke. -> glocke
+@wenk
+alte_mole: Der war schon wieder weg, als er kam. Weißt du, so einer. Hat jedem ein Papier in die Hand gedrückt und Bitte gesagt. Bitte! Der hat uns was gegeben und Bitte gesagt!
+alte_mole: Kann ja keiner lesen hier. Die einen haben Schiffchen draus gemacht. Die anderen haben es aufgehoben. Und die, die es aufgehoben haben, die gucken seitdem so.
+{!flag:pfade2} alte_mole: Einen Tag war der da. Hat nichts gegessen. Man merkt sich, wer nichts isst.
+! flag tr_papiere
+-> glocke
+@glocke
+alte_mole: Wir haben was hergegeben, damals. Alle haben was hergegeben. Aber wenn ich frage, was, dann fällt keinem das Wort ein. Das ist ja der Witz! Wir haben das Wort hergegeben.
+{geist>=6} > [Geist 6] „Mein.“ Ihr habt „mein“ hergegeben. -> meinwort
+> Fehlt es euch? -> fehlt
+@meinwort
+alte_mole: Wie? Sag's noch mal.
+erzaehler: Du sagst es noch einmal. Sie probiert es im Mund wie einen fremden Löffel.
+alte_mole: Nee. Schmeckt nach nichts. Aber es zieht ein bisschen, hinten links.
+! flag tr_doert; xp 80
+-> ende
+@fehlt
+alte_mole: Manchmal greif ich nachts nach was, und dann weiß ich nicht, wonach. Aber das ist vielleicht auch das Alter.
+! flag tr_doert; xp 40
+-> ende
+=== tr_pippa1
+@start
+erzaehler: Eine Molin mit rostroten Stoppeln sitzt am Rand des Floßes und versteckt etwas im Stiefel. Sie macht das nicht gut. Niemand hier hat Übung darin, etwas zu verstecken.
+pippa: Ich hab gar nichts gerade. Geh weg.
+> Was hast du da im Stiefel? -> stiefel
+> Ich habe nichts gesehen. -> nichts
+@stiefel
+pippa: Einen Fuß!
+-> nichts
+@nichts
+~ stille 0.8
+pippa: Ihr seid nicht von hier. Bei euch hat jeder was. Und die anderen sehen es und nehmen es trotzdem nicht. Wie macht ihr das? Schreit ihr?
+> Manchmal. -> manchmal
+> Man sagt: Das ist meins. -> meins
+@manchmal
+pippa: Dachte ich mir. Ich hab auch schon mal geschrien. Da haben alle gefragt, ob ich Hunger hab.
+! flag tr_pippa1
+-> ende
+@meins
+erzaehler: Sie hört auf zu atmen. Dann bewegt sie den Mund, ohne Ton. Es ist, als hättest du ihr etwas sehr Unanständiges beigebracht.
+pippa: Ich hatte gedacht, das hab ich mir ausgedacht. Das Wort. Ich hab gedacht, ich bin krank.
+pippa: Sag nichts dem Ohm.
+! flag tr_pippa1; flag tr_pippa_wort; xp 40
+-> ende
+=== tr_markt_an
+@start
+{quest:tr_gib<=1} erzaehler: Der Markt von Treib ist ein Tisch. Um den Tisch herum gibt jeder jedem etwas, sehr laut. Du bekommst einen Kohlkopf, ein Kind und einen linken Schuh. Dann nimmt man dir das Kind wieder ab. Es wurde gebraucht.
+{quest:tr_gib<=1 & mit:bente_g} bente_g: Keiner schreibt etwas auf. Halt mich fest.
+{quest:tr_gib>=2} erzaehler: Der Tisch steht noch. Jemand hat ihn mit Kreide in Stücke geteilt. Auf jedem Stück steht ein Teller, und an jedem Teller sitzt einer und hält ihn fest.
+-> ende
+=== tr_koechin
+@start
+{quest:tr_topf=1} -> topf
+{quest:tr_gib<=1} molin: Kelle für jeden! Der Ohm teilt, ich rühre. Vierzig Jahre. Es hat immer gereicht.
+{quest:tr_gib<=1} erzaehler: Sie sagt „immer“ und sieht dabei in den Topf statt zu dir.
+{quest:tr_gib>=2} molin: Heute früh hat mich einer gefragt, was die Suppe kostet. Ich hab gelacht. Er hat nicht gelacht.
+-> ende
+@topf
+molin: So ein großer? Schwarz, mit einer Delle in Form von einem Kinderkopf? Den hatte ich gerade! Wunderbarer Topf! Man schmeckt richtig, dass da mal jemand reingeweint hat.
+> Wo ist er jetzt? -> wo
+@wo
+molin: Bei der Kapelle, in den Segelgärten. Denen ist die Pauke geplatzt. Sag ihnen, sie sollen nicht so fest hauen, es ist ein Suppentopf.
+! quest tr_topf 2; karte tr_segel
+-> ende
+=== tr_haendler
+@start
+{quest:tr_gib<=1} mole: Nimm dir was! Willst du nicht? Komisch. Gestern war einer da, der wollte auch nichts.
+{quest:tr_gib<=1} -> ende
+mole: Also. Das geht jetzt so: Ich hab hier was. Und du gibst mir diese runden Dinger. Und dann bist du beleidigt und gehst weg. Richtig?
+> Ungefähr. Zeig her. -> laden
+> Nein, danke. -> ende
+@laden
+! ereignis handel_tausch
+-> ende
+=== tr_mole1
+@start
+{quest:tr_gib<=1} mole: Ich flechte einen Zaun. Ich weiß noch nicht, wozu. Da stand ein Bild auf dem Papier.
+{quest:tr_gib>=2 & !flag:tr_ende} mole: Das hier ist mein Zaun. Das da ist mein Platz im Zaun. Ich bin drin. Meine Frau ist draußen. Wir haben beide geweint, und dann hab ich ihr eine Tür gebaut. Jetzt weiß ich nicht, wem die Tür ist.
+{flag:tr_ende} mole: Der Zaun ist jetzt eine Leiter. War sowieso besseres Holz dafür.
+-> ende
+=== tr_fest
+@start
+~ stille 0.8
+erzaehler: Du setzt dich. Neunhundert Leute tun so, als hätten sie nicht darauf gewartet, und fangen gleichzeitig an zu essen.
+erzaehler: Sie singen. Sie reichen Teller, bis keiner mehr weiß, wessen Suppe er isst. Ein Kind schläft auf deinem Fuß ein. Jemand hat dir deinen Hut wieder aufgesetzt. Er ist gewaschen.
+~ blick jaro held
+jaro: Ruhe! Ruhe, ihr Seekühe! Unser Gast hat noch nichts gesagt! Bei uns sagt jeder Gast, was er gerade hat. Dann freuen sich alle, und dann ist Nachtisch.
+erzaehler: Es wird still. Wirklich still, zum ersten Mal, seit ihr hier seid. Am Rand, neben einem Fass, steht eine Frau und hält einem kleinen Jungen die Ohren zu. Auch sie sieht dich an.
+{mit:sefka} sefka: Sag einfach was Nettes.
+> Ich habe ein Schiff. Es ist meins. -> schiff
+> Gar nichts. Ich passe nur auf ein paar Sachen auf. -> nichts
+> Einen Löffel. Den hat mir jemand mitgegeben, und den gebe ich nicht her. -> loeffel
+@schiff
+~ stille 1.6
+erzaehler: Man hört das Wasser unter den Planken. Dann sagt jemand ganz hinten, sehr leise, wie man eine heiße Herdplatte anfasst: „Meins.“
+erzaehler: Ein anderer sagt es auch. Papier raschelt. Aus Westen, aus Stiefeln, aus Kochmützen kommen gefaltete Blätter, und jeder sieht auf seines und dann auf den Nachbarn.
+! setz tr_satz 1
+-> nacht
+@nichts
+~ stille 1.4
+erzaehler: „Gar nichts!“, ruft Ohm Jaro, begeistert, und alle klatschen. Nur die Frau am Fass klatscht nicht. Sie sieht aus, als hätte sie dir einen Stuhl hingestellt und du hättest dich danebengesetzt.
+erzaehler: „Und wenn man doch etwas hat?“, fragt sie. Es ist kein lauter Satz. Er geht trotzdem durch die Reihen wie ein Messer durch ein Seil. Papier raschelt.
+! setz tr_satz 2
+-> nacht
+@loeffel
+~ stille 1.6
+erzaehler: Sie sehen den Löffel an. Er ist aus Holz und hat eine Kerbe. Es ist kein besonderer Löffel. Darum verstehen sie es sofort.
+pippa: Ich hab auch einen.
+erzaehler: Eine rothaarige Molin ist auf die Bank gestiegen. Sie hält einen Blechlöffel in die Höhe, und ihre Hand zittert.
+pippa: Das ist meiner. Meiner! Und ihr wisst alle, von wem.
+erzaehler: Keiner sagt etwas. Ohm Jaro sieht auf seine Kelle. Irgendwo raschelt Papier.
+! setz tr_satz 3; flag tr_pippa1; zust sefka 3
+-> nacht
+@nacht
+jaro: Nachtisch!
+erzaehler: Es gibt Nachtisch. Er wird aufgeteilt. Zum ersten Mal zählt jemand nach.
+~ stille 1.2
+erzaehler: In der Nacht hörst du Sägen.
+{!flag:pfade2} erzaehler: Hoch oben am Mast schlägt die Gib-Glocke einmal an, matt, wie jemand, der im Schlaf antwortet.
+{flag:pfade2} erzaehler: Du wartest auf die Gib-Glocke. Muhme Dört sagt später, sie habe seit einer Woche nicht mehr geschlagen. Seit dem Tag, an dem der Höfliche oben war.
+! stunden 10; quest tr_gib 2; karte tr_rand; karte tr_segel; heile
+-> morgen
+@morgen
+erzaehler: Am Morgen fehlen elf Flöße. Auf einem davon war die Bäckerei. Auf einem anderen stehen zwei Leute, schon ziemlich klein, und winken, weil sie nicht wissen, was man sonst tut, wenn man geht.
+{mit:hedda} hedda: Sauber geschnitten. Alle nachts. Alle von innen.
+{mit:brack} brack: Du hast einen Satz gesagt. Es war kein schwerer Satz. Ich hätte ihn auch gesagt.
+! quest tr_topf 1
+obrecht: Und der Suppentopf ist weg. Der von der Harm. Ich habe den Deckel. Ich habe die ganze Nacht den Deckel gehalten.
+-> ende
+=== tr_jaro
+@start
+{quest:tr_gib<=1} jaro: Setz dich, setz dich!
+{quest:tr_gib<=1} -> ende
+{quest:tr_gib=4} -> liste
+{quest:tr_gib>=5} jaro: Ich komme nach oben. Ich brauche nur noch einen Moment, um die Treppe anzusehen.
+{quest:tr_gib>=5} -> ende
+jaro: Elf Flöße. Die kommen wieder. Die kommen doch wieder? Bei uns geht ja keiner. Wohin denn? Es ist ja alles hier!
+{flag:tr_satz=1} jaro: Ich mach dir keinen Vorwurf. Ein Schiff, meins. Es klang so ... aufgeräumt.
+{flag:tr_satz=2} jaro: Du hast es so schön gesagt. Gar nichts! Warum hat es denn dann trotzdem geknallt?
+{flag:tr_satz=3} jaro: Ein Löffel. Wegen einem Löffel. Dabei haben wir doch siebenhundert.
+> Warum schneiden sie? -> warum
+> Von wem hat Pippa ihren Löffel? -> wem
+@warum
+jaro: Sie sagen, sie wollen Platz. Dabei rücken wir immer! Einmal waren wir zu elft in einem Fass! Frag sie. An den losen Flößen. Mir sagen sie nur: Nichts, Ohm. Und lächeln so.
+-> ende
+@wem
+~ stille 1.6
+jaro: Es ist noch Suppe da.
+erzaehler: Er schöpft dir einen Teller voll und merkt nicht, dass der Teller schon voll ist.
+! flag tr_jaro_schweigt
+-> ende
+@liste
+erzaehler: Du stellst die Dose vor ihn auf den Tisch. Er liest den Deckel. Dann setzt er sich, obwohl kein Stuhl da ist, auf die Planken.
+jaro: Wo war die?
+> Unten. Im Nest. Bei allem, was nie jemand vermisst hat. -> unten
+@unten
+jaro: Sieben war er. Es war der Winter mit dem Eis. Ich hab geteilt, jeden Abend, und jeden Abend hab ich gefragt: Haben alle? Und alle haben gerufen: Ja! Er auch. Ich hab ihn gehört. Er hatte so eine helle Stimme.
+jaro: Am vierten Abend hab ich gedacht, der wird aber schmal. Und dann hab ich gedacht: Das hat schon einer gemerkt.
+~ stille 2.0
+jaro: Das hatten wir alle gedacht. Jeder Einzelne. Ich hab später rumgefragt. Es waren ungefähr zweihundert, die gedacht haben, das hat schon einer gemerkt.
+{mit:hedda} hedda: Und dann habt ihr aufgehört, seinen Namen zu sagen.
+jaro: Wem hätte ich es denn sagen sollen? Es war niemandes Kind. Es war doch unser aller!
+{mit:pippa} ~ blick pippa jaro
+{mit:pippa} pippa: Er war meiner.
+> Sag es ihnen. Oben, an der Glocke. Mit seinem Namen. -> sag
+> Er hieß Fenn. Fang damit an. -> fenn
+> Lass es gut sein, Jaro. Sie haben jetzt andere Sorgen. -> gut
+@sag
+jaro: Vor allen? Ich hab noch nie etwas gesagt, wo hinterher keiner geklatscht hat.
+> Dann ist das heute das erste Mal. -> erstes
+@erstes
+! flag tr_jaro_redet; flag fenn_name; zust hedda 4; zust pippa 6; zust sefka 3
+-> auf
+@fenn
+jaro: Fenn.
+erzaehler: Er sagt es so, wie man auf ein Bein auftritt, das lange gebrochen war. Am Nebentisch hebt jemand den Kopf. Am übernächsten auch.
+! flag tr_jaro_redet; flag fenn_name; zust hedda 3; zust pippa 8
+-> auf
+@gut
+~ stille 1.0
+jaro: Ja. Andere Sorgen.
+erzaehler: Er nimmt die Dose und stellt sie unter den Tisch. Er macht das sehr geübt.
+{mit:pippa} pippa: Du auch, ja? Du auch.
+! zust pippa -10; zust hedda -4
+-> auf
+@auf
+jaro: Sie warten oben. Sie haben gesagt, einer soll entscheiden. Das hat hier noch nie einer gesagt.
+! quest tr_gib 5; karte tr_glocke
+-> ende
+=== tr_pippa
+@start
+{flag:tr_satz=3} pippa: Das war das Mutigste, was hier je einer gesagt hat. Und es ging um einen Löffel! Also zwei.
+{!flag:tr_satz=3} pippa: Alle reden jetzt so. Meins, meins. Aber sie sagen es über Zäune. Über Zäune! Ich hab das erfunden, und ich hab es nicht für Zäune erfunden.
+> Von wem ist der Löffel? -> wem
+> Komm mit uns. Du kennst dich hier aus. -> mit
+@wem
+~ stille 1.2
+pippa: Von meinem Bruder. Fenn. Frag hier mal einen nach Fenn. Dann geben sie dir Suppe.
+{flag:tr_jaro_schweigt} held: Ich habe zwei Teller bekommen.
+{flag:tr_jaro_schweigt} pippa: Siehst du!
+pippa: Er ist im Eiswinter gestorben, und keiner kann mir sagen, woran. Sie sagen: Es war niemand schuld. Als wäre das eine gute Nachricht!
+> Ich helfe dir, es herauszufinden. -> hilf
+> Willst du es wissen? -> will
+@will
+pippa: Nein! Doch! Ich will, dass es wer weiß. Ich will das nicht alles allein haben. Das ist nämlich auch meins, weißt du. Das ist das Blöde an dem Wort.
+-> hilf
+@hilf
+! quest tr_loeffel 1
+-> mit
+@mit
+pippa: Ich kann klettern, tauchen und so werfen, dass es hängen bleibt. Und ich ess wenig.
+{mit:hedda} hedda: Du isst, was auf den Tisch kommt.
+~ blick pippa hedda
+pippa: ... Mein Teller?
+{mit:hedda} hedda: Dein Teller. Mit Delle. Damit du ihn erkennst.
+> Willkommen, Pippa. -> ja ! beitritt pippa; zust pippa 8
+> Warte noch hier. -> ende
+@ja
+{!quest:tr_loeffel>=1} ! quest tr_loeffel 1
+erzaehler: Sie sagt kein Wort. Sie nimmt deine Hand, schüttelt sie, sieht sie an und sagt dann sehr stolz: „Deine!“
+-> ende
+=== tr_segel_an
+@start
+erzaehler: In den Segelgärten wächst Kohl unter Segeln. Es knattert über dir wie Wäsche an einem sehr großen Tag.
+{quest:tr_gib>=2} erzaehler: Zwischen zwei Masten hängt eine Schnur mit einem Schild. „Luft ab hier: 1 Rundes.“
+-> ende
+=== tr_kohl
+@start
+{quest:tr_wind>=2} mole: Riechst du das? Umsonst!
+{quest:tr_wind>=2} -> ende
+{quest:tr_gib<=1} mole: Probier! Kohl! Hat gerade keiner!
+{quest:tr_gib<=1} -> ende
+mole: Mein Schwager hat die Luft gekauft! Zehn Schritt breit, hoch bis zu den Möwen! Und mein Kohl steht drunter und kriegt keinen Wind!
+> Man kann Luft nicht kaufen. -> nicht
+> Hast du ihm etwas dafür gegeben? -> gegeben
+@nicht
+mole: Das hab ich auch gesagt! Dann hat er den Atem angehalten und auf das Papier gezeigt!
+-> gegeben
+@gegeben
+mole: Drei Kohlköpfe. Und dann hat es nachts geweht, und er kam mit der Rechnung!
+! quest tr_wind 1
+-> ende
+=== tr_hinke
+@start
+{quest:tr_wind>=2 & flag:v_tr_wind=2} hinke: Dein Wind hat mir den Hut weggeweht. Ich hätte gern Ersatz.
+{quest:tr_wind>=2} hinke: Ich atme wieder. Es ist eine große Erleichterung. Also, für mich.
+{quest:tr_wind>=2} -> ende
+{!quest:tr_wind>=1} hinke: Vorsicht, du stehst in meiner Luft.
+{!quest:tr_wind>=1} ! quest tr_wind 1
+hinke: Hier steht es. Ein Zehntel Floß samt allem, was darüber ist. Ich habe es mir vorlesen lassen. Darüber ist Luft. Sehr viel. Ich bin wahrscheinlich reich.
+{mit:brack} > Brack, wie weit reicht es nach oben? -> brack
+> Dann gehört Ihnen auch der Sturm von vor drei Jahren. -> sturm
+> Verkaufen Sie mir den Wind. Fünfzig Gold. -> kauf
+> Und wenn er Ihnen nur vormittags gehört? -> halb
+@brack
+brack: Bis dahin, wo sie aufhört. Dazwischen fliegen Möwen. Es sind im Augenblick sechzehn. Du bist für sie zuständig.
+hinke: Für Möwen?
+brack: Und für das, was sie fallen lassen.
+~ stille 1.0
+hinke: Auf wen?
+brack: Auf alle.
+-> sturm
+@sturm
+hinke: Welcher Sturm?
+held: Der das Netzhaus umgelegt hat. Ihr Wind. Das Netzhaus möchte sein Dach zurück. Und die Muhme ihre Wäsche. Und es gab einen Hund.
+erzaehler: Hinke liest sein Papier noch einmal. Diesmal liest er es wie jemand, der in einer Suppe etwas gefunden hat.
+hinke: Man könnte ihn auch ... freilassen?
+{mit:bente_g} bente_g: Ich habe gerade etwas über Eigentum gelernt, wofür mein Vater dreißig Jahre gebraucht hat.
+! versprechen tr_wind gehalten; zust bente_g 4; zust brack 3; quest tr_wind 2
+-> ende
+@kauf
+{gold<=49} hinke: Du hast ja gar keine fünfzig Runden.
+{gold<=49} -> ende
+erzaehler: Er unterschreibt mit einem Kringel. Du besitzt jetzt den Wind über elf Reihen Kohl. In diesem Augenblick dreht er.
+mole: He! Dein Wind weht meinen Zaun um!
+! gold -50; versprechen tr_wind gebrochen; flag wind_gekauft; quest tr_wind 2; zust bente_g 2; zust sefka 1
+-> ende
+@halb
+hinke: Halb?
+held: Vormittags schicken Sie Rechnungen. Nachmittags geht er Sie nichts an.
+hinke: Und nachts?
+held: Nachts schlafen Sie.
+erzaehler: Er weint fast vor Erleichterung. Er hatte seit vier Nächten nicht geschlafen, weil er aufpassen musste, dass keiner atmet.
+! versprechen tr_wind anders; quest tr_wind 2; zust hedda 2; zust pippa 2
+-> ende
+=== tr_pauker
+@start
+{quest:tr_topf=2} -> topf
+{quest:tr_gib<=1} erzaehler: Neun Molen spielen neun Lieder gleichzeitig. Es ist erstaunlich, wie wenig es stört.
+{quest:tr_gib>=2} pauker: Wir proben. Vorher haben wir alle zusammen falsch gespielt. Jetzt hat jeder seine Stimme, und es klingt richtig. Es klingt furchtbar. Es fehlt was.
+{flag:tr_ende & flag:treib_geteilt} pauker: Einen falschen Ton darf jeder behalten. Das ist jetzt Regel.
+-> ende
+@topf
+pauker: Der Topf! Das war die beste Pauke, die wir je hatten! Tief, warm, und am Ende so ein kleines Seufzen!
+> Wer hat ihn jetzt? -> wer
+@wer
+pauker: Einer von den losen Flößen. Er hat gesagt, er treibt ab, und ob wir etwas Schweres haben. Da haben wir noch einen letzten Tusch gemacht und ihn hergegeben.
+! quest tr_topf 3; karte tr_rand
+-> ende
+=== tr_rand_an
+@start
+{quest:tr_gib>=2} erzaehler: Hier liegen die Flöße, die noch nicht wissen, ob sie dazugehören. Manche hängen an einem einzigen Seil. Auf den Planken liegen Sägespäne.
+{quest:tr_gib<=1} erzaehler: Die äußersten Flöße schaukeln. Hier draußen ist es fast ruhig. Man hört nur vier Lieder.
+-> ende
+=== tr_anker
+@start
+{quest:tr_topf=3} -> topf
+{quest:tr_topf>=4} schwimmer: Ich hab jetzt einen richtigen Stein. Er heißt Uwe.
+{quest:tr_topf>=4} -> ende
+schwimmer: Bleib bitte auf der Seite stehen. Danke. Wenn du gehst, muss ich auch.
+-> ende
+@topf
+schwimmer: Ein Topf? Ja, ja! Ich hatte ihn an der Leine, der hat gut gehalten, da war noch Suppe drin. Aber dann kam die Sanne und sagte, der Kleine von ihrer Schwester hat kein Bett. Und da hab ich gedacht, ein Bett ist wichtiger als ein Ort.
+erzaehler: Er zeigt hinter das Zelt. Dort steht Harms Topf. Darin liegt, in einer Wollmütze, ein sehr kleiner Mole, und schläft mit offenem Mund.
+{mit:sefka} sefka: Oh nein.
+{mit:brack} brack: Er passt genau hinein. Das ist gut gemessen.
+! quest tr_topf 4
+> Warten, bis er aufwacht, und dann tauschen. -> wart
+> Den Topf vorsichtig ausleeren. -> leer
+> Ihn behalten lassen. -> behalt
+@wart
+erzaehler: Er schläft neun Stunden. Ihr sitzt daneben und flüstert. Irgendwann baut jemand aus einem halben Fass eine Wiege, und irgendwer polstert sie mit Sefkas zweitem Hut. Als der Kleine aufwacht, sieht er euch alle an und lacht.
+! stunden 9; versprechen tr_topf gehalten; zust sefka 2; zust hedda 2; zust brack 2; item t3_barfuss
+-> ende
+@leer
+erzaehler: Du bist sehr vorsichtig. Er wacht trotzdem auf. Man hört es bis zum Markt, und auf dem Markt hört man auf zu essen.
+! versprechen tr_topf gebrochen; zust sefka -3; zust hedda -3; zust pippa -3
+-> ende
+@behalt
+held: Wir schreiben ihr, wer drin liegt.
+{mit:sefka} sefka: Sie wird sagen, dass sie das mit dem anderen auch so gemacht hat. Mit dir.
+erzaehler: Ihr legt den Deckel daneben. Als Schaukel, falls er mal eine braucht.
+! versprechen tr_topf anders; flag topf_in_treib; zust sefka 4; zust hedda 4; zust pippa 4
+-> ende
+=== tr_sanne
+@start
+{quest:tr_sanne>=2} -> danach
+{quest:tr_sanne=1} -> frage
+{quest:tr_gib<=1} sanne: Pscht. Bitte. Er ist gerade eingeschlafen.
+{quest:tr_gib<=1} -> ende
+erzaehler: Auf dem letzten Floß sitzt die Frau vom Fest. Unter einer umgedrehten Kiste neben ihr sieht man zwei Füße. Die Zehen bewegen sich im Takt der Musik vom Markt, aber es sieht nicht nach Tanzen aus.
+sanne: Das ist Mika. Er kommt heraus, wenn es leise ist. Also selten.
+sanne: Er hört alles. Jeden Löffel. Jedes Lachen. Es tut ihm weh, wie anderen Leuten Licht wehtut. Ich habe dem Ohm gesagt: Wir brauchen einen Raum für uns. Er hat mir vierzig Leute geschickt, die geholfen haben, einen zu bauen. Sie wohnen jetzt alle mit drin.
+> Deshalb willst du schneiden. -> schneiden
+@schneiden
+sanne: Ich habe die Säge seit drei Tagen in der Hand. Wenn ich es durchhabe, sind wir allein. Und dann bin ich auch allein, wenn er Fieber hat. Ich kann nicht rechnen, was schlimmer ist.
+! quest tr_sanne 1
+-> frage
+@frage
+~ blick sanne held
+sanne: Was würdest du tun?
+> Schneiden. Aber lass eine lange Leine dran. -> leine
+> Die Stadt um eine stille Stunde bitten. Jeden Tag. -> stunde
+> Bleib. Es ist zu gefährlich da draußen. -> bleib
+> Ich überlege noch. -> ende
+@leine
+{mit:hedda} hedda: Vierzig Meter. Den Knoten zeige ich dir. Er hält, solange man will, und geht auf, wenn man muss.
+{!mit:hedda} erzaehler: Vierzig Meter Leine. Du zeigst ihr Sefkas Knoten, den, der nur aufgeht, wenn man daran denkt.
+erzaehler: Das Floß gleitet weg, sehr langsam. Als es fast bis zu den Bojen getrieben ist, hebt sich drüben die Kiste. Ein Junge kommt heraus. Er steht in der Stille wie jemand, der warm badet.
+! versprechen tr_sanne gehalten; zust sefka 4; zust hedda 4; zust pippa 3
+-> ende
+@stunde
+erzaehler: Es dauert einen halben Tag, neunhundert Molen zu erklären, was Stille ist. Einer fragt, ob man dabei summen darf. Am Mittag legt Muhme Dört den Finger an den Mund.
+~ stille 2.4
+erzaehler: Man hört das Holz arbeiten. Man hört den Wind im Kohl. Unter der Kiste hebt sich ein Kopf.
+mika: Mama. Es hat aufgehört.
+erzaehler: Neunhundert Leute halten sich gegenseitig den Mund zu, um nicht zu jubeln.
+! versprechen tr_sanne anders; zust sefka 5; zust hedda 3; zust pippa 5; zust iven 5
+-> ende
+@bleib
+sanne: Ja. Das sagen alle. Ihr meint es gut.
+erzaehler: Sie gibt dir die Säge. Dann setzt sie sich wieder neben die Kiste und klappt den Deckel etwas weiter zu.
+! versprechen tr_sanne gebrochen; zust sefka -4; zust pippa -4
+-> ende
+@danach
+{flag:v_tr_sanne=1} sanne: Er hat heute gesungen. Ganz für sich. Ich hab nicht zugehört. Ich hab es ihm versprochen. Es war wunderschön.
+{flag:v_tr_sanne=2} erzaehler: Sie nickt dir zu. Sie ist nicht böse. Das macht es nicht besser.
+{flag:v_tr_sanne=3} sanne: Nach der stillen Stunde sind alle so freundlich zueinander. Als hätten sie sich eine Weile nicht gesehen.
+-> ende
+=== tr_drei
+@start
+{quest:tr_gib<=1} dreiviertel: Kein Zutritt. Drei Viertel Zutritt. Weg da.
+{quest:tr_gib<=1} -> ende
+{flag:tr_drei_ruhig} dreiviertel: Ich mache Knoten. Vierzig Jahre Kapitän, und ich lerne Knoten.
+{flag:tr_drei_ruhig} -> ende
+{quest:tr_viertel=2} -> beichte
+{flag:tr_drei_geredet} -> wieder
+dreiviertel: Halt. Stehenbleiben, mit beiden Beinen, du Angeber.
+erzaehler: Der Kapitän hat ein Auge, einen Haken und drei Viertel eines Schiffs. Es ist sauber abgeschnitten, kurz vor der Koje, als hätte jemand Kuchen verteilt.
+dreiviertel: Ich habe die Urkunde gelesen, da haben die anderen noch Hüte draus gefaltet. Ein Zehntel. Mir steht ein Zehntel zu, und wer mir das nehmen will, der muss erst mal mein Viertel wiederfinden!
+> Die Stadt bricht auseinander. -> bricht
+> Was zieht da unten an den Seilen? -> zieht
+{kraft>=6} > [Kraft 6] Leg die Säge weg. -> kampf
+@bricht
+dreiviertel: Städte brechen. Ich zeige den Leuten, wie man es rechtzeitig macht. Ein guter Schnitt ist besser als ein langer Riss. Frag nicht, woher ich das weiß.
+-> zieht
+@zieht
+dreiviertel: Merkst du also auch. Alle Seile laufen unter die Stadt, in den Bauch, an einen einzigen Knoten. Und seit dem Fest zieht da was. Was glaubst du, warum ich schneide? Wenn das Ding den Knoten kriegt, gehen alle mit runter. Außer denen, die los sind!
+dreiviertel: Vor dreißig Jahren hab ich nicht rechtzeitig ... Doch. Hab ich. Egal. Geh runter und sieh es dir an. Du hast noch alles dran.
+! flag tr_drei_geredet; karte tr_bauch; karte tr_wrack
+{quest:tr_gib<=2} ! quest tr_gib 3
+-> viertel
+@viertel
+> Wo ist denn das letzte Viertel? -> wo
+> Ich gehe in den Bauch. -> ende
+@wo
+dreiviertel: Auf dem Schiffsfriedhof. Es hat sich losgerissen. Im Sturm. Hol es mir zurück, dann reden wir über das Schneiden. Und nimm wen mit, der was kann. Da passt jemand drauf auf.
+! quest tr_viertel 1
+-> ende
+@wieder
+dreiviertel: Noch da? Ich auch. Zu drei Vierteln.
+{quest:tr_gib<=2} ! quest tr_gib 3
+> Hör auf, die Leute zum Schneiden zu bringen. -> kampf
+{!quest:tr_viertel>=1} > Wo ist das letzte Viertel? -> wo
+> Bis später. -> ende
+@kampf
+dreiviertel: Willst du mir auch noch was abnehmen? Dann stell dich an! Männer!
+! flag tr_drei_geredet; flag tr_drei_kampf; karte tr_bauch; karte tr_wrack
+{quest:tr_gib<=2} ! quest tr_gib 3
+-> ende
+@beichte
+erzaehler: Du legst den Bettpfosten vor ihn hin. Er sieht nicht den Pfosten an. Er sieht die Schnittfläche an.
+dreiviertel: Der Sturm hat ...
+held: Der Schnitt ist gerade. Er fängt auf deiner Seite an.
+~ stille 2.0
+dreiviertel: Der Bug lief voll. Zwölf Leute an Bord, drei davon vorn in den Kojen. Grit, Enno und der Koch. Neun hinten. Wenn ich warte, zwölf. Ich hab gerufen. Es war laut. Ich weiß nicht, ob sie mich gehört haben. Ich hab gesägt.
+dreiviertel: Und dann hat jemand von innen geklopft.
+{mit:hedda} ~ blick hedda dreiviertel
+{mit:hedda} hedda: Wie oft?
+{mit:hedda} dreiviertel: Dreimal.
+{mit:hedda} hedda: Bei mir war es viermal. Setz dich. Hast du heute was gegessen?
+> Sag es deinen Leuten, bevor sie weiterschneiden. -> sagen
+> Du hast neun gerettet. Behalt es für dich. Aber hör auf zu schneiden. -> behalt
+> Wir holen den Bug her und setzen ihn wieder an. -> ansetzen
+@sagen
+erzaehler: Er sagt es. Er steht dabei auf seinem Achterdeck, das kein Vorn hat. Die Seilschneider hören zu. Dann geht der Jüngste zu dem Seil, das er heute Nacht halb durchgesägt hat, und bindet eine zweite Schlinge darum.
+! versprechen tr_viertel gehalten; quest tr_viertel 3; flag tr_drei_ruhig; zust hedda 8; zust pippa 4; zust sefka 3
+-> ende
+@behalt
+dreiviertel: Hier. Nimm. Nimm schon. Und du hast nichts gesehen.
+erzaehler: Es ist viel Geld. Er zählt es nicht. Er schickt seine Leute weg, und als sie fort sind, nimmt er die Säge und legt sie so weit von sich, wie sein Arm reicht. Es sind drei Viertel eines Arms.
+! gold 200; versprechen tr_viertel gebrochen; quest tr_viertel 3; flag tr_drei_ruhig; zust hedda -5
+-> ende
+@ansetzen
+{mit:brack} brack: Das Holz ist gequollen. Es wird nicht mehr passen. Man kann es trotzdem anlegen.
+erzaehler: Elf Seilschneider ziehen den Bug über das Wasser. Er legt sich an das Schiff wie jemand, der sich im Schlaf umdreht. Zwischen beiden bleibt eine Fuge, so breit wie eine Hand. Dreiviertel lässt sie offen.
+dreiviertel: Damit man klopfen kann.
+! versprechen tr_viertel anders; quest tr_viertel 3; flag tr_drei_ruhig; flag dreiviertel_ganz; zust hedda 8; zust brack 6; zust sefka 4
+-> ende
+=== tr_drei_aus
+@start
+dreiviertel: Gut. Gut! Ich hab nur noch drei Viertel Luft.
+erzaehler: Er sitzt auf seinem Achterdeck und hält sich am Haken fest. Seine Leute sehen auf ihre Sägen, als hätte ihnen die jemand heimlich zugesteckt.
+dreiviertel: Da unten zieht was. Dagegen habt ihr noch nicht gewonnen. Und wenn ihr auf den Friedhof kommt, bringt mir mein Viertel mit.
+! flag tr_drei_geredet; flag tr_drei_ruhig; karte tr_bauch; karte tr_wrack
+{!quest:tr_viertel>=1} ! quest tr_viertel 1
+-> ende
+=== tr_wrack_an
+@start
+~ stille 0.8
+erzaehler: Hier treiben die Schiffe, die niemand mehr braucht. Die Molen bringen sie her, sagen Danke und fahren nach Hause. An jedem Bug hängt ein Kranz aus Tau.
+{mit:sefka} sefka: Sie sagen Danke zu einem Schiff.
+-> ende
+=== tr_galion_tot
+@start
+~ stille 1.4
+erzaehler: Sie steht noch einen Augenblick, die hölzernen Augen nach vorn, dann legt sie sich hin. Es ist die erste Galionsfigur, die du auf dem Rücken liegen siehst. Sie sieht aus, als hätte sie lange stehen müssen.
+erzaehler: Hinter ihr sind drei Kojen. Die Decken sind glattgestrichen. In jeder liegt eine Handvoll frisches Seegras. Dreißig Jahre lang hat jemand die Betten gemacht.
+{!quest:tr_viertel>=1} ! quest tr_viertel 1
+! xp 60
+-> ende
+=== tr_kante
+@start
+erzaehler: Das ist das Viertel. Die Kante ist nicht zersplittert. Sie ist glatt. Du legst den Finger in die Rille, dorthin, wo das Sägeblatt angesetzt hat.
+erzaehler: Es hat außen angesetzt. Auf der Seite, die gerettet wurde.
+{mit:hedda} hedda: Keine Frage. Ich habe keine Frage dazu.
+erzaehler: Innen, in Brusthöhe, sind drei Dellen im Holz. Jemand hat geklopft.
+! quest tr_viertel 2; xp 60
+-> ende
+=== tr_bauch_an
+@start
+erzaehler: Unter Treib hängt ein Schiff. Es ist das erste, das älteste, und alles andere wurde daran festgebunden. Von der Decke kommen Seile herunter, hunderte, wie Wurzeln. Sie laufen alle in dieselbe Richtung.
+~ stille 0.8
+erzaehler: Eines davon ruckt.
+-> ende
+=== tr_krake_tot
+@start
+~ stille 1.4
+erzaehler: Der Allesfresser lässt los. Einen Arm nach dem anderen. Über dir ächzt eine ganze Stadt, und dann liegt sie wieder still.
+{mit:pippa} pippa: Der war gar nicht böse. Der hatte bloß Hunger und keiner hat gesagt: Halt, das ist meins.
+{!mit:pippa} erzaehler: Er war nicht einmal böse. Er hat nur dreihundert Jahre lang genommen, was da war, und keiner hat je Nein gesagt.
+erzaehler: In der Ecke, unter dem Knoten, liegt sein Nest.
+-> ende
+=== tr_nest
+@start
+{quest:tr_gib>=4} erzaehler: Das Nest. Es ist alles noch da. Man müsste es nur jemandem zurückbringen, und dafür müsste es jemandem gehören.
+{quest:tr_gib>=4} -> ende
+erzaehler: Schuhe. Kellen. Ein Fernrohr. Drei Trompeten. Alles, was in Treib je gerade bei jemandem war und dann bei keinem mehr.
+erzaehler: Ganz unten liegt eine Blechdose. Auf dem Deckel hat jemand mit einem Nagel geschrieben. Die Buchstaben sind so groß, wie man schreibt, wenn man sieben ist. „FÜR DEN DER ES BRAUCHT. FENN.“
+~ stille 1.2
+erzaehler: Darin sind vier Stück Zwieback, vier Stück Fisch und vier Apfelringe. Vier Tagesrationen. Keine ist angebissen. Er hat seinen Teil jeden Abend genommen, Ja gerufen und ihn zurück in die Kiste für alle gelegt.
+{!quest:tr_loeffel>=1} ! quest tr_loeffel 1
+! quest tr_gib 4; quest tr_loeffel 2; xp 120
+{mit:pippa} -> pippa
+{mit:hedda} hedda: Vier Tage. Und keiner hat gefragt: Hast du gegessen?
+-> ende
+@pippa
+~ blick pippa weg
+pippa: Was ist da drin?
+> Seine Rationen. Er hat sie aufgehoben. Für die anderen. -> wahr
+> Nichts. Alter Zwieback. -> luege
+> Lies selbst. Es ist deine. -> lies
+@wahr
+~ stille 1.8
+pippa: Er hat gesagt, er hat schon gegessen. Jeden Abend. Ich hab ihm geglaubt! Ich hab gedacht: Dann kann ich ja seinen Rest haben.
+erzaehler: Sie setzt sich hin, nimmt ein Stück Zwieback heraus, das älter ist als die halbe Stadt, und beißt hinein. Es knackt. Sie kaut sehr lange.
+pippa: Einer musste es ja mal nehmen.
+! versprechen tr_loeffel gehalten; quest tr_loeffel 3; zust pippa 12; zust hedda 4; flag tr_pippa_weiss
+-> ende
+@luege
+pippa: Oh. Gut. Dann ging es bestimmt schnell. Bei ihm. Oder?
+held: Ja.
+{mit:sefka} sefka: Mhm.
+! versprechen tr_loeffel gebrochen; quest tr_loeffel 3; zust pippa 2; zust sefka -5; zust hedda -5; flag tr_pippa_luege
+-> ende
+@lies
+erzaehler: Du gibst sie ihr. Sie liest mit dem Finger, Buchstabe für Buchstabe. Bei seinem Namen bleibt der Finger stehen.
+pippa: Meine Dose. Mein Bruder. Mein ...
+erzaehler: Sie sucht. Es gibt in Treib kein Wort für das, was sie da hat. Dann nimmt sie einen Eimer Teer und klettert nach oben. Am Abend steht auf dem größten Floß in Buchstaben, so hoch wie Obrecht: FENN.
+! versprechen tr_loeffel anders; quest tr_loeffel 3; zust pippa 12; zust sefka 4; flag tr_pippa_weiss; flag fenn_name
+-> ende
+=== tr_glocke_an
+@start
+erzaehler: Oben ist Wind. Die Gib-Glocke hängt an einem Mast, der einmal zu elf verschiedenen Schiffen gehört hat. Darunter stehen sie, so viele, wie das Floß trägt, und reden nicht. Du hast noch nie so viele stille Molen gesehen.
+{flag:pfade2} erzaehler: Der Klöppel fehlt. Er liegt säuberlich auf einem Tuch, daneben eine Quittung. „Treib. Geprüft. Ich bitte die Eile zu entschuldigen.“ Er war schon hier. Er war schon fertig.
+{flag:pfade2 & mit:sefka} sefka: Wir sind zu spät.
+{flag:tr_jaro_redet} -> rede
+-> ende
+@rede
+~ blick jaro held
+jaro: Hört mal her. Nein, nicht klatschen. Das ist nichts zum Klatschen.
+jaro: Im Eiswinter ist uns ein Kind verhungert. Mitten unter uns. Er hieß Fenn. Ich hab geteilt. Ich hab ihn übersehen. Und dann hab ich euch gesagt, dass keiner schuld ist, weil ich dachte, das tröstet. Es hat aber nur mich getröstet.
+~ stille 2.2
+erzaehler: Niemand klatscht. Dann sagt jemand hinten: „Ich hab's auch gesehen.“ Und jemand anders: „Ich auch.“ Es werden sehr viele. Es dauert lange, bis alle dran waren.
+{mit:pippa} erzaehler: Pippa steht neben dir und sagt bei jedem leise: „Danke.“ Es klingt nicht, als würde sie verzeihen. Es klingt, als würde sie etwas abzählen, das endlich stimmt.
+-> ende
+=== tr_gl_jaro
+@start
+{flag:tr_ende} jaro: Ich koche heute nur für drei. Einfach mal zum Üben.
+{flag:tr_ende} -> ende
+{flag:tr_jaro_redet} jaro: Ich hab gedacht, jetzt werfen sie mich ins Wasser. Und dann hat mich einer gefragt, ob ich schon gegessen hab.
+{!flag:tr_jaro_redet} jaro: Läute sie doch einfach wieder richtig. Dann vergessen alle das mit den Zäunen, und es ist wieder Dienstag.
+-> ende
+=== tr_gl_sanne
+@start
+{flag:tr_ende} sanne: Was immer es wird. Danke, dass du es nicht geflüstert hast.
+{flag:tr_ende} -> ende
+sanne: Wenn du das Wort wieder wegnimmst, dann habe ich kein Floß an einer Leine. Dann habe ich gerade ein Floß an einer Leine. Verstehst du? Das ist ein sehr großes Gerade.
+-> ende
+=== tr_gl_drei
+@start
+dreiviertel: Mit dem Wort kriegst du Leute dazu, dass sie schneiden. Ohne das Wort kriegst du Leute dazu, dass sie verhungern und Ja rufen. Such dir was aus. Ich bin froh, dass ich hier nur ein Zehntel zu sagen hab.
+-> ende
+=== tr_glocke_wahl
+@start
+{flag:tr_ende} erzaehler: Es ist entschieden. Eine Möwe sitzt auf der Glocke. Es ist gerade ihre.
+{flag:tr_ende} -> ende
+erzaehler: Du legst die Hand auf die Bronze. Das Wort darin ist kurz. Es hat eine Form wie eine geschlossene Hand.
+{flag:tr_satz=1} erzaehler: Neunhundert Leute warten. Einer ruft: „Du hast doch gesagt, es ist deins! Das Schiff! Wie geht das, ohne dass einer weint?“
+{flag:tr_satz=2} erzaehler: Neunhundert Leute warten. Einer ruft: „Du hast gesagt, du hast nichts! Stimmt das eigentlich?“
+{flag:tr_satz=3} erzaehler: Neunhundert Leute warten. Ganz vorn hält jeder etwas Kleines in der Hand. Einen Knopf, eine Pfeife, einen Schuh. Jeder genau eins.
+{!flag:pfade2} > Den Klöppel abnehmen. „Mein“ gehört wieder ihnen. -> zurueck
+{flag:pfade2} > Den Klöppel liegen lassen. „Mein“ gehört wieder ihnen. -> zurueck
+{!flag:pfade2} > Die Glocke richtig läuten. Es war gut, wie es war. -> bleibt
+{flag:pfade2} > Den Klöppel wieder einhängen. Es war gut, wie es war. -> bleibt
+{flag:fenn_name & !flag:v_tr_sanne=2 & quest:tr_sanne>=2} > Ein Ding. Jeder darf genau ein Ding haben. Alles andere bleibt allen. -> geteilt
+> Noch nicht. -> ende
+@zurueck
+! klang glocke
+erzaehler: Es ist kein lautes Geräusch. Es klingt, als ließe eine sehr große Hand etwas los.
+erzaehler: Danach reden alle durcheinander, und in jedem zweiten Satz kommt es vor. Meine Schwester. Mein Platz. Mein Fehler. Mein Lied! Eine Frau sagt zu einem Mann: „Mein Lieber“, und der Mann muss sich setzen.
+erzaehler: Bis zum Abend sind noch neun Flöße fort. Zwei kommen wieder und wollen Zucker leihen. Sie sagen dazu, wann sie ihn zurückbringen.
+{flag:tr_satz=2} jaro: Und du hast gar nichts, ja? Dann nimm wenigstens das hier. Es ist meins, und ich geb es dir. Das ist ein ganz anderes Gefühl.
+! flag treib_zurueck; setz tr_pfand 1; scherbe a; zust pippa 6; zust bente_g 4; zust sefka 2; zust hedda -2
+-> fertig
+@bleibt
+{mit:pippa} pippa: Nein. Nein! Dann ist er wieder keiner!
+> Ich weiß, was es kostet. -> bleibt2
+> Warte. Ich denke noch nach. -> ende
+@bleibt2
+! klang glocke
+erzaehler: Sie schlägt. Man sieht, wie es durch die Reihen geht. Hände gehen auf. Der Mann mit dem Zaun sieht den Zaun an und fragt, ob den gerade jemand braucht.
+{mit:pippa} erzaehler: Pippa hält ihren Löffel mit beiden Händen. Man sieht, dass sie ihn noch hat. Man sieht auch, dass sie nicht mehr weiß, wie das heißt.
+{flag:fenn_name} erzaehler: Auf dem großen Floß bleibt jemand vor vier geteerten Buchstaben stehen. „Fenn“, liest er. „Wer hat den gerade?“
+jaro: Haben alle?
+erzaehler: „Ja!“, rufen alle.
+! flag treib_bleibt; setz tr_pfand 2; scherbe b; zust pippa -14; zust brack 2; zust hedda -3
+-> fertig
+@geteilt
+erzaehler: Es ist so still, dass man die Möwen denken hört.
+jaro: Eins? Nur eins?
+held: Eins, das keiner braucht außer dir. Und wer es dir nimmt, muss fragen. Und alles andere ist für alle da. Und wenn einer schmal wird, dann gehört die Frage dir.
+pippa: Das ist meine Regel. Das ist die Löffel-Regel! Ich hab mir das nur noch nicht gedacht gehabt!
+erzaehler: Man baut einen zweiten Klöppel, ganz klein, aus Blech. Man nimmt dafür einen Löffel, und Pippa gibt ihn her, damit jeder einen haben kann. Sie lacht dabei und weint, und dann klopft sie sich an die Stirn und zeigt auf den linken Schuh. „Dann eben der!“
+jaro: Und du? Wer mitläutet, macht mit. Du auch. Eins!
+> Harms Löffel. -> eins_loeffel ! flag mein_loeffel
+> Das Schiff. -> eins_schiff ! flag mein_schiff
+{!flag:ausgang=3} > Mein Name. -> eins_name ! flag mein_name
+{flag:ausgang=3} > Die leere Stelle, wo mein Name war. -> eins_name ! flag mein_name
+@eins_loeffel
+erzaehler: Es wird gelacht, aber freundlich. Muhme Dört nickt. „Gute Wahl“, sagt sie. „Schwimmt.“
+-> eins
+@eins_schiff
+obrecht: Das ist ein großes Ding.
+erzaehler: „Aber nur eins!“, ruft jemand. Man lässt es gelten.
+-> eins
+@eins_name
+~ stille 1.0
+erzaehler: Keiner lacht. Hier wissen sie jetzt, dass man auch so etwas verlieren kann.
+-> eins
+@eins
+erzaehler: Alles andere, was du bei dir trägst, fühlt sich danach ein wenig geliehen an. Am Abend fehlt dir ein Ring. Am nächsten Morgen hast du einen anderen.
+! flag treib_geteilt; flag ring_allen; setz tr_pfand 3; scherbe c; zust pippa 12; zust sefka 5; zust hedda 5; zust bente_g -3; zust brack 2
+-> fertig
+@fertig
+erzaehler: Vom Rand der Glocke fällt ein Splitter. Drei Molen fangen ihn gleichzeitig. Sie sehen einander an. Dann geben sie ihn dir.
+{!flag:pfade2} erzaehler: Du hältst ihn an die anderen. Er passt. Du denkst an den höflichen Mann, der hier jedem ein Blatt gegeben hat und gegangen ist, ohne etwas zu essen. Er muss gewusst haben, dass es ein einziger Satz sein würde. Nur nicht, wessen.
+! quest tr_gib 6; flag tr_ende; rede tr_abschied
+-> ende
+=== tr_abschied
+@start
+erzaehler: Als ihr zum Schiff kommt, ist es voll. Alles ist wieder da: die Seile, die Hüte, das Fernrohr. Dazu elf Kohlköpfe, ein Akkordeon und ein schlafendes Kind. Das Kind wird abgeholt. Das Akkordeon nicht.
+{flag:topf_in_treib} obrecht: Der Topf fehlt. Ich weiß. Ich habe die Stelle gemessen, wo er stand. Wenn ihm jemand schreibt, soll er grüßen.
+{!kennt:pippa} pippa: Halt! Halt! Ihr könnt nicht einfach mit meinem Kohl abhauen! Oder doch, aber dann muss ich mit!
+{!kennt:pippa} ! beitritt pippa
+erzaehler: Achteraus singt Treib. Es sind neun Lieder, und du kennst schon drei davon.
+! rede pfad_ende
+-> ende

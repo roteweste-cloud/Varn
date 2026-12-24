@@ -1,0 +1,122 @@
+# Das Schiff: Obrecht, Werkbank, Post, Steine
+=== schiff_werkbank
+@start
+! ereignis werkbank
+-> ende
+=== schiff_obrecht
+@start
+{!flag:obrecht_fahrt} -> erst
+obrecht: Das Schiff ist trocken. Der Wind reicht. Wohin?
+> Was macht das Schiff? -> schiff
+> Was machst du, wenn wir an Land sind? -> land
+{flag:steine_an_bord & !kennt:dreistein} > Zwischen den Fässern liegen Steine. -> steine
+{flag:karr_zurueck} > Wie geht es dir mit dem Vielleicht? -> vielleicht
+> Halte dich bereit. -> ende
+@erst
+obrecht: Das ist die Zwieback. Sie heißt so, weil sie trocken ist und hart, und weil man sie nicht gern hat, aber froh ist, dass sie da ist.
+> Kein schöner Name. -> name
+> Ein guter Name. -> name
+@name
+obrecht: Er stimmt.
+obrecht: Vorn steht der Tisch mit der Karte. Wenn du weißt, wohin, zeigst du darauf. Wer nicht mitgeht, wartet an Bord. Ich gebe acht, dass keiner vergisst, worauf.
+! flag obrecht_fahrt
+-> ende
+@schiff
+obrecht: Es knarrt vorn links. Das ist richtig so. Wenn es dort nicht mehr knarrt, sag es mir sofort.
+-> ende
+@land
+obrecht: Ich bleibe an Bord. Einer muss wissen, wo das Schiff liegt.
+{flag:hedda_muetze} obrecht: Hedda hat mir die Mütze gelassen. Sie sagt, ich hätte sie länger getragen als er. Das stimmt. Zwölf Tage.
+-> ende
+@steine
+obrecht: Ich weiß. Ich wische dort nicht.
+> Weißt du, wer sie legt? -> wer
+> Gut. -> ende
+@wer
+obrecht: Jemand, der nicht gefragt werden will. Sonst hätte er sich gemeldet. Nachts fehlt ein halber Zwieback. Morgens liegt ein Stein da. Ich finde den Preis hoch, aber ehrlich.
+-> ende
+@vielleicht
+obrecht: Gestern hat mich der Koch gefragt, ob es Sturm gibt. Ich habe gesagt: Vielleicht.
+obrecht: Er hat sich hingelegt und sehr gut geschlafen. Ich nicht.
+-> ende
+=== schiff_steine
+@start
+{flag:steine_4} -> vier
+{flag:steine_3 & kennt:pippa} -> vier_neu
+{flag:steine_2} -> drei
+{flag:steine_1} -> zwei
+erzaehler: Hinter den Fässern liegen drei Kristalle auf den Planken. Ein großer, zwei kleine. Daneben ist eine Handbreit Platz gelassen.
+{mit:sefka} sefka: Das ist doch der vom Markt.
+{mit:sefka} held: Der steht dreihundert Klafter unter Wasser.
+{mit:sefka} sefka: Dann ist er eben mitgekommen.
+> Einen Stein auf den freien Platz legen. -> legen ! flag steine_1; flag steine_gut
+> Nichts anfassen. -> ende ! flag steine_1
+> Sie über Bord fegen. -> fegen ! flag steine_1; flag steine_boese; zust sefka -5
+@legen
+erzaehler: Du legst einen Kiesel dazu. Als du dich umdrehst, klickt es. Der Kiesel liegt jetzt eine Fingerbreite näher bei den anderen.
+-> ende
+@fegen
+erzaehler: Sie sinken, ohne zu platschen. Am nächsten Morgen liegt nur der große da. Er liegt flach.
+-> ende
+@zwei
+erzaehler: Die Steine liegen heute anders. Der große steht. Vor ihm steht ein kleiner. Zwischen beiden eine Lücke, genau in der Mitte.
+{mit:dorrin} dorrin: Eine Lücke in der Mitte. Das ist entweder Zufall oder Grammatik.
+{mit:hedda} hedda: Groß bin ich, klein bist du. So reden Kinder, bevor sie reden.
+> Großer Stein: ich. Kleiner Stein: du. Und die Lücke? -> luecke ! flag steine_2; flag zeichen_ich
+> Weitergehen. -> ende
+@luecke
+erzaehler: Du legst den Finger in die Lücke. Hinter dem Fass atmet jemand sehr leise ein.
+held: Das ist eine Bitte.
+erzaehler: Du legst einen Zwieback hinein. Es war wohl die richtige Antwort, denn am Abend ist er fort.
+! flag zeichen_bitte
+-> ende
+@drei
+erzaehler: Heute liegt der große Stein flach. Zwei kleine stehen dicht daneben, als hielten sie ihn.
+> Liegend heißt: nicht. -> nicht ! flag steine_3; flag zeichen_nicht
+> Weitergehen. -> ende
+@nicht
+held: Ich, nicht. Und zwei, die danebenstehen.
+{mit:sefka} sefka: Nicht allein. Er sagt, er ist nicht allein.
+{!mit:sefka} erzaehler: Nicht allein. Oder: allein nicht. Es kommt darauf an, von welcher Seite man liest.
+-> ende
+@vier_neu
+erzaehler: Neben den Steinen liegt ein Löffel. Ganz still ragt dahinter ein Fuß hervor, durchsichtig und dreizehig.
+> Wir sehen dich nicht. -> gut ! flag steine_4
+@gut
+erzaehler: Der Fuß wird sehr langsam eingezogen.
+{mit:sefka} sefka: Wir brauchen einen Namen für ihn, solange er nicht da ist.
+{mit:sefka} held: Dreistein?
+{mit:sefka} sefka: Kleiner.
+-> ende
+@vier
+erzaehler: Die Steine stehen im Kreis. Einer ist neu. Er hat ungefähr deine Größe, wenn man sehr großzügig ist.
+-> ende
+=== schiff_post
+@start
+{flag:post_ende} erzaehler: Die Kiste ist leer bis auf einen Zwieback, den jemand frankiert hat.
+{flag:post_ende} -> ende
+{flag:post_harm & !flag:post_harm_da} -> harm
+{flag:post_dorrin & !flag:post_dorrin_da} -> dorrin
+{flag:post_pell & !flag:post_pell_da} -> pell
+erzaehler: Drei Rechnungen, ein Prospekt für Seile und ein Zettel, auf dem steht: „Falsch zugestellt. Trotzdem gelesen. War schön.“
+-> ende
+@harm
+erzaehler: Ein Brief von Mutter Harm. Die Schrift drückt durch das Papier.
+harm: „Kind. Es gibt freitags Fisch. Das hat nichts zu bedeuten. Ich schreibe es nur, damit du weißt, dass freitags Fisch ist.“
+! flag post_harm_da
+-> ende
+@dorrin
+erzaehler: Ein Umschlag ohne Absender, adressiert an Dorrin Asch. Das Siegel ist ein leerer Kreis.
+> Den Brief liegen lassen. -> ende ! flag post_dorrin_da
+> Ihn Dorrin geben. -> gib ! flag post_dorrin_da; flag dorrin_brief; zust dorrin 5
+> Ihn öffnen. -> auf ! flag post_dorrin_da; flag dorrin_geoeffnet; zust dorrin -4
+@gib
+{kennt:dorrin} dorrin: Ach, das. Das ist nichts. Eine alte Bibliotheksgebühr. Vier Bände. Einer davon hatte Eselsohren, aber die waren schon da.
+-> ende
+@auf
+erzaehler: „Sehr geehrter Herr Asch, ich erinnere höflich an unsere Vereinbarung. Es eilt nicht. Es hat dreihundert Jahre nicht geeilt. W.“
+-> ende
+@pell
+pell: „An die Botin oder den Boten. Betreff: Papier. Die Schublade klemmt nicht mehr. Ich habe sie geöffnet. Bitte kommen Sie bei Gelegenheit vorbei, nicht dienstlich. Pell.“
+! flag post_pell_da
+-> ende

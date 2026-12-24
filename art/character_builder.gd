@@ -3,7 +3,8 @@ class_name CharacterBuilder
 const DIR := "res://art/models/"
 static var _lib: AnimationLibrary
 
-const LOOKS := {
+static var LOOKS: Dictionary = Kampagne.dazu(LOOKS_PROLOG, "LOOKS")
+const LOOKS_PROLOG := {
 	"held": {"body": "Superhero_Male_FullBody", "head_only": true, "parts": ["Male_Ranger_Arms", "Male_Ranger_Arms_Bracer", "Male_Ranger_Body", "Male_Ranger_Body_Belts", "Male_Ranger_Feet_Boots", "Male_Ranger_Legs", "Male_Ranger_Acc_Pauldron", "Hair_SimpleParted"], "skin": "T_Ranger_2_BaseColor", "tint": Color(0.80, 0.88, 0.95), "right": "Sword_Bronze"},
 	"hedda": {"body": "Superhero_Female_FullBody", "head_only": true, "parts": ["Female_Ranger_Arms", "Female_Ranger_Arms_Bracer", "Female_Ranger_Body", "Female_Ranger_Body_Belts", "Female_Ranger_Feet_Boots", "Female_Ranger_Feet_Kneepads", "Female_Ranger_Legs", "Female_Ranger_Acc_Pauldrons", "Hair_Buns"], "skin": "T_Ranger_3_BaseColor", "tint": Color(1.0, 0.86, 0.74), "right": "Axe_Bronze", "left": "Shield_Wooden", "scale": 1.04},
 	"sefka": {"body": "Superhero_Female_FullBody", "head_only": true, "parts": ["Female_Peasant_Arms", "Female_Peasant_Body", "Female_Peasant_Legs", "Female_Ranger_Feet_Boots", "Female_Ranger_Arms_Bracer", "Female_Ranger_Head_Hood"], "skin": "T_Peasant_2_BaseColor", "tint": Color(0.72, 0.92, 0.88), "right": "harpoon", "scale": 0.97},
@@ -154,7 +155,8 @@ static func build(look: String, teile := {}) -> Node3D:
 	if d.has("left"): _hold(skel, "hand_l", d.left, d.get("stabart", ""))
 	if d.get("zweihand", false):
 		var b := Beidhand.new(); b.name = "Beidhand"; b.griff = _grip(skel, "_r", ""); b.links = _grip(skel, "_l", ""); b.ort = {"grossklinge": -0.17, "grossaxt": -0.30, "stab": -0.34, "harpune": -0.36}[d.right[0]]; b.ruhe = d.right[0] in ["grossklinge", "grossaxt"]; skel.add_child(b)
-	root.scale = Vector3.ONE * d.get("scale", 1.0)
+	if d.has("zier"): Getier.schmuecke(skel, d.zier)
+	root.scale = Vector3.ONE * d.get("scale", 1.0) * (d.wuchs if d.has("wuchs") else Vector3.ONE)
 	if d.has("schein"): var li := OmniLight3D.new(); li.light_color = d.schein; li.light_energy = 1.3; li.omni_range = 4.0; li.position.y = 1.2; root.add_child(li)
 	if Materials.kulisse:
 		var dm := ShaderMaterial.new(); dm.shader = load("res://art/shaders/durchblick.gdshader"); for mi: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false): mi.material_overlay = dm

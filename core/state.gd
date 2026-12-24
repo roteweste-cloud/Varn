@@ -5,7 +5,7 @@ signal quest_neu(id: String)
 signal ereignis(name: String)
 signal beitritt(unit: String)
 signal abschied(unit: String)
-const VERSION := 5
+const VERSION := 6
 const GRAD := ["Erzählung", "Abenteuer", "Tiefsee"]
 const GRAD_F := [0.66, 1.0, 1.35]
 const BEUTEL_MAX := 120
@@ -31,6 +31,42 @@ var kapitel: String:
 	get: return Kapitel.jetzt
 	set(k): Kapitel.jetzt = k
 var rng := RandomNumberGenerator.new()
+var stunden := 0            # Spielwelt: vergangene Stunden seit der Ebbe, waechst beim Reisen und Rasten
+var folge := ""             # Gespraech, das gleich nach dem laufenden beginnt
+var anker := ""             # Hafen, in dem das Schiff liegt
+var reiseziel := ""         # wohin es nach einem Zwischenhalt weitergeht
+var weg := ""               # Reise, die gleich nach dem laufenden Gespraech beginnt, "gebiet:tor"
+## Nach dem Prolog gehen hoechstens vier mit, die anderen warten auf dem Schiff
+func platzzahl() -> int: return Party.MAX_SIZE if Kapitel.wert("klein") else 5
+## Bekannt, aber gerade nicht dabei. Wer die Gruppe im Streit verlassen hat, traegt die Flagge fort_<name>
+func reserve() -> Array: return helden.keys().filter(func(u: String) -> bool: return u != "held" and not u in gruppe and not flags.has("fort_" + u))
+func in_reserve(u: String) -> void:
+	if u in gruppe: gruppe.erase(u); abschied.emit(u); geaendert.emit()
+func hole(u: String) -> void:
+	if helden.has(u) and not u in gruppe and gruppe.size() < platzzahl(): flags.erase("fort_" + u); gruppe.append(u); beitritt.emit(u); geaendert.emit()
+	elif helden.has(u) and not u in gruppe: Game.message.emit("Mehr als vier gehen nicht mit. Die anderen warten auf dem Schiff.", Color(0.8, 0.8, 0.74))
+## Neues Kapitel: Wer viel ausgelassen hat, wird auf die Mindeststufe gehoben
+func beginne(k: String) -> void:
+	kapitel = k; var b: int = Hero.schwellen()[mini(int(Kapitel.wert("boden")), Hero.schwellen().size()) - 1]
+	for h: Hero in helden.values(): if h.xp < b: h.gib_xp(b - h.xp)
+	geaendert.emit()
+## Nach dem Prolog: der Morgen am Kai. Der Stand "prolog" beginnt damit genau dort
+func nach_westen() -> void:
+	beginne("k1"); gebiet = "k1_kai"; platz = {"tor": ""}; traenke = maxi(traenke, 3); stunden = 0
+func entdecke(g: String) -> void:
+	if flags.has("kennt_" + g): return
+	flags["kennt_" + g] = 1; Game.message.emit("Neu auf der Karte: %s" % Gebiete.D[g].name, Color(0.96, 0.78, 0.4))
+# --- Siebenklang: a = Pfand zurueck, b = Pfand bleibt, c = geteilt. Kennung siebenklang_<a>_<b>_<c> ---
+func gib_scherbe(wie: String) -> void:
+	var alt := "siebenklang"; for id: String in einzelstuecke(): if id.begins_with("siebenklang_"): alt = id
+	flags["klang_" + wie] = int(flags.get("klang_" + wie, 0)) + 1; wandle_stueck(alt, "siebenklang_%d_%d_%d" % [int(flags.get("klang_a", 0)), int(flags.get("klang_b", 0)), int(flags.get("klang_c", 0))])
+# --- Werkstuecke ---
+func hat_teil(w: String, n: int) -> bool: return flags.has("teil_%s_%d" % [w, n])
+func teile_von(w: String) -> int: return [1, 2, 3].filter(func(n: int) -> bool: return hat_teil(w, n)).size()
+func gib_teil(w: String, n: int) -> void:
+	if hat_teil(w, n): return
+	flags["teil_%s_%d" % [w, n]] = 1; var d: Dictionary = Kampagne.WERKE[w]; Game.message.emit("%s (%d von 3: %s)" % [d.teile[n - 1][0], teile_von(w), d.name], Color(0.96, 0.62, 0.30)); Sfx.ui("befehl")
+	Journal.fund(w, n); geaendert.emit()
 
 ## Fertiger Dreiertrupp am Markt, fuer Tests und Messlaeufe.
 func neues_spiel(klasse: String, schwierigkeit := 1, vorschlag := false) -> void:
@@ -47,7 +83,7 @@ static func setze_aussehen(h: Hero, bau: Dictionary) -> void:
 	h.name = str(bau.get("name", h.name)); h.gestalt = str(bau.get("gestalt", "")); h.portraet = str(bau.get("portraet", "")); h.haar = int(bau.get("haar", -1)); h.stoff = int(bau.get("stoff", -1))
 
 func _leer(schwierigkeit: int) -> void:
-	helden = {}; gruppe = []; gold = 15; beutel = []; traenke = 3; flags = {}; quests = {}; journal = []; zustimmung = {}; grad = schwierigkeit; zeit = 0.0; platz = {}; waren = {}; erkundet = {}; plaetze = 0; herkunft = "alles"; bau_fehlt = false
+	helden = {}; gruppe = []; gold = 15; beutel = []; traenke = 3; flags = {}; quests = {}; journal = []; zustimmung = {}; grad = schwierigkeit; zeit = 0.0; platz = {}; waren = {}; erkundet = {}; plaetze = 0; herkunft = "alles"; bau_fehlt = false; stunden = 0; folge = ""; weg = ""; anker = ""; reiseziel = ""
 	rng.randomize()
 
 func aufnehmen(u: String, klasse := "") -> void:
@@ -55,7 +91,7 @@ func aufnehmen(u: String, klasse := "") -> void:
 		var h := Hero.neu(u, klasse); h.starte_ausruestung(); helden[u] = h
 		if helden.has("held") and u != "held": h.xp = helden.held.xp; h.attr_frei = h.stufe() - 1; h.bonus_punkte = helden.held.bonus_punkte
 		if u != "held": h.starte_mit_vorschlag(); zustimmung[u] = zustimmung.get(u, 0)
-	if not u in gruppe and gruppe.size() < Party.MAX_SIZE: gruppe.append(u); beitritt.emit(u); Journal.gefaehrte(u, true)
+	if not u in gruppe and gruppe.size() < platzzahl(): gruppe.append(u); beitritt.emit(u); Journal.gefaehrte(u, true)
 	geaendert.emit()
 
 func entlassen(u: String) -> void:
@@ -70,6 +106,7 @@ func waffentypen() -> Array:
 	return o
 
 func gib_xp(n: int) -> void:
+	n = Kapitel.xp(n); if helden.has("held"): n = clampi(Kapitel.deckel() - helden.held.xp, 0, n)
 	var melden := {"stufen": 0, "punkte": 0}
 	for u: String in helden:
 		var r: Dictionary = helden[u].gib_xp(n)
@@ -153,7 +190,7 @@ func stimme(u: String, n: int) -> void:
 func to_dict() -> Dictionary:
 	var h := {}
 	for u: String in helden: h[u] = helden[u].to_dict()
-	return {"version": VERSION, "helden": h, "gruppe": gruppe, "gold": gold, "beutel": beutel, "traenke": traenke, "flags": flags, "quests": quests, "journal": journal, "zustimmung": zustimmung, "grad": grad, "zeit": zeit, "platz": platz, "gebiet": gebiet, "waren": waren, "erkundet": erkundet, "kapitel": kapitel, "plaetze": plaetze, "herkunft": herkunft, "wann": Time.get_datetime_string_from_system(false, true)}
+	return {"version": VERSION, "helden": h, "gruppe": gruppe, "gold": gold, "beutel": beutel, "traenke": traenke, "flags": flags, "quests": quests, "journal": journal, "zustimmung": zustimmung, "grad": grad, "zeit": zeit, "platz": platz, "gebiet": gebiet, "waren": waren, "erkundet": erkundet, "kapitel": kapitel, "plaetze": plaetze, "herkunft": herkunft, "stunden": stunden, "anker": anker, "reiseziel": reiseziel, "wann": Time.get_datetime_string_from_system(false, true)}
 
 func from_dict(d: Dictionary) -> bool:
 	if int(d.get("version", 0)) > VERSION or not d.has("helden") or not d.helden.has("held"): return false
@@ -163,9 +200,11 @@ func from_dict(d: Dictionary) -> bool:
 	for u: String in d.helden: helden[u] = Hero.from_dict(d.helden[u])
 	gruppe = d.gruppe; gold = int(d.gold); beutel = d.beutel; traenke = int(d.traenke); flags = d.flags; zustimmung = {}; quests = {}
 	for k: String in d.quests: quests[k] = int(d.quests[k])
+	for k: String in flags: if flags[k] is float: flags[k] = int(flags[k])
 	for k: String in d.zustimmung: zustimmung[k] = int(d.zustimmung[k])
 	grad = int(d.grad); zeit = d.zeit; platz = d.platz; gebiet = d.get("gebiet", "markt"); waren = d.get("waren", {}); erkundet = d.get("erkundet", {}); rng.randomize()
 	herkunft = str(d.get("herkunft", "alles")); if not Herkunft.D.has(herkunft): herkunft = "alles"
+	stunden = int(d.get("stunden", 0)); folge = ""; weg = ""; anker = d.get("anker", ""); reiseziel = d.get("reiseziel", "")
 	bau_fehlt = int(d.version) < 5 and gebiet == "kai" and not flags.has("marke")
 	if not Gebiete.D.has(gebiet): return false
 	if int(d.version) < 3: for h: Hero in helden.values(): h.starte_ausruestung()

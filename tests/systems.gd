@@ -1,7 +1,7 @@
 extends "res://tests/pruefer.gd"
 ## Baum, Fortschritt, Beute, Speichern, Gespraeche. Ohne Szene.
 func _ready() -> void:
-	await get_tree().process_frame; Save.probe_ordner(); prolog(); State.kapitel = "weite"; skripte(); baeume(); held(); ausbau(); beute(); zusatzwerte(); anlegen(); umwandeln(); speichern(); anfang(); stand_3_0(); werte(); gefaehrten(); vergangenheit(); await charakterbau(); gespraeche(); dabei(); tasten(); ausgaenge(); updates(); oberflaeche(); karten_passen(); karte(); Save.probe_weg(); fertig("SYSTEME")
+	await get_tree().process_frame; Save.probe_ordner(); prolog(); State.kapitel = "weite"; skripte(); baeume(); held(); ausbau(); beute(); zusatzwerte(); anlegen(); umwandeln(); speichern(); anfang(); stand_3_0(); werte(); gefaehrten(); vergangenheit(); await charakterbau(); gespraeche(); kampagne(); dabei(); tasten(); ausgaenge(); updates(); oberflaeche(); karten_passen(); karte(); Save.probe_weg(); fertig("SYSTEME")
 
 ## Die Figur, die in diesem Baum lernt: eine Klasse der Hauptfigur oder ein Gefaehrte mit eigenem Baum
 func _figur(k: String) -> Hero: return Hero.neu("held", k) if Abilities.KLASSEN.has(k) else Hero.neu(k)
@@ -69,7 +69,7 @@ func prolog() -> void:
 		for w: String in ["item ", "wird "]:
 			for m: PackedStringArray in [FileAccess.get_file_as_string("res://story/dialoge/" + f).split(w)]: for i in range(1, m.size()): var id := m[i].get_slice(";", 0).get_slice("\n", 0).get_slice(" ", 0); if Items.EINZEL.has(id): ok(false, f + ": altes Einzelstueck " + id)
 	for q: String in Quests.D: var l: Dictionary = Quests.D[q].get("lohn", {}); ok(not l.has("punkt") and (not l.has("item") or Items.Dinge.FUNDE.has(l.item)), q + ": Lohn passt zum Prolog")
-	for w: String in Items.Dinge.WAREN: ok(Items.Dinge.WAREN[w].size() == 3, w + ": drei Waren")
+	for w: String in Items.Dinge.WAREN_PROLOG: ok(Items.Dinge.WAREN[w].size() == 3, w + ": drei Waren")
 
 func held() -> void:
 	var h := Hero.neu("held", "klingenwacht"); var t := h.tree()
@@ -251,7 +251,7 @@ func anlegen() -> void:
 	ok(je["Rüstung"].besser and not je["Tempo"].besser and not je["Tempo"].gleich and je["Schaden"].gleich and je.has(Texts.modname("dornen")), "Vergleich stimmt"); v = Items.vergleich(Items.schlicht("fassdeckel"), {}, a); ok(v.any(func(x: Dictionary) -> bool: return x.name == Texts.modname("block") and x.besser), "Vergleich mit freiem Platz"); ok(Items.vergleich(Items.schlicht("treibholzstab"), {}, a).is_empty(), "Kein Vergleich fuer Unpassendes")
 	# Laden: acht verschiedene Angebote, mindestens solide
 	State.neues_spiel("glutweber")
-	for wer: String in Handel.LEUTE:
+	for wer: String in Handel.LEUTE.keys().filter(func(w: String) -> bool: return not Items.Dinge.WAREN.has(w)):
 		var ha := Handel.new(); add_child(ha); ha.oeffne(wer, null); var li: Array = State.waren[wer]; var arten := {}; for it: Dictionary in li: _ding(it); arten[it.slot] = 1; ok(int(it.rar) > 0 and State.gold >= 0 and Handel.preis(it) > Handel.ankauf(it), wer + ": Angebot")
 		ok(li.size() == Handel.LEUTE[wer][2] and arten.size() >= 6, "%s: %d Angebote, %d Arten" % [wer, li.size(), arten.size()]); ha.schliesse(); ha.free()
 func _im_beutel(id: String) -> int:
@@ -312,33 +312,76 @@ func dabei() -> void:
 		ok(fehlt.is_empty(), id + ": Sefka spricht, obwohl sie vorausgegangen ist")
 	Game.talking = false; State.kapitel = "weite"
 
+var _gesetzt := {}
+var _gelesen := {}
+## Jedes Kapitel: alles, worauf ein Gebiet verweist, gibt es, und jeder Ort, jedes Ding und jeder Gegner steht auf begehbarem Boden
+func kampagne() -> void:
+	var benutzt := {}; var text := ""
+	for f: String in DirAccess.get_files_at(Dialog.TEXTE): text += FileAccess.get_file_as_string(Dialog.TEXTE + f)
+	var bed := func(b: String, wo: String) -> void:
+		for x: String in b.split("&", false): var q := Dialog.zerlege(x.strip_edges()); ok(not q.is_empty(), wo + ": Bedingung " + x); if not q.is_empty() and q.art == "flag": ok(_gesetzt.has(q.was), wo + ": Flag %s wird nie gesetzt" % q.was)
+	var rede := func(d: String, wo: String) -> void: benutzt[d] = 1; ok(d == "" or Dialog.gibt(d), wo + ": Gespraech %s fehlt" % d)
+	for g: String in Kampagne.PLAN:
+		var o: Dictionary = Kampagne.PLAN[g]; ok(Gebiete.D.has(g), g + ": Gebiet fehlt"); var pl := Ort.new(); pl.o = o; pl.t = {"steil": 1}; pl.id = g
+		var frei := func(x: float, z: float, wo: String) -> void: var m := pl._miss(Vector2(x, z)); ok(m.x < -0.35, "%s: %s bei %.1f/%.1f liegt ausserhalb (%.1f)" % [g, wo, x, z, m.x])
+		for n: String in o.tore: frei.call(o.tore[n].x, o.tore[n].y, "Tor " + n)
+		if o.has("anfang"): rede.call(o.anfang, g); bed.call(o.get("anfang_wenn", ""), g)
+		for q: Array in o.get("leute", []): frei.call(q[2], q[3], q[0]); rede.call(q[5], g); ok(Dialog.SPRECHER.has(q[0]), g + ": Sprecher " + q[0]); ok(CharacterBuilder.LOOKS.has(q[1]), g + ": Aussehen " + q[1]); if q.size() > 8: bed.call(q[8], g)
+		for q: Array in o.get("dinge", []): frei.call(q[0], q[1], q[2]); rede.call(q[3], g); if q.size() > 4: bed.call(q[4], g)
+		for q: Array in o.get("zonen", []): rede.call(q[3], g); if q.size() > 4: bed.call(q[4], g)
+		for q: Array in o.get("funde", []):
+			frei.call(q[0], q[1], q[2]); var w: String = q[3].get_slice(" ", 0); ok(w in ["gold", "trank"] or (w == "teil" and Kampagne.WERKE.has(q[3].get_slice(" ", 1))) or Items.gibt_es(w), g + ": Fund " + q[3]); if q.size() > 4: bed.call(q[4], g)
+		for q: Array in o.get("ausgaenge", []):
+			frei.call(q[0], q[1], q[2]); if q.size() > 4: bed.call(q[4], g)
+			if not q[3] in ["karte", "land", "weiter"]: var z: String = q[3].get_slice(":", 0); ok(Kampagne.PLAN.has(z), g + ": Ausgang nach " + z); if Kampagne.PLAN.has(z): ok(q[3].get_slice(":", 1) == q[3] or Kampagne.PLAN[z].tore.has(q[3].get_slice(":", 1)), g + ": Tor " + q[3])
+		for f: Dictionary in o.get("feinde", []):
+			if f.has("danach"): rede.call(f.danach, g)
+			bed.call(f.get("wenn", ""), g); for q: Array in f.liste: frei.call(q[1], q[2], q[0]); ok(Abilities.UNITS.has(q[0]), g + ": Gegner " + q[0])
+		if Gebiete.D[g].has("karte"): ok(Kampagne.KARTEN.has(Gebiete.D[g].karte[0]), g + ": Karte"); ok(Gebiete.D[g].has("wenn") or "karte " + g in text or "kennt_" + g in text or o.has("immer") or Kampagne.PLAN.values().any(func(p: Dictionary) -> bool: return p.get("ausgaenge", []).any(func(q: Array) -> bool: return q[3].get_slice(":", 0) == g)) or "geh " + g in text, g + ": niemand erzaehlt davon")
+		if Gebiete.D[g].has("wenn"): bed.call(Gebiete.D[g].wenn, g)
+		pl.free()
+	for q: Array in Kampagne.REISEN: rede.call(q[3], "Reise " + q[0]); bed.call(q[2], "Reise " + q[0])
+	for q: Array in Lagerfeuer.D: rede.call(q[2], "Lager " + q[0]); bed.call(q[1], "Lager " + q[0])
+	for k: String in Kampagne.WERKE:
+		for i in 3: ok("teil %s %d" % [k, i + 1] in text or Kampagne.PLAN.values().any(func(p: Dictionary) -> bool: return p.get("funde", []).any(func(q: Array) -> bool: return q[3] == "teil %s %d" % [k, i + 1])), "Werkstueck %s: Teil %d liegt nirgends" % [k, i + 1])
+		for q: Array in Kampagne.WERKE[k].fassungen: ok(Items.gibt_es(q[0]), "Werkstueck %s: Fassung %s" % [k, q[0]])
+	for w: String in Items.Dinge.WAREN: for x: String in Items.Dinge.WAREN[w]: ok(Items.gibt_es(x), w + ": Ware " + x)
+	for q: String in Quests.D: if q[0] in "ktsuzaf" and q.contains("_") and Kampagne.PLAN.size() > 0 and "quest %s 1" % q in text: for i in Quests.D[q].stufen.size(): ok("quest %s %d" % [q, i + 1] in text, "Auftrag %s: Stufe %d wird nie gesetzt" % [q, i + 1])
+	for d: String in Dialog._buch(): ok(benutzt.has(d) or "rede " + d in text or d.begins_with("schiff_") or d.begins_with("gef_") or d == "posten", "Gespraech %s wird nirgends benutzt" % d)
+
 ## Jedes Skript des Spiels muss sich uebersetzen lassen, auch die der Gebiete, die sonst kein Test laedt
 func skripte() -> void:
 	for o: String in ["art", "combat", "core", "data", "party", "story", "ui", "world", "tools"]:
 		for f: String in DirAccess.get_files_at("res://" + o): if f.ends_with(".gd"): var sk := load("res://%s/%s" % [o, f]) as GDScript; ok(sk != null and sk.can_instantiate(), "Skript %s/%s laedt" % [o, f])
 func gespraeche() -> void:
 	var g := {}; var l := {}; var n := 0
-	for f: String in DirAccess.get_files_at(Dialog.ORDNER):
-		if not f.ends_with(".dlg"): continue
-		n += 1; var d := Dialog.lade(f.trim_suffix(".dlg")); var p := d.pruefe(g, l); ok(p.is_empty(), "\n   ".join(p))
+	for f: String in Dialog.alle():
+		n += 1; var d := Dialog.lade(f); var p := d.pruefe(g, l); ok(p.is_empty(), "\n   ".join(p))
 	var re := RegEx.create_from_string("State\\.flags\\[\"([a-z_]+)\"\\] = |oeffne_sperre\\(\"([a-z_]+)\"|sperre\\(\"([a-z_]+)\"")   # setzt das Gebiet selbst
 	for f: String in DirAccess.get_files_at("res://world"): if f.ends_with(".gd"): for m: RegExMatch in re.search_all(FileAccess.get_file_as_string("res://world/" + f)): g[m.get_string(1) + m.get_string(2) + m.get_string(3)] = true
 	for x: String in ["torschluessel", "marke_da", "bente_fertig", "v_lichter", "licht1", "licht2", "pegel", "pegel_folge", "ausgang"]: g[x] = true
 	# Wortwechsel beim Gehen: Kennung nur einmal, Sprecher bekannt, kurz genug, Flags werden irgendwo gesetzt
 	var uw := {}
 	for q: Array in Unterwegs.D:
-		ok(not uw.has(q[0]) and Gebiete.D.has(q[1]) and q[3] >= 3.0, "Wortwechsel " + q[0]); uw[q[0]] = 1
+		ok(not uw.has(q[0]) and (Gebiete.D.has(q[1]) or str(q[1]).ends_with("*")) and q[3] >= 3.0, "Wortwechsel " + q[0]); uw[q[0]] = 1
 		for z: Array in q[5]: ok(Dialog.SPRECHER.has(z[0]) and str(z[1]).length() <= 90, "Wortwechsel %s: %s" % [q[0], z[1]])
-		for b: String in str(q[4]).split("&", false): var x := Dialog.zerlege(b.strip_edges()); ok(not x.is_empty(), "Bedingung " + b); l[x.was] = "Wortwechsel %s: " % q[0]
+		for b: String in str(q[4]).split("&", false): var x := Dialog.zerlege(b.strip_edges()); ok(not x.is_empty(), "Bedingung " + b); if x.get("art", "") == "flag": l[x.was] = "Wortwechsel %s: " % q[0]
+	for gg: String in Kampagne.PLAN: for x: String in ["kennt_", "war_", "da_"]: g[x + gg] = true
+	for gg: String in Kampagne.PLAN: for i in Kampagne.PLAN[gg].get("feinde", []).size(): g["%s_g%d" % [gg, i]] = true
+	for q: String in Quests.D: g["v_" + q] = true
+	for q: String in Kapitel.D: g["posten_" + q] = true
+	for q: String in Kampagne.WERKE: g["fertig_" + q] = true
+	for u: String in Abilities.GEFAEHRTEN: g["fort_" + u] = true
+	for x: String in ["nie", "klang_a", "klang_b", "klang_c", "posten"]: g[x] = true
+	_gesetzt = g; _gelesen = l
 	ok(n >= 40, "Gespraeche gefunden"); for x: String in l: ok(g.has(x), "%sFlag %s wird gelesen, aber nie gesetzt" % [l[x], x])
 	var k := Dialog.new(); k.id = "falsch"; k.lies("@start\nheld: Hallo\n@tot\nheld: x\n-> weg"); var fe := k.pruefe({}, {}); ok(fe.size() >= 2, "Pruefer erkennt Sackgasse und tote Marke")
 	State.neues_spiel("klingenwacht"); ok(Dialog.gilt("kraft>=4"), "Attribut"); ok(not Dialog.gilt("kraft>=9"), "Attribut zu klein"); ok(Dialog.gilt("mit:hedda & !mit:iven"), "Verknuepfung"); ok(Dialog.gilt("!flag:nix"), "Verneinung"); ok(Dialog.gilt("quest:markt=0"), "Auftrag"); ok(not Dialog.gilt("unsinn"), "Unbekanntes gilt nie")
 	# Jedes Gespraech mit vielen Zufallswegen durchspielen: endet immer
-	for f: String in DirAccess.get_files_at(Dialog.ORDNER):
-		if not f.ends_with(".dlg"): continue
-		for i in 40:
+	for f: String in Dialog.alle():
+		for i in 40 if FileAccess.file_exists(Dialog.ORDNER + f + ".dlg") else 15:
 			State.neues_spiel(["klingenwacht", "schattengaenger", "glutweber"][i % 3]); if i % 2: State.aufnehmen("iven"); State.aufnehmen("dorrin")
-			var bx := DialogBox.new(); add_child(bx); bx.starte(f.trim_suffix(".dlg")); var s := 0
+			var bx := DialogBox.new(); add_child(bx); bx.starte(f); var s := 0
 			while bx.d != null and s < 300: s += 1; if bx._wahl.is_empty(): bx._weiter() 
 			else: bx.waehle(randi() % bx._wahl.size())
 			if s >= 300: ok(false, f + ": Gespraech endet nicht")

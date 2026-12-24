@@ -1,7 +1,8 @@
 class_name Handel
 extends Ui
 ## Laden: links das Angebot, rechts der eigene Beutel. Der Bestand steht im Spielstand.
-const LEUTE := {"ollo": ["Ollo Brandt", "Alles trocken. Fast alles ehrlich.", 8], "bente": ["Bente Karsk", "Gebraucht. Frag nicht, von wem.", 8]}
+static var LEUTE: Dictionary = Kampagne.dazu(LEUTE_PROLOG, "LEUTE")
+const LEUTE_PROLOG := {"ollo": ["Ollo Brandt", "Alles trocken. Fast alles ehrlich.", 8], "bente": ["Bente Karsk", "Gebraucht. Frag nicht, von wem.", 8]}
 const TRANK := 12
 var offen := false
 var wer := ""
@@ -15,7 +16,7 @@ static func ankauf(it: Dictionary) -> int: return maxi(roundi(float(it.wert) * 0
 func oeffne(w: String, p: Party) -> void:
 	wer = w; _p = p; offen = true; visible = true; Game.menu_open = true; fokus = ""; _roll = 0; _fuer = -1; _ab = Engine.get_process_frames() + 2; Sfx.ui("pause")
 	if State.waren.has(w): return
-	if not Kapitel.wert("zufall"): State.waren[w] = Items.Dinge.WAREN[w].map(Items.einzel); return
+	if Items.Dinge.WAREN.has(w): State.waren[w] = Items.Dinge.WAREN[w].map(Items.einzel); return
 	# Jede Art hoechstens einmal, nur Waffen auch mehrfach
 	var li := []; while li.size() < int(LEUTE[w][2]):
 		var arten := li.map(func(q: Dictionary) -> String: return q.slot); var it := Items.wuerfle(State.rng, State.held().stufe() + 1, State.waffentypen(), 40.0, false, State.einzelstuecke() + li.map(func(q: Dictionary) -> String: return q.get("einzel", "")), arten.filter(func(s: String) -> bool: return s != "waffe" or arten.count(s) > 1))
@@ -62,7 +63,7 @@ func _figur_fuer(it: Dictionary) -> Hero:
 	return li[0]
 func _draw() -> void:
 	hots.clear(); if not offen: return
-	grund(0.15); Stil.fuellend(self, "gemaelde/" + State.gebiet, Rect2(0, 0, size.x, 146), Color(0.55, 0.55, 0.58), 0.55); draw_rect(Rect2(0, 0, size.x, 146), Color(0, 0, 0, 0.35)); ranke(146.0)
+	grund(0.15); Stil.fuellend(self, Gebiete.gemaelde(State.gebiet), Rect2(0, 0, size.x, 146), Color(0.55, 0.55, 0.58), 0.55); draw_rect(Rect2(0, 0, size.x, 146), Color(0, 0, 0, 0.35)); ranke(146.0)
 	portraet(Rect2(44, 12, 96, 122), Stil.sprecher(wer)); titel_(Vector2(166, 68), LEUTE[wer][0], 34); text(Vector2(166, 100), LEUTE[wer][1], 21, BONE, 0.0, kursiv)
 	symbol("gold", Vector2(size.x - 54, 54), 40); rechts(Vector2(size.x - 80, 62), str(State.gold), 26, GOLD); symbol("trank", Vector2(size.x - 54, 100), 40); rechts(Vector2(size.x - 80, 108), str(State.traenke), 24, BONE)
 	var br := 336.0; var x2 := 24.0 + br + 12.0; var li: Array = State.waren[wer]; var wahl := {}; titel_(Vector2(28, OBEN + 20), "Angebot", 18); titel_(Vector2(x2 + 4, OBEN + 20), "Dein Beutel", 18); rechts(Vector2(x2 + br - 4, OBEN + 20), "%d / %d" % [State.beutel.size(), State.BEUTEL_MAX], 17, MATT); var y := OBEN + 32

@@ -190,7 +190,7 @@ func _drehe_figur(delta: float) -> void:
 	_mx = m.x; _figur.dreh += Input.get_axis("aim_left", "aim_right") * delta * 170.0
 func _ausruestung() -> void:
 	var q := h(); var b := q.blatt(); var unten := size.y - 62.0; var t := _figurfeld(); var zeig := {}; var alt := {}; var wo := ""; kasten(t)
-	Stil.fuellend(self, "gemaelde/" + State.gebiet, t.grow(-6), Color(0.36, 0.36, 0.40), 0.7); var fg := Vector2(186, 334); draw_texture_rect(_figur.zeige(b.look, q.tracht(), b.idle, fg), Rect2(Vector2(t.get_center().x - fg.x * 0.5, t.position.y + 6), fg), false); Stil.leiste(self, t)
+	Stil.fuellend(self, Gebiete.gemaelde(State.gebiet), t.grow(-6), Color(0.36, 0.36, 0.40), 0.7); var fg := Vector2(186, 334); draw_texture_rect(_figur.zeige(b.look, q.tracht(), b.idle, fg), Rect2(Vector2(t.get_center().x - fg.x * 0.5, t.position.y + 6), fg), false); Stil.leiste(self, t)
 	for s: String in Items.PLAETZE:
 		var it: Dictionary = q.ausr.get(s, {}); var r := Rect2(t.position + Vector2(12 if ORT[s] < 6 else 250, 13 + int(ORT[s]) % 6 * 54), Vector2(48, 48)); var an := feld("s" + s, r, _waehle_platz.bind(s), func() -> void: if State.ablegen(h(), s): Sfx.ui("zurueck"))
 		if _platz == s: schein(r, TEAL)
@@ -389,7 +389,7 @@ func _system() -> void:
 	for i in Save.PLAETZE.size():
 		var p: String = Save.PLAETZE[i]; var y := 130.0 + i * 118; if not _zeilen.has(p): _zeilen[p] = Save.zeile(p)
 		var leer: bool = str(_zeilen[p]).ends_with("leer"); kasten(Rect2(500, y, size.x - 540, 110)); if not _orte.has(p): _orte[p] = "" if leer else str(Save.daten(p).get("gebiet", "markt"))
-		if _orte[p] != "" and Stil.gibt("gemaelde/" + _orte[p]): Stil.fuellend(self, "gemaelde/" + _orte[p], Rect2(507, y + 7, 154, 96), Color.WHITE, 0.6)
+		if _orte[p] != "" and Gebiete.D.has(_orte[p]): Stil.fuellend(self, Gebiete.gemaelde(_orte[p]), Rect2(507, y + 7, 154, 96), Color.WHITE, 0.6)
 		var tl: PackedStringArray = str(_zeilen[p]).split("  ·  "); kurz(Vector2(680, y + 33), "  ·  ".join(tl.slice(0, 2)), 20, BONE, size.x - 740); if not leer: text(Vector2(680, y + 55), "  ·  ".join(tl.slice(2)), 16, MATT)
 		if leer: draw_rect(Rect2(507, y + 7, 154, 96), Color(0, 0, 0, 0.35)); symbol("r_system", Vector2(584, y + 55), 44, Color(1, 1, 1, 0.18))
 		if p != "auto": knopf("sp" + p, Rect2(676, y + 62, 190, 40), "Speichern", func() -> void:

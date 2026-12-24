@@ -58,8 +58,8 @@ func _ready() -> void:
 	var amb := AudioStreamPlayer.new(); var st: AudioStreamWAV = load("res://audio/%s.wav" % klang)
 	st.loop_mode = AudioStreamWAV.LOOP_FORWARD; st.loop_end = int(st.get_length() * st.mix_rate)
 	amb.stream = st; amb.volume_db = -17.0; amb.bus = "Klang"; amb.process_mode = Node.PROCESS_MODE_ALWAYS; add_child(amb); amb.play()
-	Musik.spiele("flucht" if id == "flut" else id)
-	Game.party_wiped.connect(func() -> void: _end("Die Flut nimmt euch", "Letzten Stand laden: "); hud.rat = Lehre.rat())
+	Musik.spiele("flucht" if id == "flut" else str(Gebiete.D[id].get("musik", id)))
+	Game.party_wiped.connect(func() -> void: if _gnade(): return; _end("Die Flut nimmt euch", "Letzten Stand laden: "); hud.rat = Lehre.rat())
 	Game.vor_speichern = func() -> void: _merke(); karte.sichere()
 	State.beitritt.connect(_kommt); State.abschied.connect(_geht); State.ereignis.connect(_melde_ereignis); hud.dialog.gesagt.connect(_gesagt); hud.dialog.regie.connect(_regie)
 	Game.message.emit(Gebiete.D[id].name, Hud.GOLD)
@@ -70,7 +70,7 @@ func _ready() -> void:
 	if "--bilder" in a: add_child((load("res://tools/bilder.gd") as GDScript).new())
 	if "--ansicht" in a: add_child((load("res://tools/ansicht.gd") as GDScript).new())
 	if "--karten" in a: add_child((load("res://tools/karten.gd") as GDScript).new())
-	if "--bot" in a: add_child((load("res://tools/%s.gd" % ("geschichte" if "--ziele" in a else "bot")) as GDScript).new())
+	if "--bot" in a: add_child((load("res://tools/%s.gd" % ("entdecker" if "--entdecker" in a else ("geschichte" if "--ziele" in a else "bot"))) as GDScript).new())
 
 ## Sparstufe der Grafik ein- oder ausschalten
 var _env: Environment
@@ -545,13 +545,15 @@ func _spawn(u: String, at: Vector3, rise: bool, nr := -1, f := 1.0, hart := 1.0)
 	add_child(a); a.brain = _hirn(u).setup(a); a.add_child(a.brain)
 	a.died.connect(func(_x: Actor) -> void:
 		if nr >= 0: State.flags[_tot(nr)] = 1
-		_beute(a, f); Journal.sieg(u); State.gib_xp(roundi(float(a.d.xp) * f)); _gefallen(a, nr)
+		_beute(a, f); Journal.sieg(u); State.gib_xp(roundi(float(a.d.xp) * (f if Kapitel.wert("klein") else 1.0))); _gefallen(a, nr)
 		if _fallen.is_empty() and get_tree().get_nodes_in_group("team1").all(func(e: Actor) -> bool: return e.is_dead()):
 			Game.area_cleared.emit(); if stille != "": Game.message.emit(stille, Hud.GOLD)
 		_nach_kampf())
 	return a
 func _hirn(u: String) -> EnemyBrain: return BossBrain.new() if u == "zoellner" else (StimmeBrain.new() if u == "stimme" else EnemyBrain.new())
 
+## Darf die Gruppe noch einmal aufstehen? Nur in der Kampagne, siehe Ort
+func _gnade() -> bool: return false
 func _nach_kampf() -> void: await get_tree().create_timer(1.2).timeout; _sichern()
 
 func _beute(a: Actor, f: float) -> void:

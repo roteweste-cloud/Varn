@@ -170,7 +170,8 @@ const EINZEL := {
 }
 
 ## Die Funde des Prologs, von Hand gesetzt: wie Einzelstuecke, dazu Seltenheit, Wert und Bild. Schwach mit Absicht, jeder erzaehlt etwas
-const FUNDE := {
+static var FUNDE: Dictionary = Kampagne.dazu(FUNDE_PROLOG, "FUNDE")
+const FUNDE_PROLOG := {
 	"jontes_stiefel": ["Jontes Wattschuhe", "stiefel", "", 0, 1, 2, {"tempo": 3}, {}, "Links steht „L“ drin, rechts auch.", 1, 12, "wattstiefel"],
 	"lotsenmantel": ["Mantel des Lotsen", "umhang", "", 0, 1, 2, {"entgehen": 2, "abwehr": 6}, {}, "In der Tasche ein Fahrschein für die Rückfahrt.", 1, 14, "segeltuchumhang"],
 	"bente_klinge": ["Karsks Zweitklinge", "waffe", "klinge", 1, 2, [5, 8], {"angriff_tempo": 3}, {}, "Die erste behält sie.", 1, 16, "bergersaebel"],
@@ -203,8 +204,10 @@ const FUNDE := {
 ## Funde, die es je nach Waffe der Hauptfigur gibt
 const JE_WAFFE := {"bente": {"klinge": "bente_klinge", "dolch": "bente_dolch", "stab": "bente_stab", "axt": "bente_axt", "harpune": "bente_harpune"}, "zoll": {"klinge": "zoll_klinge", "dolch": "zoll_dolch", "stab": "zoll_stab", "axt": "zoll_axt", "harpune": "zoll_harpune"}}
 ## Was ein Boss fallen laesst. Bente gibt ihres im Gespraech her
-const BOSSFUND := {"schlickfresser": "verschluckter_ring", "zoellner": "zoll", "aktenfresser": "aktendeckel", "stimme": "aldis_faden"}
-const WAREN := {"ollo": ["ollo_haube", "ollo_handschuhe", "ollo_kette"], "bente": ["karsk_netz", "karsk_gurt", "karsk_ring"]}
+static var BOSSFUND: Dictionary = Kampagne.dazu(BOSSFUND_PROLOG, "BOSSFUND")
+const BOSSFUND_PROLOG := {"schlickfresser": "verschluckter_ring", "zoellner": "zoll", "aktenfresser": "aktendeckel", "stimme": "aldis_faden"}
+static var WAREN: Dictionary = Kampagne.dazu(WAREN_PROLOG, "WAREN")
+const WAREN_PROLOG := {"ollo": ["ollo_haube", "ollo_handschuhe", "ollo_kette"], "bente": ["karsk_netz", "karsk_gurt", "karsk_ring"]}
 
 ## Schlichte Stufe-I-Stuecke je Klasse fuer den Anfang
 const START := {

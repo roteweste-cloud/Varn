@@ -7,6 +7,7 @@ var weit := 15.0
 var tempo := 6.4
 var luecke := -10.0               # Winkel einer Luecke im Ring, unter -9 = geschlossen
 const LUECKE := 0.62
+var farbe := Color(0.42, 0.95, 0.88)
 var _hat := {}
 var _will := {}
 var _band: MeshInstance3D
@@ -14,11 +15,11 @@ var _m: StandardMaterial3D
 const ST := {"dmg": 1.05, "poise": 26.0, "push": 4.0, "heavy": true}
 const AB := {"tags": ["ruf"], "name": "Klangring"}
 
-static func neu(who: Actor, w := 15.0, v := 6.4, l := -10.0) -> Klangring:
-	var k := Klangring.new(); k.by = who; k.weit = w; k.tempo = v; k.luecke = l; k.position = who.global_position; return k
+static func neu(who: Actor, w := 15.0, v := 6.4, l := -10.0, f := Color(0.42, 0.95, 0.88)) -> Klangring:
+	var k := Klangring.new(); k.by = who; k.weit = w; k.tempo = v; k.luecke = l; k.farbe = f; k.position = who.global_position; return k
 
 func _ready() -> void:
-	_m = Fx._glow(Color(0.42, 0.95, 0.88), 1.5); _m.albedo_color.a = 0.55; _band = MeshInstance3D.new(); _band.material_override = _m; _band.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(_band)
+	_m = Fx._glow(farbe, 1.5); _m.albedo_color.a = 0.55; _band = MeshInstance3D.new(); _band.material_override = _m; _band.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(_band)
 	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); var n := 72
 	for i in n:
 		var a := TAU * i / n; var b := TAU * (i + 1) / n

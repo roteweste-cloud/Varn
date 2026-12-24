@@ -35,7 +35,7 @@ func _draw() -> void:
 		if i.zeichen == "" or i.text == "" or not i.bereit() or not (wittert or karte.bekannt(i.global_position)): continue
 		var q := auf(i.global_position)
 		if rund > 0.0 and i.zeichen == "ausgang" and not _drin(q): q = size * 0.5 + (q - size * 0.5).limit_length(rund - 10.0)
-		if _drin(q): symbol(symbolname(i.zeichen), q, gr * (1.15 if i.zeichen == "ausgang" else 1.0)); namen_.append([q + Vector2(0, gr * 0.5 + 15), Gebiete.D[i.ziel].name if i.ziel != "" else NAME.get(i.text, i.text), GOLD if i.ziel != "" else BONE])
+		if _drin(q): symbol(symbolname(i.zeichen), q, gr * (1.15 if i.zeichen == "ausgang" else 1.0)); namen_.append([q + Vector2(0, gr * 0.5 + 15), Gebiete.D[i.ziel].name if Gebiete.D.has(i.ziel) else NAME.get(i.text, i.text), GOLD if i.ziel != "" else BONE])
 	for l: Loot in get_tree().get_nodes_in_group("beute"): var q := auf(l.global_position); if _drin(q) and (wittert or karte.bekannt(l.global_position)): symbol("m_beute", q, gr * 0.8)
 	for e: Actor in get_tree().get_nodes_in_group("team1"):
 		if e.is_dead() or not e.alert or not karte.bekannt(e.global_position): continue

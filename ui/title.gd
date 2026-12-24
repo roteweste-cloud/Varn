@@ -14,6 +14,10 @@ func _ready() -> void:
 	var gr := int(a[a.find("--grad") + 1]) if "--grad" in a else 1
 	if "--kraft" in a: Kapitel.probe = float(a[a.find("--kraft") + 1])
 	if "--stand" in a: if State.from_dict(JSON.parse_string(FileAccess.get_file_as_string(a[a.find("--stand") + 1]))): _los.call_deferred(); return   # Bot: ab einem mit --sichere abgelegten Stand
+	if "--kampagne" in a:   # Bot: ab dem Morgen nach dem Prolog
+		State.neuer_anfang(gr, {"klasse": a[i + 1]} if i >= 0 else {}); State.aufnehmen("sefka"); State.plaetze = 1; State.gib_xp(900)
+		for f: String in ("ausgang=1,marke,peilung_x," + (a[a.find("--flag") + 1] if "--flag" in a else "")).split(",", false): State.flags[f.get_slice("=", 0)] = int(f.get_slice("=", 1)) if "=" in f else 1
+		State.nach_westen(); _los.call_deferred(); return
 	if "--geschichte" in a: State.neuer_anfang(gr, {"klasse": a[i + 1]} if i >= 0 else {}); if "--herkunft" in a: State.herkunft = a[a.find("--herkunft") + 1]
 	if "--geschichte" in a: _los.call_deferred()
 	elif "--bot" in a or i >= 0:

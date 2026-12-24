@@ -21,8 +21,15 @@ const STIL := {
 	"fokus": ["Waffe und Fokus", {"zauber": 6.0, "abkling": 4.0}], "netz": ["Speer und Netz", {"reichweite": 6.0, "netzhalt": 15.0}], "einhand": ["Einhändig, freie Hand", {"krit": 3.0}]}
 
 ## Einzelstueck oder fester Fund der Geschichte. Funde nennen am Ende Seltenheit, Wert und Bild
-static func _quelle(id: String) -> Array: return EINZEL[id] if EINZEL.has(id) else Dinge.FUNDE[id]
-static func gibt_es(id: String) -> bool: return EINZEL.has(id) or Dinge.FUNDE.has(id) or Dinge.JE_WAFFE.has(id)
+static func _quelle(id: String) -> Array: return _klang(id) if id.begins_with("siebenklang_") else EINZEL[id] if EINZEL.has(id) else Dinge.FUNDE[id]
+static func gibt_es(id: String) -> bool: return id.begins_with("siebenklang_") or EINZEL.has(id) or Dinge.FUNDE.has(id) or Dinge.JE_WAFFE.has(id)
+## Der Siebenklang waechst mit jeder Scherbe. Was die Entscheidung am Ort war, bestimmt, was dazukommt
+static func _klang(id: String) -> Array:
+	var q := id.split("_"); var a := int(q[1]); var b := int(q[2]); var c := int(q[3]); var n := a + b + c; var w := {"gespuer": 1}
+	if a > 0: w["waffe"] = a * 4; w["zauber"] = a * 4
+	if b > 0: w["leben_p"] = b * 4; w["schutz"] = b * 2
+	if c > 0: w["abkling"] = c * 3; w["heilung"] = c * 5
+	return ["Siebenklang, %s" % ["eine Scherbe", "zwei Scherben", "drei Scherben", "vier Scherben", "fünf Scherben", "sechs Scherben", "vollständig"][clampi(n - 1, 0, 6)], "relikt", "", 0, mini(1 + n, 5), 0, w, {"bei": [{"bei": "treffer", "chance": 0.10 + 0.02 * n, "icd": 6.0 - 0.4 * n, "welle": {"dmg": 0.45 + 0.09 * n, "r": 2.6 + 0.18 * n, "farbe": Color(1.0, 0.76, 0.40)}}]}, ["Sie zeigt aufs Meer, egal, wie du sie hinlegst.", "Zwei antworten einander. Es klingt nach einem Streit, den beide mögen.", "Drei. Man könnte es fast eine Melodie nennen.", "Vier. In der Mitte ist eine Lücke, und sie klingt auch.", "Fünf. Nachts hörst du, was fehlt.", "Sechs. Jetzt hörst du die Richtung.", "Sieben. Es ist kein Lied. Es ist eine Frage."][clampi(n - 1, 0, 6)], 3, 60 + 20 * n, "glockensplitter"]
 ## Manche Funde gibt es je Waffe der Hauptfigur: "bente" wird zu "bente_klinge"
 static func fuer_held(id: String, h: Hero) -> String: return Dinge.JE_WAFFE[id][h.waffentyp()] if Dinge.JE_WAFFE.has(id) else id
 static func einzel(id: String) -> Dictionary:
@@ -44,7 +51,7 @@ static func _sammle(o: Dictionary, x: Dictionary) -> void:
 
 ## Bild ohne Ordner. Alte Gegenstaende ohne Grundtyp nehmen ihren ersten Namensteil.
 static func bild(it: Dictionary) -> String:
-	if it.has("einzel"): return it.einzel if EINZEL.has(it.einzel) else Dinge.FUNDE[it.einzel][11]
+	if it.has("einzel"): return it.einzel if EINZEL.has(it.einzel) else _quelle(it.einzel)[11]
 	return Dinge.BASIS[it.basis].bild if Dinge.BASIS.has(it.get("basis", "")) else Dinge.id_von(str(it.get("name", "")).get_slice(" ", 0))
 
 # --- Wuerfeln ---

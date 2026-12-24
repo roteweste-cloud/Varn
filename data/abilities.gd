@@ -144,7 +144,8 @@ const BASE := {
 }
 ## eigen = Eigenschaften eines Gegners, hoechstens zwei, die Regeln stehen in Rules.eigen:
 ## gepanzert, schwarm, stuetzer (je true), anfaellig und widersteht (Listen von Schulen). Metall leitet Blitz, Menschen bluten.
-const UNITS := {
+static var UNITS: Dictionary = Kampagne.dazu(UNITS_PROLOG, "UNITS")
+const UNITS_PROLOG := {
 	"held": {"name": "Joris", "team": 0, "look": "held", "hp": 220, "base": 13, "armor": 20, "poise": 60, "speed": 5.2, "idle": "Sword_Idle", "slots": {"attack": "hieb", "core": "gezeitenschnitt"}, "range": 1.9, "ai": "aggressiv"},
 	"hedda": {"name": "Hedda", "team": 0, "look": "hedda", "hp": 320, "base": 10, "armor": 60, "poise": 100, "speed": 5.0, "idle": "Idle_Shield", "slots": {"attack": "axthieb", "core": "schildstoss"}, "range": 1.8, "ai": "defensiv"},
 	"sefka": {"name": "Sefka", "team": 0, "look": "sefka", "hp": 165, "base": 11, "armor": 10, "poise": 40, "speed": 5.4, "idle": "Idle", "slots": {"attack": "harpune", "core": "widerhaken"}, "range": 8.5, "ai": "unterstützend"},
@@ -198,7 +199,8 @@ const KLASSEN := {
 static func klassenname(k: String, gestalt := "") -> String: return KLASSEN[k]["name_w" if gestalt == "w" else "name"]
 
 ## Gefaehrten: Klasse fuer Ausruestung und Haltung, eigener Baum (baum, siehe PathsEigen), eigene Werte und Eigenheit
-const GEFAEHRTEN := {
+static var GEFAEHRTEN: Dictionary = Kampagne.dazu(GEFAEHRTEN_PROLOG, "GEFAEHRTEN")
+const GEFAEHRTEN_PROLOG := {
 	"hedda": {"klasse": "bergungsmeisterin", "titel": "Bergungsmeisterin", "waffe": "axt", "attr": {"kraft": 3, "gewandt": 1, "geist": 1, "zaeh": 5, "gespuer": 2}, "vorschlag": ["rammbock", "zu_mir"]},
 	"sefka": {"klasse": "netzfaengerin", "titel": "Fischerin", "baum": "sefka", "waffe": "harpune", "attr": {"kraft": 2, "gewandt": 4, "geist": 1, "zaeh": 2, "gespuer": 4}, "vorschlag": ["fangnetz", "leine_aus"],
 		"eigenheit": ["Erster Wurf", "Trifft Sefka einen unverletzten Gegner, ist der Treffer kritisch und zeichnet ihn für 5 s.", {}, {"regel": "erster_wurf"}]},

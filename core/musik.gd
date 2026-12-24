@@ -3,6 +3,8 @@ extends Node
 ## Ein Boss reisst das ab: ein Schlag, ein Atemzug Stille, dann sein eigenes Stueck, das mit seinen Phasen waechst. Danach erst Ruhe, dann das Gebiet.
 ## Beim Gebietswechsel blenden zwei solche Buendel ineinander. In der taktischen Pause klingt alles gedaempft.
 const STILL := -60.0
+## Stuecke, die es noch nicht gibt, klingen solange nach einem verwandten Ort
+const ERSATZ := {"karr": "watt", "treib": "kai", "sirr": "archiv", "umbra": "turm", "salm": "markt", "ansil": "watt", "nacht": "archiv", "schiff": "kai"}
 const NUR_ALLEIN := ["titel", "flucht", "abspann"]
 var jetzt := ""
 var lage := 0   # 0 Erkundung, 1 Kampf, 2 Boss
@@ -39,7 +41,7 @@ func spiele(n: String) -> void:
 	if n == jetzt and boss == "" and _ruhe <= 0.0: return
 	_boss_weg(); _ruhe = 0.0; jetzt = n; _beginne()
 func _beginne() -> void:
-	var n := jetzt; lage = 0; _nach = 0.0
+	var n := jetzt if ResourceLoader.exists("res://audio/musik/%s.wav" % jetzt) else str(ERSATZ.get(jetzt, "kai")); lage = 0; _nach = 0.0
 	if is_instance_valid(_pl): _alt.append(_pl)
 	var b := AudioStreamSynchronized.new(); var li: Array = [n] if n in NUR_ALLEIN else [n, "kampf"]; b.stream_count = li.size()
 	for i in li.size(): b.set_sync_stream(i, _schicht(li[i])); b.set_sync_stream_volume(i, 0.0 if i == 0 else STILL)

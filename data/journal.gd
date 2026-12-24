@@ -1,7 +1,8 @@
 class_name Journal
 ## Tagebuch der Reise: kurze Eintraege nach Gebiet, geschrieben von State, Gespraechen und Gebieten. Liegt als State.journal im Spielstand.
 ## Eintrag: {art, g = Gebiet, text, q = Auftrag, name, folgen = [[Figur, stimmt zu]]}
-const CHRONIK := {
+static var CHRONIK: Dictionary = Kampagne.dazu(CHRONIK_PROLOG, "CHRONIK")
+const CHRONIK_PROLOG := {
 	"abstieg": ["Heute Nacht geht das Meer weg. Unter dem Banner gibt es Marken.", "Eine Marke für zwei. Sefka und ich.", "Unten im Watt. Das Stadttor liegt im Osten.", "Durch das Tor. Tiefvarn gibt es wirklich."],
 	"markt": ["Zum Archiv geht es durch den Zollhof, und das Tor ist zu.", "Der Zöllner hat aufgehört zu zählen."],
 	"archiv": ["Irgendwo hier steht mein Name. Ein Rad im Lesesaal stellt das Wasser.", "Der Schlüssel zum Magazin ist da. Es liegt auf dem Beckengrund.", "Mit der Kurbel geht das Rad bis auf Flut. Dann tragen die Flöße bis zur Kapelle.", "Mein Name steht im Taufbuch. Das Kind der Glöcknerin, versprochen an die Glocke.", "Das Archiv liegt hinter uns."],
@@ -11,7 +12,8 @@ const CHRONIK := {
 	"marke": ["Gretes Mantel steckt im Schlickfresser, und ihre Marke steckt im Mantel.", "In der Tasche waren vier Marken, nicht eine.", "Gretes Trupp ist gezählt."],
 	"lichter": ["Ich trage Ivens Licht. Es darf nicht ausgehen.", "Alle drei Laternen brennen. Bei der dritten stand jemand.", "Iven weiß, wer da war."],
 }
-const BOSS := {"schlickfresser": "Der Schlickfresser frisst nichts mehr.", "bente": "Bente Karsk ist geschlagen.", "aktenfresser": "Der Aktenfresser liegt zwischen seinen Akten.", "zoellner": "Der Zöllner von Tiefvarn ist gefallen.", "stimme": "Die Stimmgeberin ist verstummt."}
+static var BOSS: Dictionary = Kampagne.dazu(BOSS_PROLOG, "BOSS")
+const BOSS_PROLOG := {"schlickfresser": "Der Schlickfresser frisst nichts mehr.", "bente": "Bente Karsk ist geschlagen.", "aktenfresser": "Der Aktenfresser liegt zwischen seinen Akten.", "zoellner": "Der Zöllner von Tiefvarn ist gefallen.", "stimme": "Die Stimmgeberin ist verstummt."}
 const MAX := 400
 static var _antwort := {}    # zuletzt gegebene Antwort, bis jemand darauf reagiert
 
@@ -28,6 +30,7 @@ static func ankunft(g: String) -> void:
 static func gefaehrte(u: String, kommt: bool) -> void:
 	if u == "held" or not State.helden.has("held") or State.journal.is_empty(): return   # fertige Trupps fuer Tests schreiben kein Tagebuch
 	_dazu("kommt" if kommt else "geht", "%s geht mit." % State.helden[u].name if kommt else "%s ist nicht mehr dabei." % State.helden[u].name, {"name": State.helden[u].name})
+static func fund(w: String, n: int) -> void: _dazu("fund", "%s. %s" % [Kampagne.WERKE[w].teile[n - 1][0], Kampagne.WERKE[w].teile[n - 1][1]], {"name": Kampagne.WERKE[w].name})
 static func sieg(u: String) -> void: if BOSS.has(u): _dazu("boss", BOSS[u])
 ## Eine Antwort wird erst zum Eintrag, wenn ein Gefaehrte darauf reagiert
 static func antwort(wer: String, text: String) -> void: _antwort = {"wer": wer, "text": text}
@@ -47,11 +50,12 @@ static func folgen(e: Dictionary) -> String:
 	return ", ".join(o) + "."
 static func _und(l: Array) -> String: return str(l[0]) if l.size() == 1 else ", ".join(l.slice(0, -1)) + " und " + str(l[-1])
 
-const ORT := {"abstieg": "kai", "kerze": "kai", "marken": "kai", "markt": "markt", "lichter": "markt", "marke": "markt", "archiv": "archiv", "glocke": "turm"}
+static var ORT: Dictionary = Kampagne.dazu(ORT_PROLOG, "ORT")
+const ORT_PROLOG := {"abstieg": "kai", "kerze": "kai", "marken": "kai", "markt": "markt", "lichter": "markt", "marke": "markt", "archiv": "archiv", "glocke": "turm"}
 ## Staende aus der Zeit vor dem Tagebuch: aus den Auftraegen nachgetragen, Gebiet fuer Gebiet
 static func nachtragen() -> void:
 	var war := State.gebiet; State.journal = []
-	for g: String in Gebiete.D:
+	for g: String in Gebiete.PROLOG:
 		State.gebiet = g; var ids := ORT.keys().filter(func(q: String) -> bool: return ORT[q] == g and int(State.quests.get(q, 0)) > 0); if ids.is_empty() and g != war: continue
 		ankunft(g)
 		for q: String in ids: for s in int(State.quests[q]): auftrag(q, s + 1)

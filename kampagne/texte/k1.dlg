@@ -1,0 +1,1277 @@
+# Kapitel 1. Karr nehmen jedes Wort, wie es dasteht
+=== k1_morgen
+@start
+~ stille 0.8
+erzaehler: Der Kai ist trocken. Jemand hat Bänke aus der Kirche geholt, damit die Leute, die heute Nacht heraufgekommen sind, irgendwo sitzen können.
+harm: Drei Teller. Einer für dich, einer für das Mädchen und einer für die Mutter von dem Mädchen, die jünger ist als das Mädchen. Ich frage nicht.
+sefka: Sie ist elf Jahre jünger.
+harm: Ich habe gesagt, ich frage nicht.
+{flag:ausgang=1} erzaehler: Von der Stadt her riecht es nach nassem Putz. In der unteren Gasse steht das Wasser einen Fuß hoch und geht nicht mehr weg.
+{flag:ausgang=2} erzaehler: Von unten läutet es, leise, alle paar Atemzüge. Die Leute haben schon aufgehört hinzuhören. Du nicht.
+{flag:ausgang=3} harm: Kind. Komm essen, Kind.
+{flag:ausgang=3} erzaehler: Sie macht jedes Mal eine kleine Pause davor, als wäre dort eine Stufe, die gestern noch da war.
+sefka: Am Steg liegt ein Schiff. Der Mann davor steht da, seit es hell ist. Er hat noch kein einziges Mal das Bein gewechselt.
+! quest k1_ruf 1
+-> ende
+=== k1_obrecht
+@start
+{quest:k1_ruf>=2} -> bereit
+{flag:obrecht_kennt} -> wer
+erzaehler: Er ist zwei Köpfe größer als du. Auf dem Rücken trägt er etwas wie ein gewölbtes Dach. Auf dem Kopf sitzt eine Strickmütze, die einem viel kleineren Menschen gepasst hat.
+obrecht: Guten Tag. Ist er fertig?
+> Wer? -> wer ! flag obrecht_kennt
+> Was machen Sie hier? -> wer ! flag obrecht_kennt
+@wer
+obrecht: Varn hat gesagt: Wir schicken jemanden. Das war vor dreihundertdreiundsechzig Jahren, im Herbst, an einem Dienstag. Wir haben gewartet.
+sefka: Dreihundertdreiundsechzig Jahre.
+obrecht: Es wurde keine Uhrzeit genannt.
+> Und warum kommen Sie jetzt? -> jetzt
+> Das hat sich bestimmt erledigt. -> erledigt
+@erledigt
+obrecht: Ist er angekommen?
+> Vermutlich nicht. -> jetzt
+@jetzt
+obrecht: Heute Nacht hat unsere Glocke falsch geschlagen. Da hat die Älteste gesagt: Jemand soll nachsehen, wo er bleibt. Ich bin jemand.
+{flag:ausgang=3} obrecht: Man hat mir auch gesagt, er hätte einen Namen. Den hat man vergessen. Das ist ungewöhnlich. Wir vergessen selten.
+obrecht: Der Herr am Tisch hat ein Blatt darüber. Er liest es seit einer Stunde. Es ist ein kurzes Blatt.
+-> ende
+@bereit
+{flag:k1_hedda_dabei} obrecht: Es sind genug. Das Schiff trägt mehr. Aber es sind genug.
+obrecht: Wir legen ab, wenn du an Bord bist. Vorher legen wir nicht ab.
+{herkunft:werft} > [Werft] Ich habe noch nie ein Schiff gesehen, das gewachsen ist. -> schiff
+> Gleich. -> gleich
+> Wir gehen an Bord. -> ende
+@schiff
+obrecht: Es war mein Onkel.
+~ stille 1.2
+obrecht: Ein kleinerer Teil davon war meine Tante.
+-> ende
+@gleich
+erzaehler: Er nickt, stellt die Füße nebeneinander und sieht dich an. Du begreifst, dass er damit angefangen hat zu warten.
+-> ende
+=== k1_pell
+@start
+{quest:k1_ruf>=2} -> danach
+{!flag:obrecht_kennt} pell: Einen Augenblick. Hier ist ein ... Vorgang. Haben Sie schon mit dem Herrn am Steg gesprochen? Bitte sprechen Sie mit ihm. Er blinzelt so selten.
+{!flag:obrecht_kennt} -> ende
+erzaehler: Vor Pell liegt ein einzelnes Blatt. Er hat es mit der Kaffeetasse, dem Tintenfass und beiden Händen beschwert, als könnte es sonst weggehen.
+pell: Es stimmt. Es ist unsere Ausfertigung. Unser Siegel, unser Papier. „Varn schickt jemanden.“ Unterschrieben, gestempelt, abgelegt.
+> Und wen? -> wen
+> Unter was war es abgelegt? -> wo
+@wo
+pell: Unter „Erledigt“.
+-> wen
+@wen
+pell: Das ist ja das ... Hier unten stand es. Jemand. Dann ein Komma. Dann kommt ein Loch. Kein Mäuseloch, wenn Sie das denken. Mäuse schneiden nicht gerade.
+sefka: Zeigen Sie mal.
+erzaehler: Sie hält das Blatt gegen die Sonne. Das Loch ist so breit wie ein Wort und ein halbes.
+pell: Dahinter geht es weiter. „... in der Nacht, da man es braucht. Es soll fragen können.“
+~ blick pell held
+pell: Ich will nichts unterstellen. Es war gestern Nacht. Und Sie fragen ziemlich viel.
+> Sie meinen, das bin ich. -> ich
+> Soll doch jemand anderes gehen. -> anderer
+@anderer
+pell: Ich habe herumgefragt. Der Rat hat sich für nicht zuständig erklärt. Einstimmig. Es ging sehr schnell, sonst brauchen sie für das Protokoll schon einen Vormittag.
+-> ich
+@ich
+pell: Varn hat bei den Karr genau ein Mal etwas versprochen. Ich würde es gern abheften. Diesmal richtig.
+{flag:kassenbuch} pell: Ich habe in letzter Zeit so vieles gefunden, das unter „Erledigt“ lag.
+> Gut. Ich gehe. -> gut
+> Ich gehe mit, aber nicht für das Amt. -> gut
+@gut
+erzaehler: Er schreibt etwas, streut Sand darauf und reicht es dir. Es ist eine Marke aus Papier. „Jemand“, steht darauf.
+pell: Es ist nur für den Vorgang.
+! quest k1_ruf 2; flag pell_papier
+-> ende
+@danach
+pell: Zwölf Tage hin, zwölf zurück, dazu die Zeit, in der etwas dazwischenkommt. Ich habe Sie für den Monat ausgetragen. Ich trage Sie wieder ein. Ich habe es mir mit Tinte vorgenommen.
+-> ende
+=== k1_hedda
+@start
+{flag:k1_hedda_nein} hedda: Fährt das Schiff noch? Ja. Steht ein Platz leer? Das musst du mir sagen.
+{flag:k1_hedda_nein} -> bitte
+erzaehler: Hedda steht mit dem Rücken zur Treppe, zum ersten Mal, seit du sie kennst. Sie sieht zum Schiff.
+hedda: Wie viele stehen an der Reling? Neun. Wie viele tragen eine Mütze?
+sefka: Einer.
+hedda: Einer. Blau und grau, zwei rechts, zwei links. Beim dritten Bund fehlt eine Masche, weil einer beim Stricken gelacht hat.
+> Jost. -> jost
+> Vielleicht gibt es zwei solche Mützen. -> zwei
+@zwei
+hedda: Mit derselben fehlenden Masche?
+-> jost
+@jost
+hedda: Vor dreiunddreißig Jahren hing er unter mir am Seil. Wie schwer? Zwei Zentner mit Stiefeln. Wie lange kann man das halten? Nicht so lange.
+erzaehler: Sie macht eine kleine Bewegung mit der rechten Hand. Es ist die Bewegung, mit der man Brot schneidet.
+hedda: Tote haben keine Mützen auf. Nicht auf anderen Köpfen.
+-> bitte
+@bitte
+hedda: Frag ihn, woher er sie hat. Ich kann das gerade nicht. Wie viele Plätze hat das Schiff?
+{flag:grund_glocke} hedda: Du bist wegen einer Glocke hinuntergegangen. Ich gehe wegen einer Mütze. Lach nicht.
+> Einen für dich. Komm mit. -> komm ! quest k1_muetze 1; beitritt hedda; flag k1_hedda_dabei; platz 2
+> Lass mich zuerst fragen. -> spaeter ! flag k1_hedda_nein
+@komm
+hedda: Wer zählt die Treppe, wenn ich weg bin?
+harm: Ich.
+hedda: Du verzählst dich.
+harm: Dann sind es eben mehr. Geh.
+-> ende
+@spaeter
+hedda: Dann warte ich hier. Kann ich das? Ja. Mach ich es gern? Weitergehen.
+-> ende
+=== k1_harm
+@start
+{flag:k1_harm} harm: Nicht im Zug stehen auf dem Schiff. Und wenn dir jemand etwas anbietet, das sich noch bewegt, sag Danke und iss es schnell.
+{flag:k1_harm} -> ende
+harm: Du fährst also.
+> Woher weißt du das? -> weiss
+> Ich habe noch nichts gesagt. -> weiss
+@weiss
+harm: Du hast den Teller zum Fass gebracht. Das machst du immer, bevor du etwas tust, das mir nicht gefällt.
+{flag:v_marken=1} erzaehler: Um ihren Hals hängt eine grün angelaufene Marke. Sie hat sie nicht unter die Schürze gesteckt.
+{flag:v_marken=2} erzaehler: Die eine Schürzentasche hängt tiefer als die andere. Sie legt ab und zu die Hand darauf, ohne hinzusehen.
+{flag:v_marken=3} harm: Ich war eben noch beim Pell. Vier Gold. Es ist gut, wenn etwas bleibt, wie es ist.
+harm: Als du klein warst, hast du mal eine Woche lang gepackt. Eine Decke, einen Löffel, ein Stück Brot. Du bist nie weiter gekommen als bis zur Laterne.
+> Was hast du gemacht? -> brot
+> Diesmal komme ich weiter. -> brot
+@brot
+harm: Jeden Abend neues Brot hineingelegt. Du solltest ja nicht verhungern, falls du es ernst meinst.
+erzaehler: Sie drückt dir ein Bündel in die Hand. Eine Decke, ein Löffel, ein Stück Brot.
+! flag k1_harm; flag harms_loeffel; trank 1
+-> ende
+=== k1_maren
+@start
+{flag:k1_maren} maren: Sag ihr, sie soll den Kragen hochschlagen. Nein. Sag es ihr nicht.
+{flag:k1_maren} -> ende
+erzaehler: Maren sitzt auf den Stufen und wringt ein Paar Strümpfe aus. Sie sehen aus wie von gestern. Das sind sie auch, wenn man anders zählt.
+maren: Sie hat mir erklärt, wie der neue Kran funktioniert. Meine Tochter. Mir. Ich habe genickt.
+sefka: Der Kran ist zwanzig Jahre alt.
+maren: Siehst du.
+> Wie ist es, wieder oben zu sein? -> oben
+> Sefka will mit auf das Schiff. -> mit
+@oben
+maren: Laut. Und alle Leute, die ich kenne, haben ihre Eltern im Gesicht.
+-> mit
+@mit
+maren: Sie hat mich gefragt, ob ich allein zurechtkomme. Sie hat das ganz ernst gefragt. Mit einer Hand an der Hüfte.
+{flag:einig} maren: Bis gestern war sie sieben. Bring sie mir nicht zu alt zurück.
+{!flag:einig} maren: Ihr zwei habt euch dort unten über mich gestritten. Ich habe es gehört. Ihr wart beide sehr laut und beide sehr freundlich, wenn man die Wörter weglässt.
+sefka: Mama. Ich stehe hier.
+maren: Ich weiß. Ich übe noch.
+! flag k1_maren
+-> ende
+=== k1_rike
+@start
+{flag:k1_rike} rike: Guter Wind heute. Nutzt ihn. Morgen dreht er, darauf würde ich eine Lizenz verwetten.
+{flag:k1_rike} -> ende
+rike: Ihr fahrt mit den Panzern? Dann merkt euch: Wenn der Große sagt, es ist tief genug, ist es tief genug. Wenn er nichts sagt, fragt nach.
+> Du kennst dich aus. -> kenn
+> Wer bist du? -> kenn
+@kenn
+rike: Rike Vossen. Ich lotse hier, seit ich ins Ruder greifen konnte, ohne auf eine Kiste zu steigen. Wer nach Westen will, soll sich hinter der dritten Sandbank südlich halten. Steht auf keiner Karte. Hab ich von meinem Mann.
+{quest:marken>=1} erzaehler: Du denkst an einen Kopf im Schlick vor Tiefvarn und an eine freundliche Stimme, die nach dem Weg gefragt hat.
+> Danke. Was kostet der Rat? -> kostet
+> Fährt dein Mann auch zur See? -> mann
+@mann
+rike: Er steht im Buch. Bei den Neunundzwanzig.
+erzaehler: Sie sagt es wie eine Adresse.
+rike: Du hättest nichts anderes sagen können. Sag also nichts. Dritte Sandbank, südlich halten.
+! flag k1_rike; flag rike_mann
+-> ende
+@kostet
+rike: Nichts. Wir sind doch hier nicht bei Karsk.
+! flag k1_rike
+-> ende
+=== k1_nele
+@start
+{flag:jonte_tot} nele: Ich zähle noch. Hedda hat gesagt, wenn man nicht weiterweiß, soll man bei eins anfangen.
+{flag:jonte_tot} -> tot
+{flag:jonte_da} nele: Papa schläft. Er hat im Schlaf die Stiefel an. Ich habe sie ihm nicht ausgezogen, falls er noch mal losmuss.
+{flag:jonte_da} -> da
+nele: Ich kann meinen Namen schreiben. Guck.
+erzaehler: Auf dem Pflaster steht mit Kreide NELE. Das zweite E ist größer als das erste.
+nele: Pell hat gesagt, was geschrieben ist, geht nicht verloren.
+-> name
+@tot
+> Darf ich mitzählen? -> zaehl
+> Ich komme wieder, Nele. -> wieder
+@zaehl
+erzaehler: Ihr zählt zusammen bis neunundzwanzig. Dann hört sie auf und sieht dich an, und du merkst, dass sie wissen will, ob es danach weitergeht.
+held: Dreißig.
+nele: Dreißig.
+! flag nele_gezaehlt
+-> name
+@wieder
+nele: Sagst du das nur?
+> Nein. -> name ! flag nele_wort
+> Ich hoffe es. -> name
+@da
+nele: Fährst du weg? Schreib deinen Namen auf, bevor du gehst. Pell sagt, dann kann man nicht verloren gehen.
+-> name
+@name
+{flag:ausgang=3} erzaehler: Du nimmst die Kreide und schreibst ihn hin. Als du aufstehst, ist das Pflaster leer. Nur die Kreide ist kürzer.
+{flag:ausgang=3} nele: Dann merk ich mir eben, wo er stand.
+{!flag:ausgang=3} erzaehler: Du schreibst deinen Namen neben ihren. Sie verbessert ein R.
+! flag nele_name
+-> ende
+=== k1_ollo
+@start
+ollo: Frisch, frisch, frisch! Ebbware! Alles heute Nacht noch unter Wasser gewesen, heute Morgen schon im Angebot, das nenne ich Umschlag!
+{flag:ollo_kennt} ollo: Dir verkaufe ich nichts, du kennst mich.
+sefka: Ist das mein Netz?
+ollo: Das ist ein Netz. Es sieht deinem ähnlich. Alle Netze sehen sich ähnlich, das liegt an den Löchern.
+> Hast du etwas für eine lange Fahrt? -> laden
+> Schon gut. -> ende
+@laden
+! ereignis handel_ollo
+-> ende
+=== k1_treppe
+@start
+erzaehler: Die Ebbtreppe. Von gestern Nacht sind noch elf Stufen übrig. Auf der untersten liegt ein Schuh und sieht so aus, als würde er warten.
+{flag:ausgang=2} erzaehler: Du merkst, dass du schon auf der dritten Stufe stehst. Sefka hat zwei Finger an deinem Ärmel. Sie sagt nichts.
+{flag:bente_tot} erzaehler: Drei Leute mit Karsks Haken am Gürtel sitzen auf der Mauer und reden leise. Als du herübersiehst, hören sie auf.
+-> ende
+=== k1_ablegen
+@start
+~ stille 0.8
+erzaehler: Varn wird klein und dann flach. Dann ist es eine Linie, auf der ein Turm fehlt oder steht, je nachdem, woran man sich hält.
+{mit:hedda} hedda: Wie viele sind an Bord? Dreizehn. Wie viele wissen davon?
+{mit:hedda} sefka: Wovon?
+{mit:hedda} hedda: Zwölf.
+sefka: In der Kombüse singt jemand. Schlecht. Mit Fußnoten.
+-> ende
+=== k1_fahrt_obrecht
+@start
+{flag:k1_ueberfahrt} obrecht: Das da vorn ist Karrheim. Geh nach vorn, dann bist du früher da. Um elf Schritte.
+{flag:k1_ueberfahrt} -> ende
+obrecht: Es geht dem Schiff gut. Es geht mir gut. Der Wind ist aus Ost.
+> Woher haben Sie die Mütze? -> muetze
+> Wie sind die Karr? -> karr
+> Wie lange noch? -> lange
+@karr
+obrecht: Groß. Langsam im Herbst, schneller im Frühjahr. Wir sagen, was ist.
+> Immer? -> immer
+@immer
+obrecht: Was sollte man sonst sagen?
+sefka: Oh, da gäbe es einiges.
+erzaehler: Er denkt darüber nach. Er denkt so gründlich, dass eine Möwe sich auf ihn setzt.
+obrecht: Nein. Mir fällt nichts ein.
+-> start2
+@start2
+{quest:k1_muetze=1} > Woher haben Sie die Mütze? -> muetze
+> Wie lange noch? -> lange
+@muetze
+obrecht: Von Jost. Er hat gesagt: Halt mal. Ich halte sie.
+~ blick obrecht held
+obrecht: Er hat zweiundzwanzig Jahre bei uns gewohnt. Er war klein und hat viel gelacht, meistens über sich. Dann hat er gesagt: Halt mal. Seitdem halte ich sie auf dem Kopf. Es ist der sicherste Ort, den ich habe.
+{mit:hedda} erzaehler: Zwei Schritte hinter dir hört jemand auf zu atmen.
+> Wo ist er jetzt? -> wo
+@wo
+obrecht: Das weiß Brack. Brack wartet auf ihn. Er steht am Hafen, ganz am Rand. Man kann ihn nicht verfehlen. Er steht dort seit elf Jahren.
+{mit:hedda} hedda: Zweiundzwanzig und elf. Wie viel ist das? Dreiunddreißig. Kann ich rechnen? Leider.
+! flag muetze_gefragt; quest k1_muetze 1
+-> start2
+@lange
+obrecht: Zwölf Tage. Zehn davon sind vorbei. Wenn du dich schlafen legst, sind es alle.
+{!flag:k1_dorrin_da} erzaehler: Aus der Kombüse kommt ein Klirren, dann ein leises, sehr gebildetes Fluchen.
+! flag k1_ueberfahrt; stunden 280
+-> ende
+=== k1_fahrt_dorrin
+@start
+{flag:k1_dorrin_da} -> spaeter
+erzaehler: Hinter dem Herd sitzt Dorrin Asch auf einem Sack Zwieback. Er trägt noch immer den teuren Mantel. Schuhe hat er auch jetzt keine.
+{flag:dorrin_ertappt} dorrin: Bevor du etwas sagst. Ich habe gestern Nacht ein Blatt aus einem Buch gerissen, das mir nicht gehörte, und es jemandem gegeben, dem es auch nicht gehörte. Das ist die kurze Fassung. Die lange ist schlimmer.
+{!flag:dorrin_ertappt} dorrin: Ah! Du. Hervorragend. Ich bin eingeladen. Beinahe. Man hat mich nicht ausdrücklich ausgeladen, und bei den Karr ist das, wie ich höre, dasselbe.
+sefka: Du bist ein blinder Passagier.
+dorrin: Ich sehe ausgezeichnet!
+> Warum bist du hier? -> warum
+> Wo sind deine Schuhe? -> schuhe
+@schuhe
+dorrin: Der eine auf der Ebbtreppe, der andere ist eine längere Geschichte.
+-> warum
+@warum
+{!flag:sechs_glocken} dorrin: Weil heute Nacht noch andere Glocken geschlagen haben! Sechs! Hier, ich habe die Richtungen notiert, nimm das, bevor ich es verliere, ich verliere alles, was ich nicht verschenke.
+{flag:sechs_glocken} dorrin: Wegen deiner Glocken! Du hast sie auch gehört. Westen, Norden, und so weiter. Sechs Peilungen, sechs Striche auf der Karte, und jeder endet an einer Stadt. Bis auf den letzten.
+> Und wo endet der? -> letzter
+@letzter
+erzaehler: Er breitet eine Karte auf dem Zwieback aus. Fünf Striche laufen zu fünf Städten. Der sechste läuft weit nach draußen und endet in einem Tintenfleck.
+dorrin: Dort ist ein Fleck. Schön, es ist ein Fleck, dachte ich, einer hat gekleckst. Also habe ich eine andere Karte genommen. Eine ältere. Eine aus einem anderen Haus.
+sefka: Und?
+dorrin: Auch ein Fleck. An derselben Stelle. Ich habe inzwischen neun Karten. Die Leute kleckern sehr genau.
+! flag peilung; flag sechs_glocken
+> Du kannst bleiben. Aber keine Geheimnisse. -> bleib
+> Beim nächsten Hafen gehst du von Bord. -> geh
+@bleib
+dorrin: Keine Geheimnisse. Gut. Ja. Dann sage ich gleich: Ich habe dir eins verschwiegen und sage dir noch nicht, welches. Aber dass es eins gibt, weißt du jetzt. Das ist doch schon etwas!
+! flag k1_dorrin_da; zust dorrin 5
+-> ende
+@geh
+dorrin: Das ist dein gutes Recht. Zwölf Tage habe ich ja noch, um unentbehrlich zu werden. Zehn. Zwei.
+! flag k1_dorrin_da; flag dorrin_geduldet; zust dorrin -3
+-> ende
+@spaeter
+dorrin: Ich bleibe an Bord, wenn ihr geht. Ich zeichne die Küste ab. Und falls jemand fragt, ich bin der Koch.
+sefka: Ich habe deine Suppe gegessen.
+dorrin: Falls jemand anderes fragt.
+-> ende
+=== k1_ankunft
+@start
+~ stille 0.8
+erzaehler: Karrheim sieht aus wie ein Strand, an dem ein Riese seine Muscheln vergessen hat. Dann öffnet sich in der größten Muschel eine Tür, und jemand stellt einen Eimer hinaus.
+sefka: Darin wohnen sie.
+erzaehler: Am Rand der Mole steht einer mit dem Rücken zu euch und sieht aufs Meer. In der Mitte steht eine Schlange. Vorn an der Schlange ist nichts.
+{mit:hedda} hedda: Am Rand. Wie lange kann einer so stehen?
+{!mit:hedda} sefka: Der am Rand. Das muss Brack sein.
+! flag schiff_da; quest k1_ruf 3
+-> ende
+=== k1_meister
+@start
+{flag:k1_meister} karr: Die Schalenstadt liegt oben. Es sind vierhundertzwölf Schritte. Für dich mehr.
+{flag:k1_meister} -> wahl
+karr: Halt. Was führst du ein?
+> Nichts. Nur mich. -> nichts
+> Eine Frage. -> frage
+@nichts
+erzaehler: Er schreibt „sich“ auf eine Tafel und legt dir ein Maßband um die Schultern.
+karr: Ein Stück. Mittelgroß. Verderblich?
+> Nicht mehr als andere. -> ok
+@frage
+karr: Fragen sind zollfrei. Antworten kosten manchmal etwas.
+-> ok
+@ok
+karr: Du kommst aus Varn. Du bist jemand. Dann bist du dreihundertdreiundsechzig Jahre zu spät. Ich muss das aufschreiben. Ich habe eine Spalte dafür. Sie ist nie benutzt worden.
+! flag k1_meister; karte k1_schalen
+-> wahl
+@wahl
+{!flag:k1_w_meister} > Hat eben der Boden gebebt? -> beben
+{!flag:k1_hinweis_mole} > Worauf wartet die Schlange? -> schlange
+> Danke. -> ende
+@beben
+erzaehler: Er sieht auf den Boden, auf die Tafel und auf seine Uhr.
+karr: Es ist Viertel nach neun.
+> Das habe ich nicht gefragt. -> druck
+> Aha. -> wahl
+@druck
+karr: Nein. Das hast du nicht. Ich habe trotzdem darauf geantwortet.
+> Weißt du, dass der Boden lebt? -> lebt
+> Lassen wir das. -> wahl
+@lebt
+~ stille 1.4
+karr: Ja.
+erzaehler: Er sieht sich um, so schnell ein Karr das kann.
+karr: Sag es den anderen nicht. Sie würden sich erschrecken. Ich bin der Einzige, der es weiß.
+! flag k1_w_meister; plus k1_weiss 1
+-> wahl
+@schlange
+karr: Auf jemanden, der gleich wiederkommt. Das hat er gesagt. Mehr weiß man nicht. Hinten anstellen.
+! flag k1_hinweis_mole
+-> wahl
+=== k1_brack
+@start
+{flag:brack_kennt & flag:fort_brack} -> wartet
+{flag:brack_kennt} -> wahl
+erzaehler: Moos wächst auf seiner Schulter. Zwischen seinen Füßen ist der Stein heller als überall sonst.
+brack: Du stehst in meiner Sicht.
+> Entschuldigung. -> weg
+> Bist du Brack? -> brack
+@weg
+erzaehler: Du trittst zur Seite. Er sieht wieder hinaus.
+brack: Danke. Nichts.
+-> brack
+@brack
+brack: Ja. Ein Meter einundneunzig ohne Schale. Baumeister. Ich warte.
+> Auf Jost. -> jost
+> Worauf? -> jost
+@jost
+brack: Er hat gesagt: Warte hier, ich hole nur Holz. Das war vor elf Jahren und vier Tagen. Das Holz liegt vierhundert Schritte entfernt. Ich habe überlegt, ob er schwer trägt.
+{mit:hedda} ~ blick hedda brack
+{mit:hedda} hedda: In welche Richtung ist er gegangen?
+{mit:hedda} brack: Zum Ohr. Du hast seine Augenbrauen beschrieben bekommen. Von ihm. Du bist die Frau, die schneidet.
+{mit:hedda} hedda: Das hat er erzählt.
+{mit:hedda} brack: Oft. Er hat es immer gut erzählt.
+! flag brack_kennt; quest k1_muetze 2
+-> wahl
+@wahl
+{!flag:brack_nachgehen} > Warum bist du nicht nachsehen gegangen? -> nachgehen ! flag brack_nachgehen
+{!flag:k1_w_brack} > Lebt der Dritte Rücken? -> lebt
+{!flag:brack_haus} > Was baust du? -> baut ! flag brack_haus
+{quest:k1_ruf>=3} > Komm mit. Wir suchen ihn zusammen. -> komm
+> Bis später. -> ende
+@nachgehen
+brack: Er hat gesagt: Hier. Wenn er kommt, und ich bin dort, dann hat er gelogen, und ich habe ihn dazu gemacht.
+~ stille 1.0
+brack: Ich habe am dritten Tag gewusst, dass etwas nicht stimmt. Ich habe am vierten Tag nichts gewusst, was besser wäre als hier.
+-> wahl
+@lebt
+brack: Ja. Ich baue auf ihm. Ich habe es beim ersten Fundament gemerkt. Er hat gezuckt.
+> Wer weiß es noch? -> wer
+@wer
+brack: Niemand. Ich wollte es melden. Niemand hat gefragt.
+! flag k1_w_brack; plus k1_weiss 1
+-> wahl
+@baut
+brack: Häuser. Aus Leuten, die keine Schale mehr brauchen. Das ist besser, als es für dich klingt. Man zieht zu jemandem, den man kannte.
+-> wahl
+@komm
+brack: Dann ist hier niemand.
+> Ich sage Obrecht, dass er hier warten soll. -> obrecht
+> Jost ist tot, Brack. Du weißt es. -> tot
+> Ich bringe dich zurück an diese Stelle. Ich verspreche es. -> wort
+@obrecht
+erzaehler: Er sieht zu Obrecht hinüber. Er misst ihn mit den Augen, Schulterbreite, Standfläche.
+brack: Er hat die Mütze. Jost würde ihn erkennen. Das ist gut überlegt.
+! flag brack_obrecht; zust brack 6
+-> dabei
+@tot
+~ stille 1.6
+brack: Ich weiß, dass er nicht kommt. Dass er tot ist, weiß ich nicht. Das sind zwei Sätze.
+brack: Ich komme mit. Damit es einer wird.
+! zust brack 2
+-> dabei
+@wort
+brack: Du hast „verspreche“ gesagt. Weißt du, dass du auf einem Karr stehst, wenn du das sagst?
+erzaehler: Er meint den Boden. Er meint es wörtlich.
+! flag brack_wort; zust brack 4
+-> dabei
+@dabei
+erzaehler: Er hebt einen Fuß. Es knackt. Dann den anderen. Unter ihm bleiben zwei helle Stellen, so groß wie Teller.
+brack: Das Bein ist eingeschlafen. Vor neun Jahren.
+sefka: Und da hast du nichts gesagt?
+brack: Zu wem?
+! beitritt brack; karte k1_haeutung
+-> bitte
+@bitte
+brack: Eine Sache. Meine Großmutter liegt an den Häutungsklippen. Sie ist vierzig Jahre tot. Seit die Glocke falsch schlägt, läuft ihre Schale nachts herum. Das soll sie nicht.
+> Wir sehen nach ihr. -> ende ! quest k1_schale 1
+> Eins nach dem anderen. -> ende ! flag k1_schale_offen
+@wartet
+brack: Ich stehe wieder hier. Es ist nicht dasselbe.
+-> ende
+=== k1_schlange
+@start
+{quest:k1_gleich>=2} -> wissen
+{quest:k1_gleich=1} karrin: Du bist weggegangen. Dein Platz ist jetzt hinter mir. Das war er vorher auch.
+{quest:k1_gleich=1} -> ende
+karrin: Hinten ist hier.
+> Worauf wartet ihr? -> worauf
+> Ich will mich nicht anstellen. -> nicht
+@nicht
+karrin: Dann stehst du falsch.
+-> worauf
+@worauf
+karrin: Ich warte auf den vor mir. Der vor mir wartet auf den vor ihm. So geht das nach vorn.
+sefka: Und vorn?
+karrin: Vorn war ich noch nicht. Ich stehe erst seit neun Jahren.
+karrin: Jemand hat gesagt: Bis gleich. Es kann also jeden Moment so weit sein.
+> Ich finde heraus, wer das war. -> ende ! quest k1_gleich 1
+> Na dann, viel Glück. -> glueck
+@glueck
+karrin: Das ist kein Glück. Das ist eine Reihenfolge.
+-> ende
+@wissen
+karrin: Du hast ein Gesicht wie jemand, der etwas weiß.
+> Der Koch kommt nicht zurück. Er hat eine Stelle in Treib. -> wahrheit
+> Der Kessel da ist noch ganz. Was fehlt, ist Suppe. -> kochen
+> Jetzt. -> jetzt
+> Noch nichts Neues. -> ende
+@wahrheit
+karrin: Er hat gesagt: Bis gleich.
+> Ja. Und er hat es nicht so gemeint. -> gemeint
+@gemeint
+erzaehler: Die Schlange rückt zusammen. Einer nach dem anderen flüstert nach vorn, was du gesagt hast. Von vorn kommt etwas zurück.
+karrin: Der Erste fragt, wann er es denn dann meint.
+erzaehler: Ganz hinten stellen sich zwei Neue an. Sie haben gehört, dass es Neuigkeiten gibt.
+! versprechen k1_gleich gebrochen
+-> ende
+@kochen
+sefka: Du willst jetzt für neun Leute kochen, die keinen Hunger haben, sondern recht?
+held: Ja.
+sefka: Gib mir das Messer.
+erzaehler: Es dauert eine Stunde. Die Schlange sieht zu. Niemand sagt etwas, aber die Reihe wird gerader.
+-> suppe
+@suppe
+erzaehler: Der Erste bekommt den ersten Teller. Er trinkt ihn aus, gibt ihn zurück und geht. Er geht ganz normal, so als hätte er es eilig.
+schlange: Der Nächste.
+erzaehler: Am Ende steht die Letzte vor dem Kessel. Sie sieht hinein.
+karrin: Es ist zu wenig Salz daran.
+~ stille 1.0
+karrin: Ich hätte noch viel länger gewartet.
+! versprechen k1_gleich gehalten; zust sefka 3; zust brack 4
+-> ende
+@jetzt
+karrin: Jetzt?
+held: Jetzt.
+erzaehler: Ein Ruck geht durch die Schlange. Der Erste macht einen Schritt nach vorn, dorthin, wo nichts ist, und bleibt stehen, und nickt. Dann geht er nach Hause. Der Zweite auch.
+karrin: War das alles?
+> Ja. -> alles
+@alles
+karrin: Ich hatte es mir größer vorgestellt. Aber es war gleich.
+! versprechen k1_gleich anders
+-> ende
+=== k1_schlange2
+@start
+{quest:k1_gleich>=2} schlange: Man sagt, es gibt Neuigkeiten. Man sagt es bitte von hinten nach vorn.
+{quest:k1_gleich>=2} -> ende
+{quest:k1_gleich=1} schlange: Hier stand ein Kessel. Dahinter stand ein Mann. Er war klein, hatte runde Ohren und hat gesagt: Bis gleich. Ich war der Nächste.
+{quest:k1_gleich=1} -> ende
+schlange: Nicht drängeln.
+-> ende
+=== k1_kessel
+@start
+erzaehler: Ein Kupferkessel, neun Jahre leer. Unter dem Henkel klemmt ein Zettel. Er zeigt zur Wand, sodass ihn von der Schlange aus niemand lesen konnte.
+erzaehler: „Bin in Treib. Bessere Küche, fast keine Kundschaft über zwei Meter. Suppe war aus. Ich wollte es ihnen sagen, aber sie standen so ordentlich. Gruß, der Koch.“
+{mit:brack} brack: Er hätte die Seite mit der Schrift nach vorn drehen können.
+! quest k1_gleich 2
+-> ende
+=== k1_stein
+@start
+erzaehler: In den Stein ist ein Satz gehauen: „Hier hat Alv gesagt, er kommt wieder. Er kam wieder.“
+erzaehler: Darunter, frischer: „Es hat vier Jahre gedauert. Das hätte er dazusagen können.“
+-> ende
+=== k1_stadt
+@start
+{flag:k1_glocke_fertig} -> ende
+~ stille 0.6
+erzaehler: Auf dem Platz ist es still. Es ist die Stille von Leuten, die gerade noch geredet haben.
+erzaehler: Drei Karr stehen mitten in der Bewegung. Eine hält einen Korb. Einer hat den Mund offen. An ihren Füßen liegt Laub, das der Wind dorthin gelegt hat.
+{mit:brack} brack: Stillsteher. Es waren zwei, als ich zuletzt hier war. Das ist elf Jahre her.
+sefka: Und die Leute gehen einfach um sie herum.
+{mit:brack} brack: Man stößt sie sonst an.
+-> ende
+=== k1_still
+@start
+erzaehler: Eine Karr mit einem Korb voll Brot. Das Brot ist hart. Sie sieht jemanden an, der schon lange nicht mehr dort steht.
+{flag:tarn_verstanden} > Was wolltest du ihm sagen? -> sag
+> Weitergehen. -> ende
+@sag
+{flag:k1_still_frei} erzaehler: Der Platz ist leer. Auf dem Pflaster liegen ein paar Krümel, und ein Vogel kümmert sich darum.
+{flag:k1_still_frei} -> ende
+held: Du musst nicht wissen, ob er wiederkommt. Du kannst sagen: Ich hoffe es.
+~ stille 1.4
+erzaehler: Ihre Finger schließen sich um den Henkel.
+karrin: Ich ... hoffe es.
+erzaehler: Sie sieht in den Korb.
+karrin: Das ist kein Satz über etwas, das ist. Darf man das?
+> Ja. -> ja ! flag k1_still_frei; xp 60; zust sefka 2
+@ja
+karrin: Dann brauche ich neues Brot.
+-> ende
+=== k1_tafel
+@start
+erzaehler: Eine Tafel aus Schiefer, so hoch wie ein Haus. „Zugesagt“ steht darüber. Darunter Namen, Zahlen, Striche.
+erzaehler: „Uln baut die Treppe. Gebaut.“ „Mera kommt Donnerstag. Kam.“ „Varn schickt jemanden.“ Dahinter ist Platz gelassen. Der Platz ist poliert, weil so oft jemand mit der Hand darübergegangen ist.
+{!flag:k1_tafel} > Einen Strich hinter Varn machen. -> strich
+> Weitergehen. -> ende
+@strich
+erzaehler: Die Kreide ist so dick wie dein Handgelenk. Als du den Strich ziehst, bleibt der ganze Platz stehen.
+{mit:brack} brack: Kam.
+erzaehler: Eine alte Karr weiter hinten weint. Es klingt wie Kies in einem Eimer. Sie macht dabei kein trauriges Gesicht.
+! flag k1_tafel; xp 40; zust brack 3
+-> ende
+=== k1_laden
+@start
+{!flag:k1_laden} karr: Der Tisch hat vier Beine. Darauf liegen Dinge. Die Dinge kosten Geld.
+{!flag:k1_laden} sefka: Das ist die beste Werbung, die ich je gehört habe.
+{flag:k1_laden} karr: Es liegen weniger Dinge auf dem Tisch. Das warst du.
+! flag k1_laden
+> Zeig mir die Dinge. -> laden
+> Taugt das hier etwas? -> taugt
+{!flag:k1_w_laden} > Weißt du, was unter der Stadt ist? -> unter
+> Ich sehe mich nur um. -> ende
+@taugt
+karr: Der Helm ist gut. Der Schild ist gut. Die Lampe geht oft aus. Der Mantel ist mir unangenehm.
+-> start
+@laden
+! ereignis handel_karrladen
+-> ende
+@unter
+erzaehler: Er rückt drei Dinge gerade, die gerade lagen.
+karr: Es ist kurz vor zehn.
+> Ich weiß, dass er lebt. -> ja
+> Schon gut. -> ende
+@ja
+karr: Dann sind wir zu zweit. Ich trage das seit meiner dritten Häutung allein. Meine Frau darf es nicht erfahren. Sie bäckt.
+! flag k1_w_laden; plus k1_weiss 1
+-> ende
+=== k1_baeckerin
+@start
+{flag:k1_w_baeck} karrin: Sag es meinem Mann nicht. Er verkauft Dinge. Er ist empfindlich.
+{flag:k1_w_baeck} -> ende
+karrin: Brot. Es ist von heute. Das da ist von gestern. Ich lege sie nebeneinander, damit man es sieht.
+> Eins von heute, bitte. -> brot
+> Warum zittern die Bleche? -> blech
+@brot
+karrin: Iss es im Sitzen. Die Leute hier haben sich beim Essen schon zweimal erschrocken. In dieser Woche.
+> Worüber? -> blech
+@blech
+karrin: Es ist zehn Uhr.
+> Ihr sagt alle die Uhrzeit. Warum? -> uhr
+@uhr
+karrin: Weil sie stimmt.
+~ stille 1.0
+karrin: Man muss etwas sagen, wenn einer fragt. Und es muss stimmen. Die Uhrzeit stimmt immer.
+> Und was stimmt noch? -> noch
+@noch
+karrin: Er atmet. Alle vier Minuten. Ich backe danach. Wenn er ausatmet, geht der Teig.
+karrin: Ich bin die Einzige, die es weiß. Behalte es bitte. Es ist schwer genug für eine.
+! flag k1_w_baeck; plus k1_weiss 1
+-> ende
+=== k1_alter
+@start
+{flag:k1_w_alter} karralter: Setz dich. Du musst nicht reden. Wir haben ja schon.
+{flag:k1_w_alter} -> ende
+karralter: Ich bin alt. Zweihundertsechs. Ich sitze gern.
+> Darf ich mich dazusetzen? -> setz
+> Was wissen Sie über den Dritten Rücken? -> ruecken
+@setz
+karralter: Die Bank trägt es.
+erzaehler: Ihr sitzt eine Weile. Unter euch hebt sich der Boden, um die Dicke eines Fingernagels, und senkt sich wieder. Der Alte hebt im selben Moment den Becher vom Tisch und stellt ihn danach zurück.
+> Das haben Sie oft geübt. -> ruecken
+@ruecken
+karralter: Als ich jung war, hieß er nicht der Dritte Rücken. Er hieß Dritter. Den Rücken hat man später angehängt, damit es nach einem Berg klingt.
+karralter: Ich wollte es immer einmal sagen. Es hat niemand gefragt. Man will ja die Jungen nicht belasten.
+{flag:k1_w_baeck} sefka: Die Jungen wollen Sie nicht belasten.
+! flag k1_w_alter; plus k1_weiss 1
+-> ende
+=== k1_hauerin
+@start
+{flag:k1_hauerin} steinhauerin: Der Bruch liegt im Westen. Geh nicht barfuß. Du bist nicht barfuß. Gut.
+{flag:k1_hauerin} -> ende
+steinhauerin: Ich haue Steine. Heute nicht. Im Bruch sind Krebse, seit es bebt. So groß wie du. Einer ist so groß wie zwei von dir.
+> Wer arbeitet dann dort? -> hork
+> Wir sehen uns das an. -> hork
+@hork
+steinhauerin: Hork. Er ist Steiger. Er hat vierzig Leute mit nach unten genommen und Eisen für einen Nagel, sieben Ellen lang. Ich habe gefragt, wofür. Er hat gesagt: Damit es aufhört.
+steinhauerin: Ich habe nicht gefragt, was. Das hätte ich tun sollen. Ich bin nicht dumm, ich bin feige. Das ist kürzer.
+! flag k1_hauerin; karte k1_bruch
+-> ende
+=== k1_wenk
+@start
+{flag:wenk_kennt} -> wieder
+erzaehler: Ein schmaler Mann in einem grauen Mantel sitzt am Brunnen und wischt eine Feder ab. Er hat Tintenflecken an den Fingern, sonst ist alles an ihm sauber. Als du näher kommst, steht er auf.
+wenk: Bitte, nach Ihnen.
+erzaehler: Es gibt keine Tür. Er meint die Bank.
+> Sie sind kein Karr. -> wer
+> Kennen wir uns? -> kennen
+@kennen
+wenk: Sie mich nicht. Das ist nicht schlimm, es geht fast allen so.
+-> wer
+@wer
+wenk: Wenk. Buchprüfer. Ich sehe nach, ob aufgeht, was man vor langer Zeit aufgeschrieben hat. Sie wären überrascht, wie selten.
+sefka: Und wer bezahlt Sie dafür?
+wenk: Das ist eine ausgezeichnete Frage. Noch niemand.
+! flag wenk_kennt
+-> wahl
+@wahl
+{!flag:wenk_glocke1} > Was prüfen Sie hier? -> glocke ! flag wenk_glocke1
+{!flag:wenk_brack} > Warum legen Sie dem Mann da Geld hin? -> geld ! flag wenk_brack
+{gespuer>=4 & !flag:wenk_schrift} > [Gespür 4] Diese Schrift habe ich schon gesehen. -> schrift ! flag wenk_schrift
+> Einen guten Tag noch. -> tschuess
+@glocke
+wenk: Die Glocke. Seit einer Woche lege ich jeden Morgen ein Stück Filz an den Klöppel. Jeden Tag ein etwas dickeres.
+> Sie sind das. Sie verstimmen sie. -> stimmt
+@stimmt
+wenk: Ja.
+~ stille 1.0
+wenk: Danach hat hier noch niemand gefragt. Sie sind der Erste. Sehen Sie, die Leute haben einmal etwas weggegeben, das man nicht weggeben sollte. Ein kleines Wort. Es gehört ihnen. Ich gebe es zurück.
+sefka: Die Leute da drüben stehen still wie Pfosten!
+wenk: Ja. Das habe ich nicht vorhergesehen. Ich habe es notiert.
+{flag:ausgang=3} erzaehler: Er sieht dich an, eine Spur zu lange, und schreibt etwas auf. Auf dem Blatt ist eine Stelle heller als der Rest.
+! flag wenk_filz
+-> wahl
+@geld
+wenk: Er schuldet dem Schmied seit elf Jahren einen Hammer. Er steht nur eben am Hafen und kann es nicht erledigen. Jetzt ist es erledigt.
+> Sie zahlen fremde Schulden? -> fremd
+@fremd
+wenk: Es beruhigt mich. Andere sammeln Löffel.
+erzaehler: Er gibt dem Schmied eine Münze, nimmt Wechselgeld entgegen, zählt es und hält es dir hin.
+wenk: Drei Kupfer. Ich kann damit nichts anfangen, ich reise leicht. Möchten Sie?
+> Danke. -> nimm ! gold 3; flag wenk_geld; plus posten 1
+> Nein. -> nimmnicht ! flag wenk_geld_nein
+@nimm
+wenk: Bitte sehr. Drei Kupfer. Das notiere ich.
+sefka: Drei Kupfer notiert er.
+wenk: Gerade die.
+-> wahl
+@nimmnicht
+erzaehler: Zum ersten Mal sieht er dich an, als hätte er sich verrechnet. Es scheint ihm nicht unangenehm zu sein.
+wenk: Das passiert mir selten.
+-> wahl
+@schrift
+wenk: Das ist gut möglich. Ich habe viel geschrieben.
+> In Pells Buch. Und im Taufbuch. -> taufbuch
+@taufbuch
+wenk: Sie haben gute Augen. Sie fragen auch gut. Genau so stand es dort.
+> Wo? -> wo
+@wo
+wenk: Danach fragen Sie mich bitte noch einmal, wenn Sie mehr gesehen haben. Ich würde dann nämlich antworten, und Sie hätten nichts davon.
+! flag wenk_ahnung
+-> wahl
+@tschuess
+wenk: Den wünsche ich Ihnen auch. Und achten Sie auf den Boden.
+-> ende
+@wieder
+{flag:tarn_gerettet} wenk: Der junge Mann redet wieder. Das haben Sie gut gemacht. Ich hatte ihn schon in der linken Spalte.
+{flag:k1_hork_aus} wenk: Man sagt, Sie waren unten. Ich gehe nicht hinunter. Ich war oft genug unten.
+{!flag:tarn_gerettet & !flag:k1_hork_aus} wenk: Schön, Sie zu sehen. Ich sage das nicht zu jedem. Ich sage es zu Ihnen.
+-> wahl
+=== k1_tarn
+@start
+{flag:tarn_gerettet} -> frei
+{flag:tarn_kennt} -> wahl
+erzaehler: Ein junger Karr steht am Brunnen. Sein Mund ist offen. Auf seiner Schulter sitzt ein Vogel, der sich dort offenbar eingerichtet hat.
+tarn: Meine Mutter ...
+~ stille 2.0
+erzaehler: Mehr kommt nicht.
+{mit:brack} brack: Das ist Tarn. Sohn der Ältesten. Er hat zu mir einmal gesagt, ich sähe müde aus. Das war im zweiten Jahr. Es stimmte.
+! flag tarn_kennt
+-> wahl
+@wahl
+{quest:k1_ruecken>=2} > Deine Mutter weiß, dass der Rücken lebt. -> weiss
+> Deine Mutter ... was? -> was
+{flag:tarn_verstanden} > Sag es anders, Tarn. Sag, was du siehst. -> anders
+> Ihn in Ruhe lassen. -> ende
+@was
+tarn: Meine Mutter ...
+erzaehler: Seine Lippen suchen das nächste Wort. Es scheint keines zu geben. Unter euch hebt sich der Boden, und Tarns Augen gehen hinunter, dann zum Haus der Ältesten, dann wieder zu dir.
+! flag tarn_blick
+-> wahl
+@weiss
+erzaehler: Eine Träne läuft ihm über das Gesicht. Er blinzelt nicht.
+sefka: Er hat es herausgefunden. Und er will sagen, dass sie lügt.
+{mit:brack} brack: Diesen Satz gibt es nicht.
+{mit:brack} sefka: Doch. Meine Mutter lügt. Das ist ganz einfach.
+{mit:brack} brack: Für dich. Bei uns ist noch niemand auf der anderen Seite davon angekommen.
+{!mit:brack} erzaehler: Du verstehst es. In seiner Sprache fehlt das Wort. Er ist losgegangen und hat gemerkt, dass vor ihm keine Brücke ist.
+! flag tarn_verstanden
+-> wahl
+@anders
+~ blick held tarn
+> „Meine Mutter lügt.“ -> luegt
+> „Meine Mutter hat Angst.“ -> angst
+> „Meine Mutter ist die Älteste.“ -> aelteste
+@luegt
+tarn: Meine Mutter ... l...
+erzaehler: Es klickt in ihm, als hätte jemand eine Kette fallen lassen. Er schließt die Augen. Noch einmal wirst du das nicht versuchen.
+-> wahl
+@aelteste
+tarn: Meine Mutter ... ist die Älteste.
+erzaehler: Er sieht dich dankbar an und dann verzweifelt. Es stimmt. Aber es war nicht der Satz.
+-> wahl
+@angst
+~ stille 1.6
+tarn: Meine Mutter ... hat Angst.
+erzaehler: Der Vogel fliegt auf.
+tarn: Sie hat Angst. Sie hat vierzig Jahre lang Angst gehabt, und sie hat uns jedes Mal die Uhrzeit gesagt. Meine Mutter hat Angst!
+erzaehler: Er sagt es ein drittes Mal, leiser. Er probiert, wie es sich anfühlt, am Ende eines Satzes zu stehen.
+! flag tarn_gerettet; xp 160; zust sefka 4; zust brack 6
+-> frei
+@frei
+{flag:tarn_gewarnt} tarn: Ich warte oben an der Glocke. Ich warte nicht mehr gern. Aber ich kann es.
+{flag:tarn_gewarnt} -> ende
+tarn: Hork ist im Ohr. Er will den Rücken stillmachen. Ich wollte es ihr sagen, und dann stand ich hier.
+tarn: Danke. Ich habe euch alle gehört. Vier Monate lang. Ich weiß jetzt sehr viel über die Leute, die sich an mich gelehnt haben.
+! flag tarn_gewarnt; karte k1_ohr
+-> ende
+=== k1_beben
+@start
+~ stille 0.5
+! klang bruch
+erzaehler: Der Boden bebt. Töpfe klirren. Auf dem ganzen Platz bleiben die Leute stehen, sehen nach unten und dann, alle zugleich, auf die Uhr über dem Brunnen.
+karr: Neun Uhr zwölf.
+karrin: Neun Uhr zwölf.
+karralter: Zwölf nach.
+sefka: Hier stimmt etwas nicht.
+-> ende
+=== k1_okka
+@start
+{flag:k1_glocke_fertig} -> danach
+{flag:okka_gestand} okka: Ich gehe hinauf zur Glocke. Meine Beine sind zweihundertdreißig Jahre alt. Geh vor.
+{flag:okka_gestand} -> ende
+{flag:k1_hork_aus} -> gestaendnis
+{quest:k1_ruf>=4} -> wahl
+erzaehler: Die Älteste sitzt vor der größten Schale der Stadt. Sie ist so alt, dass auf ihr andere Schalen wachsen.
+okka: Du bist jemand.
+> Ja. -> ja
+> Das steht zumindest auf meiner Marke. -> ja
+@ja
+okka: Wir waren Zeugen. Sieben Städte haben einen Vertrag gemacht, und wir haben gesagt: Wir sehen zu. Und wir bringen den, der geschickt wird, wohin er soll. Das haben wir gesagt.
+> Wohin soll ich denn? -> wohin
+@wohin
+okka: Das steht auf der Liste oben an der Glocke. Es ist eine Liste aus Metall. An der siebten Stelle ist ein Loch.
+{flag:peilung} held: Auf unseren Karten ist dort ein Fleck.
+okka: Ich habe das Loch gesehen, seit ich laufen kann. Ich habe es nie gemeldet. Ich dachte, das gehört so.
+~ stille 1.0
+okka: Geh nicht hinauf. Die Glocke schlägt falsch. Wer sie zu lange hört, bleibt stehen.
+! quest k1_ruf 4; quest k1_ruecken 1; flag okka_kennt
+-> wahl
+@wahl
+{!flag:okka_beben} > Warum bebt die Stadt? -> beben ! flag okka_beben
+{flag:tarn_kennt & !flag:tarn_gerettet} > Dein Sohn steht am Brunnen. -> sohn
+{flag:tarn_gerettet & !flag:okka_tarn} > Tarn redet wieder. -> redet ! flag okka_tarn; zust brack 2
+{!flag:k1_wo_hork} > Wer weiß mehr über den Boden? -> wer ! flag k1_wo_hork; karte k1_bruch
+> Ich sehe mich um. -> ende
+@beben
+okka: Die Stadt steht auf dem Dritten Rücken. Der Rücken ist aus Stein. Stein ...
+erzaehler: Sie hört auf. Nicht so wie ihr Sohn. Eher wie jemand, der an einer bestimmten Stelle immer aufhört.
+okka: Es ist zwölf Minuten nach neun.
+> Du hast das Ende weggelassen. -> ende_weg
+> Danke für die Auskunft. -> wahl
+@ende_weg
+okka: Das ist kein Lügen.
+held: Ich habe nicht gesagt, dass es Lügen ist.
+okka: Nein. Das hast du nicht gesagt.
+! flag okka_ahnt
+-> wahl
+@sohn
+okka: Seit vier Monaten. Ich bringe ihm abends eine Decke. Morgens lege ich sie zusammen.
+okka: Er hat „Meine Mutter“ gesagt. Ich habe mir viele Enden dafür überlegt. Keines davon war gut.
+-> wahl
+@redet
+~ stille 1.4
+okka: Was hat er gesagt?
+> Dass du Angst hast. -> angst
+@angst
+erzaehler: Sie faltet eine Decke auseinander und wieder zusammen.
+okka: Das ist freundlicher als alles, was ich mir überlegt hatte.
+-> wahl
+@wer
+okka: Hork. Der Steiger. Er arbeitet im Schalenbruch. Ich habe ihm nichts verboten. Ich hätte dafür sagen müssen, was ich ihm verbiete.
+-> wahl
+@gestaendnis
+{flag:hork_tot} okka: Du warst unten. Hork ist nicht wieder heraufgekommen. Er war kein schlechter Mann. Er hatte dieselbe Angst wie ich und mehr Eisen.
+{!flag:hork_tot} okka: Du warst unten. Hork sitzt vor meiner Tür. Er sagt, du weißt alles.
+> Sag es ihnen, Okka. Bevor es jemand anders tut. -> sag
+> Du musst nichts sagen. Es ist ja gut gegangen. -> nichts
+{flag:k1_weiss>=3} > Sie wissen es längst. Alle. -> alle
+@nichts
+okka: Es ist noch jedes Mal gut gegangen. Vierzigmal. Ich habe nur nie gewusst, ob es am Rücken lag oder an mir.
+! flag okka_schweigt
+-> ende
+@sag
+okka: Sie werden sich fürchten.
+> Das tun sie schon. -> sag2
+{flag:tarn_gerettet} > Dein Sohn wartet oben auf dich. -> sag2
+@sag2
+erzaehler: Sie steht auf. Es dauert so lange, dass der halbe Platz inzwischen herübersieht.
+okka: Der Rücken lebt. Ich weiß es seit vierzig Jahren. Ich habe es nicht gesagt.
+-> platz
+@alle
+okka: Wer?
+held: Die Bäckerin. Ihr Mann. Der Hafenmeister. Der Alte am Tisch. Jeder denkt, er ist der Einzige.
+~ stille 1.6
+erzaehler: Sie steht auf, geht bis zur Mitte des Platzes und fragt mit einer Stimme, die älter ist als die Häuser:
+okka: Wer von euch weiß, dass der Rücken lebt?
+-> platz
+@platz
+~ stille 1.8
+erzaehler: Eine Hand geht hoch. Dann sieht die Bäckerin die Hand ihres Mannes. Dann sieht ihr Mann ihre. Dann sind alle Hände oben, auf dem ganzen Platz, und jeder sieht sich um, als hätte er die anderen noch nie gesehen.
+karrin: Du wusstest es?
+karr: Du auch?
+karrin: Es hat niemand gefragt.
+{mit:brack} brack: Vierzig Jahre. Vierhundert Leute. Das sind sechzehntausend Jahre Schweigen. Man hätte einen Hafen daraus bauen können.
+! flag okka_gestand; xp 200; zust sefka 4; zust brack 6
+-> ende
+@danach
+{flag:karr_zurueck} okka: Heute Morgen hat mich der Hafenmeister gefragt, ob das Wetter hält. Ich habe „vielleicht“ gesagt. Er hat sich gesetzt. Dann haben wir beide gelacht. Es war nicht nur schön.
+{flag:karr_bleibt} okka: Sie stehen noch, alle, die gestanden haben. Wir bringen ihnen Decken. Das andere Wort ist weg. Es ist sehr ruhig geworden in den Sätzen.
+{flag:karr_geteilt} okka: Seit gestern waren elf Leute an der Glocke. Einer wollte seiner Frau sagen, dass er vielleicht krank ist. Morgen weiß er es genau. Aber heute konnte er es sagen.
+-> ende
+=== k1_bruch_an
+@start
+erzaehler: Der Schalenbruch. Auf den Terrassen liegen Panzer in Reihen, sortiert nach Größe. Zwischen den Reihen bewegt sich etwas, das nicht sortiert ist.
+{mit:hedda} hedda: Wie viele? Drei, nein. Fünf. Bewegt sich der Stein da? Dann sechs.
+-> ende
+=== k1_vorarbeiter
+@start
+{flag:k1_bruch_g2} karr: Es ist ruhig. Ich gehe wieder Steine hauen. Ich habe drei Wochen lang so getan, als ob. Das war anstrengend.
+{flag:k1_bruch_g2} -> ende
+karr: Ich bewache den Bruch.
+sefka: Gegen die Krebse?
+karr: Nein. Gegen Leute, die zu den Krebsen wollen. Die Krebse kann ich nicht bewachen, sie hören nicht.
+karr: Horks Hütte steht ganz hinten. Dort hängt eine Zeichnung. Ich habe sie gesehen und seither schlecht geschlafen. Es ist eine gute Zeichnung.
+-> ende
+=== k1_bruch_frei
+@start
+erzaehler: Der letzte Krebs fällt in sich zusammen und ist nur noch eine Schale unter vielen. An der Hütte dahinter flattert ein großes Blatt Papier.
+-> ende
+=== k1_zeichnung
+@start
+erzaehler: Eine saubere Zeichnung mit Maßen. Ein Gang, ein Gewölbe, darin ein Klumpen, so groß wie ein Haus. Darüber ein Nagel. „7 Ellen. Ein Schlag. Danach Ruhe.“
+{mit:brack} brack: Die Maße stimmen. Das ist das Schlimme.
+{mit:hedda} hedda: Was passiert mit einem Tier, das man ins Herz sticht? Es hält still. Und was passiert mit der Stadt darauf?
+{mit:hedda} brack: Sie steht dann auf etwas, das verfault.
+{!mit:hedda} sefka: Er will es umbringen. Er will das Ding umbringen, auf dem sie alle wohnen.
+erzaehler: In der Ecke steht der Weg: durch das Ohr, dann immer abwärts.
+! quest k1_ruecken 2; karte k1_ohr
+-> ende
+=== k1_klippen_an
+@start
+erzaehler: Auf den Klippen liegen abgelegte Schalen, von der Größe einer Tasse bis zu der eines Wagens. An manchen hängt ein Schild mit Name und Jahr.
+{mit:brack} brack: Hier lässt man, was zu klein geworden ist. Man kommt an seinem Geburtstag her und stellt sich daneben.
+{mit:brack} sefka: Und dann?
+{mit:brack} brack: Dann sieht man, dass man gewachsen ist.
+{!mit:brack} sefka: Lauter Leute, die nicht mehr da drin sind.
+-> ende
+=== k1_haut_tot
+@start
+erzaehler: Die Schale fällt um. Sie ist leer. Sie war es die ganze Zeit.
+{mit:brack} -> brack
+! quest k1_schale 2
+-> ende
+@brack
+~ stille 1.4
+brack: Da ist noch Platz drin für ihre Hände. Sie hatte große Hände.
+> Wohin soll sie sehen? -> meer
+> Wir können Kalk daraus brennen. Für die Häuser. -> kalk
+> Nimm ein Stück von ihr mit. -> stueck
+@meer
+erzaehler: Ihr schiebt zu fünft. Vierhundertzehn Pfund. Brack zählt nicht mit. Am Ende liegt sie so, dass die Öffnung aufs Wasser zeigt.
+brack: Sie hat gern gesehen, wer kommt.
+! quest k1_schale 1; quest k1_schale 2; versprechen k1_schale gehalten; zust brack 8
+-> ende
+@kalk
+brack: Das wäre vernünftig.
+erzaehler: Er sagt lange nichts. Dann bricht er den Rand ab, legt ihn auf den Boden und bricht das nächste Stück ab.
+! quest k1_schale 1; quest k1_schale 2; versprechen k1_schale gebrochen; zust brack -8
+-> ende
+@stueck
+erzaehler: Er sucht lange, bis er das richtige hat. Es passt auf seine linke Schulter, als wäre dort eine Lücke gewesen.
+brack: Jetzt bin ich breiter. Vier Zentimeter.
+! quest k1_schale 1; quest k1_schale 2; versprechen k1_schale anders; zust brack 5
+-> ende
+=== k1_ohr_an
+@start
+erzaehler: Der Gang ist warm. Die Wände sind glatt und geben unter dem Daumen ein wenig nach. Alle vier Minuten kommt Wind, erst hinein, dann hinaus.
+sefka: Das ist kein Gang.
+{mit:brack} brack: Es ist das linke Ohr. Das rechte ist zugewachsen. Wir haben ein Lager darin.
+{!quest:k1_ruecken>=2} ! quest k1_ruecken 2
+-> ende
+=== k1_brief
+@start
+erzaehler: Unter einem Riss in der Decke liegt eine Lampe. Daneben liegt ein Bündel Holz, ordentlich verschnürt, und daneben das, was von einem Mann nach elf Jahren übrig ist. Er liegt auf der Seite, als hätte er sich hingelegt.
+{mit:brack} brack: Er hatte das Holz schon.
+~ stille 1.6
+{mit:brack} brack: Er war auf dem Rückweg.
+erzaehler: In der Jacke steckt ein Brief. Er ist zugeklebt. „Hedda Rauk, Varn, an der Treppe“, steht darauf. Er ist sehr viel älter als elf Jahre.
+> Den Brief nehmen. -> nimm
+@nimm
+! flag k1_brief_da; quest k1_muetze 3; item k1_lampe
+{mit:hedda} hedda: Ist er das? Ja. Hatte er Schmerzen? Sieht nicht so aus. Hat er geschrieben?
+{mit:hedda} erzaehler: Sie sieht auf den Brief in deiner Hand. Sie streckt ihre nicht aus.
+{mit:hedda} > Lies ihn. -> geben
+{mit:hedda} > Ich lese ihn zuerst. -> zuerst
+> Den Brief einstecken. -> ende
+@geben
+hedda: Nicht hier. Heute Abend. Am Feuer. Wie viele Schritte sind es zurück? Zähl du.
+! flag brief_abend
+-> ende
+@zuerst
+erzaehler: Hedda dreht sich zur Wand und wartet. Du liest.
+jost: „Hedda. Mich hat keiner geschickt, ich bin gefallen. Du hast richtig geschnitten. Ich hätte es an deiner Stelle auch getan, nur schlechter, du kennst mich.“
+jost: „Ich könnte seit neun Jahren nach Hause. Ich fahre nicht. Du würdest mir jeden Tag beim Frühstück zusehen und es bereuen, und ich müsste dir jeden Tag dabei zusehen. Das halte ich nicht aus. Das ist feige. Aber es ist sehr schön hier. Dein Jost.“
+> Ihr den Brief geben. -> gib
+> Ihr sagen, dass er sofort tot war und nichts geschrieben hat. -> luege
+@gib
+erzaehler: Du hältst ihn ihr hin. Sie nimmt ihn, ohne hinzusehen, und steckt ihn unter die Jacke.
+hedda: Du hast ihn gelesen. Ist es schlimm? Sag nichts. Ich sehe es.
+! flag brief_abend; zust hedda 4
+-> ende
+@luege
+hedda: Nichts?
+~ stille 1.4
+hedda: Dann ist er damals ertrunken. Die Jacke hat ein anderer aufgehoben. So war es.
+{mit:brack} erzaehler: Brack sieht dich an. Er sagt nichts. Es ist das lauteste Nichts, das du je von ihm gehört hast.
+{mit:brack} ! zust brack -12
+! versprechen k1_muetze gebrochen; flag jost_luege
+-> ende
+=== k1_wurm_tot
+@start
+erzaehler: Der Tunnelfresser zuckt noch zweimal. Dann hört man es wieder, dieses dumpfe Klopfen von unten. Jetzt sind es zwei. Das eine ist langsam und weich. Das andere ist Eisen.
+{!quest:k1_ruecken>=2} ! quest k1_ruecken 2
+! quest k1_ruecken 3
+-> ende
+=== k1_herz_an
+@start
+~ stille 0.6
+erzaehler: Es ist hell hier unten. Das Licht kommt aus den Wänden, rot, und mit jedem Schlag etwas heller.
+{mit:brack} brack: Hundertzwanzig Fuß. Darüber steht das Haus meiner Schwester.
+hork: Wer ist da? Wenn ihr zum Helfen kommt, nehmt ein Seil! Wenn nicht, bleibt, wo ihr seid!
+-> ende
+=== k1_hork
+@start
+~ blick hork held
+hork: Weiter nicht. Das ist eine Baustelle.
+erzaehler: Hinter ihm hängt ein Nagel, so lang wie ein Boot, an drei Seilen. Darunter schlägt etwas.
+> Was tust du da? -> was
+> Leg den Hammer weg. -> was
+@was
+hork: Ich sorge dafür, dass meine Kinder nachts schlafen. Es zuckt. Jede Woche mehr. Eines Tages dreht es sich um, und dann war das Karrheim.
+{mit:brack} brack: Wenn es tot ist, fault es.
+{mit:brack} hork: In dreißig Jahren. Dreißig Jahre sind viel! Dann bin ich tot, und ein anderer hat eine Idee!
+> Du hast es niemandem gesagt. -> niemand
+> Dann müssen wir dich aufhalten. -> kampf
+@niemand
+hork: Wem denn? Ich bin der Einzige, der es weiß.
+{flag:k1_weiss>=3} > Das sagt die Bäckerin auch. Und ihr Mann. Und der Alte. -> alle
+{flag:tarn_gerettet} > Tarn hat vier Monate dagestanden, weil er es nicht sagen konnte. Er kann es jetzt. -> tarn
+{geist>=6} > [Geist 6] Es zuckt, weil du bohrst. Rechne nach: Wann hat es angefangen? -> rechne
+> Dann eben anders. -> kampf
+@alle
+hork: Wer?
+held: Der Hafenmeister. Brack. Alle, die mir auf die Frage nach dem Boden die Uhrzeit gesagt haben.
+~ stille 1.6
+hork: Ich habe auch immer die Uhrzeit gesagt.
+erzaehler: Der Hammer sinkt. Er ist so schwer, dass er noch eine Weile braucht, bis er unten ist.
+hork: Dann hätte man ja ... Dann hätte man ja nur ...
+-> ruhig
+@tarn
+hork: Der Junge? Er ist wegen dem hier stehen geblieben?
+held: Weil er dachte, er sei der Einzige.
+erzaehler: Hork sieht auf seine Hände und dann auf den Nagel. Er hat ihn selbst geschmiedet. Es ist eine schöne Arbeit.
+-> ruhig
+@rechne
+hork: Vor vier Monaten. Da haben wir den Schacht ... da haben wir ...
+erzaehler: Er rechnet. Er bewegt dabei die Lippen. Dann setzt er sich auf den Boden, sehr vorsichtig, so wie man sich neben ein Kind setzt, das schläft.
+-> ruhig
+@ruhig
+hork: Seile fest! Keiner schlägt mehr! Und leise, ihr Klötze, es schläft doch gleich!
+! flag k1_hork_ruhig; flag k1_hork_aus; flag hork_lebt; xp 420; item k1_steiger; quest k1_ruecken 3; zust brack 8; zust hedda 4; zust sefka 4
+-> ende
+@kampf
+hork: Dann kommt her. Es tut mir leid. Das meine ich so.
+! flag k1_hork_kampf
+-> ende
+=== k1_hork_aus
+@start
+erzaehler: Hork sitzt gegen die Wand gelehnt. Der Hammer liegt drüben, zu weit weg für ihn. Er sieht nicht euch an, sondern den Nagel.
+hork: Schneidet nicht das linke Seil zuerst. Dann schwingt er. Nehmt das mittlere.
+> Steh auf. Du gehst mit nach oben und erzählst es. -> lebt
+> Das hättest du dir früher überlegen können. -> tot
+@lebt
+hork: Alles?
+held: Alles.
+erzaehler: Er nickt. Er sieht aus, als wäre ihm der Kampf lieber gewesen.
+! flag hork_lebt; flag k1_hork_aus; flag k1_hork_ruhig; zust brack 6; zust hedda 3
+-> ende
+@tot
+erzaehler: Du lässt ihn sitzen. Als ihr euch umdreht, hat er die Augen zu. Es klopft nur noch einer.
+! flag hork_tot; flag k1_hork_aus; flag k1_hork_ruhig; zust brack -6; zust hedda -3
+-> ende
+=== k1_herzschlag
+@start
+{quest:k1_ruecken>=4} erzaehler: Es schlägt langsam. Du ertappst dich dabei, dass du mitatmest.
+{quest:k1_ruecken>=4} -> ende
+{!flag:k1_hork_aus} erzaehler: Es schlägt schnell und unregelmäßig. Horks Leute stehen im Weg.
+{!flag:k1_hork_aus} -> ende
+erzaehler: Es ist groß wie ein Haus und rot wie das Innere einer Hand. Es schlägt viel zu schnell. In seiner Seite steckt ein Stück Eisen, das der erste Versuch gewesen sein muss.
+{mit:brack} brack: Es hat Angst. Hundertvierzig Schläge. Normal sind fünfzehn.
+> Das Eisen herausziehen. -> eisen
+{klasse:kerzenmoench} > [Kerzenmönch] Etwas singen. -> singen
+> Die Hand auflegen und warten. -> hand
+@eisen
+erzaehler: Ihr zieht zusammen. Es kommt mit einem Geräusch heraus, das ihr niemandem beschreiben werdet. Alles hält still, einen schrecklichen Augenblick lang. Dann schlägt es. Und wieder. Langsamer.
+-> ruhe
+@singen
+erzaehler: Es fällt dir nur ein Lied ein. Harm singt es beim Kesselschrubben. Es hat keine Strophen, nur den Anfang, immer wieder.
+-> ruhe
+@hand
+erzaehler: Du legst die Hand darauf. Du wartest. Sefka legt ihre daneben. Nach und nach liegen da alle Hände, die ihr habt, und niemand sagt, wie lange es dauert.
+-> ruhe
+@ruhe
+~ stille 1.6
+erzaehler: Über euch dreht sich etwas sehr Großes ein kleines Stück auf die Seite, so wie man sich umdreht, wenn die Decke wieder warm ist.
+sefka: Oben sind jetzt alle Teller kaputt.
+! quest k1_ruecken 4; xp 80; heile
+-> ende
+=== k1_stufen
+@start
+{quest:k1_ruecken<=3} erzaehler: Die Stufen führen hinauf zur Ja-Glocke. Schon hier unten macht ihr Klang etwas mit den Knien. Solange der Boden bebt, lässt dich niemand hinauf.
+{quest:k1_ruecken<=3} -> ende
+{!flag:okka_gestand & !flag:okka_schweigt} erzaehler: Okka steht vor ihrem Haus und sieht zu dir herüber. Sie will dich sprechen, bevor du hinaufgehst.
+{!flag:okka_gestand & !flag:okka_schweigt} > Trotzdem hinaufgehen. -> hinauf
+{!flag:okka_gestand & !flag:okka_schweigt} > Zuerst mit ihr reden. -> ende
+-> hinauf
+@hinauf
+! geh k1_glocke:
+-> ende
+=== k1_oben
+@start
+~ stille 1.0
+erzaehler: Von hier oben sieht man es. Die Hügel, die Bucht, die lange Landzunge im Norden. Das ist eine Schulter. Das ist ein Knie.
+{flag:tarn_gerettet} tarn: Als Kind habe ich gesagt: Der Berg sieht aus wie jemand, der schläft. Meine Mutter hat gesagt: Es ist halb vier.
+erzaehler: Die Glocke hängt still. Um den Klöppel ist Filz gewickelt, sauber vernäht.
+-> ende
+=== k1_oben_okka
+@start
+okka: Wir haben damals ein Wort gegeben. Ein kleines. Danach stimmte alles, was wir sagten, und wir waren stolz darauf.
+okka: Man kann damit gut leben. Man kann nur nicht mehr hoffen. Hoffen ist nämlich ungenau.
+{flag:okka_schweigt} okka: Ich weiß nicht, ob ich die Richtige bin, um darüber zu reden.
+-> ende
+=== k1_oben_tarn
+@start
+tarn: Der Mann in Grau hat gesagt, er gibt uns etwas zurück, das uns gehört. Das stimmt. Er hat nicht gesagt, wie man es anfasst.
+tarn: Brack könnte eine zweite Seite an den Klöppel bauen. Eine, die nur schlägt, wenn einer darum bittet. Man müsste vorher zugeben, dass man es braucht.
+-> ende
+=== k1_liste
+@start
+erzaehler: Eine Bronzetafel. „Sieben haben unterschrieben.“ Varn. Karrheim. Treib. Sirr. Umbra. Salm. An der siebten Stelle ist ein Loch im Metall. Die Ränder sind glatt gefeilt.
+sefka: Das war kein Unfall.
+{!mit:hedda} erzaehler: Darunter steht: „Zeugen: die Karr. Den, der geschickt wird, bringen wir zu.“ Dann wieder ein Loch, etwas kleiner.
+{mit:hedda} hedda: „Den, der geschickt wird, bringen wir zu.“ Zu wem? Zu einem Loch.
+{mit:dorrin} dorrin: Neun Karten und eine Tafel. Das ist kein Klecks. Das ist eine Handschrift.
+{!flag:k1_liste} ! flag k1_liste; xp 80; karte tr_ankunft; karte si_hafen
+-> ende
+=== k1_glocke_wahl
+@start
+{flag:k1_glocke_fertig} erzaehler: Es ist entschieden. Der Wind geht durch die Glocke, und sie summt ein wenig, so wie Leute summen, wenn sie allein sind.
+{flag:k1_glocke_fertig} -> ende
+erzaehler: Die Ja-Glocke. Wenn du die Hand daran legst, spürst du ein Wort. Es ist weich, und es hat keine Kanten. Vielleicht.
+{mit:brack} brack: Der Filz hält noch zwei Tage. Dann fällt er ab, oder er reißt ganz durch. Jemand muss etwas tun. Das ist kein Vielleicht.
+> Den Klöppel ganz abnehmen. Sie sollen ihr Wort zurückhaben. -> zurueck
+> Den Filz abschneiden. Die Glocke soll wieder richtig schlagen. -> bleibt
+{flag:tarn_gerettet & flag:okka_gestand} > Eine zweite Seite an den Klöppel bauen. Für die, die darum bitten. -> geteilt
+> Noch nicht. -> ende
+@zurueck
+{mit:hedda} hedda: Dann ist kein Wort hier mehr sicher. Ist es das wert? Frag die, die stehen.
+> Ja. Sie sollen es wiederhaben. -> zurueck2
+> Ich denke noch nach. -> ende
+@zurueck2
+! klang glocke
+erzaehler: Der Klöppel fällt, und mit ihm fällt etwas von der ganzen Stadt ab. Unten auf dem Platz bewegt sich jemand, der vier Monate gestanden hat. Dann noch jemand.
+erzaehler: Eine Stimme ruft: „Kommst du heute Abend?“ Eine andere ruft: „Vielleicht!“ Es wird sehr still. Dann lacht jemand, und jemand anders fängt an zu weinen.
+erzaehler: Weit draußen steht das Meer einen Fingerbreit höher an der Mole. Es wird nicht wieder sinken.
+! flag karr_zurueck; setz k1_pfand 1; scherbe a; zust sefka 3; zust brack -4
+-> fertig
+@bleibt
+{mit:sefka} sefka: Und die, die unten stehen? Die kommen doch nur mit dem Wort wieder los.
+> Ich weiß. -> bleibt2
+> Dann warte ich noch. -> ende
+@bleibt2
+! klang glocke
+erzaehler: Die Glocke schlägt, einmal, klar und richtig. Alle Leute auf dem Platz richten sich ein wenig auf. Außer denen, die stehen.
+{flag:tarn_gerettet} erzaehler: Tarn macht den Mund auf. Er macht ihn wieder zu. Dann sagt er sehr sorgfältig, dass es zehn vor vier ist.
+! flag karr_bleibt; setz k1_pfand 2; scherbe b; zust sefka -4; zust brack 3
+-> fertig
+@geteilt
+{mit:brack} brack: Zwei Stunden. Ich brauche Holz.
+{mit:brack} ~ stille 1.0
+{mit:brack} brack: Ich hole es selbst. Warte ... Nein. Komm mit.
+{!mit:brack} tarn: Brack hat mir einmal gezeigt, wie man eine Fuge setzt. Ich glaube, ich weiß es noch. Ich glaube! Hast du gehört?
+erzaehler: Als die zweite Seite zum ersten Mal schlägt, ist es kaum zu hören. Okka hat darum gebeten.
+okka: Ich weiß nicht, ob wir das können.
+erzaehler: Sie steht da, wackelt ein wenig und bleibt nicht stehen.
+okka: Und was gibst du?
+> Was wollt ihr? -> preis
+@preis
+okka: Wer an einer Glocke baut, bezahlt mit. Das war schon damals so. Ein kleines Wort. Bei uns darf es jetzt jeder für einen Tag ausleihen. Von irgendwo muss es kommen.
+erzaehler: Du nickst. Du willst „vielleicht“ denken. An der Stelle ist es ganz glatt.
+! flag karr_geteilt; flag kein_vielleicht; setz k1_pfand 3; scherbe c; zust sefka 5; zust brack 10; zust hedda 5
+-> fertig
+@fertig
+erzaehler: Etwas ist aus dem Rand der Glocke gebrochen und liegt auf dem Stein. Es ist noch warm, und als du es aufhebst, zeigt es zum Meer.
+! flag k1_glocke_fertig; quest k1_ruecken 5; punkt 1; rede k1_abschied
+-> ende
+=== k1_abschied
+@start
+~ stille 1.0
+erzaehler: Am Fuß der Treppe wartet Obrecht. Er hat einen Hut in der Hand, den er offenbar nur dafür mitgebracht hat, ihn in der Hand zu haben.
+obrecht: Varn hat gesagt: Wir schicken jemanden. Du bist gekommen. Das ist erledigt. Jetzt schicken wir jemanden zurück. Das bist auch du.
+obrecht: Wir haben nur ein Schiff, das so weit fährt. Die Zwieback. Sie gehört dir. Ich gehöre nicht dazu, aber ich komme mit.
+{flag:karr_zurueck} obrecht: Ich habe heute etwas Neues gesagt. Ich habe gesagt: Vielleicht wird es schön. Ich weiß nicht, ob es stimmt! Es ist wie auf einem Bein stehen.
+{mit:brack & flag:brack_wort} brack: Du hast gesagt, du bringst mich zurück an meine Stelle.
+{mit:brack & flag:brack_wort} > Ja. Gehen wir hin. -> stelle
+{mit:brack & !flag:brack_wort} brack: Ich warte nicht mehr. Ich komme mit. Das ist kürzer als die ganze Geschichte.
+-> weiter
+@stelle
+erzaehler: Er stellt sich auf die beiden hellen Flecken. Er sieht aufs Meer. Es dauert etwa so lang wie ein Vaterunser.
+brack: Gut. Ich war hier. Er kommt nicht. Jetzt gehe ich.
+! flag brack_gehalten; zust brack 8
+-> weiter
+@weiter
+{!mit:hedda & quest:k1_muetze=3} obrecht: Die Frau an der Treppe wird fragen. Du hast den Brief.
+{flag:wenk_kennt} erzaehler: Auf der Bank am Brunnen sitzt niemand mehr. Ein Stück Filz liegt dort, sauber zusammengerollt, und darauf eine Quittung: „Karrheim. Geprüft.“
+sefka: Nach Hause?
+{flag:peilung} held: Dorrin sagt, von Varn aus kann man es am besten peilen.
+{!flag:peilung} held: Nach Hause. Pell hat uns mit Tinte vorgemerkt.
+! flag k1_ende; flag k1_wenk_fort; flag schiff_da; flag post_da; flag post_harm; flag steine_an_bord; karte k2_kai; geh schiff:
+-> ende
+=== k1_feuer_hedda
+@start
+{!mit:hedda} -> ende
+~ stille 1.0
+erzaehler: Hedda sitzt so, dass das Licht auf ihre Hände fällt. Der Umschlag liegt auf ihrem Knie. Er ist noch zu.
+hedda: Ich habe ihn die ganze Zeit gezählt. Zwei Seiten. Die zweite ist nicht voll.
+> Soll ich gehen? -> bleib
+> Soll ich ihn vorlesen? -> vor
+@bleib
+hedda: Nein. Sitz da und sei jemand.
+-> liest
+@vor
+hedda: Du kannst das gut. Aber dann hätte er deine Stimme, und ich habe seine gerade wiedergefunden.
+-> liest
+@liest
+erzaehler: Sie liest. Sie liest es noch einmal. Beim zweiten Mal bewegen sich ihre Lippen an einer Stelle mit.
+hedda: „Du hast richtig geschnitten.“ Weiß ich. „Ich fahre nicht nach Hause.“ Wie viele Jahre? Zweiundzwanzig. Er hat gelebt und Suppe gegessen und eine Mütze verliehen. Und ich habe jeden Monat vier Gold bezahlt.
+~ stille 1.6
+hedda: So ein Mistkerl.
+> Er wollte dir ersparen, es zu bereuen. -> ersparen
+> Er hätte es dir sagen müssen. -> sagen
+> Schweigen. -> schweig
+@ersparen
+hedda: Hat er mich gefragt? Nein. Ich hätte es bereut. Jeden Tag. Beim Frühstück. Und er hätte dagesessen. Das hätte mir gereicht.
+-> ende2
+@sagen
+hedda: Ja.
+erzaehler: Es ist das kürzeste Wort, das du je von ihr gehört hast.
+-> ende2
+@schweig
+erzaehler: Das Feuer fällt ein Stück in sich zusammen. Hedda legt Holz nach, ein Scheit, dann noch eins, sehr gerade.
+-> ende2
+@ende2
+{mit:brack} brack: Er hat die Suppe versalzen. Jedes Mal. Er hat gesagt, bei dir hätte er das nicht gedurft.
+{mit:brack} erzaehler: Hedda macht ein Geräusch. Es dauert einen Moment, bis du es einordnen kannst. Sie lacht.
+hedda: Die Mütze soll der Große behalten. Er hat sie länger getragen als Jost. Wie sitzt sie? Schief. Dann rück ich sie ihm morgen gerade.
+! quest k1_muetze 3; versprechen k1_muetze gehalten; flag hedda_muetze; zust hedda 10
+-> ende
+=== k1_feuer_sefka
+@start
+sefka: Kannst du dir vorstellen, nie etwas zu sagen, das nicht stimmt?
+> Ja. Ruhig wäre es. -> ruhig
+> Du hast an einem Abend vier Leute angelogen, um auf einen Steg zu kommen. -> vier
+@vier
+sefka: Fünf. Den Hund habe ich auch angelogen.
+-> ruhig
+@ruhig
+sefka: Mama hat mich gestern gefragt, ob ich es schlimm fand. Das Warten. Ich habe gesagt: Geht so.
+{flag:sefka_luege} sefka: Du hast mich dort unten auch einmal angelogen. Ich hab es gemerkt. Ich dachte, ich sag es mal, wo wir gerade hier sind.
+~ stille 1.0
+sefka: Ein Karr hätte jetzt gestanden wie ein Pfahl.
+> Du kannst es ihr sagen, wenn wir zurück sind. -> sagen
+> Geht so ist auch eine Antwort. -> geht
+@sagen
+sefka: Vielleicht.
+erzaehler: Sie hört dem Wort nach und zieht die Decke hoch.
+! zust sefka 4
+-> ende
+@geht
+sefka: Es ist die Uhrzeit. Es ist zwölf nach neun, Mama.
+! zust sefka 2
+-> ende
+=== k1_feuer_brack
+@start
+erzaehler: Brack hat sich gesetzt. Es ist das erste Mal, dass du ihn sitzen siehst. Er macht es, als hätte er eine Anleitung gelesen.
+brack: Sitzen. Ich hatte es anders in Erinnerung.
+> Wie war Jost? -> jost
+> Was hast du in elf Jahren gedacht? -> gedacht
+@jost
+brack: Ein Meter vierundsechzig. Er hat gesungen, wenn er dachte, ich höre nicht. Ich habe immer gehört. Ich habe es ihm nicht gesagt, sonst hätte er aufgehört.
+sefka: Das ist fast schon gelogen.
+brack: Er hat nie gefragt.
+! zust brack 4
+-> ende
+@gedacht
+brack: Im ersten Jahr: Er kommt. Im zweiten: Er ist langsam. Im fünften hat ein Kind mich gefragt, ob ich ein Denkmal bin. Ich habe darüber nachgedacht. Bis zum siebten.
+sefka: Und?
+brack: Nein. Denkmäler haben eine Inschrift.
+! zust brack 4
+-> ende

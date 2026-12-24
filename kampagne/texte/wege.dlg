@@ -1,0 +1,70 @@
+# Zwischen den Orten: Ende eines freien Ortes, Begegnungen auf See
+=== pfad_ende
+@start
+{flag:pfade2} -> drei
+{flag:pfade1} -> zwei
+~ stille 0.8
+obrecht: Wir sind auf dem Meer. Das ist der Teil, in dem niemand etwas von uns will. Er ist kurz.
+{mit:dorrin} dorrin: Zwei Peilungen übrig! Der Wind ist für beide falsch, das ist sehr gerecht.
+{!mit:dorrin} sefka: Zwei Orte noch. Du suchst aus. Ich habe beim letzten Mal ausgesucht, da gab es Tote.
+{mit:sefka} erzaehler: In der Nacht merkst du, dass dir etwas leichter fällt. Es ist, als hätte sich in dir eine Tür geöffnet, gegen die du dich sonst immer gelehnt hast.
+! flag pfade1; kapitel m2; platz 2; flag post_wirkt; geh schiff:
+-> ende
+@zwei
+~ stille 0.8
+erzaehler: Am dritten Tag kommt eine Möwe an Bord. Sie trägt einen Brief und sieht aus, als hätte man ihr gedroht.
+harm: „Kind. Hier sitzt ein Herr in der Küche. Er kommt jeden Tag. Er isst nichts. Er spült ab. Heute hat er nach dir gefragt, und ich habe gesagt, du kommst zum Essen. Also komm zum Essen.“
+sefka: Er sitzt in Harms Küche.
+obrecht: Nach Varn sind es vier Tage. Ich habe das Schiff schon gedreht. Es kam mir richtig vor.
+! flag pfade2; kapitel m3; karte zs_kai; geh schiff:
+-> ende
+@drei
+~ stille 0.8
+erzaehler: Du legst die Splitter nebeneinander auf den Kartentisch. Einer fehlt noch. Sie drehen sich, einer nach dem anderen, bis alle in dieselbe Richtung zeigen. Es ist die Richtung, aus der ihr gekommen seid.
+{mit:hedda} hedda: Nach Varn? Nein. Tiefer.
+{!mit:hedda} sefka: Nach Hause?
+{!mit:hedda} held: Darunter.
+{flag:zs_ende} ! karte sa_markt
+! flag pfade3; geh schiff:
+-> ende
+=== reise_kuh
+@start
+erzaehler: Mitten auf dem Meer steht eine Kuh. Sie steht auf einem Floß, etwa so groß wie eine Tür, und kaut.
+{mit:sefka} sefka: Da steht eine Kuh.
+{mit:brack} brack: Ja.
+obrecht: Soll ich etwas unternehmen?
+> Sie an Bord holen. -> holen
+> Ihr etwas zu fressen geben und weiterfahren. -> fuettern
+> Sie grüßen. -> gruss
+@holen
+erzaehler: Es dauert drei Stunden, zwei Seile und die Würde aller Beteiligten. Als sie endlich an Deck steht, sieht sie sich um, geht über die Planke auf ihr Floß zurück und kaut weiter.
+{mit:brack} brack: Sie wohnt dort.
+! xp 80; zust brack 2; zust sefka 1
+-> ende
+@fuettern
+erzaehler: Sie frisst drei Kohlköpfe. Dann dreht sich das Floß, gemächlich, und treibt nach Nordwesten, gegen den Wind. Ihr seht ihr nach, bis sie ein Punkt ist.
+obrecht: Sie hat gewusst, wohin.
+! xp 80; flag kuh_gefuettert
+-> ende
+@gruss
+held: Guten Tag.
+erzaehler: Die Kuh sieht dich an. Sie nickt. Mehrere Leute an Bord schwören später, sie habe nur gekaut.
+! xp 80
+-> ende
+=== reise_flasche
+@start
+erzaehler: Eine Flaschenpost. Der Korken ist mit Wachs verschlossen, der Zettel ist noch trocken.
+zettel: „An wen auch immer. Uns geht es gut. Uns fehlt nichts. Wir haben nur das Gefühl, dass wir jemandem Bescheid sagen sollten, und wissen nicht mehr, wem. Einen schönen Tag noch.“
+sefka: Kein Name. Kein Ort.
+> Eine Antwort hineinstecken und sie zurückwerfen. -> antwort
+> Den Zettel behalten. -> behalten
+@antwort
+{!flag:ausgang=3} held: „Uns geht es auch gut. Danke, dass ihr Bescheid gesagt habt.“ Und wer unterschreibt?
+{flag:ausgang=3} held: „Uns geht es auch gut. Danke, dass ihr Bescheid gesagt habt.“ Unterschreib du. Bei mir liest es keiner.
+erzaehler: Ihr unterschreibt alle. Obrecht misst nach, ob die Flasche dicht ist. Sie treibt nicht mit der Strömung. Sie sinkt, ganz ruhig, mit dem Boden voran, als kenne sie den Weg.
+! flag flasche_antwort; xp 120; zust sefka 3
+-> ende
+@behalten
+erzaehler: Du steckst ihn zu den anderen Papieren. Die Tinte ist noch nicht ganz trocken.
+! flag flasche_behalten; xp 80
+-> ende

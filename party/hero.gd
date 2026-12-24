@@ -77,6 +77,7 @@ func fortschritt() -> float:
 ## Eine Stufe bringt mehrere Baumpunkte, gleichmaessig ueber den Weg zu ihr verteilt.
 func punkte_gesamt() -> int:
 	var s := stufe(); var je: int = Kapitel.wert("je_stufe")
+	var bis: int = Kapitel.wert("bis"); if s >= bis: return int(Kapitel.wert("start")) + (bis - 1) * je + bonus_punkte   # danach kommt keine Kraft mehr aus dem Baum
 	return int(Kapitel.wert("start")) + (s - 1) * je + (0 if s >= schwellen().size() else floori(fortschritt() * je + 0.0001)) + bonus_punkte
 func punkte_frei() -> int: return punkte_gesamt() - (baum.size() - 1) - ausbau_kosten()
 
@@ -218,7 +219,7 @@ func attribut(k: String) -> int: return int(attr[k]) + int(mod(k))
 func blatt() -> Dictionary:
 	_rechne()
 	var g := grund(); var d: Dictionary = (Abilities.UNITS[unit] as Dictionary).duplicate(true); d.merge(g, true)
-	var s := stufe() - 1
+	var s := float(mini(stufe(), 25) - 1) + maxi(stufe() - 25, 0) * 0.75   # ab Stufe 25 waechst nur noch wenig
 	d.name = name; d.ai = verhalten
 	if gestalt != "": d.look = str(d.look) + "_" + gestalt
 	# Grundschaden je Hand als Spanne, base ist der Mittelwert ueber alle Haende

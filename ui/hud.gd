@@ -74,7 +74,7 @@ func _draw() -> void:
 	if Game.menu_open: return
 	_paint()
 	if fade > 0.0:
-		draw_rect(Rect2(Vector2.ZERO, size), Color(0.008, 0.016, 0.02, fade)); var b := "gemaelde/" + (gemaelde if gemaelde != "" else State.gebiet)
+		draw_rect(Rect2(Vector2.ZERO, size), Color(0.008, 0.016, 0.02, fade)); var b := "gemaelde/" + gemaelde if gemaelde != "" else Gebiete.gemaelde(State.gebiet)
 		if Stil.gibt(b): Stil.fuellend(self, b, Rect2(Vector2.ZERO, size), Color(0.80, 0.80, 0.80, fade), 0.6)
 		var h := size.y * 0.66; draw_polygon(PackedVector2Array([Vector2(0, h - 170), Vector2(size.x, h - 170), Vector2(size.x, h - 20), Vector2(0, h - 20)]), PackedColorArray([Color(0, 0, 0, 0), Color(0, 0, 0, 0), Color(0, 0, 0, 0.78 * fade), Color(0, 0, 0, 0.78 * fade)])); draw_rect(Rect2(0, h - 20, size.x, size.y - h + 20), Color(0, 0, 0, 0.78 * fade))
 		titel_(Vector2(0, h + 40), titel, 58, Color(GOLD, fade), size.x); trenner(Vector2(size.x * 0.5 - 240, h + 66), 480, fade); text(Vector2(0, h + 104), untertitel, 23, Color(BONE, fade * 0.9), size.x, kursiv); bildrahmen(fade)

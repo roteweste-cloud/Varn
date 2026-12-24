@@ -6,3 +6,6 @@ build/
 __pycache__/
 # Probe der Kulisse, erst abgenommene Orte kommen ins Repo
 art/kulisse/kaiprobe*/
+
+# Handlung der Kampagne, eigene Versionsgeschichte
+/geheim/
