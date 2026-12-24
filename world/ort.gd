@@ -24,8 +24,9 @@ func _einrichten() -> void:
 	blick = float(o.get("blick", 135.0)); stufe_f = Kapitel.gegner(State.held().stufe()) * float(o.get("kraft", 1.0)) * float(Kapitel.mass(id)[0]); klang = o.get("klang", t.klang)
 	_rechne(); for n: String in tore: tore[n].y = hoehe(tore[n].x, tore[n].z) + 0.3
 
-## Allein oder zu zweit faengt kaum jemand Treffer ab, deshalb sind die Gegner dort etwas schwaecher
-func _staerke() -> float: return super() * float([0.72, 0.72, 0.75, 0.95, 1.0, 1.0, 1.0][clampi(State.gruppe.size(), 0, 6)])
+## Allein oder zu zweit faengt kaum jemand Treffer ab, deshalb sind die Gegner dort etwas schwaecher.
+## Der erste freie Ort trifft auf eine Gruppe, deren Baeume noch duenn sind, der zweite schon weniger
+func _staerke() -> float: return super() * float([0.72, 0.72, 0.75, 0.95, 1.0, 1.0, 1.0][clampi(State.gruppe.size(), 0, 6)]) * float({"m1": 0.85, "m2": 0.93}.get(State.kapitel, 1.0))
 
 func _formen() -> Array:
 	var a := []
