@@ -1,0 +1,75 @@
+# Stilprobe 2: Das erste Feuer im Watt. Der Mantel
+@start
+erzaehler: Sefka flickt ihr Netz. Es ist nicht gerissen.
+sefka: Frag schon.
+> Was denn? -> was
+> Warum wechselst du die Straßenseite, wenn ich komme? -> treppe
+> Iss erst mal was. -> essen ! zust sefka 2
+@was
+sefka: Das, was du seit der Treppe fragen willst. Du holst jedes Mal Luft.
+-> treppe
+@essen
+erzaehler: Sie isst. Nach dem dritten Bissen legt sie das Brot weg.
+sefka: Gut. Dann eben ohne Frage.
+-> treppe
+@treppe
+sefka: Ich war vier. Meine Mutter hat gesagt, sie ist vor dem Frühstück wieder da. Ich habe mich auf die Treppe gesetzt und nach ihr gerufen, bis ich heiser war.
+sefka: Und dann hat etwas geantwortet.
+erzaehler: Sie zieht einen Knoten fest, der schon fest war.
+sefka: Drei Stufen weiter unten lag ihr Mantel, und der Mantel hat sich bewegt. Ich bin hingerannt. Ich habe ihn aufgemacht. Da warst du drin.
+> Das hat mir nie jemand erzählt. -> suppe
+> Du hast mich gefunden? -> gefunden
+@suppe
+sefka: Ich habe es allen erzählt. Sie haben mir Suppe gegeben.
+-> mantel
+@gefunden
+sefka: Gefunden. Ja. Das kann man so sagen.
+-> mantel
+@mantel
+sefka: Es hat gefroren in der Nacht.
+sefka: Ich habe den Mantel genommen.
+erzaehler: Das Feuer knackt. Sie wartet, ob du es von allein verstehst.
+> Und mich? -> liegen
+> Nur den Mantel. -> liegen
+@liegen
+sefka: Es war ihrer. Er hat noch nach ihr gerochen. Ich bin damit nach Hause gegangen und habe mich nicht umgedreht. Harm hat dich geholt, als du lauter wurdest als die Möwen.
+> Du warst vier, Sefka. -> vier ! zust sefka 2
+> Deshalb die Straßenseite. -> seite ! zust sefka 4
+> Du hast mich da liegen lassen. -> kalt ! flag mantel_vorwurf
+@vier
+sefka: Das sagt Harm auch. Ich weiß, wie alt ich war.
+-> bronze
+@seite
+sefka: Dreiunddreißig Jahre. Ich kenne jeden Umweg in Varn.
+-> bronze
+@kalt
+sefka: Ja.
+erzaehler: Sie sieht nicht weg. Diesmal nicht.
+-> bronze
+@bronze
+erzaehler: Sie löst eine Schnur vom Hals. Daran hängt ein Splitter Bronze, kaum größer als ein Daumennagel.
+sefka: Der war in der Tasche. Ich dachte immer, er ist von ihr. Aber meine Mutter hatte nie Bronze. Also ist er wohl von dir.
+> Behalt ihn, bis wir sie gefunden haben. -> behalten ! zust sefka 6
+> Danke. -> nehmen
+> Warum erst jetzt? -> jetzt
+@behalten
+sefka: Nein. Ich habe schon den Mantel.
+-> nehmen
+@jetzt
+sefka: Weil er warm ist. Seit wir unten sind. Fass an.
+-> nehmen
+@nehmen
+erzaehler: Der Splitter ist warm. Als du die Hand darum schließt, schlägt es unter dem Schlick, einmal, sehr tief. Sefka flickt weiter.
+> Hast du das gehört? -> gehoert
+> Nichts sagen. -> wache ! flag glocke_verschwiegen
+@gehoert
+sefka: Was?
+erzaehler: Sie lässt das Netz sinken und betrachtet dich, den schief gelegten Kopf, die Hand am Ohr.
+sefka: So hat sie auch immer dagestanden.
+-> wache
+@wache
+sefka: Schlaf. Ich nehme die erste Wache.
+{flag:mantel_vorwurf} sefka: Und ich drehe mich um. Alle paar Minuten. Falls du dich fragst.
+{!flag:mantel_vorwurf} sefka: Und wenn wir wieder oben sind, bleibe ich auf deiner Straßenseite. Einmal. Zum Ausprobieren.
+! flag feuer_watt
+-> ende
