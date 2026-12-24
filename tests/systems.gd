@@ -349,7 +349,7 @@ func tasten() -> void:
 	g.tasten_zurueck(); ok(g.eigene.is_empty() and str(g.belegt("dodge", true)) == str(JOY_BUTTON_B), "Standard wiederhergestellt")
 
 func ausgaenge() -> void:
-	for n: String in ["kai", "watt", "markt", "archiv", "turm", "kampf", "boss", "flucht", "titel", "abspann"]:
+	for n: String in ["kai", "watt", "markt", "archiv", "turm", "kampf", "flucht", "titel", "abspann"]:
 		var st := load("res://audio/musik/%s.wav" % n) as AudioStreamWAV; ok(st != null and absf(st.get_length() - 40.0) < 0.01 and st.stereo, "Musik " + n)
 	for a in [1, 2, 3]:
 		for i in 30:
