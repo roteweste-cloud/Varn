@@ -3,6 +3,7 @@ extends Node
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS; var a := OS.get_cmdline_user_args(); var i := a.find("--ansicht"); var m: Gebiet = get_parent(); get_window().size = Vector2i(1280, 800); Game.using_pad = true
 	for k in 70: await get_tree().process_frame
+	if "--karte" in a: await _karte(m, a[i + 1]); return
 	if "--tief" in a: await _tief(m, a[i + 1], a[i + 2]); return
 	if "--wege" in a: _wege(m); return
 	if "--nachspiel" in a: await _nachspiel(a[i + 1], a[i + 2]); return
@@ -17,6 +18,14 @@ func _ready() -> void:
 		await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_jpg("%s/%s_%s.jpg" % [a[i + 1], m.id, q.replace(":", "_")], 0.86); t.append(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1000)
 	if "--zerlege" in a: await _zerlege(m)
 	print("ANSICHT ", m.id, " Dreiecke in Tausend ", t); Save.probe_weg(); get_tree().quit()
+
+## Reisekarte des Gebiets, alle Ziele bekannt
+func _karte(m: Gebiet, ordner: String) -> void:
+	if Game.talking: m.hud.dialog._springe("ende"); await get_tree().process_frame
+	var k := Reisekarte.new(); k.g = m
+	for id: String in Gebiete.D: State.flags["kennt_" + id] = 1
+	m.hud.get_parent().add_child(k); for n in 20: await get_tree().process_frame
+	await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_jpg("%s/karte_%s.jpg" % [ordner, m.id], 0.86); Save.probe_weg(); get_tree().quit()
 
 ## Seiten des Nachspiels, Stand ueber --stand, Entscheidungen ueber --flag
 func _nachspiel(ordner: String, welche: String) -> void:

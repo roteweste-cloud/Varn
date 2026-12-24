@@ -50,7 +50,12 @@ func _process(delta: float) -> void:
 	if Engine.get_process_frames() < _ab: return
 	if Input.is_action_just_pressed("dodge") or Input.is_action_just_pressed("menu"): _zu(); return
 	bediene(delta)
-func _ort(p: Vector2) -> Vector2: return Vector2(size.x * (0.04 + 0.92 * p.x), 92 + (size.y - 190) * p.y)
+## Landkarten: Punkt genau auf der gemalten Stelle (gleicher Ausschnitt wie Stil.fuellend), aber nie unter den Balken
+func _ort(p: Vector2) -> Vector2:
+	var n: String = "gemaelde/" + Kampagne.KARTEN.get(blatt, {"bild": ""}).bild
+	if blatt == "meer" or not Stil.gibt(n): return Vector2(size.x * (0.04 + 0.92 * p.x), 92 + (size.y - 190) * p.y)
+	var g_ := Stil.bild(n).get_size(); var s := maxf(size.x / g_.x, size.y / g_.y); var o := size * 0.5 + (p - Vector2(0.5, 0.5)) * g_ * s
+	return Vector2(clampf(o.x, 60.0, size.x - 60.0), clampf(o.y, 110.0, size.y - 140.0))
 func _draw() -> void:
 	hots.clear(); var k: Dictionary = Kampagne.KARTEN.get(blatt, {"name": "Karte", "bild": "seekarte"}); draw_rect(Rect2(Vector2.ZERO, size), Color.BLACK); Stil.fuellend(self, "gemaelde/" + (k.bild if Stil.gibt("gemaelde/" + k.bild) else "seekarte"), Rect2(Vector2.ZERO, size), Color(0.80, 0.78, 0.74), 0.5)
 	draw_rect(Rect2(0, 0, size.x, 74), Color(0, 0, 0, 0.55)); draw_rect(Rect2(0, size.y - 84, size.x, 84), Color(0, 0, 0, 0.6)); titel_(Vector2(0, 50), k.name, 32, GOLD, size.x); rechts(Vector2(size.x - 34, 48), "Tag %d" % (State.stunden / 24 + 1), 20, BONE)

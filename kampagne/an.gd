@@ -1,13 +1,13 @@
 extends RefCounted
 ## Kapitel 7: der Ort unter dem Tintenfleck. Nur Konstanten. Zwei Tage, dazwischen eine Nacht. Keine neuen Punkte, keine staerkere Ausruestung
 const GEBIETE := {
-	"an_fall": {"name": "Die Stufen im Wasser", "stadt": "Ein Tintenfleck", "unter": "Hier ist auf jeder Karte ein Fleck", "bild": "ansil", "musik": "ansil", "hafen": Vector2(0.50, 0.50), "karte": ["ansil", Vector2(0.50, 0.90), "karte"], "dauer": 30, "wenn": "flag:kennt_an_fall & !flag:finale"},
-	"an_stadt1": {"name": "Ansil, am Morgen", "stadt": "Ansil", "unter": "Ansil. Es gibt sie", "bild": "ansil", "musik": "ansil", "karte": ["ansil", Vector2(0.50, 0.64), "karte"], "dauer": 1, "wenn": "flag:kennt_an_stadt1 & !flag:an_tag2 & !flag:finale"},
-	"an_felder": {"name": "Die Felder", "unter": "Es wächst gut. Es wächst nur ein wenig schief", "bild": "ansil", "musik": "ansil", "karte": ["ansil", Vector2(0.22, 0.52), ""], "dauer": 1, "wenn": "flag:kennt_an_felder & !flag:finale"},
-	"an_pfeiler": {"name": "Die sechs Pfeiler", "unter": "Etwas muss den Himmel ja halten", "bild": "ansil", "musik": "ansil", "karte": ["ansil", Vector2(0.24, 0.26), ""], "dauer": 1, "wenn": "flag:kennt_an_pfeiler & !flag:finale"},
-	"an_stadt2": {"name": "Ansil, am nächsten Morgen", "stadt": "Ansil", "unter": "Guten Morgen. Kennen wir uns?", "bild": "ansil", "musik": "ansil", "karte": ["ansil", Vector2(0.50, 0.64), "karte"], "dauer": 1, "wenn": "flag:kennt_an_stadt2 & !flag:finale"},
-	"an_haus": {"name": "Das Haus mit den Briefen", "unter": "An der Tür hängt ein Zettel: „Hier wohnst du.“", "bild": "archiv", "musik": "ansil", "karte": ["ansil", Vector2(0.72, 0.50), ""], "dauer": 1, "wenn": "flag:kennt_an_haus & !flag:finale"},
-	"an_grund": {"name": "Der Grund", "unter": "Hier liegt, was die anderen losgeworden sind", "bild": "tiefe", "musik": "umbra", "karte": ["ansil", Vector2(0.40, 0.14), ""], "dauer": 2, "wenn": "flag:kennt_an_grund & !flag:finale"},
+	"an_fall": {"name": "Die Stufen im Wasser", "stadt": "Ein Tintenfleck", "unter": "Hier ist auf jeder Karte ein Fleck", "bild": "ansil", "musik": "ansil", "hafen": Vector2(0.50, 0.50), "karte": ["ansil", Vector2(0.85, 0.92), "karte"], "dauer": 30, "wenn": "flag:kennt_an_fall & !flag:finale"},
+	"an_stadt1": {"name": "Ansil, am Morgen", "stadt": "Ansil", "unter": "Ansil. Es gibt sie", "bild": "ansil", "musik": "ansil", "karte": ["ansil", Vector2(0.72, 0.69), "karte"], "dauer": 1, "wenn": "flag:kennt_an_stadt1 & !flag:an_tag2 & !flag:finale"},
+	"an_felder": {"name": "Die Felder", "unter": "Es wächst gut. Es wächst nur ein wenig schief", "bild": "ansil", "musik": "ansil", "karte": ["ansil", Vector2(0.71, 0.83), ""], "dauer": 1, "wenn": "flag:kennt_an_felder & !flag:finale"},
+	"an_pfeiler": {"name": "Die sechs Pfeiler", "unter": "Etwas muss den Himmel ja halten", "bild": "ansil", "musik": "ansil", "karte": ["ansil", Vector2(0.59, 0.63), ""], "dauer": 1, "wenn": "flag:kennt_an_pfeiler & !flag:finale"},
+	"an_stadt2": {"name": "Ansil, am nächsten Morgen", "stadt": "Ansil", "unter": "Guten Morgen. Kennen wir uns?", "bild": "ansil", "musik": "ansil", "karte": ["ansil", Vector2(0.72, 0.69), "karte"], "dauer": 1, "wenn": "flag:kennt_an_stadt2 & !flag:finale"},
+	"an_haus": {"name": "Das Haus mit den Briefen", "unter": "An der Tür hängt ein Zettel: „Hier wohnst du.“", "bild": "archiv", "musik": "ansil", "karte": ["ansil", Vector2(0.85, 0.73), ""], "dauer": 1, "wenn": "flag:kennt_an_haus & !flag:finale"},
+	"an_grund": {"name": "Der Grund", "unter": "Hier liegt, was die anderen losgeworden sind", "bild": "tiefe", "musik": "umbra", "karte": ["ansil", Vector2(0.36, 0.72), ""], "dauer": 2, "wenn": "flag:kennt_an_grund & !flag:finale"},
 	"an_glocke": {"name": "Die Da-Glocke", "unter": "Die erste. Alle anderen sind Abgüsse", "bild": "turm", "musik": "turm"}}
 const HAUPT := ["an_bote"]
 const QUESTS := {

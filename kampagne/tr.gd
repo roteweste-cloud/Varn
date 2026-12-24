@@ -1,12 +1,12 @@
 extends RefCounted
 ## Freie Mitte: Treib. Nur Konstanten.
 const GEBIETE := {
-	"tr_ankunft": {"name": "Der Schwimmende Steg", "stadt": "Treib", "unter": "Heute hier", "bild": "treib", "musik": "treib", "hafen": Vector2(0.30, 0.56), "karte": ["treib", Vector2(0.80, 0.62), "karte"], "dauer": 60},
-	"tr_markt": {"name": "Der Tauschmarkt", "unter": "Alles ist gerade bei jemandem", "bild": "treib", "musik": "treib", "karte": ["treib", Vector2(0.52, 0.50), ""], "dauer": 1},
-	"tr_segel": {"name": "Die Segelgärten", "unter": "Man erntet, was weht", "bild": "treib", "musik": "treib", "karte": ["treib", Vector2(0.30, 0.28), ""], "dauer": 1},
-	"tr_rand": {"name": "Die losen Flöße", "unter": "Ein Schritt, dann Wasser", "bild": "treib", "musik": "watt", "karte": ["treib", Vector2(0.22, 0.70), ""], "dauer": 2},
-	"tr_bauch": {"name": "Der Bauch", "unter": "Woran alles hängt", "bild": "tiefe", "musik": "umbra", "karte": ["treib", Vector2(0.50, 0.76), ""], "dauer": 1},
-	"tr_wrack": {"name": "Der Schiffsfriedhof", "unter": "Hier legt man an, wenn man fertig ist", "bild": "treib", "musik": "watt", "karte": ["treib", Vector2(0.76, 0.24), ""], "dauer": 5},
+	"tr_ankunft": {"name": "Der Schwimmende Steg", "stadt": "Treib", "unter": "Heute hier", "bild": "treib", "musik": "treib", "hafen": Vector2(0.30, 0.56), "karte": ["treib", Vector2(0.24, 0.78), "karte"], "dauer": 60},
+	"tr_markt": {"name": "Der Tauschmarkt", "unter": "Alles ist gerade bei jemandem", "bild": "treib", "musik": "treib", "karte": ["treib", Vector2(0.28, 0.33), ""], "dauer": 1},
+	"tr_segel": {"name": "Die Segelgärten", "unter": "Man erntet, was weht", "bild": "treib", "musik": "treib", "karte": ["treib", Vector2(0.66, 0.73), ""], "dauer": 1},
+	"tr_rand": {"name": "Die losen Flöße", "unter": "Ein Schritt, dann Wasser", "bild": "treib", "musik": "watt", "karte": ["treib", Vector2(0.86, 0.80), ""], "dauer": 2},
+	"tr_bauch": {"name": "Der Bauch", "unter": "Woran alles hängt", "bild": "tiefe", "musik": "umbra", "karte": ["treib", Vector2(0.46, 0.47), ""], "dauer": 1},
+	"tr_wrack": {"name": "Der Schiffsfriedhof", "unter": "Hier legt man an, wenn man fertig ist", "bild": "treib", "musik": "watt", "karte": ["treib", Vector2(0.82, 0.28), ""], "dauer": 5},
 	"tr_glocke": {"name": "Die Gib-Glocke", "unter": "An einem Mast, den keiner bezahlt hat", "bild": "treib", "musik": "turm"}}
 const HAUPT := ["tr_gib"]
 const QUESTS := {

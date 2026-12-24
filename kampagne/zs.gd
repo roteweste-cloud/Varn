@@ -1,10 +1,10 @@
 extends RefCounted
 ## Zwischenspiel: Varn, nach dem zweiten freien Ort. Nur Konstanten.
 const GEBIETE := {
-	"zs_kai": {"name": "Der Kai in Grau", "stadt": "Varn", "unter": "Varn. Jemand hat aufgeräumt", "bild": "kai", "musik": "stadt", "hafen": Vector2(0.80, 0.30), "karte": ["varn", Vector2(0.56, 0.80), "karte"], "dauer": 40, "wenn": "flag:kennt_zs_kai & !flag:finale"},
+	"zs_kai": {"name": "Der Kai in Grau", "stadt": "Varn", "unter": "Varn. Jemand hat aufgeräumt", "bild": "kai", "musik": "stadt", "hafen": Vector2(0.80, 0.30), "karte": ["varn", Vector2(0.24, 0.80), "karte"], "dauer": 40, "wenn": "flag:kennt_zs_kai & !flag:finale"},
 	"zs_kueche": {"name": "Harms Küche", "unter": "Es ist gedeckt", "bild": "kai", "musik": "archiv"},
-	"zs_amt": {"name": "Das Lizenzamt", "unter": "Geöffnet. Zum ersten Mal auch mittags", "bild": "archiv", "musik": "archiv", "karte": ["varn", Vector2(0.44, 0.56), ""], "dauer": 1, "wenn": "flag:kennt_zs_amt & !flag:finale"},
-	"zs_turm": {"name": "Der Glockenturm bei Ebbe", "unter": "Man kann hinüberlaufen. Man sollte zurücklaufen", "bild": "turm", "musik": "turm", "karte": ["varn", Vector2(0.86, 0.90), ""], "dauer": 2, "wenn": "flag:kennt_zs_turm & !flag:finale"}}
+	"zs_amt": {"name": "Das Lizenzamt", "unter": "Geöffnet. Zum ersten Mal auch mittags", "bild": "archiv", "musik": "archiv", "karte": ["varn", Vector2(0.14, 0.66), ""], "dauer": 1, "wenn": "flag:kennt_zs_amt & !flag:finale"},
+	"zs_turm": {"name": "Der Glockenturm bei Ebbe", "unter": "Man kann hinüberlaufen. Man sollte zurücklaufen", "bild": "turm", "musik": "turm", "karte": ["varn", Vector2(0.42, 0.38), ""], "dauer": 2, "wenn": "flag:kennt_zs_turm & !flag:finale"}}
 const HAUPT := ["zs_tee"]
 const QUESTS := {
 	"zs_tee": {"name": "Ein Herr in der Küche", "kurz": ["Geh in Harms Küche", "Such im Lizenzamt, wer dir fehlt", "Sprich mit Rike Vossen im Lesesaal des Amts", "Geh bei Ebbe hinüber zum Glockenturm"], "stufen": ["Herr Wenk sitzt in Harms Küche. Er kommt jeden Tag, isst nichts und spült ab.", "Herr Wenk hat dir die Wahrheit gesagt, bis auf ein Wort. Als du aufstehst, fehlt jemand am Tisch.", "Du weißt, wer gegangen ist und warum. Die Mahner haben das Amt besetzt. Rike Vossen führt sie.", "Wenk ist zum Turm hinüber. Er will selbst eine Glocke anhalten.", "Das Wasser ist weiter fort als je zuvor. Draußen, wo Tiefvarn liegt, stehen Dächer in der Sonne."], "lohn": {"xp": 420}},

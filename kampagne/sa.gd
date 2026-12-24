@@ -1,11 +1,11 @@
 extends RefCounted
 ## Kapitel 6: Salm, die Stadt in den Mauern. Nur Konstanten. Salzlinge sind hier nie Gegner.
 const GEBIETE := {
-	"sa_markt": {"name": "Der Markt im Licht", "stadt": "Tiefvarn", "unter": "Tiefvarn, für eine Woche trocken", "bild": "salm", "musik": "salm", "hafen": Vector2(0.74, 0.42), "karte": ["salm", Vector2(0.50, 0.88), "karte"], "dauer": 24, "wenn": "flag:kennt_sa_markt & !flag:finale"},
-	"sa_mauern": {"name": "In den Mauern", "unter": "Sie waren immer dahinter", "bild": "salm", "musik": "salm", "karte": ["salm", Vector2(0.30, 0.66), ""], "dauer": 1},
-	"sa_halle": {"name": "Die Halle der Steine", "stadt": "Salm", "unter": "Salm. Es wird sehr viel gesagt, und man hört nichts", "bild": "salm", "musik": "salm", "karte": ["salm", Vector2(0.50, 0.46), ""], "dauer": 1},
-	"sa_friedhof": {"name": "Der Friedhof hinter dem Markt", "unter": "Ein Stein für jeden. Auch für Fremde", "bild": "salm", "musik": "salm", "karte": ["salm", Vector2(0.76, 0.62), ""], "dauer": 1},
-	"sa_mund": {"name": "Der Mund", "unter": "Hier liegt alles, was sie nicht sagen", "bild": "tiefe", "musik": "umbra", "karte": ["salm", Vector2(0.24, 0.26), ""], "dauer": 2},
+	"sa_markt": {"name": "Der Markt im Licht", "stadt": "Tiefvarn", "unter": "Tiefvarn, für eine Woche trocken", "bild": "salm", "musik": "salm", "hafen": Vector2(0.74, 0.42), "karte": ["salm", Vector2(0.29, 0.45), "karte"], "dauer": 24, "wenn": "flag:kennt_sa_markt & !flag:finale"},
+	"sa_mauern": {"name": "In den Mauern", "unter": "Sie waren immer dahinter", "bild": "salm", "musik": "salm", "karte": ["salm", Vector2(0.14, 0.62), ""], "dauer": 1},
+	"sa_halle": {"name": "Die Halle der Steine", "stadt": "Salm", "unter": "Salm. Es wird sehr viel gesagt, und man hört nichts", "bild": "salm", "musik": "salm", "karte": ["salm", Vector2(0.70, 0.24), ""], "dauer": 1},
+	"sa_friedhof": {"name": "Der Friedhof hinter dem Markt", "unter": "Ein Stein für jeden. Auch für Fremde", "bild": "salm", "musik": "salm", "karte": ["salm", Vector2(0.59, 0.74), ""], "dauer": 1},
+	"sa_mund": {"name": "Der Mund", "unter": "Hier liegt alles, was sie nicht sagen", "bild": "tiefe", "musik": "umbra", "karte": ["salm", Vector2(0.80, 0.50), ""], "dauer": 2},
 	"sa_glocke": {"name": "Die Hör-Glocke", "unter": "Sie hat keinen Klöppel. Sie hatte nie einen", "bild": "salm", "musik": "turm"}}
 const HAUPT := ["sa_stein"]
 const QUESTS := {

@@ -89,7 +89,7 @@ static func ding(it: Dictionary) -> String:
 ## Zeichen fuer einen leeren Platz oder ein Ding ohne Gemaelde. s = Art oder Platz
 const PLATZSYMBOL := {"waffe": "p_waffe", "haupthand": "p_waffe", "nebenhand": "schutz", "helm": "regel", "ruestung": "p_ruestung", "umhang": "schleier", "handschuhe": "kraft", "guertel": "m_beute", "stiefel": "p_stiefel", "amulett": "p_talisman", "ring": "p_ring", "ring1": "p_ring", "ring2": "p_ring", "relikt": "geist"}
 static func platzsymbol(s: String) -> String: return "symbol/" + str(PLATZSYMBOL.get(s, "gross"))
-const KOPF := {"grete": "bergerin"}
+const KOPF := {"grete": "bergerin", "ollo3": "ollo2", "salz": "salzling", "alle_molen": "mole"}
 static func sprecher(wer: String) -> String:
 	if wer == "held": return figur(State.held())
 	return KOPF.get(wer, wer)

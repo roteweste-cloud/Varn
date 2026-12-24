@@ -1,12 +1,12 @@
 extends RefCounted
 ## Freie Mitte: Umbra. Nur Konstanten.
 const GEBIETE := {
-	"um_taucher": {"name": "Die Tauchglocke", "stadt": "Umbra", "unter": "Bitte ruhig atmen. Es reicht für alle", "bild": "umbra", "musik": "umbra", "hafen": Vector2(0.55, 0.78), "karte": ["umbra", Vector2(0.50, 0.12), "karte"], "dauer": 60},
-	"um_markt": {"name": "Der Dunkelmarkt", "unter": "Man fragt, bevor man leuchtet", "bild": "umbra", "musik": "umbra", "karte": ["umbra", Vector2(0.48, 0.44), ""], "dauer": 1},
-	"um_garten": {"name": "Die Schlotgärten", "unter": "Hier unten wächst es zur Wärme hin", "bild": "umbra", "musik": "umbra", "karte": ["umbra", Vector2(0.20, 0.52), ""], "dauer": 2},
-	"um_kinder": {"name": "Die Kinderhöhlen", "unter": "Unter sieben trägt man keine Maske", "bild": "umbra", "musik": "umbra", "karte": ["umbra", Vector2(0.76, 0.40), ""], "dauer": 1},
-	"um_graben": {"name": "Der Graben", "unter": "Wenn unten ein Fenster leuchtet: Es ist keins", "bild": "tiefe", "musik": "umbra", "karte": ["umbra", Vector2(0.84, 0.76), ""], "dauer": 4},
-	"um_guss": {"name": "Die Gussgrube", "unter": "Hier wurden sieben Glocken gegossen", "bild": "umbra", "musik": "archiv", "karte": ["umbra", Vector2(0.38, 0.80), ""], "dauer": 3},
+	"um_taucher": {"name": "Die Tauchglocke", "stadt": "Umbra", "unter": "Bitte ruhig atmen. Es reicht für alle", "bild": "umbra", "musik": "umbra", "hafen": Vector2(0.55, 0.78), "karte": ["umbra", Vector2(0.32, 0.20), "karte"], "dauer": 60},
+	"um_markt": {"name": "Der Dunkelmarkt", "unter": "Man fragt, bevor man leuchtet", "bild": "umbra", "musik": "umbra", "karte": ["umbra", Vector2(0.40, 0.48), ""], "dauer": 1},
+	"um_garten": {"name": "Die Schlotgärten", "unter": "Hier unten wächst es zur Wärme hin", "bild": "umbra", "musik": "umbra", "karte": ["umbra", Vector2(0.68, 0.28), ""], "dauer": 2},
+	"um_kinder": {"name": "Die Kinderhöhlen", "unter": "Unter sieben trägt man keine Maske", "bild": "umbra", "musik": "umbra", "karte": ["umbra", Vector2(0.14, 0.63), ""], "dauer": 1},
+	"um_graben": {"name": "Der Graben", "unter": "Wenn unten ein Fenster leuchtet: Es ist keins", "bild": "tiefe", "musik": "umbra", "karte": ["umbra", Vector2(0.36, 0.86), ""], "dauer": 4},
+	"um_guss": {"name": "Die Gussgrube", "unter": "Hier wurden sieben Glocken gegossen", "bild": "umbra", "musik": "archiv", "karte": ["umbra", Vector2(0.64, 0.84), ""], "dauer": 3},
 	"um_glocke": {"name": "Die Schau-Glocke", "unter": "Sie hängt mit der Öffnung nach oben", "bild": "umbra", "musik": "turm"}}
 const HAUPT := ["um_spiegel"]
 const QUESTS := {
