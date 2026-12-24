@@ -4,19 +4,21 @@ var held: Actor
 func _ready() -> void:
 	State.kapitel = "weite"
 	Save.probe_ordner(); var b := StaticBody3D.new(); var c := CollisionShape3D.new(); c.shape = WorldBoundaryShape3D.new(); b.add_child(c); add_child(b)
-	var teil := 0; var a := OS.get_cmdline_user_args(); if a.size() > 0: teil = int(a[0])
-	var kl: Array = PathsHero.D.keys() + PathsParty.D.keys()
-	# Teile 0 bis 6: Klassen, 7 bis 13: deren Umwandlungen, 14: Dinge und Gegner. tools/tests.sh verteilt sie
-	assert(kl.size() == 7)
-	if teil < 7: await _klasse(kl[teil])
-	elif teil < 14: await _ausbau(kl[teil - 7])
-	else: await _dinge(); await _gegner()
-	Save.probe_weg(); fertig("KAMPF %d" % teil)
+	var a := OS.get_cmdline_user_args(); var teil: String = a[0] if a.size() > 0 else "k0"; var kl := SkillTree.alle()
+	# k0, k1 ...: Klassen und Gefaehrtenbaeume, u0, u1 ...: deren Umwandlungen, dazu dinge und regeln. tools/tests.sh verteilt sie und muss ihre Zahl kennen
+	ok("BAEUME=%d" % kl.size() in FileAccess.get_file_as_string("res://tools/tests.sh"), "tests.sh kennt alle %d Baeume" % kl.size())
+	match teil:
+		"dinge": await _dinge(); await _gegner()
+		"regeln": await _werte(); await _eigenheiten()
+		_: if teil[0] == "u": await _ausbau(kl[int(teil.substr(1))])
+		else: await _klasse(kl[int(teil.substr(1))])
+	Save.probe_weg(); fertig("KAMPF " + teil)
 
-func _figur(kl: String) -> Hero:
-	var u := "held"
-	for g: String in Abilities.GEFAEHRTEN: if Abilities.GEFAEHRTEN[g].klasse == kl: u = g
-	var h := Hero.neu(u, kl if u == "held" else ""); h.gib_xp(99999); return h
+func _figur(kl: String) -> Hero: var h := Hero.neu("held", kl) if Abilities.KLASSEN.has(kl) else Hero.neu(kl); h.gib_xp(99999); return h
+## Geliehene Pfade prueft schon die Klasse, der sie gehoeren
+func _eigene(h: Hero, t: SkillTree) -> Array:
+	var o: Array = h.start_slots().values() if Abilities.KLASSEN.has(h.baum_id()) else []; for id: String in t.nodes: if t.nodes[id].skill != "" and (Abilities.KLASSEN.has(h.baum_id()) or int(t.nodes[id].pfad) == t.pfade.size() - 1): o.append(t.nodes[id].skill)
+	return o
 
 func _arena(h: Hero) -> Array:
 	for n in get_children(): if n is Actor or n is Zone or n is Projectile or n is ChainBolt: n.free()
@@ -30,7 +32,7 @@ func _arena(h: Hero) -> Array:
 func _klasse(kl: String) -> void:
 	var t := SkillTree.fuer(kl); var h := _figur(kl); var alle: Array = h.start_slots().values()
 	for id: String in t.nodes: if t.nodes[id].skill != "": alle.append(t.nodes[id].skill)
-	for s: String in alle:
+	for s: String in _eigene(h, t):
 		var a: Dictionary = Abilities.D[s]; var slot: String = {"grund": "attack", "kern": "core", "fertig": "skill1", "ult": "ult"}[Abilities.typ(a)]
 		h.belegung[slot] = s; h.geaendert(); var q := await _arena(h); var f: Actor = q[0]; var es: Array = q[1]
 		if a.has("combo"): for e: Actor in es: e.setze(a.combo, 5.0, held)
@@ -65,7 +67,7 @@ func _klasse(kl: String) -> void:
 
 ## Jede Umwandlung einmal im Gefecht, zusammen mit allen normalen Knoten der Faehigkeit
 func _ausbau(kl: String) -> void:
-	var t := SkillTree.fuer(kl); var h := _figur(kl); var alle: Array = h.start_slots().values(); for id: String in t.nodes: if t.nodes[id].skill != "": alle.append(t.nodes[id].skill)
+	var t := SkillTree.fuer(kl); var h := _figur(kl); var alle := _eigene(h, t)
 	for s: String in alle:
 		var slot: String = {"grund": "attack", "kern": "core", "fertig": "skill1", "ult": "ult"}[Abilities.typ(Abilities.D[s])]; h.belegung = {slot: s}
 		for u: Dictionary in Ausbau.ebene(s, 3):
@@ -81,7 +83,7 @@ func _ausbau(kl: String) -> void:
 			var fs := f.absorb; var fh := f.hp; var weit: float = es[0].global_position.distance_to(es[2].global_position); var hs := held.hp; var kr := held.power
 			ok(held.use(slot, es[1] if not a.kind in Ausbau.STILL else null, es[1].global_position if a.kind == "zone" else Vector3.INF), m + "laesst sich einsetzen")
 			var gesehen := {}; var nah := weit; var zahl := {}; var cd0 := held.cd_left(slot); var tote := false
-			for i in 900:
+			for i in 1500:   # Segen mit Geist 5 halten ueber eine Viertelminute
 				await get_tree().physics_frame
 				for n in get_children():
 					if n is Projectile: zahl[n.get_instance_id()] = 1; if n._zurueck: gesehen["heim"] = 1
@@ -147,7 +149,7 @@ func _dinge() -> void:
 	# Jedes Einzelstueck und jede Vorlage einmal im Gefecht
 	for id: String in Items.EINZEL:
 		var it := Items.einzel(id); var h: Hero = null
-		for kl: String in PathsHero.D.keys() + PathsParty.D.keys(): if h == null: var y := _figur(kl); if Items.passt(it, y): h = y
+		for kl: String in SkillTree.alle(): if h == null: var y := _figur(kl); if Items.passt(it, y): h = y
 		h.starte_ausruestung(); h.lege_an(it, Items.platz_fuer(it, h)); q = await _arena(h); held.max_hp = 9999.0; held.hp = 9999.0; var summe := 0.0; for x: Actor in q[1]: summe += x.hp
 		for i in 90:
 			held.power = 100.0; for k: String in held.cds: held.cds[k] = 0.0
@@ -179,3 +181,76 @@ func _gegner() -> void:
 	for x: Actor in [i, j]: x.leide(99999.0, held, "zustand")
 	for k in 60: await get_tree().physics_frame
 	ok(not e.buffs.has("stuetze") and absf(_treffer(e, ["klinge"]) - no) < 1.5, "Faellt der Stuetzer, endet die Wirkung")
+
+## Ein Schlag mit festem Wurf. echt = darf kritisch sein und Eigenheiten ausloesen
+func _hieb(von: Actor, auf: Actor, schritt := {}, a := {}) -> float:
+	var st := {"dmg": 1.0, "poise": 0.0}; st.merge(schritt, true); var b := {"kind": "melee", "arc": 90, "tags": [], "proc": true}; b.merge(a, true); von.d.wuerfe = [[20.0, 20.0]]; auf.absorb = 0.0; auf.invuln = 0.0; var vor := auf.hp; auf.take_hit(von, b, st); return vor - auf.hp
+## Figur mit genau diesen Werten, sonst ueberall 2. Gegner halten viel aus und stehen still
+func _mit_wert(k: String, v: int, kl := "klingenwacht") -> Array:
+	var h := _figur(kl); h.attr = {"kraft": 2, "gewandt": 2, "geist": 2, "zaeh": 2, "gespuer": 2}; if k != "": h.attr[k] = v
+	h.geaendert(); h.starte_ausruestung(); var q := await _arena(h); for e: Actor in q[1]: e.max_hp = 90000.0; e.hp = e.max_hp; e.d = e.d.duplicate(); e.d["boss"] = false   # Bosse lassen sich nicht umwerfen
+	return [q[1][1], q[0], q[1]]
+func _warte(n: int) -> void: for i in n: await get_tree().physics_frame
+## Jede Schwelle 1, 5 und 8 im Gefecht, immer im Vergleich mit dem Wert davor
+func _werte() -> void:
+	seed(4); var worte := []; var f := func(_p: Vector3, _n: int, k: String) -> void: worte.append(k)
+	var r := {}
+	for v: int in [1, 2]: var e: Actor = (await _mit_wert("kraft", v))[0]; held.use("attack", e); r[v] = held.state == Actor.S.ACT; _hieb(e, held, {"dmg": 0.1, "heavy": true}); r[v] = r[v] and held.state == Actor.S.ACT
+	ok(not r[1] and r[2], "Schwach: schwere Treffer unterbrechen %s" % r)
+	for v: int in [4, 5]: var e: Actor = (await _mit_wert("kraft", v))[0]; _hieb(held, e, {"heavy": true}, {"proc": false}); r[v] = e.state == Actor.S.STAGGER and not e.is_broken()
+	ok(not r[4] and r[5], "Wuchtig: wirft um, ohne die Haltung zu brechen %s" % r)
+	for v: int in [7, 8]: var e: Actor = (await _mit_wert("kraft", v))[0]; held.use("attack", e); _hieb(e, held, {"dmg": 0.1, "poise": 9999.0}); r[v] = held.state == Actor.S.ACT
+	ok(not r[7] and r[8], "Unaufhaltsam %s" % r)
+	for v: int in [1, 2]: await _mit_wert("gewandt", v); held.dodges = 0.0; await _warte(40); r[v] = held.dodges
+	ok(absf(r[1] / r[2] - 0.6) < 0.04, "Schwerfaellig: Rollen laden langsamer (%.2f)" % (r[1] / r[2]))
+	Game.damage_shown.connect(f)
+	for v: int in [4, 5]: var e: Actor = (await _mit_wert("gewandt", v))[0]; held.hero._m["krit"] = -100.0; held.dodge(Vector3.BACK); worte.clear(); _hieb(held, e, {}, {"proc": false}); _hieb(held, e, {}, {"proc": false}); r[v] = worte.filter(func(k: String) -> bool: return k.begins_with("krit")).size()
+	ok(r[4] == 0 and r[5] == 1, "Flink: genau ein kritischer Treffer nach der Rolle %s" % r); Game.damage_shown.disconnect(f)
+	for v: int in [7, 8]: await _mit_wert("gewandt", v); r[v] = held.rollen_max()
+	ok(r[8] == r[7] + 1.0, "Nicht zu fassen: eine Rolle mehr")
+	for v: int in [1, 2]: await _mit_wert("geist", v); held.staerke("probe", {"schaden": 5.0}, 9.0); r[v] = held.buffs.probe.t
+	ok(is_equal_approx(r[1], 6.0) and is_equal_approx(r[2], 9.0), "Zerstreut: Staerkungen halten kuerzer")
+	for v: int in [4, 5]:
+		var e: Actor = (await _mit_wert("geist", v))[0]; r[v] = 0
+		for i in 5:
+			held.power = 100.0; held.cds.clear(); held.state = Actor.S.FREE; held._chain_until = 0.0; ok(held.use("core", e), "Kernfaehigkeit %d" % i); r[v] += int(held._act.has("echo")); await _warte(50)
+	ok(r[4] == 0 and r[5] == 1, "Nachhall: jede fuenfte Faehigkeit %s" % r)
+	for v: int in [7, 8]:
+		await _mit_wert("geist", v); held.hero.belegung["ult"] = held.hero.tree().nodes["a0_s3"].skill; held.hero.geaendert(); held.d.slots = held.hero.belegung.duplicate(); held._faehigkeiten(); held.power = 100.0; held.cds.clear(); ok(held.use("ult", held.foes()[0], held.foes()[0].global_position), "Grosse Faehigkeit"); r[v] = held.cds.get("ult", 0.0)
+	ok(r[7] > 0.0 and absf(r[8] / r[7] - 2.0 / 3.0) < 0.02, "Klar: ein Drittel bleibt %s" % r)
+	for v: int in [1, 2]: var e: Actor = (await _mit_wert("zaeh", v))[0]; held.setze("gift", 4.0, e); r[v] = held.zust.gift.t
+	ok(is_equal_approx(r[1], r[2] * 2.0), "Duennhaeutig: Gift haelt doppelt so lange")
+	for v: int in [4, 5]: var e: Actor = (await _mit_wert("zaeh", v))[0]; held.max_hp = 9000.0; held.hp = 9000.0; var voll := _hieb(e, held); held.hp = 2000.0; r[v] = _hieb(e, held) / voll
+	ok(absf(r[4] - 1.0) < 0.06 and absf(r[5] - 0.8) < 0.06, "Standfest: unter 30 Prozent weniger Schaden %s" % r)
+	for v: int in [7, 8]: var e: Actor = (await _mit_wert("zaeh", v))[0]; held.leide(99999.0, e, "zustand"); r[v] = not held.is_dead(); if r[v]: held.leide(99999.0, e, "zustand"); ok(held.is_dead(), "Nur einmal je Kampf")
+	ok(not r[7] and r[8], "Nicht totzukriegen")
+	for v: int in [1, 2]: var e: Actor = (await _mit_wert("gespuer", v))[0]; held.max_hp = 9000.0; held.hp = 9000.0; held.facing = 0.0; held.model.rotation.y = 0.0; await _warte(1); var vorn := _hieb(e, held); e.global_position = held.global_position - held.forward() * 2.0; r[v] = _hieb(e, held) / vorn
+	ok(absf(r[1] - 1.25) < 0.07 and absf(r[2] - 1.0) < 0.07, "Ahnungslos: Treffer in den Ruecken %s" % r)
+	for v: int in [4, 5]: var e: Actor = (await _mit_wert("gespuer", v))[0]; var ohne := _hieb(held, e); e.setze("gift", 5.0, held); r[v] = _hieb(held, e) / ohne
+	ok(absf(r[4] - 1.0) < 0.05 and absf(r[5] - 1.15) < 0.06, "Witterung: mehr gegen Gezeichnete %s" % r)
+	for v: int in [7, 8]: var e: Actor = (await _mit_wert("gespuer", v))[0]; held.max_hp = 9000.0; held.hp = 9000.0; r[v] = _hieb(e, held) == 0.0; ok(_hieb(e, held) > 0.0, "Vorahnung hilft nur einmal in zwoelf Sekunden")
+	ok(not r[7] and r[8], "Vorahnung: der erste Treffer geht daneben")
+
+## Jede Eigenheit und jede Kehrseite im Gefecht
+func _eigenheiten() -> void:
+	seed(6); var q := await _mit_wert("", 0); var e: Actor = q[0]
+	held.poise = 10.0; for i in 3: _hieb(held, e, {}, {"proc": false})
+	ok(held.absorb > 0.0 and held.poise > 20.0, "Im Takt: dritter Treffer gibt Haltung und Schild"); var mal := {}
+	for kl: String in ["klingenwacht", "schattengaenger"]: await _mit_wert("", 0, kl); held.dodges = 0.0; await _warte(40); mal[kl] = held.dodges
+	ok(absf(mal.klingenwacht / mal.schattengaenger - 0.75) < 0.04, "Schwere Schritte")
+	q = await _mit_wert("", 0, "schattengaenger"); e = q[0]; e.facing = PI; await _warte(1); var hin := held.global_position - e.global_position; hin.y = 0.0; e.facing = atan2(hin.x, hin.z); var vorn := _hieb(held, e); e.facing += PI; ok(absf(_hieb(held, e) / vorn - 1.3) < 0.07, "Aus dem Ruecken")
+	ok(held.hero.mod("leben_p") == 4.0 - 8.0, "Leichtes Tuch")
+	q = await _mit_wert("", 0, "glutweber"); held.max_hp = 1000.0; held.hp = 1000.0; var hp := []
+	for i in 8: held.power = 100.0; held.cds.clear(); held.state = Actor.S.FREE; held.use("core", q[0]); hp.append(held.hp); held.absorb = 0.0
+	ok(held.buffs.hitze.mods.schaden == 30.0, "Ueberhitzt bis 30 Prozent"); ok(hp[5] == 1000.0 and hp[7] <= 945.0, "Eigene Glut kostet erst bei voller Hitze Leben %s" % [hp])
+	# Dazwischen: der Bergungsmeister steht daneben, ein anderer wird getroffen
+	q = await _mit_wert("", 0, "bergungsmeisterin"); var f: Actor = q[1]; f.max_hp = 9000.0; f.hp = 9000.0; held.max_hp = 9000.0; held.hp = 9000.0; var mit := _hieb(q[0], f); ok(held.hp < 9000.0, "Dazwischen: er nimmt den Teil auf sich"); held.global_position.x += 40.0; var ohne := _hieb(q[0], f); ok(absf(mit / ohne - 0.8) < 0.05, "Ein Fuenftel weniger (%.2f)" % (mit / ohne)); held.global_position.x -= 40.0
+	var zu_zweit := _hieb(q[0], held); f.free(); ok(absf(_hieb(q[0], held) / zu_zweit - 0.9) < 0.05, "Allein schuetzt er sich selbst"); ok(held.hero.mod("tempo") <= -4.0, "Schweres Geraet")
+	q = await _mit_wert("", 0, "kerzenmoench"); f = q[1]; f.hp = f.max_hp; f.absorb = 0.0; f.heile(100.0, held); ok(absf(f.absorb - 50.0) < 1.0, "Geteiltes Licht: die Haelfte wird zum Schild (%d)" % f.absorb)
+	var er := _stelle("ertrunkener", Vector3(0, 0.1, 2.2)); var an := _stelle("karsk_klinge", Vector3(1, 0.1, 2.0)); for x: Actor in [er, an]: x.d = x.d.duplicate(); x.d["eigen"] = {}; x.d["armor"] = 0.0; x.max_hp = 9000.0; x.hp = 9000.0
+	await _warte(1); ok(absf(_hieb(held, er) / _hieb(held, an) - 1.2) < 0.06, "Friedfertig, ausser gegen Ertrunkene")
+	q = await _mit_wert("", 0, "netzfaengerin"); e = q[0]; e.global_position = held.global_position + Vector3(0, 0, 5.0); ohne = _hieb(held, e); e.setze("netz", 5.0, held); ok(absf(_hieb(held, e) / ohne - 1.2) < 0.06, "Fester Griff"); e.netted = 0.0; e.zust.clear(); e.global_position = held.global_position + Vector3(0, 0, 2.0); ok(absf(_hieb(held, e) / ohne - 0.85) < 0.06, "Zu nah")
+	q = await _mit_wert("", 0, "gezeitengelehrter"); held.invuln = 999.0; for x: Actor in q[2]: x.free()
+	var flut := false; var ebbe := false; for i in 600: await get_tree().physics_frame; flut = flut or held.buffs.has("flut"); ebbe = ebbe or held.buffs.has("ebbe")
+	ok(flut and ebbe and held.bmod("schaden") == 0.0, "Gezeitenwechsel: nach acht Sekunden ist Ebbe"); held.cds["core"] = 10.0; await _warte(60); ok(held.cds.core < 8.8, "Bei Ebbe laedt alles schneller (%.2f)" % held.cds.core)
+	var s := await _arena(_figur("sefka")); e = s[1][1]; e.max_hp = 9000.0; e.hp = 9000.0; _hieb(held, e, {}, {"proc": false}); ok(e.hat("mark"), "Erster Wurf zeichnet"); e.zust.clear(); _hieb(held, e, {}, {"proc": false}); ok(not e.hat("mark"), "Aber nur auf Unverletzte")

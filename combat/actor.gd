@@ -4,6 +4,7 @@ extends CharacterBody3D
 signal died(a: Actor)
 enum S { FREE, ACT, DODGE, STAGGER, DEAD }
 const ACCEL := 42.0
+const GEZEIT := 8.0               # Sekunden je Flut und Ebbe
 
 var unit := ""
 var d: Dictionary
@@ -37,6 +38,13 @@ var aura := {}                    # Boni aus der Gruppe
 var staerke_f := 1.0              # Gegnerstaerke
 var boden := 0.0                  # Lebensanteil, unter den ein Treffer nicht fuehrt (Phasen, Aufgeben)
 var _abil := {}
+var _flink := false               # der naechste Treffer ist kritisch
+var _liegt := false               # umgeworfen, aber die Haltung ist nicht gebrochen
+var _gerettet := false            # hat in diesem Kampf schon einen toedlichen Treffer ueberlebt
+var _nachhall_n := 0
+var _folge := 0
+var _folge_t := 0.0
+var _tide := 0.0
 var _dot := 0.5
 var _netz_ruhe := 0.0
 var _spaeter: Array = []          # [Sekunden, Aufruf]: Echo und Druckwelle aus dem Ausbau
@@ -115,6 +123,8 @@ func bmod(k: String) -> float:
 	var v: float = aura.get(k, 0.0)
 	for b: String in buffs: v += float(buffs[b].mods.get(k, 0.0))
 	return v
+## Sonderregel aus Werten, Klasse, Baum oder Ausruestung
+func regel(n: String) -> bool: return hero != null and hero.extra().regel.has(n)
 func dauer() -> float: return maxf(1.0 + (hero.mod("dauer") if hero else 0.0) / 100.0, 0.2)
 func radius() -> float: return d.get("radius", 0.36)
 func flach(p: Vector3) -> float: return Vector2(global_position.x - p.x, global_position.z - p.z).length()
@@ -135,6 +145,8 @@ func sieht(e: Actor) -> bool:
 	if State.zeit < _sicht_ab and State.zeit > _sicht_ab - 1.0: return _sicht
 	_sicht_ab = State.zeit + randf_range(0.15, 0.25); _sicht = get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 1.1, e.global_position + Vector3.UP * 1.1, 1)).is_empty(); return _sicht
 
+## Menschen, die unten geblieben sind. Salzlinge und Getier zaehlen nicht
+const ERTRUNKEN := ["ertrunkener", "buettel", "schreiber", "chor", "echo", "glockenwaechter", "zoellner", "stimme"]
 func hat(n: String) -> bool:
 	match n:
 		"netz": return netted > 0.0
@@ -142,9 +154,13 @@ func hat(n: String) -> bool:
 		"wund": return hp < max_hp * 0.35
 		"voll": return hp > max_hp * 0.9
 		"boss": return d.get("boss", false)
+		"ertrunken": return str(d.look) in ERTRUNKEN
 	return zust.has(n)
 
-func staerke(n: String, m: Dictionary, t: float) -> void: buffs[n] = {"t": t, "mods": m, "ganz": t}
+## fest = gehoert zur Klasse und wird von der Schwaeche "Zerstreut" nicht verkuerzt
+func staerke(n: String, m: Dictionary, t: float, fest := false) -> void:
+	if not fest and regel("zerstreut") and m.values().any(func(v: float) -> bool: return v > 0.0): t *= 2.0 / 3.0
+	buffs[n] = {"t": t, "mods": m, "ganz": t}
 func schild_auf(v: float) -> void: absorb = minf(maxf(absorb, 0.0) + v, max_hp * 1.2)
 func lade(tag: String, sek: float) -> void:
 	for s: String in cds: if s != "ult" and (tag == "" or tag in ability(s).get("tags", [])): cds[s] = maxf(cds[s] - sek, 0.0)
@@ -154,12 +170,14 @@ func heile(v: float, von: Actor) -> void:
 	v *= maxf(1.0 + mod("heilung_selbst") / 100.0, 0.0)
 	var echt := minf(v, max_hp - hp); hp += echt
 	if echt >= 3.0: Game.damage_shown.emit(global_position + Vector3.UP * 1.9, roundi(echt), "heilung")
+	if von and von.regel("geteiltes_licht") and v > echt: schild_auf(maxf(minf((v - echt) * 0.5, max_hp * 0.3 - absorb), 0.0))
 	if von and echt >= 1.0: Effects.fire(von, "heilung", ["licht"], self)
 
 const DOT := {"brand": [0.36, "feuer"], "gift": [0.20, "gift"], "blutung": [0.32, "blut"]}
 func setze(n: String, t: float, by: Actor) -> void:
 	if is_dead() or t <= 0.0: return
 	if hero: t *= clampf(1.0 - mod("abwehr") / 100.0, 0.2, 2.0)
+	if n in ["brand", "gift", "blutung", "kaelte"] and regel("duennhaeutig"): t *= 2.0
 	if n == "netz":
 		if _netz_ruhe > 0.0 and netted <= 0.0: return
 		netted = maxf(netted, t * (0.6 if d.get("boss", false) else 1.0)); _netz_ruhe = netted + (5.0 if d.get("boss", false) else 1.5); return
@@ -181,8 +199,11 @@ func leide(v: float, by: Actor, art: String) -> void:
 
 ## Sonderregel: ein toedlicher Treffer laesst einen Rest Leben
 func _rettung() -> void:
-	if hp > 0.0 or hero == null or not hero.extra().regel.has("zaehes_leben") or icd.get("rettung", 0.0) > 0.0: return
-	icd["rettung"] = 90.0; hp = max_hp * 0.1; invuln = maxf(invuln, 1.0); Fx.ring(get_parent(), global_position, 2.0, Color(1.0, 0.85, 0.5)); Sfx.play("glocke", global_position)
+	if hp > 0.0 or hero == null: return
+	if regel("totgesagt") and not _gerettet: _gerettet = true
+	elif regel("zaehes_leben") and icd.get("rettung", 0.0) <= 0.0: icd["rettung"] = 90.0
+	else: return
+	hp = max_hp * 0.1; invuln = maxf(invuln, 1.0); Fx.ring(get_parent(), global_position, 2.0, Color(1.0, 0.85, 0.5)); Sfx.play("glocke", global_position)
 
 ## Ausloeser beim Tod laufen vor _die, weil sie die Zustaende noch brauchen. Ihre Druckwellen duerfen denselben Tod nicht noch einmal melden.
 var _stirbt := false
@@ -199,6 +220,10 @@ func _zustaende(delta: float) -> void:
 	for q: Array in _spaeter.duplicate(): q[0] -= delta; if q[0] <= 0.0: _spaeter.erase(q); if not is_dead(): (q[1] as Callable).call()
 	if absorb > 0.0: absorb = maxf(absorb - max_hp * 0.012 * delta, 0.0)
 	if hero and not is_dead(): power = clampf(power + mod("kraftfluss") * delta, 0.0, 100.0)
+	_folge_t -= delta; if _folge_t <= 0.0: _folge = 0
+	if regel("gezeiten") and not is_dead():
+		_tide = fmod(_tide + delta, GEZEIT * 2.0); var flut := _tide < GEZEIT; buffs["flut" if flut else "ebbe"] = {"t": 0.15, "mods": {"schaden": 15.0} if flut else {}, "ganz": GEZEIT}
+		if not flut: for k: String in cds: cds[k] = maxf(cds[k] - delta * 0.35, 0.0)
 	var rg := mod("regen"); if rg > 0.0 and not is_dead(): hp = minf(hp + max_hp * rg / 100.0 * delta, max_hp)
 	_dot -= delta; var tick := _dot <= 0.0
 	if tick: _dot = 0.5
@@ -227,7 +252,7 @@ func _ready() -> void:
 
 ## Modell zur sichtbaren Ausruestung. Umgezogen wird nur, wenn sich etwas Sichtbares geaendert hat
 func _kleide() -> void:
-	var t: Dictionary = Tracht.teile(hero.ausr) if hero else {}; var k: String = d.look + str(t); if k == _tracht: return
+	var t: Dictionary = hero.tracht() if hero else {}; var k: String = d.look + str(t); if k == _tracht: return
 	_tracht = k; var alt := model; model = CharacterBuilder.build(d.look, t); add_child(model); _meshes.clear()
 	for m: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false): _meshes.append(m)
 	_zwei = model.get_node_or_null("Skeleton3D/Beidhand"); _build_tree(); _stride = StrideModifier.new(); var sk := model.get_node("Skeleton3D"); sk.add_child(_stride); if _zwei: sk.move_child(_zwei, -1)
@@ -283,7 +308,8 @@ func _lage(delta: float) -> void:
 	_lage_t -= delta
 	if _lage_t <= 0.0:
 		_lage_t = 0.25; _ernst = state == S.ACT or (alert and team == 1) or (team == 0 and get_tree().get_nodes_in_group("team1").any(func(e: Actor) -> bool: return e.alert and not e.is_dead() and e.flach(global_position) < 18.0)); if _ernst: _nach_t = 2.5
-	_nach_t = maxf(_nach_t - delta, 0.0); var ernst := _ernst or _nach_t > 0.0; _kampf = move_toward(_kampf, 1.0 if ernst else 0.0, delta * (5.0 if ernst else 1.6))
+	_nach_t = maxf(_nach_t - delta, 0.0); var ernst := _ernst or _nach_t > 0.0; if not ernst: _gerettet = false
+	_kampf = move_toward(_kampf, 1.0 if ernst else 0.0, delta * (5.0 if ernst else 1.6))
 	if not _haltung_da: return
 	_tree.set("parameters/loco/steht/mix/blend_amount", smoothstep(0.0, 1.0, _kampf)); var ziehen := _kampf > 0.3
 	if ziehen != _gezogen and not is_dead(): _gezogen = ziehen; CharacterBuilder.ziehen(model, ziehen)
@@ -306,7 +332,7 @@ func _to_loco(fade := 0.18) -> void:
 	_tree.set("parameters/sel/transition_request", "state_0")
 
 func is_dead() -> bool: return state == S.DEAD
-func is_broken() -> bool: return state == S.STAGGER
+func is_broken() -> bool: return state == S.STAGGER and not _liegt
 func forward() -> Vector3: return Vector3(sin(facing), 0, cos(facing))
 func ability(slot: String) -> Dictionary: return _abil.get(slot, {}) if hero else Abilities.D.get(d.slots.get(slot, ""), {})
 func cd_left(slot: String) -> float: return cds.get(slot, 0.0)
@@ -331,7 +357,11 @@ func use(slot: String, target: Node3D = null, point := Vector3.INF) -> bool:
 		if _blut(): hp -= _blutpreis(a)
 		else: power -= a.cost
 	if a.has("opfer"): hp = maxf(hp - max_hp * float(a.opfer) / 100.0, 1.0)
-	if a.has("cd"): cds[slot] = float(a.cd) * (1.0 if team == 0 else randf_range(0.85, 1.35))
+	if a.has("cd"): cds[slot] = float(a.cd) * (1.0 if team == 0 else randf_range(0.85, 1.35)) * (2.0 / 3.0 if slot == "ult" and regel("klar") else 1.0)
+	if regel("ueberhitzt"): _erhitze(a)
+	if regel("nachhall") and not a.get("grund", false) and (a.chain[0].dmg > 0.0 or a.has("heil") or a.has("schild")):
+		_nachhall_n = (_nachhall_n + 1) % 5
+		if _nachhall_n == 0 and not a.has("echo"): a = a.duplicate(); a["echo"] = {"f": 0.5, "nach": 0.45}; Fx.ring(get_parent(), global_position, 1.0, Color(0.75, 0.82, 1.0))
 	if slot != "attack" or _act.is_empty() or _act != a or _chain_until <= 0.0: _chain = 0
 	_act = a; _act_target = target
 	_step = a.chain[_chain % a.chain.size()]
@@ -358,6 +388,18 @@ func use(slot: String, target: Node3D = null, point := Vector3.INF) -> bool:
 	if team == 0 or _step.get("heavy", false): Sfx.play("schwung_schwer" if _step.get("heavy", false) else "schwung", global_position)
 	return true
 
+## Glutweber: jeder Zauber macht den naechsten staerker. Bei voller Hitze kosten Faehigkeiten Leben
+const HITZE := 6
+func _erhitze(a: Dictionary) -> void:
+	var n := mini(roundi(float(buffs.get("hitze", {"mods": {"schaden": 0.0}}).mods.schaden) / 5.0) + 1, HITZE + 1)
+	if n > HITZE and not a.get("grund", false): hp = maxf(hp - max_hp * 0.03, 1.0)
+	staerke("hitze", {"schaden": 5.0 * mini(n, HITZE)}, 4.0, true)
+## Klingenwacht: jeder dritte Treffer in Folge gibt Haltung und einen kleinen Schild
+func _im_takt() -> void:
+	_folge += 1; _folge_t = 3.0; if _folge < 3: return
+	_folge = 0; poise = minf(poise + float(d.poise) * 0.3, d.poise); if absorb < max_hp * 0.12: schild_auf(max_hp * 0.02)
+func _unterbrich() -> void: if state == S.ACT and not regel("unaufhaltsam"): _buffer = ""; _finish(0.12)
+
 func _can_cancel() -> bool: return _hit_i >= _step.hits.size() and _t > float(_step.hits[-1]) + 0.12
 
 func dodge(dir: Vector3) -> bool:
@@ -370,13 +412,14 @@ func dodge(dir: Vector3) -> bool:
 	play("Roll", 2.1, 0.08, 0.05)
 	Sfx.play("rolle", global_position)
 	Fx.dust(get_parent(), global_position)
+	if regel("flink"): _flink = true
 	Effects.fire(self, "rolle")
 	return true
 
 func _physics_process(delta: float) -> void:
 	for k: String in cds: cds[k] = maxf(cds[k] - delta, 0.0)
 	invuln = maxf(invuln - delta, 0.0); guard = maxf(guard - delta, 0.0); netted = maxf(netted - delta, 0.0)
-	dodges = minf(dodges + delta / 2.4, rollen_max())
+	dodges = minf(dodges + delta / 2.4 * (0.6 if regel("schwerfaellig") else 1.0) * (0.75 if regel("schwere_schritte") else 1.0), rollen_max())
 	_zustaende(delta)
 	_chain_until = maxf(_chain_until - delta, 0.0); _buffer_t = maxf(_buffer_t - delta, 0.0)
 	if state != S.STAGGER and state != S.DEAD: poise = minf(poise + delta * d.poise * 0.12, d.poise)
@@ -405,7 +448,9 @@ func _physics_process(delta: float) -> void:
 			if _t > 0.42: state = S.FREE; _to_loco(0.14)
 		S.STAGGER:
 			_t -= delta
-			if _t <= 0.0: state = S.FREE; poise = d.poise; _to_loco(0.25)
+			if _t <= 0.0:
+				state = S.FREE; if not _liegt: poise = d.poise
+				_liegt = false; _to_loco(0.25)
 	_push = _push.move_toward(Vector3.ZERO, delta * 22.0)
 	var hv := Vector3(velocity.x, 0, velocity.z)
 	hv = move if state != S.FREE else hv.move_toward(move, ACCEL * delta)
@@ -571,12 +616,15 @@ func take_hit(by: Actor, a: Dictionary, step: Dictionary) -> bool:
 	if is_dead(): return false
 	if invuln > 0.0:
 		Game.damage_shown.emit(global_position + Vector3.UP * 1.9, 0, "ausgewichen"); return false
+	if step.dmg > 0.0 and regel("vorahnung") and icd.get("vorahnung", 0.0) <= 0.0: icd["vorahnung"] = 12.0; Game.damage_shown.emit(global_position + Vector3.UP * 1.9, 0, "ausgewichen"); return false
 	if hero and step.dmg > 0.0 and randf() * 100.0 < minf(mod("entgehen"), 50.0): Game.damage_shown.emit(global_position + Vector3.UP * 1.9, 0, "ausgewichen"); return false
 	var block: bool = hero != null and step.dmg > 0.0 and state != S.STAGGER and randf() * 100.0 < minf(mod("block"), 60.0)
 	alert = true
 	var cb: String = a.get("combo", ""); var proc: bool = a.get("proc", false); var tags: Array = a.get("tags", [])
 	var combo := cb != "" and hat(cb)
 	var crit := by.team == 0 and not proc and randf() * 100.0 < 8.0 + by.mod("krit") + float(a.get("kritplus", 0.0))
+	if by._flink and not proc and step.dmg > 0.0: crit = true; by._flink = false
+	var erster: bool = not proc and step.dmg > 0.0 and hp >= max_hp * 0.999 and by.regel("erster_wurf"); if erster: crit = true
 	var dmg := 0; var eg := Rules.eigen(d.get("eigen", {}), tags, Rules.flaechig(a), is_broken())
 	if step.dmg > 0.0:
 		var f := maxf(1.0 + by.bmod("schaden") / 100.0, 0.1) * (0.75 if by.hat("schwach") else 1.0) * (1.2 if hat("mark") else 1.0) * clampf(1.0 - mod("schutz") / 100.0, 0.25, 1.5)
@@ -588,28 +636,35 @@ func take_hit(by: Actor, a: Dictionary, step: Dictionary) -> bool:
 			for q: Array in by.hero.extra().gegen: if (weit > 6.0 if q[0] == "fern" else (weit < 3.5 if q[0] == "nah" else hat(q[0]))): g += float(q[1])
 			f *= maxf(1.0 + g / 100.0, 0.1)
 		if block: f *= 0.4
+		if by.regel("ruecken") and von_hinten(by): f *= 1.3
+		if by.regel("witterung") and (netted > 0.0 or not zust.is_empty()): f *= 1.15
+		if regel("ahnungslos") and von_hinten(by): f *= 1.25
+		if regel("standfest") and hp < max_hp * 0.3: f *= 0.8
 		f *= eg
 		dmg = Rules.damage(by.wurf(), step.dmg, float(d.armor) + (120.0 if guard > 0.0 else 0.0), is_broken(), combo, crit, f, by.mod("kritschaden") / 100.0)
 	if combo:
 		Fx.burst(get_parent(), global_position + Vector3.UP, Texts.STATUS_FARBE[cb], 26)
 		if cb == "netz": netted = 0.0
 		else: zust.erase(cb)
-	var rest := float(dmg)
+	var rest := float(dmg); if hero and rest > 0.0: rest = _dazwischen(rest)
 	if absorb > 0.0: var ab := minf(absorb, rest); absorb -= ab; rest -= ab
 	hp = maxf(hp - rest, max_hp * boden); _rettung(); _flash = 0.9
 	if a.has("status") and not block: setze(a.status[0], a.status[1], by)
 	if a.has("status2"): setze(a.status2[0], a.status2[1], by)
+	if erster: setze("mark", 5.0, by)
 	if a.has("starre"): setze("netz", a.starre, by)
 	if a.has("tod") and hp <= 0.0 and by.hero: by._beute(a, a.tod)
 	if by.hero and dmg > 0:
 		var lr := by.mod("lebensraub") + float(a.get("saugt", 0.0)); if lr > 0.0: by.heile(dmg * lr / 100.0, null)
 	if by.hero and not proc:
+		if by.regel("im_takt") and dmg > 0: by._im_takt()
 		Effects.fire(by, "treffer", tags, self)
 		if crit: Effects.fire(by, "krit", tags, self)
 		if combo: Effects.fire(by, "kombo", tags, self)
 	if is_dead(): return true
+	var schwer: bool = step.get("heavy", false) and dmg > 0 and not block
 	var dir := global_position - by.global_position; dir.y = 0.0; dir = dir.normalized()
-	_push += dir * float(step.get("push", 3.2 if step.get("heavy", false) else 1.3)) * (0.25 if d.get("boss", false) else 1.0)
+	_push += dir * float(step.get("push", 3.2 if step.get("heavy", false) else 1.3)) * (0.25 if d.get("boss", false) else 1.0) * (2.4 if schwer and regel("schwach") else 1.0)
 	Fx.burst(get_parent(), global_position + Vector3.UP * 1.1 - dir * 0.3, Color(0.95, 0.88, 0.76) if team == 1 else Color(0.85, 0.3, 0.2), 14 if step.get("heavy", false) else 8, dir)
 	Sfx.play("treffer_schwer" if step.get("heavy", false) else "treffer", global_position)
 	Game.damage_shown.emit(global_position + Vector3.UP * 1.9, dmg, "kombo" if combo else ("krit" if crit else ("gruppe" if team == 0 else "normal")) + ("" if eg == 1.0 else ("+anfällig" if eg > 1.0 else ("+gepanzert" if eg == Rules.PANZER else "+widersteht"))))
@@ -618,22 +673,36 @@ func take_hit(by: Actor, a: Dictionary, step: Dictionary) -> bool:
 		Effects.fire(self, "getroffen", [], by)
 		if block: Game.damage_shown.emit(global_position + Vector3.UP * 2.3, 0, "geblockt"); Sfx.play("schild", global_position); Effects.fire(self, "block", [], by)
 		var dorn := mod("dornen"); if dorn > 0.0 and by.flach(global_position) < 4.5: by.leide(float(d.base) * dorn / 100.0, self, "zustand")
-	if state != S.STAGGER:
+	if schwer and regel("schwach"): _unterbrich()
+	if state != S.STAGGER or _liegt:
 		var r := Rules.poise_hit(poise, step.poise * (0.3 if block else 1.0)); poise = r[0]
+		if r[1] and state == S.ACT and regel("unaufhaltsam"): r[1] = false; poise = 1.0
 		if r[1]:
-			state = S.STAGGER; _t = 2.6 if team == 1 else 0.9
+			_liegt = false; state = S.STAGGER; _t = 2.6 if team == 1 else 0.9
 			play("Hit_Knockback" if team == 0 else "Idle_Shield_Break", 1.0 if team == 0 else 0.55, 0.0, 0.06)
 			Game.damage_shown.emit(global_position + Vector3.UP * 2.3, 0, "gebrochen"); Sfx.play("bruch", global_position)
 			if by.hero: Effects.fire(by, "bruch", tags, self)
+		elif schwer and not proc and by.regel("wuchtig") and hero == null and not _liegt and not d.get("boss", false) and icd.get("umgeworfen", 0.0) <= 0.0:
+			icd["umgeworfen"] = 6.0; _liegt = true; state = S.STAGGER; _t = 1.1; play("Hit_Knockback", 1.0, 0.0, 0.06)
 		else:
 			(_bt.get_node("hit_a") as AnimationNodeAnimation).animation = "Hit_Head" if forward().dot(dir) < -0.3 and step.get("heavy", false) else "Hit_Chest"
 			_tree.set("parameters/hit/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
 	return true
 
+func von_hinten(by: Actor) -> bool: var q := by.global_position - global_position; q.y = 0.0; return forward().dot(q.normalized()) < -0.25
+## Bergungsmeister: faengt ein Fuenftel dessen ab, was andere trifft. Ohne jemanden in der Naehe schuetzt er sich selbst
+func _dazwischen(v: float) -> float:
+	var allein := true
+	for f: Actor in friends():
+		if f == self or f.flach(global_position) > 12.0: continue
+		allein = false
+		if f.regel("dazwischen") and not regel("dazwischen") and f.hp > f.max_hp * 0.2: var t := v * 0.2; f.hp = maxf(f.hp - t * 0.6, 1.0); return v - t
+	return v * 0.9 if allein and regel("dazwischen") else v
+
 ## Haltung sofort brechen (Siegel des Zoellners)
 func brich() -> void:
 	if is_dead(): return
-	state = S.STAGGER; _t = 3.4; poise = 0.0; play("Idle_Shield_Break", 0.5, 0.0, 0.06); Game.damage_shown.emit(global_position + Vector3.UP * 2.3, 0, "gebrochen"); Sfx.play("bruch", global_position)
+	_liegt = false; state = S.STAGGER; _t = 3.4; poise = 0.0; play("Idle_Shield_Break", 0.5, 0.0, 0.06); Game.damage_shown.emit(global_position + Vector3.UP * 2.3, 0, "gebrochen"); Sfx.play("bruch", global_position)
 
 func _die(dir: Vector3) -> void:
 	if state == S.DEAD: return

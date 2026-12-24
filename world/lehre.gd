@@ -48,7 +48,7 @@ static func _punkte() -> String:
 		if t.nodes[id].art != "skill" or id in h.baum or h.gesperrt(id) != "": continue
 		var a: Dictionary = Abilities.D[t.nodes[id].skill]; var w := t.weg(h.baum, id).size(); if w == 0 or w > n or a.chain.all(func(s: Dictionary) -> bool: return s.dmg <= 0.0): continue
 		var hart: bool = a.tags.any(func(x: String) -> bool: return x in Rules.DURCHSCHLAG) or (a.has("status") and Actor.DOT.has(a.status[0])); var g := w - (40 if hart else (20 if Rules.flaechig(a) else 0))
-		if best.is_empty() or g < best[0]: best = [g, a.name, "das kommt auch durch Panzer" if hart else ("das trifft ganze Gruppen" if Rules.flaechig(a) else "das lädt schneller als deine Kraft")]
+		if best.is_empty() or g < best[0]: best = [g, a.name, "das kommt auch durch Panzer" if hart else ("das trifft ganze Gruppen" if Rules.flaechig(a) else "das lädt schneller als dein Atem")]
 	return "%d Baumpunkte liegen brach, und die Gegner werden ab hier zäher.%s {gruppe} öffnet den Baum." % [n, "" if best.is_empty() else " Sie reichen zum Beispiel für %s: %s." % [best[1], best[2]]]
 
 ## Ein Fund fuer einen leeren Platz: [Held, Gegenstand] oder leer. Waffen bleiben aussen vor, dort entscheidet der Kampfstil

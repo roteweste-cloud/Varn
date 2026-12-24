@@ -6,10 +6,14 @@ var unit := ""
 var klasse := ""
 var name := ""
 var gestalt := ""                   # "" oder "w": Aussehen der Hauptfigur
+var portraet := ""                  # frei gewaehltes Bild, leer = das der Klasse
+var haar := -1                      # Haar- und Kleiderfarbe aus Gestalt, -1 = wie gemalt
+var stoff := -1
 var xp := 0
 var bonus_punkte := 0
 var attr := {}
 var attr_frei := 0
+var umbau := 0                      # 1 = Werte duerfen einmal neu verteilt werden (Stand aus 3.0.0), 2 = schon angefangen
 var baum: Array = [SkillTree.MITTE]
 var ausbau := {}                    # Faehigkeit -> [Knoten] in ihrem eigenen kleinen Baum
 var belegung := {}
@@ -34,12 +38,28 @@ static func neu(u: String, k := "") -> Hero:
 	var s := h.start_slots(); h.belegung = {"attack": s.attack, "core": s.core}
 	return h
 
-func grund_attr() -> Dictionary: return Abilities.KLASSEN[klasse].attr if Abilities.KLASSEN.has(klasse) else Abilities.GEFAEHRTEN[unit].attr
-func grund() -> Dictionary: return Abilities.KLASSEN.get(klasse, Abilities.UNITS[unit])
+## Die Hauptfigur richtet sich nach ihrer Klasse, Gefaehrten bringen eigene Werte, Eigenheiten und meist einen eigenen Baum mit
+func _wesen() -> Dictionary: return Abilities.KLASSEN[klasse] if unit == "held" else Abilities.GEFAEHRTEN[unit]
+func grund_attr() -> Dictionary: return _wesen().attr
+func grund() -> Dictionary: return Abilities.KLASSEN[klasse] if unit == "held" else Abilities.UNITS[unit]
+func titel() -> String: return Abilities.klassenname(klasse, gestalt) if unit == "held" else str(_wesen().titel)
+## [Eigenheit, Kehrseite], jede als [Name, Text, Boni, Zusatz]. Gefaehrten haben nur eine Eigenheit
+func eigenheiten() -> Array: var w := _wesen(); return ["eigenheit", "kehrseite"].filter(func(q: String) -> bool: return w.has(q)).map(func(q: String) -> Array: return w[q])
+## Name des Portraets. Klassen ohne eigenes Gemaelde leihen sich eins
+func bild() -> String:
+	if portraet != "": return portraet
+	var l := str(grund().look) + ("_" + gestalt if gestalt != "" else ""); return l if Stil.gibt("portraet/" + l) else Gestalt.ersatz(klasse, gestalt)
+## Sichtbare Teile der Figur: Ausruestung und gewaehlte Farben
+func tracht() -> Dictionary:
+	var t := Tracht.teile(ausr); if haar >= 0: t["_haar"] = Gestalt.HAAR[haar][1]
+	if stoff >= 0: t["_stoff"] = Gestalt.STOFF[stoff][1]
+	elif unit == "held" and not Materials.kulisse and Gestalt.UEBLICH.has(klasse): t["_stoff"] = Gestalt.STOFF[Gestalt.UEBLICH[klasse]][1]
+	return t
 func start_slots() -> Dictionary: return grund().slots
-func waffentyp() -> String: return Abilities.KLASSEN[klasse].waffe if Abilities.KLASSEN.has(klasse) else Abilities.GEFAEHRTEN[unit].waffe
-func vorschlag() -> Array: return Abilities.KLASSEN[klasse].vorschlag if Abilities.KLASSEN.has(klasse) else Abilities.GEFAEHRTEN[unit].vorschlag
-func tree() -> SkillTree: return SkillTree.fuer(klasse)
+func waffentyp() -> String: return _wesen().waffe
+func vorschlag() -> Array: return _wesen().vorschlag
+func baum_id() -> String: return klasse if unit == "held" else str(_wesen().get("baum", klasse))
+func tree() -> SkillTree: return SkillTree.fuer(baum_id())
 
 ## Verteilt die Startpunkte nach Vorschlag
 func starte_mit_vorschlag() -> void:
@@ -157,7 +177,7 @@ func lege_an(it: Dictionary, wo: String) -> Array:
 ## Fluechtige Kopie fuer Anproben, teilt alles ausser der Ausruestung
 func kopie() -> Hero:
 	var h := Hero.new()
-	for k: String in ["unit", "klasse", "name", "gestalt", "xp", "bonus_punkte", "attr", "attr_frei", "baum", "ausbau", "belegung", "verhalten"]: h.set(k, get(k))
+	for k: String in ["unit", "klasse", "name", "gestalt", "portraet", "haar", "stoff", "xp", "bonus_punkte", "attr", "attr_frei", "baum", "ausbau", "belegung", "verhalten"]: h.set(k, get(k))
 	h.ausr = ausr.duplicate(); return h
 func kampfstil() -> String:
 	var n: Dictionary = ausr.get("nebenhand", {})
@@ -175,12 +195,10 @@ func _rechne() -> void:
 		var it: Dictionary = ausr[s]
 		if not it.is_empty(): _dazu(it.mods); _mehr(Items.extra(it))
 	if ausr.has("haupthand") or ausr.has("nebenhand"): _dazu(Items.STIL[kampfstil()][1])
+	for e: Array in eigenheiten(): _dazu(e[2]); _mehr(e[3])
 	var a := {}
 	for k: String in attr: a[k] = attr[k] + _m.get(k, 0)
-	var kr: float = a.kraft * 3.0; var ge: float = a.geist * 3.0
-	_dazu({"s_klinge": kr, "s_wucht": kr, "s_wurf": kr, "s_sturm": kr, "krit": a.gewandt, "tempo": a.gewandt, "leben_p": a.zaeh * 4.0, "abkling": a.gespuer * 2.0, "gewinn": a.gespuer * 3.0, "heilung": ge})
-	for z: String in ZAUBER: _dazu({"s_" + z: ge})
-	for z: String in ["schatten", "gift", "falle", "blut"]: _dazu({"s_" + z: maxf(kr, a.gewandt * 3.0)})
+	_dazu(Werte.boni(a)); for r: String in Werte.regeln(a): _extra.regel[r] = true
 
 func _dazu(m: Dictionary) -> void: for k: String in m: _m[k] = _m.get(k, 0.0) + float(m[k])
 func _mehr(x: Dictionary) -> void:
@@ -190,6 +208,10 @@ func _mehr(x: Dictionary) -> void:
 func mod(k: String) -> float: _rechne(); return _m.get(k, 0.0)
 func mods() -> Dictionary: _rechne(); return _m
 func extra() -> Dictionary: _rechne(); return _extra
+## Einen verteilten Punkt zuruecknehmen, nur beim einmaligen Umbau alter Staende
+func nimm_wert(k: String) -> bool:
+	if umbau == 0 or int(attr[k]) <= Werte.MIN: return false
+	attr[k] -= 1; attr_frei += 1; umbau = 2; _alt = true; return true
 func attribut(k: String) -> int: return int(attr[k]) + int(mod(k))
 
 ## Datenblatt fuer den Actor
@@ -239,7 +261,7 @@ func wirksam(id: String, knoten: Variant = null) -> Dictionary:
 	if a.kind in ["shot", "kette", "linie", "zone"]: a.reach *= clampf(1.0 + mod("reichweite") / 100.0, 0.5, 1.6)
 	if a.has("buff"): a.buff.t *= maxf(1.0 + mod("dauer") / 100.0, 0.2)
 	if a.has("heil"): a.heil *= maxf(1.0 + mod("heilung") / 100.0, 0.0)
-	if a.has("schild"): a.schild *= maxf(1.0 + mod("heilung") / 200.0, 0.2)
+	if a.has("schild"): a.schild *= maxf(1.0 + mod("heilung") / 200.0 + mod("schilde") / 100.0, 0.2)
 	if a.kind == "shot" and mod("geschosse") > 0.0: a.n = a.get("n", 1) + int(mod("geschosse")); a.streu = maxf(a.get("streu", 0.0), 9.0 * (a.n - 1))
 	if a.kind == "shot" and mod("durchschlag") > 0.0: a.pierce = true
 	if a.has("spruenge"): a.spruenge += int(mod("spruenge"))
@@ -247,11 +269,11 @@ func wirksam(id: String, knoten: Variant = null) -> Dictionary:
 	return a
 
 func to_dict() -> Dictionary:
-	return {"unit": unit, "klasse": klasse, "name": name, "gestalt": gestalt, "xp": xp, "bonus": bonus_punkte, "attr": attr, "attr_frei": attr_frei, "baum": baum, "ausbau": ausbau, "belegung": belegung, "ausr": ausr, "verhalten": verhalten, "regeln": regeln, "nur_befehl": nur_befehl, "hp": hp_anteil}
+	return {"unit": unit, "klasse": klasse, "name": name, "gestalt": gestalt, "portraet": portraet, "haar": haar, "stoff": stoff, "xp": xp, "bonus": bonus_punkte, "attr": attr, "attr_frei": attr_frei, "umbau": umbau, "baum": baum, "ausbau": ausbau, "belegung": belegung, "ausr": ausr, "verhalten": verhalten, "regeln": regeln, "nur_befehl": nur_befehl, "hp": hp_anteil}
 
 static func from_dict(d: Dictionary) -> Hero:
 	var h := Hero.neu(d.unit, d.klasse)
-	h.name = d.name; h.gestalt = d.get("gestalt", ""); h.xp = int(d.xp); h.bonus_punkte = int(d.bonus); h.attr_frei = int(d.attr_frei); h.verhalten = d.verhalten; h.regeln = d.regeln; h.nur_befehl = d.nur_befehl; h.hp_anteil = d.hp; h.ausr = d.ausr
+	h.name = d.name; h.gestalt = d.get("gestalt", ""); h.portraet = d.get("portraet", ""); h.haar = clampi(int(d.get("haar", -1)), -1, Gestalt.HAAR.size() - 1); h.stoff = clampi(int(d.get("stoff", -1)), -1, Gestalt.STOFF.size() - 1); h.xp = int(d.xp); h.bonus_punkte = int(d.bonus); h.attr_frei = int(d.attr_frei); h.umbau = int(d.get("umbau", 0)); h.verhalten = d.verhalten; h.regeln = d.regeln; h.nur_befehl = d.nur_befehl; h.hp_anteil = d.hp; h.ausr = d.ausr
 	for k: String in d.attr: h.attr[k] = int(d.attr[k])
 	# Hat sich der Baum seit dem Speichern geaendert, gibt es alle Punkte zurueck statt eines kaputten Baums.
 	var b: Array = d.baum

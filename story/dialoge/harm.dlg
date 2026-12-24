@@ -7,10 +7,16 @@
 {flag:harm_nein} -> frage
 harm: Du hast nichts gegessen. Ich sehe das an den Ohren.
 > Ich habe gegessen. -> suppe
+{herkunft:kueche} > [Suppenküche] Ich habe heute früh noch den Kessel geschrubbt. -> kessel
 > Ich gehe heute Nacht hinunter, Harm. -> weiss
 > Was machst du hier in der Schlange? -> schlange
 @suppe
 harm: Suppe zählt erst, wenn man den Teller hinterher spült. Er stand noch da.
+-> weiss
+@kessel
+harm: Innen auch?
+erzaehler: Du nickst.
+harm: Dann hast du gegessen. Du schrubbst nie mit leerem Magen.
 -> weiss
 @weiss
 harm: Ich weiß. Ich habe dir heute Morgen zwei Paar Socken aufs Bett gelegt, und du hast nicht gefragt, wofür.

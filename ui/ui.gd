@@ -223,6 +223,16 @@ func nachbar(h: Dictionary, d: Vector2) -> String:
 		if laengs + quer < bs: bs = laengs + quer; best = q.id
 	return best
 
+# --- Werte ---
+## Was ein Wert bewirkt: je Punkt und an den Schwellen 1, 5 und 8. Was gerade gilt, leuchtet
+func wertkarte(r: Rect2, k: String, v: int) -> void:
+	var d: Dictionary = Werte.D[k]; var x := r.position.x + 22; var w := r.size.x - 44; var y := r.position.y + 18; kasten(r); symbol(k, Vector2(x + 26, y + 24), 54); titel_(Vector2(x + 62, y + 33), d.name, 24); rechts(Vector2(x + w, y + 34), str(v), 28, TEAL, Stil.schrift("fett")); y += 62
+	y += absatz(Vector2(x, y), d.kurz, 19, BONE, w) + 6; text(Vector2(x, y + 16), "Jeder Punkt über 1", 16, GOLD); y += 24; y += absatz(Vector2(x, y), d.je_text, 18, BONE, w) + 10
+	for s: int in Werte.SCHWELLEN:
+		var q: Array = d.stufen[s]; var an := Werte.gilt(s, v); var c := (WERTFARBE.buerde if s == 1 else TEAL) if an else Color(MATT, 0.75)
+		trenner(Vector2(x, y + 4), w, 0.5); y += 14; text(Vector2(x, y + 17), q[0], 19, c, 0.0, Stil.schrift("fett")); rechts(Vector2(x + w, y + 17), "nur bei 1" if s == 1 else "ab %d" % s, 16, c); y += 24; y += absatz(Vector2(x, y), q[1], 17, BONE if an else MATT, w) + 6
+	if r.end.y - y > 40.0: absatz(Vector2(x, y + 6), "Werte öffnen auch Antworten in Gesprächen.", 16, MATT, w, kursiv)
+
 # --- Gegenstaende ---
 const WERTFARBE := {"spanne": GOLD, "eigen": MATT, "buerde": Color(0.95, 0.45, 0.36), "wirkung": TEAL}
 ## Karte eines Gegenstands. mal = falsch misst nur. Gibt die noetige Hoehe zurueck

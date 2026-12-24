@@ -4,6 +4,7 @@ erzaehler: Ein Kasten aus Bronze und Mooreiche. Das Siegel des alten Zolls ist h
 sefka: Hier drin ist, was die Leute hatten, wenn sie kein Geld hatten.
 > Aufbrechen. -> auf ! flag kiste_auf
 {gewandt>=4} > [Gewandtheit 4] Das Schloss öffnen, ohne das Siegel zu brechen. -> leise ! flag kiste_leise
+{herkunft:nebel} > [Schmuggel] Das Wachs anwärmen und in einem Stück abheben. -> leise ! flag kiste_leise
 > Zulassen. Das gehört uns nicht. -> zu ! flag kiste_zu
 @auf
 erzaehler: Das Siegel bricht. Jenseits der Mauer schlägt jemand ein Buch auf.

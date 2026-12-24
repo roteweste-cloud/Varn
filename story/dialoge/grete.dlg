@@ -20,10 +20,16 @@ grete: Das Vieh da vorn hat meinen Mantel gefressen. Die Marke war in der Tasche
 @wahl
 > Wir holen dir den Mantel. -> ja ! quest marke 1
 {gespuer>=3} > [Gespür 3] „Meine. Also, die Marke.“ -> ertappt
+{herkunft:kueche & !flag:grete_suppe} > [Suppenküche] Du holst donnerstags immer vier Teller. -> suppe ! flag grete_suppe
 > Hol ihn dir selbst. -> nein
 @ertappt
 grete: Was? Das ist die Kälte. Da verspricht man sich.
 erzaehler: Sie putzt jetzt die Seite der Pfeife, die sie schon geputzt hat.
+-> wahl
+@suppe
+grete: Für den Trupp. Piet will immer den Rand. Osse isst nur, wenn einer hinsieht.
+erzaehler: Sie hält die Pfeife ins Licht und sucht nach einer Stelle, die noch nicht glänzt.
+grete: Ich hole die nur ab.
 -> wahl
 @ja
 grete: Es frisst drüben zwischen den Ständen. Man hört es kauen. Hier, nehmt die Pfeife. Als Pfand. Ich brauche sie gerade nicht.

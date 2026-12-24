@@ -18,6 +18,8 @@ erzaehler: Er sagt es und stellt sich vor ein Fass.
 {gold>=10} > Zehn Gold. -> kauf ! gold -10; flag oel
 > Jonte ist noch unten. Nele sitzt auf der Treppe und hält eine Kerze hoch. -> nele
 {gespuer>=3} > [Gespür 3] Du stehst vor einem Fass mit Amtssiegel. -> siegel ! flag oel
+{herkunft:amt} > [Amt] Das Fass mit dem Amtssiegel. Den Lieferschein habe ich gebracht. -> siegel ! flag oel
+{herkunft:nebel} > [Schmuggel] Das Fass habe ich dir im März an Land gerudert. -> maerz ! flag oel
 > Dann nicht. -> wahl
 @kauf
 ollo: Ach, dieses Öl.
@@ -29,6 +31,10 @@ ollo: Seit wann?
 erzaehler: Ollo rollt das Fass hinter dem Stand hervor, bevor du ausgeredet hast.
 ollo: Der schuldet mir noch eine Leiter. Sag ihm das. Sag ihm, ich will sie sofort zurück, heute noch, persönlich.
 ! flag oel; zust sefka 2
+-> wahl
+@maerz
+erzaehler: Ollo sieht nach links, nach rechts und dann sehr lange auf seine Schuhe.
+ollo: Im Februar. Nimm es. Aber roll es leise.
 -> wahl
 @siegel
 ollo: Das gehört dem Amt. Die Laterne auch. Wenn man es so betrachtet, habe ich es nur für dich aufgehoben.

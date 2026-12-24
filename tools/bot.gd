@@ -78,7 +78,9 @@ func _process(d: float) -> void:
 		_paused = true; _tactic(p); return
 	if Game.tactical: return
 	var es := _gegner(l); if es.is_empty(): return
-	es.sort_custom(func(x: Actor, y: Actor) -> bool: return x.global_position.distance_to(l.global_position) < y.global_position.distance_to(l.global_position))
+	# Wer versiegelt ist, kommt zuletzt dran: erst die Buettel, wie es die Meldung sagt
+	var weit := func(x: Actor) -> float: return x.global_position.distance_to(l.global_position) + (30.0 if x.buffs.has("siegel") else 0.0)
+	es.sort_custom(func(x: Actor, y: Actor) -> bool: return weit.call(x) < weit.call(y))
 	var e: Actor = es[0]
 	var to := e.global_position - l.global_position; to.y = 0.0
 	for x: Actor in es:

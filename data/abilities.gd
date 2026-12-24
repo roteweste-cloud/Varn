@@ -21,9 +21,9 @@ const ANIM := {
 static func _build() -> Dictionary:
 	var out := {}
 	for k: String in BASE: out[k] = (BASE[k] as Dictionary).duplicate(true)
-	for src: Dictionary in [PathsHero.D, PathsParty.D]:
+	for src: Dictionary in [PathsHero.D, PathsParty.D, PathsEigen.D]:
 		for kl: String in src:
-			for p: Dictionary in src[kl].pfade:
+			for p: Dictionary in (src[kl].pfade if src[kl].has("pfade") else [src[kl].eigen]):
 				for q: Array in p.skills:
 					if q.size() == 1: continue
 					var x: Dictionary = (q[7] as Dictionary).duplicate(true)
@@ -47,7 +47,7 @@ static func typ(a: Dictionary) -> String:
 
 const BASE := {
 	# Hauptfigur, Klingenwacht
-	"hieb": {"name": "Hieb", "grund": true, "tags": ["klinge"], "desc": "Dreierfolge, baut Kraft auf.", "kind": "melee", "reach": 2.3, "arc": 120, "gain": 12, "chain": [
+	"hieb": {"name": "Hieb", "grund": true, "tags": ["klinge"], "desc": "Dreierfolge, baut Atem auf.", "kind": "melee", "reach": 2.3, "arc": 120, "gain": 12, "chain": [
 		{"clip": "Sword_Regular_A", "speed": 1.25, "hits": [0.25], "end": 0.43, "rec": "Sword_Regular_A_Rec", "dmg": 1.0, "poise": 8, "lunge": 1.0, "side": 1},
 		{"clip": "Sword_Regular_B", "speed": 1.3, "hits": [0.27], "end": 0.53, "rec": "Sword_Regular_B_Rec", "dmg": 1.1, "poise": 9, "lunge": 1.0, "side": -1},
 		{"clip": "Sword_Regular_C", "speed": 1.5, "from": 0.28, "hits": [0.65], "end": 1.05, "dmg": 1.8, "poise": 20, "lunge": 1.6, "side": 1, "heavy": true}]},
@@ -58,7 +58,7 @@ const BASE := {
 	"glockenschlag": {"name": "Glockenschlag", "tags": ["wucht"], "ki": "kombo", "desc": "Erschüttert den Boden. Zerreißt Netze für Zusatzschaden.", "kind": "burst", "reach": 4.2, "arc": 360, "cd": 12, "combo": "netz", "chain": [
 		{"clip": "NinjaJump_Land", "speed": 1.4, "hits": [0.14], "end": 0.75, "dmg": 2.6, "poise": 55, "lunge": 0.0, "heavy": true, "color": Color(1.0, 0.72, 0.32)}]},
 	# Hedda Rauk
-	"axthieb": {"name": "Axthieb", "grund": true, "tags": ["wucht"], "desc": "Schwerer Schlag, baut Kraft auf.", "kind": "melee", "reach": 2.2, "arc": 110, "gain": 16, "chain": [
+	"axthieb": {"name": "Axthieb", "grund": true, "tags": ["wucht"], "desc": "Schwerer Schlag, baut Atem auf.", "kind": "melee", "reach": 2.2, "arc": 110, "gain": 16, "chain": [
 		{"clip": "Sword_Regular_A", "speed": 1.05, "hits": [0.25], "end": 0.43, "rec": "Sword_Regular_A_Rec", "dmg": 1.1, "poise": 14, "lunge": 0.8, "side": 1},
 		{"clip": "Sword_Regular_B", "speed": 1.05, "hits": [0.27], "end": 0.53, "rec": "Sword_Regular_B_Rec", "dmg": 1.2, "poise": 16, "lunge": 0.8, "side": -1}]},
 	"schildstoss": {"name": "Schildstoß", "tags": ["wucht", "schutz"], "ki": "immer", "desc": "Bricht Haltung.", "kind": "melee", "reach": 2.4, "arc": 90, "cost": 25, "chain": [
@@ -68,7 +68,7 @@ const BASE := {
 	"zu_mir": {"name": "Zu mir!", "tags": ["schutz"], "ki": "schutz", "desc": "Zieht Gegner auf sich und senkt erlittenen Schaden.", "kind": "taunt", "reach": 9.0, "arc": 360, "cd": 14, "chain": [
 		{"clip": "Sword_Block", "speed": 1.2, "hits": [0.25], "end": 0.8, "dmg": 0.0, "poise": 0, "lunge": 0.0, "color": Color(1.0, 0.45, 0.25)}]},
 	# Sefka
-	"harpune": {"name": "Harpune", "grund": true, "tags": ["wurf"], "desc": "Wurf auf Distanz, baut Kraft auf.", "kind": "shot", "reach": 12.0, "gain": 14, "chain": [
+	"harpune": {"name": "Harpune", "grund": true, "tags": ["wurf"], "desc": "Wurf auf Distanz, baut Atem auf.", "kind": "shot", "reach": 12.0, "gain": 14, "chain": [
 		{"clip": "OverhandThrow", "speed": 1.7, "hits": [0.42], "end": 0.95, "dmg": 1.0, "poise": 9, "lunge": 0.0, "vel": 24.0}]},
 	"widerhaken": {"name": "Widerhaken", "tags": ["wurf"], "ki": "immer", "desc": "Durchschlägt alle Gegner in einer Linie.", "kind": "shot", "reach": 14.0, "cost": 30, "pierce": true, "chain": [
 		{"clip": "OverhandThrow", "speed": 1.4, "hits": [0.42], "end": 1.0, "dmg": 2.2, "poise": 24, "lunge": 0.0, "vel": 30.0, "heavy": true}]},
@@ -77,23 +77,23 @@ const BASE := {
 	"sog": {"name": "Sogfalle", "tags": ["wasser"], "ki": "gruppe", "t": 3.2, "takt": 0.5, "sog": 40.0, "desc": "Ein Strudel zieht Gegner zusammen und schadet ihnen.", "kind": "zone", "reach": 10.0, "cd": 16, "radius": 3.4, "chain": [
 		{"clip": "Spell_Simple_Shoot", "speed": 1.0, "hits": [0.12], "end": 0.45, "dmg": 0.35, "poise": 6, "lunge": 0.0, "color": Color(0.25, 0.7, 0.95)}]},
 	# Schattengaenger
-	"stichfolge": {"name": "Stichfolge", "desc": "Zwei schnelle Schnitte, baut Kraft auf.", "grund": true, "tags": ["klinge"], "kind": "melee", "reach": 2.0, "arc": 100, "gain": 9, "chain": [
+	"stichfolge": {"name": "Stichfolge", "desc": "Zwei schnelle Schnitte, baut Atem auf.", "grund": true, "tags": ["klinge"], "kind": "melee", "reach": 2.0, "arc": 100, "gain": 9, "chain": [
 		{"clip": "Melee_Hook", "speed": 1.3, "hits": [0.27], "end": 0.46, "rec": "Melee_Hook_Rec", "dmg": 0.8, "poise": 6, "lunge": 1.0, "side": -1},
 		{"clip": "Sword_Regular_B", "speed": 1.7, "hits": [0.27], "end": 0.53, "rec": "Sword_Regular_B_Rec", "dmg": 0.95, "poise": 7, "lunge": 1.0, "side": 1}]},
 	"kehrtwende": {"name": "Kehrtwende", "desc": "Ein schneller Halbkreis mit langer Klinge.", "tags": ["klinge"], "ki": "immer", "kind": "melee", "reach": 2.8, "arc": 200, "cost": 28, "chain": [
 		{"clip": "Sword_Attack", "speed": 1.8, "from": 0.05, "hits": [0.38], "end": 0.80, "dmg": 2.3, "poise": 18, "lunge": 1.4, "side": 1, "heavy": true}]},
 	# Glutweber
-	"glutball": {"name": "Glutball", "desc": "Ein Funke auf Distanz, baut Kraft auf.", "grund": true, "tags": ["feuer"], "kind": "shot", "look": "glut", "reach": 11.0, "gain": 11, "chain": [
+	"glutball": {"name": "Glutball", "desc": "Ein Funke auf Distanz, baut Atem auf.", "grund": true, "tags": ["feuer"], "kind": "shot", "look": "glut", "reach": 11.0, "gain": 11, "chain": [
 		{"clip": "Spell_Simple_Shoot", "speed": 0.85, "hits": [0.12], "end": 0.45, "dmg": 1.3, "poise": 7, "lunge": 0.0, "vel": 20.0}]},
 	"flammenstoss": {"name": "Flammenstoß", "desc": "Ein Kegel aus Feuer setzt Gegner in Brand.", "tags": ["feuer"], "ki": "nah_dran", "kind": "melee", "reach": 4.4, "arc": 90, "cost": 30, "status": ["brand", 4.0], "chain": [
 		{"clip": "Spell_Simple_Shoot", "speed": 0.8, "hits": [0.12], "end": 0.45, "dmg": 2.0, "poise": 18, "lunge": 0.0, "side": 1, "heavy": true, "color": Color(1.0, 0.5, 0.2)}]},
 	# Iven Tallow
-	"kerzenwurf": {"name": "Lichtfunke", "desc": "Ein Funken Kerzenlicht, baut Kraft auf.", "grund": true, "tags": ["licht"], "kind": "shot", "look": "licht", "reach": 10.0, "gain": 13, "chain": [
+	"kerzenwurf": {"name": "Lichtfunke", "desc": "Ein Funken Kerzenlicht, baut Atem auf.", "grund": true, "tags": ["licht"], "kind": "shot", "look": "licht", "reach": 10.0, "gain": 13, "chain": [
 		{"clip": "Spell_Simple_Shoot", "speed": 0.75, "hits": [0.12], "end": 0.45, "dmg": 0.85, "poise": 6, "lunge": 0.0, "vel": 18.0}]},
 	"lichtstoss": {"name": "Lichtstoß", "desc": "Drängt Gegner zurück und schwächt sie.", "tags": ["licht"], "ki": "nah_dran", "kind": "burst", "reach": 3.4, "arc": 360, "cost": 30, "status": ["schwach", 4.0], "chain": [
 		{"clip": "Sword_Block", "speed": 1.2, "hits": [0.25], "end": 0.8, "dmg": 1.5, "poise": 22, "lunge": 0.0, "push": 6.0, "color": Color(1.0, 0.88, 0.55)}]},
 	# Dorrin Asch
-	"wassergeschoss": {"name": "Tropfen", "desc": "Hart wie Stein geworfenes Wasser, baut Kraft auf.", "grund": true, "tags": ["wasser"], "kind": "shot", "look": "wasser", "reach": 11.0, "gain": 12, "chain": [
+	"wassergeschoss": {"name": "Tropfen", "desc": "Hart wie Stein geworfenes Wasser, baut Atem auf.", "grund": true, "tags": ["wasser"], "kind": "shot", "look": "wasser", "reach": 11.0, "gain": 12, "chain": [
 		{"clip": "Spell_Simple_Shoot", "speed": 0.8, "hits": [0.12], "end": 0.45, "dmg": 1.0, "poise": 8, "lunge": 0.0, "vel": 19.0}]},
 	"woge": {"name": "Woge", "desc": "Eine Woge in gerader Linie macht Gegner nass.", "tags": ["wasser"], "ki": "immer", "kind": "linie", "reach": 8.0, "breite": 1.2, "cost": 30, "status": ["nass", 6.0], "chain": [
 		{"clip": "Spell_Simple_Shoot", "speed": 0.8, "hits": [0.12], "end": 0.45, "dmg": 2.0, "poise": 20, "lunge": 0.0, "push": 3.0, "color": Color(0.35, 0.7, 1.0)}]},
@@ -169,16 +169,40 @@ const UNITS := {
 	"zoellner": {"name": "Der Zöllner von Tiefvarn", "team": 1, "xp": 140, "look": "zoellner", "hp": 3400, "base": 38, "armor": 20, "poise": 300, "speed": 3.1, "idle": "Idle_Shield", "radius": 0.6, "eigen": {"gepanzert": true, "anfaellig": ["blitz"]}, "slots": {"attack": "zollhammer", "skill1": "zollkette"}, "range": 2.2, "boss": true, "musik": "boss_zoellner"},
 }
 
-## Heldenklassen: Grundwerte, Aussehen, Startfaehigkeiten. vorschlag = erste Punkte fuer Eilige und den Bot.
+## Klassen der Hauptfigur: Grundwerte, Aussehen, Startfaehigkeiten. vorschlag = erste Punkte fuer Eilige und den Bot, attr = empfohlene Werte (zusammen 12), rat = worauf es ankommt.
+## eigenheit und kehrseite = [Name, Text, Boni, Zusatz]: beides gilt immer und steht so im Charakterbau. Der Name der Klasse richtet sich nach der Gestalt.
 const KLASSEN := {
-	"klingenwacht": {"hp": 220, "base": 13, "armor": 20, "poise": 60, "speed": 5.2, "range": 1.9, "idle": "Sword_Idle", "look": "held", "waffe": "klinge", "slots": {"attack": "hieb", "core": "gezeitenschnitt"}, "attr": {"kraft": 4, "gewandt": 2, "geist": 1, "zaeh": 3, "gespuer": 2}, "vorschlag": ["brandungsstoss", "glockenschlag"]},
-	"schattengaenger": {"hp": 175, "base": 13, "armor": 10, "poise": 42, "speed": 5.7, "range": 1.6, "idle": "Sword_Idle", "look": "schatten", "waffe": "dolch", "slots": {"attack": "stichfolge", "core": "kehrtwende"}, "attr": {"kraft": 2, "gewandt": 4, "geist": 1, "zaeh": 2, "gespuer": 3}, "vorschlag": ["nebelschritt", "schuldzeichen"]},
-	"glutweber": {"hp": 155, "base": 14, "armor": 5, "poise": 38, "speed": 5.1, "range": 8.0, "idle": "Idle", "look": "glut", "waffe": "stab", "slots": {"attack": "glutball", "core": "flammenstoss"}, "attr": {"kraft": 1, "gewandt": 2, "geist": 4, "zaeh": 2, "gespuer": 3}, "vorschlag": ["feuerlanze", "aschefeld"]},
+	"klingenwacht": {"name": "Klingenwacht", "name_w": "Klingenwacht", "hp": 220, "base": 13, "armor": 20, "poise": 60, "speed": 5.2, "range": 1.9, "idle": "Sword_Idle", "ai": "aggressiv", "look": "held", "waffe": "klinge", "slots": {"attack": "hieb", "core": "gezeitenschnitt"}, "attr": {"kraft": 4, "gewandt": 2, "geist": 1, "zaeh": 3, "gespuer": 2}, "rat": ["kraft", "zaeh"], "vorschlag": ["brandungsstoss", "glockenschlag"],
+		"stufe": 1, "kurz": "Steht vorn und trifft viele", "stark": ["Weite Hiebe gegen ganze Gruppen", "Hält auch ohne Heilung lange durch"], "schwach": ["Muss an jeden Gegner heran", "Kommt schlecht wieder weg"],
+		"eigenheit": ["Im Takt", "Jeder dritte Treffer in Folge gibt 30 % Haltung zurück und einen kleinen Schild.", {}, {"regel": "im_takt"}], "kehrseite": ["Schwere Schritte", "Ausweichrollen laden 25 % langsamer nach.", {}, {"regel": "schwere_schritte"}]},
+	"schattengaenger": {"name": "Schattengänger", "name_w": "Schattengängerin", "hp": 190, "base": 13, "armor": 10, "poise": 42, "speed": 5.7, "range": 1.6, "idle": "Sword_Idle", "ai": "aggressiv", "look": "schatten", "waffe": "dolch", "slots": {"attack": "stichfolge", "core": "kehrtwende"}, "attr": {"kraft": 2, "gewandt": 4, "geist": 1, "zaeh": 2, "gespuer": 3}, "rat": ["gewandt", "gespuer"], "vorschlag": ["nebelschritt", "schuldzeichen"],
+		"stufe": 2, "kurz": "Schnell da, schnell wieder fort", "stark": ["Höchster Schaden gegen ein einzelnes Ziel", "Gift und Fallen arbeiten weiter, wenn du längst fort bist"], "schwach": ["Verzeiht keinen stehengebliebenen Moment", "Lange Kämpfe gegen viele sind mühsam"],
+		"eigenheit": ["Aus dem Rücken", "Treffer von hinten richten 30 % mehr Schaden an.", {}, {"regel": "ruecken"}], "kehrseite": ["Leichtes Tuch", "8 % weniger Leben.", {"leben_p": -8}, {}]},
+	"glutweber": {"name": "Glutweber", "name_w": "Glutweberin", "hp": 155, "base": 14, "armor": 5, "poise": 38, "speed": 5.1, "range": 8.0, "idle": "Idle", "ai": "unterstützend", "look": "glut", "waffe": "stab", "slots": {"attack": "glutball", "core": "flammenstoss"}, "attr": {"kraft": 3, "gewandt": 2, "geist": 3, "zaeh": 1, "gespuer": 3}, "rat": ["kraft", "geist"], "vorschlag": ["feuerlanze", "aschefeld"],
+		"stufe": 2, "kurz": "Feuer aus der Ferne, je länger, je heißer", "stark": ["Viel Schaden auf Abstand und in der Fläche", "Wird stärker, solange nichts abkühlt"], "schwach": ["Hält wenig aus", "Verbrennt sich bei voller Hitze selbst"],
+		"eigenheit": ["Überhitzt", "Jeder Angriff und jede Fähigkeit gibt 5 % Schaden für 4 s, bis zu 30 %.", {}, {"regel": "ueberhitzt"}], "kehrseite": ["Eigene Glut", "Bei voller Hitze kostet jede Fähigkeit 3 % deines Lebens.", {}, {}]},
+	"bergungsmeisterin": {"name": "Bergungsmeister", "name_w": "Bergungsmeisterin", "hp": 300, "base": 12, "armor": 50, "poise": 95, "speed": 5.2, "range": 1.8, "idle": "Idle_Shield", "ai": "defensiv", "look": "berg", "waffe": "axt", "slots": {"attack": "axthieb", "core": "schildstoss"}, "attr": {"kraft": 3, "gewandt": 1, "geist": 1, "zaeh": 5, "gespuer": 2}, "rat": ["zaeh", "kraft"], "vorschlag": ["rammbock", "zu_mir"],
+		"stufe": 1, "kurz": "Stellt sich zwischen andere und den Rest", "stark": ["Steckt am meisten weg", "Zieht Gegner heran und bricht ihre Haltung"], "schwach": ["Wenig eigener Schaden", "Langsam, holt niemanden ein"],
+		"eigenheit": ["Dazwischen", "Fängt ein Fünftel des Schadens ab, der andere in der Nähe trifft. Ist niemand da, erleidest du selbst 10 % weniger.", {}, {"regel": "dazwischen"}], "kehrseite": ["Schweres Gerät", "10 % weniger Schaden, 4 % langsamer.", {"schaden": -10, "tempo": -4}, {}]},
+	"kerzenmoench": {"name": "Kerzenmönch", "name_w": "Kerzennonne", "hp": 185, "base": 13, "armor": 12, "poise": 48, "speed": 5.0, "range": 8.0, "idle": "Idle", "ai": "unterstützend", "look": "moench", "waffe": "stab", "slots": {"attack": "kerzenwurf", "core": "lichtstoss"}, "attr": {"kraft": 1, "gewandt": 1, "geist": 5, "zaeh": 3, "gespuer": 2}, "rat": ["geist", "zaeh"], "vorschlag": ["kerzenlicht", "lichtkreis"],
+		"stufe": 2, "kurz": "Heilt, segnet und verflucht", "stark": ["Beste Heilung, auch für sich selbst", "Gefürchtet bei allem, was ertrunken ist"], "schwach": ["Kämpfe gegen Lebende dauern", "Auf Gefährten angewiesen, die zuschlagen"],
+		"eigenheit": ["Geteiltes Licht", "Heilt eine deiner Fähigkeiten über das volle Leben hinaus, wird die Hälfte davon zum Schild.", {}, {"regel": "geteiltes_licht"}], "kehrseite": ["Friedfertig", "12 % weniger Schaden. Gegen Ertrunkene, auch Büttel und Schreiber, dafür 20 % mehr.", {"schaden": -12}, {"gegen": [["ertrunken", 20]]}]},
+	"netzfaengerin": {"name": "Netzfänger", "name_w": "Netzfängerin", "hp": 175, "base": 12, "armor": 10, "poise": 42, "speed": 5.4, "range": 8.5, "idle": "Idle", "ai": "unterstützend", "look": "fang", "waffe": "harpune", "slots": {"attack": "harpune", "core": "widerhaken"}, "attr": {"kraft": 2, "gewandt": 4, "geist": 1, "zaeh": 2, "gespuer": 3}, "rat": ["gewandt", "gespuer"], "vorschlag": ["fangnetz", "sog"],
+		"stufe": 2, "kurz": "Hält fest und trifft aus der Ferne", "stark": ["Bestimmt, wer sich bewegen darf", "Große Reichweite"], "schwach": ["Schwach, sobald jemand direkt davorsteht", "Netze wollen vorbereitet sein"],
+		"eigenheit": ["Fester Griff", "20 % mehr Schaden gegen Gefesselte und Gezeichnete.", {}, {"gegen": [["netz", 20], ["mark", 20]]}], "kehrseite": ["Zu nah", "15 % weniger Schaden gegen Gegner unter 3,5 m Abstand.", {}, {"gegen": [["nah", -15]]}]},
+	"gezeitengelehrter": {"name": "Gezeitengelehrter", "name_w": "Gezeitengelehrte", "hp": 180, "base": 13, "armor": 5, "poise": 44, "speed": 5.1, "range": 8.5, "idle": "Idle", "ai": "unterstützend", "look": "gelehrt", "waffe": "stab", "slots": {"attack": "wassergeschoss", "core": "woge"}, "attr": {"kraft": 2, "gewandt": 2, "geist": 4, "zaeh": 1, "gespuer": 3}, "rat": ["geist", "gespuer"], "vorschlag": ["flutwelle", "tiefendruck"],
+		"stufe": 3, "kurz": "Wasser, Kälte und geliehene Zeit", "stark": ["Beherrscht das ganze Feld", "Bremst, durchnässt, dehnt die Zeit"], "schwach": ["Kommt leicht aus dem Tritt", "Richtet sich nach der Tide, nicht umgekehrt"],
+		"eigenheit": ["Gezeitenwechsel", "Alle 8 s wechseln Flut und Ebbe. Flut: 15 % mehr Schaden. Ebbe: Fähigkeiten laden um ein Drittel schneller.", {}, {"regel": "gezeiten"}], "kehrseite": ["Unsicherer Stand", "20 % weniger Haltung. Der Wechsel lässt sich nicht aufhalten.", {"haltung_p": -20}, {}]},
 }
+## Name der Klasse passend zur Gestalt ("" oder "w")
+static func klassenname(k: String, gestalt := "") -> String: return KLASSEN[k]["name_w" if gestalt == "w" else "name"]
+
+## Gefaehrten: Klasse fuer Ausruestung und Haltung, eigener Baum (baum, siehe PathsEigen), eigene Werte und Eigenheit
 const GEFAEHRTEN := {
-	"hedda": {"klasse": "bergungsmeisterin", "waffe": "axt", "attr": {"kraft": 3, "gewandt": 1, "geist": 1, "zaeh": 5, "gespuer": 2}, "vorschlag": ["rammbock", "zu_mir"]},
-	"sefka": {"klasse": "netzfaengerin", "waffe": "harpune", "attr": {"kraft": 2, "gewandt": 4, "geist": 1, "zaeh": 2, "gespuer": 3}, "vorschlag": ["fangnetz", "sog"]},
-	"iven": {"klasse": "kerzenmoench", "waffe": "stab", "attr": {"kraft": 1, "gewandt": 1, "geist": 5, "zaeh": 3, "gespuer": 2}, "vorschlag": ["kerzenlicht", "lichtkreis"]},
-	"dorrin": {"klasse": "gezeitengelehrter", "waffe": "stab", "attr": {"kraft": 1, "gewandt": 2, "geist": 5, "zaeh": 1, "gespuer": 3}, "vorschlag": ["flutwelle", "tiefendruck"]},
-	"maren": {"klasse": "netzfaengerin", "waffe": "harpune", "attr": {"kraft": 3, "gewandt": 4, "geist": 1, "zaeh": 3, "gespuer": 3}, "vorschlag": ["fangnetz", "sog"]},
+	"hedda": {"klasse": "bergungsmeisterin", "titel": "Bergungsmeisterin", "waffe": "axt", "attr": {"kraft": 3, "gewandt": 1, "geist": 1, "zaeh": 5, "gespuer": 2}, "vorschlag": ["rammbock", "zu_mir"]},
+	"sefka": {"klasse": "netzfaengerin", "titel": "Fischerin", "baum": "sefka", "waffe": "harpune", "attr": {"kraft": 2, "gewandt": 4, "geist": 1, "zaeh": 2, "gespuer": 4}, "vorschlag": ["fangnetz", "leine_aus"],
+		"eigenheit": ["Erster Wurf", "Trifft Sefka einen unverletzten Gegner, ist der Treffer kritisch und zeichnet ihn für 5 s.", {}, {"regel": "erster_wurf"}]},
+	"iven": {"klasse": "kerzenmoench", "titel": "Kerzenmönch", "waffe": "stab", "attr": {"kraft": 1, "gewandt": 1, "geist": 5, "zaeh": 3, "gespuer": 2}, "vorschlag": ["kerzenlicht", "lichtkreis"]},
+	"dorrin": {"klasse": "gezeitengelehrter", "titel": "Gezeitengelehrter", "waffe": "stab", "attr": {"kraft": 1, "gewandt": 2, "geist": 5, "zaeh": 1, "gespuer": 3}, "vorschlag": ["flutwelle", "tiefendruck"]},
+	"maren": {"klasse": "netzfaengerin", "titel": "Netzfängerin", "waffe": "harpune", "attr": {"kraft": 3, "gewandt": 4, "geist": 1, "zaeh": 3, "gespuer": 3}, "vorschlag": ["fangnetz", "sog"]},
 }

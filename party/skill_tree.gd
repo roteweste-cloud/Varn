@@ -12,8 +12,12 @@ var klasse := ""
 var nodes := {}          # id -> {id, art, pos, pfad, name, mods, extra, skill, tiefe}
 var links := {}          # id -> [ids]
 var pfade: Array = []
+var kacheln: Array = []   # Namen der Bilder je Pfad, bei geliehenen Pfaden die der Klasse
 
-static func quelle(k: String) -> Dictionary: return PathsHero.D[k] if PathsHero.D.has(k) else PathsParty.D[k]
+## Baeume der Klassen und der Gefaehrten, die einen eigenen haben
+static func klassen() -> Array: return PathsHero.D.keys() + PathsParty.D.keys()
+static func alle() -> Array: return klassen() + PathsEigen.D.keys()
+static func quelle(k: String) -> Dictionary: return PathsHero.D[k] if PathsHero.D.has(k) else (PathsParty.D[k] if PathsParty.D.has(k) else PathsEigen.baum(k))
 static func fuer(k: String) -> SkillTree:
 	if not _cache.has(k):
 		var t := SkillTree.new(); t.klasse = k; t._bauen(quelle(k)); _cache[k] = t
@@ -30,7 +34,7 @@ func _kante(a: String, b: String) -> void: links[a].append(b); links[b].append(a
 func winkel(i: int) -> float: return TAU * i / pfade.size() - PI * (0.5 if pfade.size() != 6 else 1.0 / 3.0)
 
 func _bauen(q: Dictionary) -> void:
-	pfade = q.pfade
+	pfade = q.pfade; kacheln = q.get("kacheln", range(pfade.size()).map(func(i: int) -> String: return "%s_a%d_" % [klasse, i]))
 	var n := pfade.size()
 	_neu(MITTE, "start", Vector2.ZERO, -1, 0, q.name)
 	for i in n: _pfad(i)
@@ -114,6 +118,9 @@ func _bruecke(id: String, von: String, nach: String, n: int, i: int, j: int, bau
 		nodes[c]["nah"] = nah
 		_kante(davor, c); davor = c
 	_kante(davor, nach)
+
+## Name des gemalten Bilds eines grossen Knotens
+func kachel(id: String) -> String: return kacheln[nodes[id].pfad] + id.get_slice("_", 1) if nodes[id].pfad >= 0 else "%s_%s" % [klasse, id]
 
 func farbe(id: String) -> Color:
 	var k: Dictionary = nodes[id]

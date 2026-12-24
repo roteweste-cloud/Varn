@@ -57,7 +57,7 @@ func _ready() -> void:
 ## Doppelte Kennungen ueberschreiben sich still, deshalb zaehlt hier jede Quelle einzeln
 func _eigenschaften() -> void:
 	var je := {}; for k: String in Abilities.BASE: je[k] = 1
-	for src: Dictionary in [PathsHero.D, PathsParty.D]: for kl: String in src: for p: Dictionary in src[kl].pfade: for q: Array in p.skills:
+	for kl: String in SkillTree.alle(): for p: Dictionary in ([PathsEigen.D[kl].eigen] if PathsEigen.D.has(kl) else SkillTree.quelle(kl).pfade): for q: Array in p.skills:
 		if q.size() > 1: ok(not je.has(q[0]), "Kennung %s gibt es doppelt" % q[0]); je[q[0]] = 1
 		else: ok(Abilities.BASE.has(q[0]), "Kennung %s fehlt im Grundstock" % q[0])
 	ok(Abilities.D.size() == je.size(), "Alle Faehigkeiten uebernommen")
@@ -79,6 +79,6 @@ func _eigenschaften() -> void:
 		ok(d.hp > 0 and d.base > 0 and d.poise > 0 and d.xp >= 0 and d.speed > 0.0, u + ": gueltige Werte")
 		var tx := Texts.eigen(d.eigen); ok(tx.size() == d.eigen.size() and tx.all(func(q: Array) -> bool: return q[1] != "" and q[2].length() > 20 and not "{" in q[2] and q[2].ends_with(".")), u + ": Texte vollstaendig")
 		# Jede Klasse hat mindestens zwei Faehigkeiten, denen der Gegner nicht widersteht
-		for src: Dictionary in [PathsHero.D, PathsParty.D]: for kl: String in src:
-			var n := 0; for q: Dictionary in src[kl].pfade: for sk: Array in q.skills: var a: Dictionary = Abilities.D[sk[0]]; if a.chain[0].dmg > 0.0 and (Rules.eigen(d.eigen, a.tags, Rules.flaechig(a)) >= 1.0 or (a.has("status") and Actor.DOT.has(a.status[0])) or a.chain[0].poise >= 30): n += 1
+		for kl: String in SkillTree.alle():
+			var n := 0; for q: Dictionary in SkillTree.quelle(kl).pfade: for sk: Array in q.skills: var a: Dictionary = Abilities.D[sk[0]]; if a.chain[0].dmg > 0.0 and (Rules.eigen(d.eigen, a.tags, Rules.flaechig(a)) >= 1.0 or (a.has("status") and Actor.DOT.has(a.status[0])) or a.chain[0].poise >= 30): n += 1
 			ok(n >= 2, "%s hat gegen %s nur %d Antworten" % [kl, u, n])

@@ -47,11 +47,12 @@ const UM := {
 	"kiemenschnitt": "raub Frischer Fang, kreis Schuppenrad, frei Nächster Fisch", "hakenwurf": "abprall Springender Haken, feld Blutiges Deck, kehrt Haken am Faden", "ausnehmen": "frei Volle Kiste, kreis Rundum ausgenommen",
 	"halse": "knall Schlagendes Segel, echo Zweite Halse, frei Wind im Rücken", "boeenwurf": "platzen Windhose, kehrt Drehender Wind, sog Sogwind", "windstaerke_zwoelf": "sog Auge des Sturms, folgt Eigener Sturm",
 	"dritter_knoten": "teilen Vierter Knoten, starre Verknotet, kehrt Gelöster Knoten", "klabauter": "echo Viertes Klopfen, starre Starr vor Schreck, richten Klabauters Lohn", "galionsfigur": "wucht Letzte Fahrt, schild Eichenholz",
+	"leine_aus": "kehrt Und noch ein Ruck, starre Straff gezogen, teilen Drei lose Enden", "muschelsporn": "platzen Splitternde Schale, feld Giftige Scherben, abprall Von Rippe zu Rippe", "nie_losgelassen": "wucht Mit beiden Händen, echo Noch einmal nachgefasst",
 	# Iven
 	"kerzenwurf": "gruppe Gabe des Lichts, teilen Drei Dochte, feld Kerzenwachs", "lichtstoss": "gruppe Segnende Welle, echo Zweites Flackern, schild Lichtkleid",
 	"kerzenlicht": "gruppe Lichterkette, schild Wachsschicht, echo Nachleuchten", "stundengebet": "schild Stille Andacht, wucht Stoßgebet, feld Geweihter Boden", "osterlicht": "schild Auferstanden, feld Osterfeuer",
 	"lichtkreis": "folgt Pilgerlicht, drei Drei Kerzen, knall Aufleuchten", "lichtbalken": "kehrt Spiegelglas, teilen Dreifaches Licht, gruppe Im Schein", "taghell": "feld Mittagsglut, starre Geblendet",
-	"zweifel": "teilen Zwiespalt, starre Lähmender Zweifel, raub Geraubter Mut", "opfergabe": "schild Erhörtes Opfer, wucht Großes Opfer, frei Neue Kraft", "stille_gottes": "folgt Schweigen im Gefolge, richten Kein Wort mehr",
+	"zweifel": "teilen Zwiespalt, starre Lähmender Zweifel, raub Geraubter Mut", "opfergabe": "schild Erhörtes Opfer, wucht Großes Opfer, frei Neuer Atem", "stille_gottes": "folgt Schweigen im Gefolge, richten Kein Wort mehr",
 	"grabkerze": "knall Erlöschen, folgt Totenlicht, raub Letzter Hauch", "aussegnung": "abprall Von Grab zu Grab, frei Ruhe sanft, gruppe Trost der Lebenden", "stille_prozession": "starre Stillstand, raub Zehn Gaben",
 	"wachssiegel": "knall Gebrochenes Siegel, echo Zweites Siegel, frei Frisch gesiegelt", "heisses_wachs": "drei Drei Tropfen, knall Siedendes Wachs, feld Wachslache", "zwoelf_heilige": "knall Niedergebrannt, gruppe Fürbitte",
 	"handglocke": "echo Zweiter Anschlag, starre Klingende Ohren, gruppe Andachtsglocke", "mahnruf": "kreis Ruf in alle Winde, kehrt Widerhall, starre Ermahnt", "sturmgelaeut": "knall Letzter Anschlag, wucht Feueralarm",
@@ -271,7 +272,7 @@ static func _preis(a: Dictionary, p: float) -> String:
 	return ("Schaden und Heilung" if a.has("heil") else "Schaden") + " −%s." % _p((1.0 - p) * 100.0)
 static func _teurer(a: Dictionary, p: float) -> String:
 	var k := "cost" if a.has("cost") else "cd"; if not a.has(k): return ""
-	a[k] = float(a[k]) * p; return " %s +%s." % ["Kraftkosten" if k == "cost" else "Abklingzeit", _p((p - 1.0) * 100.0)]
+	a[k] = float(a[k]) * p; return " %s +%s." % ["Atemkosten" if k == "cost" else "Abklingzeit", _p((p - 1.0) * 100.0)]
 static func _lache(a: Dictionary) -> Array:
 	for t: String in a.tags: if LACHE.has(t): return [LACHE[t], 2.0]
 	return []
@@ -318,7 +319,7 @@ static func _um(a: Dictionary, m: String, f: float) -> String:
 		"frei":
 			var t: Dictionary = a.get("tod", {}); if a.has("cost"): t["kraft"] = float(a.cost) * 1.2
 			else: t["cd"] = float(a.cd) * (0.4 if ult else 2.0)
-			a["tod"] = t; return ("Stirbt ein Gegner daran, kehrt die ganze Kraft zurück." if a.has("cost") else "Stirbt ein Gegner daran, sinkt die Abklingzeit um 40 %." if ult else "Stirbt ein Gegner daran, ist die Fähigkeit sofort wieder bereit.") + _teurer(a, 1.2)
+			a["tod"] = t; return ("Stirbt ein Gegner daran, kehrt der ganze Atem zurück." if a.has("cost") else "Stirbt ein Gegner daran, sinkt die Abklingzeit um 40 %." if ult else "Stirbt ein Gegner daran, ist die Fähigkeit sofort wieder bereit.") + _teurer(a, 1.2)
 		"wucht": var p := 1.35 if ult else 1.5; _kette(a, "dmg", p); _kette(a, "poise", 1.6); _kette(a, "speed", 0.62 if g else 0.7); _kette(a, "vel", 0.8); return "Holt viel länger aus und trifft mit +%s Schaden und +60 %% Haltungsschaden." % _p((p - 1.0) * 100.0) + _teurer(a, 1.25)
 	return ""
 
@@ -357,9 +358,9 @@ static func text(k: Dictionary, a: Dictionary) -> String:
 		"dmg": return pr.call("Schaden dieser Fähigkeit")
 		"poise": return pr.call("Haltungsschaden")
 		"speed": return pr.call("Tempo der Ausführung")
-		"cost": return pr.call("Kraftkosten")
+		"cost": return pr.call("Atemkosten")
 		"cd": return pr.call("Abklingzeit")
-		"gain": return pr.call("Kraftgewinn je Treffer")
+		"gain": return pr.call("Atemgewinn je Treffer")
 		"reach": return pr.call("Reichweite")
 		"arc": return "Bogen +%d Grad, Reichweite +8 %%" % v
 		"far": return "Vorstoß +%d %%, Reichweite +8 %%" % v
@@ -379,7 +380,7 @@ static func text(k: Dictionary, a: Dictionary) -> String:
 		"buff_t": return pr.call("Dauer der Stärkung")
 		"buff_m": return pr.call("Werte der Stärkung")
 		"wehr": return pr.call("Dauer des Schadensschutzes")
-		"kraft": return "Gibt jedem Begünstigten zusätzlich %d Kraft" % v
+		"kraft": return "Gibt jedem Begünstigten zusätzlich %d Atem" % v
 		"opfer": return pr.call("Eigenes Lebensopfer")
 		"wecken": return "Geweckte stehen mit %d %% mehr Leben auf" % v
 		"heil_neu": return "Heilt zusätzlich ein wenig"
@@ -394,4 +395,4 @@ static func text(k: Dictionary, a: Dictionary) -> String:
 		"nach": return "Nach einem Treffer %s s lang: %s" % [Texts.zahl(v.t), ", ".join(Texts.mods(v.mods))]
 		"dazu": return "Gibt außerdem: " + ", ".join(Texts.mods(v.mods)) + ("" if a.has("buff") else " für %s s" % Texts.zahl(v.t))
 	return ""
-static func _beute(v: Dictionary) -> String: return "+%d Kraft" % roundi(v.kraft) if v.has("kraft") else "heilt dich um %s %% Leben" % Texts.zahl(v.heil) if v.has("heil") else "Abklingzeit −%s s" % Texts.zahl(v.cd)
+static func _beute(v: Dictionary) -> String: return "+%d Atem" % roundi(v.kraft) if v.has("kraft") else "heilt dich um %s %% Leben" % Texts.zahl(v.heil) if v.has("heil") else "Abklingzeit −%s s" % Texts.zahl(v.cd)

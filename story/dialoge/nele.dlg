@@ -15,8 +15,13 @@ erzaehler: Ein Kind sitzt auf der obersten Stufe und hält beide Hände um einen
 nele: Nicht pusten.
 > Was machst du da? -> was
 > Du gehörst ins Bett. -> bett
+{herkunft:kueche} > [Suppenküche] Du warst heute nicht zum Essen da. -> essen
 @bett
 nele: Da ist ja keiner.
+-> was
+@essen
+nele: Doch. Ich hab zwei Teller geholt. Einen für Papa.
+erzaehler: Neben ihr steht eine Schale. Sie hat ein Brett darauf gelegt, damit es warm bleibt.
 -> was
 @was
 nele: Ich bin die Laterne.

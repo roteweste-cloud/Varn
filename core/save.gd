@@ -56,7 +56,7 @@ static func zeile(p: String) -> String:
 	var h: Dictionary = d.helden.held; var s := Hero.stufe_bei(int(h.xp))
 	if veraltet(d): return "%s  ·  %s, Stufe %d  ·  aus Version 2, dort noch spielbar  ·  %s" % [n, h.name, s, str(d.wann).substr(0, 16)]
 	var ort: String = Gebiete.D.get(d.get("gebiet", "markt"), {"name": "?"}).name
-	return "%s  ·  %s, %s %d  ·  %s  ·  %d:%02d h  ·  %s" % [n, h.name, SkillTree.quelle(h.klasse).name, s, ort, int(d.zeit) / 3600, int(d.zeit) / 60 % 60, str(d.wann).substr(0, 16)]
+	return "%s  ·  %s, %s %d  ·  %s  ·  %d:%02d h  ·  %s" % [n, h.name, Abilities.klassenname(h.klasse, h.get("gestalt", "")), s, ort, int(d.zeit) / 3600, int(d.zeit) / 60 % 60, str(d.wann).substr(0, 16)]
 
 static func neuester() -> String:
 	var best := ""; var wann := ""

@@ -8,6 +8,7 @@ erzaehler: „Zweimal kam das Meer. Dazwischen lag die Stadt trocken. Wer beides
 {!flag:archivschluessel} ! flag archivschluessel
 erzaehler: Weit draußen im Meer, wo nichts eingezeichnet ist, hat jemand mit Bleistift sechs Kreuze gemacht.
 {geist>=4} > [Geist 4] Der Vers ist eine Anweisung für das Rad. -> vers
+{herkunft:abschriften} > [Abschriften] Den Vers kenne ich. Er steht in Eingabe elf, mit einem Rad daneben. -> vers
 > Weiter. -> ende
 @vers
 erzaehler: Flut, dann Ebbe, dann wieder Flut. So einfach, dass ein Kind es sich merken konnte.

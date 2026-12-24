@@ -34,6 +34,7 @@ static var _wer := {}
 static func waffe_von(id: String) -> String:
 	if _wer.is_empty():
 		for q: Array in [[PathsHero.D, "schattengaenger", "dolch"], [PathsHero.D, "glutweber", "stab"], [PathsParty.D, "netzfaengerin", "speer"]]: for f: Dictionary in q[0][q[1]].pfade: for s: Array in f.skills: _wer[s[0]] = q[2]
+		for s: Array in PathsEigen.D.sefka.eigen.skills: _wer[s[0]] = "speer"
 		_wer.merge({"stichfolge": "dolch", "kehrtwende": "dolch", "glutball": "stab", "flammenstoss": "stab", "harpune": "speer", "widerhaken": "speer", "fangnetz": "speer", "sog": "speer", "speerwurf": "speer", "kratzen": "leer", "keule": "leer", "irrfunke": "leer", "wuchtschlag": "leer", "walze": "leer", "tintenwurf": "leer", "tintenlache": "leer", "klagelaut": "leer", "choral": "leer", "stimmgabel": "stab", "dissonanz": "stab"})
 	return _wer.get(id, "klinge")
 
@@ -216,6 +217,9 @@ const T := {
 	"dritter_knoten": [[["auftun", {"w": 0.8, "h": 0.05}]]],
 	"klabauter": [[["zeigen", {"li": 1, "tief": 0.05}]]],
 	"galionsfigur": [[["auftun", {"w": 1.1, "h": 0.12, "sp": 0.06}]]],
+	"leine_aus": [[["schleuder", {"w": 1.05}]]],
+	"muschelsporn": [[["wurf", {"w": 1.05, "tief": 0.05}]]],
+	"nie_losgelassen": [[["auftun", {"w": 1.05, "h": 0.10}]]],
 	# Gegner
 	"kratzen": [[["klaue", {}]]],
 	"keule": [[["schraeg", {"w": 1.1, "sp": 0.14}]]],

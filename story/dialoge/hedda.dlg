@@ -12,9 +12,13 @@ hedda: Zwei auf einer Marke. Zeigt die Schnüre. Zu kurz? Ja. Gut so.
 {!flag:hedda_warum} > Warum zählst du? -> warum ! flag hedda_warum
 {!flag:hedda_unten} > Du warst schon einmal unten. -> unten ! flag hedda_unten
 {flag:kassenbuch & !flag:hedda_vier} > Du zahlst für vier Tote. -> vier ! flag hedda_vier
+{herkunft:amt & !flag:hedda_brief} > [Amt] Ich habe dir oft Briefe gebracht. Du hast nie einen aufgemacht. -> brief ! flag hedda_brief
 > Wir gehen dann. -> ende
 @warum
 hedda: Weil es beim letzten Mal keiner getan hat. Wie viele gingen hinunter? Achtundfünfzig. Wie viele kamen herauf? Neunundzwanzig. Wann ist es aufgefallen? Beim Frühstück.
+-> wahl
+@brief
+hedda: Wie viele waren es? Siebzehn. Du hast sechzehn übergeben und einen unter der Tür durchgeschoben. Was stand drin? Dass man mir dankt. Wofür? Weitergehen.
 -> wahl
 @unten
 hedda: Ja. Wie viele waren wir? Sechs. Wie viele kamen hoch? Zwei. Noch eine Frage?

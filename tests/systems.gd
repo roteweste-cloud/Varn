@@ -1,18 +1,20 @@
 extends "res://tests/pruefer.gd"
 ## Baum, Fortschritt, Beute, Speichern, Gespraeche. Ohne Szene.
 func _ready() -> void:
-	await get_tree().process_frame; Save.probe_ordner(); prolog(); State.kapitel = "weite"; skripte(); baeume(); held(); ausbau(); beute(); zusatzwerte(); anlegen(); umwandeln(); speichern(); anfang(); gespraeche(); dabei(); tasten(); ausgaenge(); updates(); oberflaeche(); karten_passen(); karte(); Save.probe_weg(); fertig("SYSTEME")
+	await get_tree().process_frame; Save.probe_ordner(); prolog(); State.kapitel = "weite"; skripte(); baeume(); held(); ausbau(); beute(); zusatzwerte(); anlegen(); umwandeln(); speichern(); anfang(); stand_3_0(); werte(); gefaehrten(); vergangenheit(); await charakterbau(); gespraeche(); dabei(); tasten(); ausgaenge(); updates(); oberflaeche(); karten_passen(); karte(); Save.probe_weg(); fertig("SYSTEME")
 
+## Die Figur, die in diesem Baum lernt: eine Klasse der Hauptfigur oder ein Gefaehrte mit eigenem Baum
+func _figur(k: String) -> Hero: return Hero.neu("held", k) if Abilities.KLASSEN.has(k) else Hero.neu(k)
 func baeume() -> void:
 	var skills := {}
-	for k: String in PathsHero.D.keys() + PathsParty.D.keys():
+	for k: String in SkillTree.alle():
 		var t := SkillTree.fuer(k); var q := SkillTree.quelle(k); var n: int = q.pfade.size(); ok(n == 6, k + ": sechs Pfade")
 		ok(q.syn.size() == n, k + ": je Nachbarpaar eine Synergie"); ok(t.verbunden(t.nodes.keys()), k + ": alle Knoten erreichbar")
 		ok(t.nodes.size() >= 600 and t.nodes.size() <= 700, "%s: %d Knoten" % [k, t.nodes.size()])
 		for i in n:
 			var w := t.weg([SkillTree.MITTE], "a%d_s3" % i).size(); ok(w >= 26 and w <= 30, "%s Pfad %d: Endfaehigkeit kostet %d" % [k, i, w]); ok(t.nodes.values().filter(func(x: Dictionary) -> bool: return x.pfad == i).size() >= 75, "%s Pfad %d: gross genug" % [k, i])
 			ok(q.pfade[i].gross.size() >= 6 and q.pfade[i].weit.size() == 3, "%s Pfad %d: grosse Knoten und Aussenwerte" % [k, i])
-			for sk: Array in q.pfade[i].skills: ok(not skills.has(sk[0]), "Faehigkeit %s nur einmal" % sk[0]); skills[sk[0]] = 1
+			for sk: Array in q.pfade[i].skills: if not PathsEigen.D.has(k) or i == n - 1: ok(not skills.has(sk[0]), "Faehigkeit %s nur einmal" % sk[0]); skills[sk[0]] = 1
 			ok(t.weg([SkillTree.MITTE], "a%d_s1" % i).size() == 3, k + ": erste Faehigkeit nach 3 Punkten")
 		var orte := {}
 		for id: String in t.nodes:
@@ -24,7 +26,7 @@ func baeume() -> void:
 		# Jede Schule, die ein Baum verstaerkt, kommt in seinen Faehigkeiten auch vor.
 		var tags := {}
 		for p: Dictionary in q.pfade: for s: Array in p.skills: for tg: String in Abilities.D[s[0]].tags: tags[tg] = true
-		for s: String in (Abilities.KLASSEN[k].slots.values() if Abilities.KLASSEN.has(k) else []): for tg: String in Abilities.D[s].tags: tags[tg] = true
+		for s: String in _figur(k).start_slots().values(): for tg: String in Abilities.D[s].tags: tags[tg] = true
 		for p: Dictionary in q.pfade: for m: Array in p.klein + p.weit: if str(m[0]).begins_with("s_"): ok(tags.has(str(m[0]).substr(2)), "%s: %s wirkt auf nichts" % [k, m[0]])
 
 	# Alle Baeume haben dieselbe Gestalt, deshalb genuegt einer: keine zwei Linien kreuzen sich
@@ -33,7 +35,7 @@ func baeume() -> void:
 	for i in li.size(): for j in range(i + 1, li.size()):
 		var x: Array = li[i]; var y: Array = li[j]; if x[0] in y or x[1] in y: continue
 		if Geometry2D.segment_intersects_segment(g.nodes[x[0]].pos, g.nodes[x[1]].pos, g.nodes[y[0]].pos, g.nodes[y[1]].pos) != null: ok(false, "Linien kreuzen sich: %s und %s" % [x, y])
-	for k: String in PathsHero.D.keys() + PathsParty.D.keys(): ok(SkillTree.fuer(k).links == g.links, k + ": gleiche Gestalt")
+	for k: String in SkillTree.alle(): ok(SkillTree.fuer(k).links == g.links, k + ": gleiche Gestalt")
 	for m: String in Texts.MOD.keys() + SkillTree.ATTR: ok(TreeView.KAT.has(Stil.kategorie(m)), "Kategorie fuer " + m)
 
 ## Nimmt der Reihe nach alles mit, was die Punkte hergeben. Wahr, wenn das letzte Ziel erreicht ist
@@ -46,7 +48,7 @@ func _nimm_alle(a: Hero, ziele: Array) -> bool:
 func prolog() -> void:
 	ok(State.kapitel == "prolog", "Das Spiel beginnt im Prolog"); State.neuer_anfang()
 	for k: String in Abilities.KLASSEN:
-		State.neuer_anfang(); State.setze_klasse(k); State.aufnehmen("sefka"); var h := State.held(); var s: Hero = State.helden.sefka
+		State.neuer_anfang(1, {"klasse": k}); State.aufnehmen("sefka"); var h := State.held(); var s: Hero = State.helden.sefka
 		ok(h.punkte_frei() == 0 and h.bekannt().size() == 2 and h.belegung.size() == 2, k + ": beginnt mit zwei Faehigkeiten und ohne Punkte"); ok(s.punkte_frei() == 0 and s.bekannt().size() == 2, "Sefka ebenso")
 		State.gib_xp(Hero.schwellen()[1]); ok(h.punkte_frei() == 3 and not h.nimm("a0_s1") and h.gesperrt("a0_s1") == "platz", k + ": ohne Platz keine Faehigkeit"); ok(h.gesperrt("a0_l5") == "platz", "Auch nicht auf dem Weg nach draussen"); ok(h.nimm("a1_2") and h.punkte_frei() == 1, "Passive gehen immer")
 		State.oeffne_platz(1); State.oeffne_platz(1); ok(State.plaetze == 1 and h.punkte_frei() == 4 and s.punkte_frei() == 6, "Ein Platz bringt drei Punkte, nur einmal"); ok(h.nimm("a1_s1") and h.belegung.has("skill1") and not h.nimm("a0_s1"), "Eine Faehigkeit, keine zweite")
@@ -77,9 +79,8 @@ func held() -> void:
 	var r := h.gib_xp(Hero.schwellen()[1] / int(Kapitel.wert("je_stufe")) + 1); ok(r.punkte == 1 and r.stufen == 0, "Punkt schon vor dem Aufstieg")
 	h.gib_xp(99999); ok(h.stufe() == 6, "Hoechststufe"); ok(h.attr_frei == 5, "Attributpunkte"); var ges := h.punkte_gesamt(); ok(ges == 43, "43 Punkte aus Stufen, sind %d" % ges); h.bonus_punkte = 2; ok(h.punkte_gesamt() == 45, "45 Punkte im Prolog")
 	# Wunsch des Nutzers: ein Endskill ODER eine tiefe Kombination, nie alles
-	for k: String in PathsHero.D.keys() + PathsParty.D.keys():
-		var u := "held"; for x: String in Abilities.GEFAEHRTEN: if Abilities.GEFAEHRTEN[x].klasse == k: u = x
-		var a := Hero.neu(u, k); a.gib_xp(99999); a.bonus_punkte = 2; var n: int = a.tree().pfade.size(); ok(a.punkte_gesamt() == 45, k + ": 45 Punkte")
+	for k: String in SkillTree.alle():
+		var a := _figur(k); a.gib_xp(99999); a.bonus_punkte = 2; var n: int = a.tree().pfade.size(); ok(a.punkte_gesamt() == 45, k + ": 45 Punkte")
 		for i in n:
 			for z: String in ["s1", "s2", "s3"]:
 				a.vergiss_alles(); var id := "a%d_%s" % [i, z]; ok(a.nimm(id), "%s: %s erreichbar" % [k, id]); var sk: String = a.tree().nodes[id].skill; ok(sk in a.bekannt(), sk + ": gelernt")
@@ -100,7 +101,7 @@ func held() -> void:
 ## Der kleine Baum jeder Faehigkeit: vollstaendig, jeder Knoten wirkt und ist sichtbar, Regeln, Punkte, Speichern
 func ausbau() -> void:
 	var alle := {}; var art := {}; var namen := {}
-	for k: String in PathsHero.D.keys() + PathsParty.D.keys(): for p: Dictionary in SkillTree.quelle(k).pfade: for q: Array in p.skills: alle[q[0]] = k
+	for k: String in SkillTree.alle(): for p: Dictionary in SkillTree.quelle(k).pfade: for q: Array in p.skills: alle[q[0]] = k
 	for k: String in Abilities.KLASSEN: for x: String in Abilities.KLASSEN[k].slots.values(): alle[x] = k
 	for u: String in Abilities.GEFAEHRTEN: for x: String in Abilities.UNITS[u].slots.values(): alle[x] = Abilities.GEFAEHRTEN[u].klasse
 	for x: String in Ausbau.UM: ok(alle.has(x), x + ": Ausbau ohne Spielfigur")
@@ -132,9 +133,8 @@ func ausbau() -> void:
 	d = JSON.parse_string(JSON.stringify(h.to_dict())); d.erase("ausbau"); ok(Hero.from_dict(d).ausbau.is_empty(), "Alter Stand ohne Ausbau"); d["ausbau"] = {"glutball": ["a0", "a0"], "feuerlanze": ["b0"], "sonnenkern": ["a0"], "gibtsnicht": ["a0"], "flammenstoss": ["a1", "a2"], "hieb": "x"}; g = Hero.from_dict(d); ok(g.ausbau == {"flammenstoss": ["a1", "a2"]}, "Ungueltiger Ausbau gibt Punkte zurueck: %s" % g.ausbau)
 	d.xp = 0; d.bonus = 0; d.baum = ["mitte"]; d.ausbau = {"flammenstoss": ["a0", "a1", "a2"], "glutball": ["a0", "a1"]}; g = Hero.from_dict(d); ok(g.ausbau.is_empty() and g.punkte_frei() == 8, "Zu viele Punkte geben alles zurueck")
 	# Pruefrechnung mit den 45 Punkten des Prologs
-	for k: String in PathsHero.D.keys() + PathsParty.D.keys():
-		var u := "held"; for x: String in Abilities.GEFAEHRTEN: if Abilities.GEFAEHRTEN[x].klasse == k: u = x
-		var a := Hero.neu(u, k); a.gib_xp(99999); a.bonus_punkte = 2; var kern: String = a.belegung.core; var grund: String = a.belegung.attack
+	for k: String in SkillTree.alle():
+		var a := _figur(k); a.gib_xp(99999); a.bonus_punkte = 2; var kern: String = a.belegung.core; var grund: String = a.belegung.attack
 		ok(a.nimm("a0_s3") and a.punkte_frei() >= 15, k + ": nach der Endfaehigkeit bleiben 15"); ok(a.verteile_ausbau() and not Ausbau.umwandlung(kern, a.ausbau_von(kern)).is_empty() and a.ausbau_punkte(kern) >= 11 and a.punkte_frei() >= 0 and a.punkte_frei() < 3, "%s: Endfaehigkeit und eine gut ausgebaute (%s, frei %d)" % [k, a.ausbau, a.punkte_frei()])
 		ok(a.ausbau.values().filter(func(l: Array) -> bool: return l.any(func(x: String) -> bool: return x.begins_with("um_"))).size() == 1, k + ": aber keine zwei Umwandlungen")
 		a.vergiss_alles(); for x: String in [kern, grund]: while Ausbau.umwandlung(x, a.ausbau_von(x)).is_empty() and a.baue_aus(x, Ausbau.naechster(x, a.ausbau_von(x), a.punkte_frei())): pass
@@ -285,12 +285,12 @@ func speichern() -> void:
 	var hd := State.held().to_dict().duplicate(true); hd.baum = ["mitte", "a3_s3"]; var hh := Hero.from_dict(hd); ok(hh.baum.size() == 1 and hh.punkte_frei() > 0, "ungueltiger Baum gibt Punkte zurueck")
 	ok(FileAccess.get_file_as_string(Save.pfad("1")) != "" and not Save.zeile("1").ends_with("leer"), "Anzeigezeile")
 
-## Neubeginn, Lizenz, Auftraege, alte Spielstaende
+## Neubeginn, Auftraege, alte Spielstaende
 func anfang() -> void:
 	State.neuer_anfang(1); ok(State.gebiet == "kai" and State.gruppe == ["held"] and State.quests.is_empty(), "Neubeginn allein am Kai")
-	State.flags["plus_kraft"] = 1; State.flags["plus_zaeh"] = 1; State.setze_klasse("glutweber"); var kl: Dictionary = Abilities.KLASSEN.glutweber.attr
-	ok(State.held().klasse == "glutweber" and int(State.held().attr.kraft) == int(kl.kraft) + 1 and int(State.held().attr.zaeh) == int(kl.zaeh) + 1, "Antworten werden Attribute"); ok(State.held().punkte_frei() == int(Kapitel.wert("start")) and State.held().ausr.keys().size() >= 0, "Punkte frei")
-	var d := State.to_dict().duplicate(true); d.gebiet = "watt"; d.platz = {"x": 3.0, "z": 1.0}; ok(State.from_dict(JSON.parse_string(JSON.stringify(d))) and State.gebiet == "watt" and State.held().klasse == "glutweber", "Gebiet wird geladen")
+	State.neuer_anfang(1, {"klasse": "glutweber", "name": "Swantje", "gestalt": "w", "herkunft": "werft", "attr": {"kraft": 3, "gewandt": 1, "geist": 4, "zaeh": 2, "gespuer": 2}, "haar": 2, "stoff": 3, "portraet": Gestalt.portraets()[1]}); var h := State.held()
+	ok(h.klasse == "glutweber" and h.name == "Swantje" and h.gestalt == "w" and h.titel() == "Glutweberin" and h.bild() == Gestalt.portraets()[1], "Der Bau kommt an"); ok(int(h.attr.kraft) == 4 and int(h.attr.geist) == 4 and State.herkunft == "werft", "Die Werft gibt einen Punkt Kraft"); ok(h.punkte_frei() == int(Kapitel.wert("start")) and h.ausr.has("haupthand"), "Punkte frei, Waffe da")
+	var d := State.to_dict().duplicate(true); d.gebiet = "watt"; d.platz = {"x": 3.0, "z": 1.0}; ok(State.from_dict(JSON.parse_string(JSON.stringify(d))) and State.gebiet == "watt" and State.held().klasse == "glutweber" and State.herkunft == "werft" and State.held().haar == 2 and State.held().stoff == 3 and State.held().bild() == Gestalt.portraets()[1], "Gebiet, Vergangenheit und Gestalt werden geladen")
 	State.neues_spiel("klingenwacht", 1, true); d = State.to_dict().duplicate(true); d.version = 1; d.erase("gebiet"); d.erase("waren"); d.quests = {"markt": 2}; d.flags = {"tot0": 1, "tot9": 1, "licht1": 1}; ok(State.from_dict(JSON.parse_string(JSON.stringify(d))), "Stand aus 0.2.0 laedt")
 	ok(State.gebiet == "markt" and not State.flags.has("tot0") and State.flags.has("licht1") and State.quests.get("markt", 0) == 1, "Stand aus 0.2.0 landet im neuen Markt")
 	for q: String in Quests.D: var x: Dictionary = Quests.D[q]; ok(x.kurz.size() == x.stufen.size() - 1, q + ": Kurztext je offener Stufe"); ok(not x.lohn.has("item") or Items.gibt_es(x.lohn.item), q + ": Lohn gibt es")
@@ -397,10 +397,10 @@ func karten_passen() -> void:
 	print("KARTE  hoechste %d: %s" % [roundi(hoch), wer]); ok(hoch <= 560.0, "Karte zu hoch: %s, %d" % [wer, hoch]); u.free()
 func oberflaeche() -> void:
 	var f := {"dodge": 1}; f.erase("dodge"); var kfehlt := FileAccess.get_file_as_string("res://tools/ui/fehlende_kacheln.md")   # noch nicht gemalt, das Symbol springt ein
-	for k: String in PathsHero.D.keys() + PathsParty.D.keys():
+	for k: String in SkillTree.alle():
 		var t := SkillTree.fuer(k)
 		for id: String in t.nodes: if t.nodes[id].art != "start": var sy := Icons.symbolname(Stil.knoten(t.nodes[id])); ok(Stil.gibt("symbol/" + sy), "%s %s: Symbol %s" % [k, id, sy])
-		for id: String in t.nodes: if t.nodes[id].art in ["gross", "regel", "synergie"]: var ka := "%s_%s" % [t.klasse, id]; ok(Stil.gibt("kachel/" + ka) or "| %s |" % ka in kfehlt, "Gemaltes Bild " + ka)
+		for id: String in t.nodes: if t.nodes[id].art in ["gross", "regel", "synergie"]: var ka := t.kachel(id); ok(Stil.gibt("kachel/" + ka) or "| %s |" % ka in kfehlt, "Gemaltes Bild " + ka)
 		for p: Dictionary in SkillTree.quelle(k).pfade: for a: Array in p.skills: f[a[0]] = 1
 	for k: String in Abilities.KLASSEN: for a: String in Abilities.KLASSEN[k].slots.values(): if a != "": f[a] = 1
 	for u: String in ["held", "hedda", "sefka", "iven", "dorrin", "maren"]: if Abilities.UNITS.has(u): for a: String in Abilities.UNITS[u].slots.values(): if a != "": f[a] = 1
@@ -433,3 +433,64 @@ func karte() -> void:
 	State.neues_spiel("klingenwacht", 1, true); ok(State.erkundet.is_empty(), "Neues Spiel ohne Karte"); State.erkundet["kai"] = Karte.schreib(z); ok(Save.schreiben("2"), "schreiben"); State.neues_spiel("glutweber"); ok(Save.laden("2") and Karte.lies(State.erkundet.get("kai", ""), z.size()) == z, "Karte uebersteht Speichern und Laden")
 	# Spielstand aus 1.1.0: kennt den Schluessel noch nicht
 	var d := State.to_dict(); d.erase("erkundet"); ok(State.from_dict(JSON.parse_string(JSON.stringify(d))) and State.erkundet.is_empty(), "Alter Spielstand laedt")
+
+## Stand aus 3.0.0: Klasse, Name und Baum der Hauptfigur bleiben, die Werte duerfen einmal neu gesetzt werden, Sefka lernt neu
+func stand_3_0() -> void:
+	State.neuer_anfang(1, {"klasse": "schattengaenger", "name": "Wiebke", "gestalt": "w"}); State.aufnehmen("sefka"); State.oeffne_platz(2); State.gib_xp(Hero.schwellen()[2]); State.flags["marke"] = 1; State.gebiet = "watt"
+	var h := State.held(); ok(h.nimm("a0_s1"), "Ein Weg im Baum"); var d: Dictionary = JSON.parse_string(JSON.stringify(State.to_dict())); d.version = 4; d.erase("herkunft")
+	for u: String in d.helden: for k: String in ["portraet", "haar", "stoff", "umbau"]: d.helden[u].erase(k)
+	d.helden.held.attr = {"kraft": 2, "gewandt": 7, "geist": 2, "zaeh": 4, "gespuer": 3}; d.helden.held.attr_frei = 1; d.helden.sefka.attr = {"kraft": 2, "gewandt": 5, "geist": 2, "zaeh": 3, "gespuer": 5}; d.helden.sefka.baum = ["mitte", "a0_1", "a0_2", "a0_s1"]; d.helden.sefka.belegung["skill1"] = "speerfaecher"
+	var roh := JSON.stringify(d); ok(State.from_dict(d) and JSON.stringify(d) == roh, "Stand aus 3.0.0 laedt und bleibt selbst unveraendert"); h = State.held(); var s: Hero = State.helden.sefka
+	ok(h.klasse == "schattengaenger" and h.name == "Wiebke" and "a0_s1" in h.baum and State.herkunft == "alles" and not State.bau_fehlt, "Klasse, Name und Baum bleiben"); ok(s.baum == [SkillTree.MITTE] and s.punkte_frei() == s.punkte_gesamt() and s.belegung.size() == 2 and s.attr == Abilities.GEFAEHRTEN.sefka.attr, "Sefka bekommt ihre Punkte zurueck")
+	var vor := Charakterbau.summe(h.attr) + h.attr_frei; ok(h.umbau == 1 and h.nimm_wert("gewandt") and h.nimm_wert("gewandt") and int(h.attr.gewandt) == 5 and h.attr_frei == 3 and h.umbau == 2, "Werte neu verteilen"); while h.nimm_wert("geist"): pass
+	ok(int(h.attr.geist) == Werte.MIN and Charakterbau.summe(h.attr) + h.attr_frei == vor, "Nicht unter das Mindeste, und kein Punkt geht verloren")
+	var neu: Dictionary = JSON.parse_string(JSON.stringify(State.to_dict())); ok(int(neu.version) == State.VERSION and State.from_dict(neu) and State.held().umbau == 2 and str(State.held().attr) == str(h.attr), "Der umgebaute Stand laedt wieder"); State.held().umbau = 0; ok(not State.held().nimm_wert("gewandt"), "Danach ist es vorbei")
+	# Echter Stand, vom Geschichtenbot mit 3.0.0 am Markt geschrieben
+	var e: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/spielstand_v4.json")); var alt: Dictionary = e.helden.held; ok(int(e.version) == 4 and State.from_dict(e) and State.gebiet == "markt" and State.gruppe == ["held", "sefka"], "Echter Stand aus 3.0.0 laedt"); h = State.held(); s = State.helden.sefka
+	ok(h.name == alt.name and h.klasse == alt.klasse and h.baum == alt.baum and h.umbau == 1 and s.baum.size() == 1 and s.punkte_frei() == s.punkte_gesamt() and s.ausr.keys() == e.helden.sefka.ausr.keys(), "Figur, Baum und Ausruestung sind noch da"); ok(Save.schreiben("2") and Save.laden("2") and State.held().umbau == 1, "Und wieder speichern")
+	d.gebiet = "kai"; d.flags.erase("marke"); ok(State.from_dict(d) and State.bau_fehlt, "Vor dem Lizenzamt gespeichert: der Charakterbau holt die Wahl nach"); State.neuer_anfang(); ok(not State.bau_fehlt, "Danach nicht mehr")
+
+## Werte: jede Klasse und jeder Gefaehrte liegt im Rahmen, jede Schwelle hat Text und Regel, und jeder Wert lohnt sich fuer jede Klasse
+func werte() -> void:
+	for k: String in Abilities.KLASSEN:
+		var q: Dictionary = Abilities.KLASSEN[k]; ok(Charakterbau.summe(q.attr) == Werte.START_SUMME and q.attr.size() == 5 and q.attr.values().all(func(v: int) -> bool: return v >= Werte.MIN and v <= Werte.START_MAX), k + ": Vorschlag geht auf")
+		for f: String in ["eigenheit", "kehrseite"]: ok(q[f][0] != "" and str(q[f][1]).ends_with("."), "%s: %s mit Text" % [k, f])
+		ok(q.eigenheit[2].size() + q.eigenheit[3].size() > 0 and q.stark.size() == 2 and q.schwach.size() == 2 and q.rat.size() == 2 and q.stufe in [1, 2, 3], k + ": Beschreibung vollstaendig")
+	for k: String in Werte.D:
+		ok(k in SkillTree.ATTR and Werte.D[k].stufen.keys() == Werte.SCHWELLEN, k + ": drei Schwellen")
+		for s: int in Werte.SCHWELLEN: var z: Array = Werte.D[k].stufen[s]; ok(z[0] != "" and str(z[1]).ends_with(".") and (z[2] != "" or not z[3].is_empty()), "%s ab %d: Text und Wirkung" % [k, s])
+		for kl: String in Abilities.KLASSEN:
+			var h := Hero.neu("held", kl); h.attr = {"kraft": 2, "gewandt": 2, "geist": 2, "zaeh": 2, "gespuer": 2}; h.geaendert(); var vor := _abdruck(h); h.attr[k] = 3; h.geaendert(); ok(_abdruck(h) != vor, "%s: %s bringt etwas" % [kl, k])
+	var a := {"kraft": 1, "gewandt": 5, "geist": 8, "zaeh": 2, "gespuer": 4}; ok(Werte.regeln(a) == ["schwach", "flink", "nachhall", "klar"], "Schwellen gelten ab ihrem Wert: %s" % [Werte.regeln(a)])
+
+## Gefaehrtenbaeume: fuenf geliehene Pfade, einer eigen, kein Pfad bei zweien
+func gefaehrten() -> void:
+	var wer := {}
+	for k: String in PathsEigen.D:
+		var q: Dictionary = PathsEigen.D[k]; ok(q.geliehen.size() == 5 and q.syn.size() == 6 and q.eigen.skills.size() == 3, k + ": fuenf geliehen, einer eigen, sechs Verbindungen"); ok(Abilities.GEFAEHRTEN[k].baum == k and Hero.neu(k).tree().pfade.size() == 6, k + ": lernt in diesem Baum")
+		for g: Array in q.geliehen: ok(not wer.has(str(g)), "Pfad %s bei zwei Gefaehrten" % [g]); wer[str(g)] = k; ok(SkillTree.quelle(g[0]).pfade.any(func(p: Dictionary) -> bool: return p.id == g[1]), "%s: Pfad %s gibt es" % [k, g])
+		for s: Array in q.syn: for kl: String in SkillTree.klassen(): for z: Array in SkillTree.quelle(kl).syn: ok(z[0] != s[0], "Verbindung %s ist wirklich eigen" % s[0])
+
+## Jede Vergangenheit hat mindestens drei eigene Antworten in verschiedenen Gespraechen, gekennzeichnet mit ihrer Marke
+func vergangenheit() -> void:
+	var je := {}
+	for f: String in DirAccess.get_files_at(Dialog.ORDNER):
+		if f.ends_with(".dlg"): for z: String in FileAccess.get_file_as_string(Dialog.ORDNER + f).split("\n"):
+			if not z.contains("herkunft:"): continue
+			var k := z.get_slice("herkunft:", 1).get_slice("}", 0).get_slice(" ", 0).get_slice("&", 0); ok(Herkunft.D.has(k), "%s: Vergangenheit %s" % [f, k])
+			if z.contains("} >"): ok(z.contains("[%s]" % Herkunft.D[k].marke), f + ": Antwort ohne Kennzeichen: " + z); je.get_or_add(k, {})[f] = 1
+	for k: String in Herkunft.D: if k != "alles": ok(je.get(k, {}).size() >= 3, "%s: eigene Antworten in %d Gespraechen" % [k, je.get(k, {}).size()]); ok(Herkunft.D[k].attr in SkillTree.ATTR, k + ": gibt einen Wert")
+
+## Charakterbau: Punkte gehen auf, Zurueck verliert nichts, unfertig kommt niemand hinunter
+func charakterbau() -> void:
+	var c := Charakterbau.new(); add_child(c); await get_tree().process_frame; var aus := []; c.fertig.connect(func(b: Dictionary) -> void: aus.append(b)); c.oeffne(); ok(c.offen and c.schritt == Charakterbau.KLASSE and c.frei() == 0, "Offen, mit gueltigem Vorschlag")
+	for k: String in Abilities.KLASSEN: c.waehle_klasse(k); ok(c.frei() == 0 and c.werte() == Abilities.KLASSEN[k].attr, k + ": beginnt mit dem Vorschlag"); c.lies_baum(k); ok(c._baum.h.baum_id() == k and c._baum.lesen, k + ": Baum laesst sich lesen"); c._lesen = false
+	c.waehle_klasse("kerzenmoench"); ok(not c.gib("kraft", -1) and not c.gib("geist", 1) and not c.gib("zaeh", 1), "Grenzen 1 und 5, nicht mehr als zwoelf Punkte"); ok(c.gib("geist", -1) and c.gib("geist", -1) and c.frei() == 2, "Zwei Punkte frei")
+	c.zu(Charakterbau.BLATT); c.weiter(); ok(aus.is_empty() and c.offen and c.schritt == Charakterbau.WERTE, "Mit freien Punkten geht es nicht hinunter"); ok(c.gib("kraft", 1) and c.gib("gewandt", 1) and not c.gib("kraft", 1), "Verteilt"); var w := c.werte().duplicate()
+	c.weiter(); c.herkunft = "nebel"; c.weiter(); c.waehle_gestalt("w"); c.haar = 1; ok(c.name_ in Charakterbau.NAMEN["w"], "Der Name wechselt mit der Gestalt"); c.weiter(); for z: String in ["R", "u", "n", "a", "7", " ", " "]: c.tippe(z)
+	ok(c.name_ == "Runa ", "Nur Buchstaben und einzelne Luecken: „%s“" % c.name_); for i in 30: c.tippe("a")
+	ok(c.name_.length() == Charakterbau.NAME_MAX, "Name bleibt kurz"); while c.name_.length() > 4: c.loesche()
+	while c.schritt > Charakterbau.KLASSE: c.zurueck()
+	c.waehle_klasse("klingenwacht"); c.waehle_klasse("kerzenmoench"); ok(c.werte() == w and c.herkunft == "nebel" and c.haar == 1 and c.name_ == "Runa", "Zurueck verliert nichts, auch nicht beim Wechsel der Klasse")
+	c.zu(Charakterbau.BLATT); c.weiter(); ok(aus.size() == 1 and not c.offen, "Hinab"); State.neuer_anfang(1, aus[0]); var h := State.held(); ok(h.klasse == "kerzenmoench" and h.titel() == "Kerzennonne" and h.name == "Runa" and Charakterbau.summe(h.attr) == Werte.START_SUMME + 1 and int(h.attr.gespuer) == int(w.gespuer) + 1, "Alles kommt im Spiel an")
+	c.oeffne(); c.waehle_klasse("glutweber"); c.fertige_figur(); ok(c.schritt == Charakterbau.BLATT and c.frei() == 0, "Fertige Figur"); c.free(); State.kapitel = "weite"

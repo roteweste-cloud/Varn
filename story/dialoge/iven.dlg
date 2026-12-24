@@ -27,9 +27,17 @@ iven: Nein. Nein, ich höre nichts. Schon lange nicht.
 -> bitte
 @bitte
 iven: Am Markt stehen drei Laternen. Man zündet sie an für die, die nicht heimkommen, und man sagt den Namen dazu. Ich bin seit zwei Schlägen hier. Ich habe Kartoffeln geschält.
+-> wahl
+@wahl
 > Warum zündest du sie nicht an? -> warum
+{herkunft:kueche & !flag:iven_messer} > [Suppenküche] Gib mir das zweite Messer. -> messer ! flag iven_messer
 > Gib mir das Licht. Wir gehen sowieso dort entlang. -> ja ! quest lichter 1
 > Wenn du es nicht kannst, dann lass es. -> nein
+@messer
+erzaehler: Du schälst drei, während er an einer schält.
+iven: Du lässt ja gar nichts dran. An der Schale, meine ich. Bei mir ist es ... die Hälfte.
+erzaehler: Er sieht auf seinen Haufen. Er wirkt etwas ruhiger.
+-> wahl
 @warum
 iven: Weil dann vielleicht niemand ... nein. Weil dann vielleicht jemand antwortet.
 sefka: Das wäre doch gut.

@@ -176,12 +176,16 @@ const FUNDE := {
 	"bente_klinge": ["Karsks Zweitklinge", "waffe", "klinge", 1, 2, [5, 8], {"angriff_tempo": 3}, {}, "Die erste behält sie.", 1, 16, "bergersaebel"],
 	"bente_dolch": ["Karsks Zweitdolch", "waffe", "dolch", 1, 2, [5, 8], {"krit": 3}, {}, "Der erste steckt noch irgendwo.", 1, 16, "schmugglerdolche"],
 	"bente_stab": ["Karsks Bootshaken", "waffe", "stab", 2, 2, [5, 10], {"zauber": 4}, {}, "Zum Heranziehen gedacht. Auch von fremden Booten.", 1, 16, "mastsplitter"],
+	"bente_axt": ["Karsks Zweitbeil", "waffe", "axt", 1, 2, [5, 9], {"haltungsschaden": 5}, {}, "Das erste hat jemand behalten müssen.", 1, 16, "plankenaxt"],
+	"bente_harpune": ["Karsks Zweitspieß", "waffe", "harpune", 2, 2, [5, 10], {"reichweite": 4}, {}, "Für Fische zu schwer. Sie hat nie von Fischen gesprochen.", 1, 16, "walharpune"],
 	"verschluckter_ring": ["Verschluckter Ring", "ring", "", 0, 2, 0, {"leben": 10, "ruestung": 2}, {}, "Gründlich gewaschen. Trotzdem.", 1, 14, "bronzering"],
 	"gretes_gurt": ["Gretes Werkzeuggurt", "guertel", "", 0, 2, 2, {"leben": 10, "trank": 8}, {}, "Drei Schlaufen sind leer. Sie weiß genau, welche.", 1, 14, "tauguertel"],
 	"ivens_kerze": ["Die zweiundzwanzigste Kerze", "amulett", "", 0, 2, 0, {"heilung": 8, "gewinn": 5}, {}, "Nie angezündet. Er hat sie trotzdem mitgezählt.", 1, 16, "bernsteintropfen"],
 	"zoll_klinge": ["Säbel des Eintreibers", "waffe", "klinge", 1, 3, [6, 10], {"s_klinge": 8, "kritschaden": 8}, {}, "Der Griff ist abgenutzt, die Schneide nicht.", 2, 30, "lotsenklinge"],
 	"zoll_dolch": ["Brieföffner des Zolls", "waffe", "dolch", 1, 3, [6, 9], {"krit": 4, "s_fluch": 8}, {}, "Für Briefe war er nie gedacht.", 2, 30, "ausbeiner"],
 	"zoll_stab": ["Eichstab von Tiefvarn", "waffe", "stab", 2, 3, [6, 12], {"zauber": 6, "abkling": 5}, {}, "Er maß, wie viel jemand noch schuldet.", 2, 30, "lotstab"],
+	"zoll_axt": ["Siegelhacker", "waffe", "axt", 1, 3, [6, 11], {"haltungsschaden": 8, "s_klinge": 6}, {}, "Öffnet Kisten, bevor jemand nach dem Schlüssel fragt.", 2, 30, "plankenaxt"],
+	"zoll_harpune": ["Zollspieß", "waffe", "harpune", 2, 3, [6, 12], {"reichweite": 5, "s_wurf": 8}, {}, "Man sticht damit in Heuballen. Meistens sind es Heuballen.", 2, 30, "walharpune"],
 	"archivarsrock": ["Rock der Archivarin", "ruestung", "", 0, 2, 7, {"leben": 14, "abkling": 3}, {}, "Elf Taschen. In einer liegt noch ein Entschuldigungszettel.", 1, 18, "teerleder"],
 	"aktendeckel": ["Aktendeckel", "helm", "", 0, 2, 4, {"haltung_p": 6}, {}, "Vorgang: Kopfbedeckung. Vermerk: erledigt.", 1, 14, "kesselhaube"],
 	"marens_harpune": ["Marens Harpune", "waffe", "harpune", 2, 3, [6, 12], {"s_wurf": 10, "netzhalt": 10}, {}, "Im Schaft ein S. Die Schrift ist die einer Mutter, die es eilig hatte.", 2, 30, "walharpune"],
@@ -197,7 +201,7 @@ const FUNDE := {
 	"karsk_ring": ["Ring ohne Gravur", "ring", "", 0, 1, 0, {"kritschaden": 5}, {}, "Man sieht noch, wo sie war.", 1, 11, "salzring"],
 }
 ## Funde, die es je nach Waffe der Hauptfigur gibt
-const JE_WAFFE := {"bente": {"klinge": "bente_klinge", "dolch": "bente_dolch", "stab": "bente_stab"}, "zoll": {"klinge": "zoll_klinge", "dolch": "zoll_dolch", "stab": "zoll_stab"}}
+const JE_WAFFE := {"bente": {"klinge": "bente_klinge", "dolch": "bente_dolch", "stab": "bente_stab", "axt": "bente_axt", "harpune": "bente_harpune"}, "zoll": {"klinge": "zoll_klinge", "dolch": "zoll_dolch", "stab": "zoll_stab", "axt": "zoll_axt", "harpune": "zoll_harpune"}}
 ## Was ein Boss fallen laesst. Bente gibt ihres im Gespraech her
 const BOSSFUND := {"schlickfresser": "verschluckter_ring", "zoellner": "zoll", "aktenfresser": "aktendeckel", "stimme": "aldis_faden"}
 const WAREN := {"ollo": ["ollo_haube", "ollo_handschuhe", "ollo_kette"], "bente": ["karsk_netz", "karsk_gurt", "karsk_ring"]}

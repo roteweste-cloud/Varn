@@ -10,6 +10,8 @@ bente: Ich informiere mich über Leute, bevor ich mit ihnen zu tun habe.
 ! flag bente_kennt
 > Zwölf Marken für fünf Leute. -> zwoelf
 > Was kostet eine davon? -> kauf
+{herkunft:werft} > [Werft] Das dritte Brett habe ich eingesetzt. -> brett
+{herkunft:nebel} > [Schmuggel] Vorletzten Winter hast du mir den Preis gedrückt. -> preis
 {gespuer>=3} > [Gespür 3] Du redest mit uns und schaust auf unsere Marke. -> marke ! flag bente_durchschaut
 {flag:karsk_netze} > Acht Netze. Für welche Fische? -> netze ! flag bente_durchschaut
 @zwoelf
@@ -17,6 +19,15 @@ bente: Damit niemand die dreizehnte kauft. Unten ist es eng, und ich habe gern P
 -> rat
 @kauf
 bente: Siehst du, Sefka, so redet man miteinander. Fünfhundert. Nein? Schade. Es hätte euch etwas erspart.
+-> rat
+@brett
+sefka: Dann weiß ich ja, bei wem ich mich beschwere.
+bente: Siehst du. Und schon redet ihr miteinander.
+-> rat
+@preis
+bente: Um ein Drittel. Und du hast trotzdem geliefert, trocken und vollzählig. So etwas merke ich mir.
+sefka: Was geliefert?
+bente: Das fragt man nicht vor dem Amt, Sefka.
 -> rat
 @marke
 erzaehler: Für einen Moment lächelt sie nicht.

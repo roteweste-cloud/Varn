@@ -9,11 +9,18 @@ dorrin: Fünfzehn. Die letzte ist unterwegs. Dorrin Asch, ehemals Kollegium, hin
 dorrin: Und du bist %name%.
 > Woher weißt du das? -> woher
 {gespuer>=3} > [Gespür 3] Aus deinem Mantel sieht Papier heraus. Die Kante ist frisch gerissen. -> papier ! flag dorrin_papier
+{herkunft:abschriften} > [Abschriften] Ich habe deine Eingaben abgeschrieben. -> hand
 > Was ist mit vierzehn Minuten? -> minuten
 @woher
 dorrin: Aus der Liste. Aus einer Liste. Es gibt Listen, in Varn gibt es fast nur Listen.
 sefka: Er schwitzt.
 dorrin: Das ist Meerwasser.
+-> bitte
+@hand
+dorrin: Du bist die Hand? Die mit dem geraden R?
+erzaehler: Er hält dir die Kreide hin, zieht sie zurück und wischt sie am Mantel ab, bevor er sie dir wieder hinhält. Du schreibst ein R an die Wand.
+dorrin: Ja. Ja! In Eingabe neun hast du eine Zahl berichtigt. Ich war tagelang gekränkt. Du hattest recht.
+sefka: Zwei Kupfer die Seite, und dann auch noch richtig.
 -> bitte
 @papier
 erzaehler: Er schließt den Mantel. Er knöpft ihn falsch zu, öffnet ihn und knöpft ihn wieder falsch zu.

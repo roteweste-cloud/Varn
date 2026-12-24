@@ -19,7 +19,8 @@ Entpacken, `Varn.exe` starten, fertig. Ab Version 1.1.0 aktualisiert sich das Sp
 - Der Prolog mit fünf Gebieten, drei großen Bosskämpfen und einem offenen Ende
 - Eine Begleiterin, die einen Grund hat, dir aus dem Weg zu gehen
 - Vier Versprechen, die du halten, brechen oder anders einlösen kannst
-- Drei Klassen mit radialem Fähigkeitenbaum, im Prolog bewusst nur der innere Teil
+- Sieben Klassen mit radialem Fähigkeitenbaum, im Prolog bewusst nur der innere Teil
+- Ein ausführlicher Charakterbau mit Werten, Vergangenheit, Gestalt und Porträt
 - Wenige, von Hand gesetzte Funde, sichtbar an der Figur
 - Einstellbare Taktiken für die Gruppe
 - Gegner mit Eigenschaften, die eine Antwort verlangen

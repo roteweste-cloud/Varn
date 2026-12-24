@@ -3,10 +3,15 @@
 erzaehler: Ein gebrochener Mast liegt am Rand des Priels. Quer gelegt käme man darauf hinüber, an der Engstelle zwischen den Schiffshälften vorbei.
 {kraft>=4} > [Kraft 4] Den Mast hinüberwuchten. -> liegt
 {gewandt>=4} > [Gewandtheit 4] Mit Sefkas Leine hinüberbalancieren und ziehen. -> leine
+{herkunft:werft} > [Werft] Nicht heben. Ein Stück Spiere darunter und rollen. -> rollen
 > Sefka, fass mal mit an. -> zusammen
 > Liegen lassen. -> ende
 @leine
 sefka: Wenn du hineinfällst, ziehe ich dich raus. Aber erst lache ich.
+-> liegt
+@rollen
+erzaehler: Einmal schieben genügt. Der Mast rollt, dreht sich an der Kante und fällt von allein in die richtige Richtung.
+sefka: Gib nicht so an.
 -> liegt
 @zusammen
 sefka: Auf drei. Eins.

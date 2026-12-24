@@ -87,7 +87,6 @@ func _weitere() -> void:
 		await _w(70); await _foto("boss"); for a: Actor in m.party.members: a.global_position = wo
 		await _w(5); break
 	State.gold = 90; m.hud.handel.oeffne("ollo", m.party); m.hud.handel.fokus = "k1"; await _foto("laden"); m.hud.handel.fokus = "v2"; await _foto("laden_beutel"); m.hud.handel.schliesse()
-	var l := Lizenz.new(); m.hud.add_child(l); l.oeffne(); await _foto("lizenz"); l.queue_free(); Game.menu_open = false
 	var me: Menu = m.hud.menu; me.oeffne(Menu.SYSTEM); await _w(3); me._belegen = true; await _foto("tasten"); me._belegen = false; me.frage("Wirklich zum Titelbild? Nicht Gespeichertes geht verloren.", func() -> void: pass); await _foto("frage"); me._frage = ""; me.schliesse()
 	m.hud.banner = "Die Flut holt euch"; m.hud.hint = "Drücke eine Taste, um am letzten Lager weiterzumachen."; await _foto("niederlage"); m.hud.banner = ""
 	m.hud.titel = "Laternenkai"; m.hud.untertitel = "Varn, am Abend vor der Langen Ebbe"; m.hud.gemaelde = "kai"; m.hud.set_process(false); m.hud.fade = 1.0; m.hud.queue_redraw(); await _foto("uebergang")

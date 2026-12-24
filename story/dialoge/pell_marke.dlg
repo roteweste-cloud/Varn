@@ -1,9 +1,0 @@
-# Nach der Unterschrift: zwei Schnuere
-@start
-{klasse:klingenwacht} pell: Klingenwacht. Dann gehen Sie vorn. Bitte sehen Sie sich trotzdem ab und zu um.
-{klasse:schattengaenger} pell: Schattengänger. Das Amt führt so etwas nicht. Ich schreibe „Kundschaft“.
-{klasse:glutweber} pell: Glutweber. Ich rücke die Akten nur aus Gewohnheit weg.
-erzaehler: Pell fädelt zwei Schnüre durch zwei Löcher. Sie sind so kurz, dass ihr beide einen Schritt aufeinander zugehen müsst.
-pell: Bis zum sechsten Schlag. Bitte kommen Sie wieder. Beide. Das ist keine Vorschrift.
-! flag marke; beitritt sefka; quest abstieg 2; xp 15
--> ende

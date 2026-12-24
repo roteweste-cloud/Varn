@@ -1,19 +1,18 @@
 class_name Texts
 ## Beschreibungen entstehen aus denselben Daten wie die Wirkung, Text und Regel koennen nicht auseinanderlaufen.
 const TAG := {"klinge": "Klinge", "blut": "Blut", "sturm": "Sturm", "ruf": "Ruf", "schutz": "Schutz", "wucht": "Wucht", "schatten": "Schatten", "fluch": "Fluch", "gift": "Gift", "falle": "Fallen", "wurf": "Wurf", "feuer": "Feuer", "licht": "Licht", "wasser": "Wasser", "blitz": "Blitz", "frost": "Frost", "zeit": "Zeit"}
-const STATUS := {"netz": "gefesselt", "brand": "brennend", "blutung": "blutend", "gift": "vergiftet", "nass": "nass", "kaelte": "verlangsamt", "mark": "gezeichnet", "schwach": "geschwächt", "gebrochen": "haltungslos", "wund": "schwer verletzt", "fern": "entfernt", "nah": "nah", "voll": "unverletzt", "boss": "besonders stark"}
+const STATUS := {"netz": "gefesselt", "brand": "brennend", "blutung": "blutend", "gift": "vergiftet", "nass": "nass", "kaelte": "verlangsamt", "mark": "gezeichnet", "schwach": "geschwächt", "gebrochen": "haltungslos", "wund": "schwer verletzt", "fern": "entfernt", "nah": "nah", "voll": "unverletzt", "boss": "besonders stark", "ertrunken": "ertrunken"}
 const STATUS_FARBE := {"netz": Color(0.45, 0.95, 0.8), "brand": Color(1.0, 0.5, 0.2), "blutung": Color(0.9, 0.2, 0.2), "gift": Color(0.55, 0.9, 0.3), "nass": Color(0.4, 0.7, 1.0), "kaelte": Color(0.7, 0.82, 1.0), "mark": Color(0.75, 0.5, 0.95), "schwach": Color(0.75, 0.72, 0.6)}
 const ATTR := {"kraft": "Kraft", "gewandt": "Gewandtheit", "geist": "Geist", "zaeh": "Zähigkeit", "gespuer": "Gespür"}
-const ATTR_TEXT := {"kraft": "Klinge, Wucht, Wurf +3 % je Punkt", "gewandt": "Kritische Treffer +1 %, Tempo +1 %", "geist": "Zauber und Heilung +3 %", "zaeh": "Leben +4 %", "gespuer": "Abklingzeiten −2 %, Kraftgewinn +3 %"}
 ## Schluessel -> [Text, Einheit]. Einheit % oder leer
 const MOD := {
 	"schaden": ["Schaden", "%"], "mehr": ["Gesamtschaden, eigener Faktor", "%"], "leben_p": ["Leben", "%"], "leben": ["Leben", ""], "ruestung": ["Rüstung", ""], "haltung_p": ["Eigene Haltung", "%"],
-	"tempo": ["Lauftempo", "%"], "angriff_tempo": ["Angriffstempo", "%"], "krit": ["Kritische Treffer", "%"], "kritschaden": ["Kritischer Schaden", "%"], "gewinn": ["Kraftgewinn", "%"],
-	"kosten": ["Kernfähigkeiten günstiger", "%"], "abkling": ["Abklingtempo", "%"], "flaeche": ["Wirkungsbereich", "%"], "heilung": ["Heilung", "%"], "heilung_selbst": ["Erhaltene Heilung", "%"], "dauer": ["Dauer von Zuständen", "%"],
+	"tempo": ["Lauftempo", "%"], "angriff_tempo": ["Angriffstempo", "%"], "krit": ["Kritische Treffer", "%"], "kritschaden": ["Kritischer Schaden", "%"], "gewinn": ["Atemgewinn", "%"],
+	"kosten": ["Kernfähigkeiten günstiger", "%"], "abkling": ["Abklingtempo", "%"], "flaeche": ["Wirkungsbereich", "%"], "heilung": ["Heilung", "%"], "heilung_selbst": ["Erhaltene Heilung", "%"], "schilde": ["Schilde", "%"], "dauer": ["Dauer von Zuständen", "%"],
 	"schutz": ["Weniger erlittener Schaden", "%"], "lebensraub": ["Lebensraub", "%"], "haltungsschaden": ["Haltungsschaden", "%"], "zustand_schaden": ["Schaden durch Zustände", "%"], "dornen": ["Dornen, vom Grundschaden", "%"],
 	"rollen": ["Ausweichrollen", ""], "geschosse": ["Geschosse", ""], "durchschlag": ["Geschosse durchschlagen Gegner", "!"], "spruenge": ["Sprünge von Ketten", ""], "aura_schaden": ["Schaden der ganzen Gruppe", "%"], "aura_schutz": ["Schutz der ganzen Gruppe", "%"], "regen": ["Leben pro Sekunde", "%"], "fund": ["Beutefund", "%"],
 	"grund": ["Grundschaden", ""], "waffe": ["Schaden der Waffen", "%"], "zauber": ["Zauberschaden", "%"], "reichweite": ["Reichweite", "%"], "block": ["Treffer blocken", "%"], "entgehen": ["Treffern entgehen", "%"], "abwehr": ["Widerstand gegen Zustände", "%"],
-	"trank": ["Wirkung von Tränken", "%"], "gold": ["Goldfunde", "%"], "kraftfluss": ["Kraft pro Sekunde", ""], "netzhalt": ["Dauer von Fesseln", "%"], "glueck": ["Schaden wird zweimal gewürfelt, der höhere Wurf zählt", "!"],
+	"trank": ["Wirkung von Tränken", "%"], "gold": ["Goldfunde", "%"], "kraftfluss": ["Atem pro Sekunde", ""], "netzhalt": ["Dauer von Fesseln", "%"], "glueck": ["Schaden wird zweimal gewürfelt, der höhere Wurf zählt", "!"],
 }
 const MINUS := {"glueck": "Schaden wird zweimal gewürfelt, der niedrigere Wurf zählt"}
 static func zahl(v: float) -> String: return ("%d" % roundi(v)) if absf(v - roundf(v)) < 0.05 else ("%.1f" % v).replace(".", ",")
@@ -41,7 +40,7 @@ static func trigger(t: Dictionary) -> String:
 	if t.has("wenn"): s += " (Ziel %s)" % STATUS[t.wenn]
 	var w := PackedStringArray(); var wer: String = {"gruppe": " für die Gruppe", "ziel": " für das Ziel"}.get(t.get("wen", ""), "")
 	if t.has("status"): w.append("Ziel %s für %s s" % [STATUS[t.status[0]], zahl(t.status[1])])
-	if t.has("kraft"): w.append("+%d Kraft%s" % [t.kraft, wer])
+	if t.has("kraft"): w.append("+%d Atem%s" % [t.kraft, wer])
 	if t.has("heil"): w.append("heilt %s %%%s" % [zahl(t.heil), wer])
 	if t.has("schild"): w.append("Schild über %s %% Leben%s" % [zahl(t.schild), wer])
 	if t.has("cd"): w.append("%s laden %s s schneller%s" % ["alle Fähigkeiten" if t.cd[0] == "" else TAG[t.cd[0]] + "-Fähigkeiten", zahl(t.cd[1]), wer])
@@ -53,8 +52,8 @@ static func trigger(t: Dictionary) -> String:
 	if t.has("icd"): r += ", höchstens alle %s s" % zahl(t.icd)
 	return r
 
-static func gegen(g: Array) -> String: return "%s %% Schaden gegen %s Gegner" % [_vz(g[1]), {"mark": "gezeichnete", "nah": "nahe", "fern": "entfernte", "gebrochen": "haltungslose", "wund": "schwer verletzte", "voll": "unverletzte", "boss": "besonders starke", "netz": "gefesselte", "brand": "brennende", "blutung": "blutende", "gift": "vergiftete", "nass": "nasse", "kaelte": "verlangsamte", "schwach": "geschwächte"}[g[0]]]
-const REGEL := {"blut_statt_kraft": "Kernfähigkeiten kosten Leben statt Kraft (je 3 Kraft 1 % Leben).", "trank_gruppe": "Deine Tränke wirken zur Hälfte auch auf die übrige Gruppe.", "zaehes_leben": "Ein tödlicher Treffer lässt dir 10 % Leben, höchstens alle 90 s."}
+static func gegen(g: Array) -> String: return "%s %% Schaden gegen %s Gegner" % [_vz(g[1]), {"mark": "gezeichnete", "nah": "nahe", "fern": "entfernte", "gebrochen": "haltungslose", "wund": "schwer verletzte", "voll": "unverletzte", "boss": "besonders starke", "ertrunken": "ertrunkene", "netz": "gefesselte", "brand": "brennende", "blutung": "blutende", "gift": "vergiftete", "nass": "nasse", "kaelte": "verlangsamte", "schwach": "geschwächte"}[g[0]]]
+const REGEL := {"blut_statt_kraft": "Kernfähigkeiten kosten Leben statt Atem (je 3 Atem 1 % Leben).", "trank_gruppe": "Deine Tränke wirken zur Hälfte auch auf die übrige Gruppe.", "zaehes_leben": "Ein tödlicher Treffer lässt dir 10 % Leben, höchstens alle 90 s."}
 
 static func knoten(k: Dictionary) -> PackedStringArray:
 	var o := mods(k.mods)
@@ -75,7 +74,7 @@ static func faehigkeit(a: Dictionary, base: float) -> PackedStringArray:
 	if st.dmg > 0.0:
 		var n: int = st.hits.size() * int(a.get("n", 1)); z.append("Schaden %s%d" % ["%d × " % n if n > 1 else "", roundi(base * st.dmg)] + (" je Takt" if a.kind == "zone" and a.get("t", 0.4) > a.get("takt", 0.5) else ""))
 	if st.poise >= 30: z.append("Haltung %d" % roundi(st.poise))
-	if a.has("cost"): z.append("%d Kraft" % roundi(a.cost))
+	if a.has("cost"): z.append("%d Atem" % roundi(a.cost))
 	if a.has("cd"): z.append("%s s Abklingzeit" % zahl(a.cd))
 	if not z.is_empty(): o.append("  ·  ".join(z))
 	if a.has("heil"): o.append("Heilung %d%s" % [roundi(base * a.heil), " je Takt" if a.kind == "zone" else ""])
@@ -114,7 +113,7 @@ static func werte(a: Dictionary, base: float) -> Array:
 		for k: String in a.buff.mods: o.append([modname(k), modwert(k, snappedf(a.buff.mods[k], 0.1)), a.buff.mods[k], 1])
 		o.append(["Stärkung hält", s.call(a.buff.t), a.buff.t, 1])
 	if a.kind == "taunt": o.append(["Schadensschutz", s.call(a.get("wehr", 6.0)), a.get("wehr", 6.0), 1])
-	if a.has("kraft"): o.append(["Gibt Kraft", str(roundi(a.kraft)), a.kraft, 1])
+	if a.has("kraft"): o.append(["Gibt Atem", str(roundi(a.kraft)), a.kraft, 1])
 	if a.has("laedt"): o.append(["Abklingzeiten der Gruppe" if a.get("wen", "") == "gruppe" else "Andere Abklingzeiten", "−" + s.call(a.laedt), a.laedt, 1])
 	if a.has("rein"): o.append(["Nimmt Zustände", "ja", 1, 1])
 	if a.has("wecken"): o.append(["Geweckte Leben", p.call(a.wecken), a.wecken, 1])
@@ -131,9 +130,9 @@ static func werte(a: Dictionary, base: float) -> Array:
 	if a.has("nach"): for k: String in a.nach.mods: o.append(["Danach " + modname(k), modwert(k, a.nach.mods[k]), a.nach.mods[k], 1])
 	if a.has("menge"): o.append(["Ab drei Getroffenen", _lohn(a.menge), a.menge.values()[0], 1])
 	if a.has("tod"): for k: String in a.tod: o.append(["Bei Tötung", _lohn({k: a.tod[k]}), a.tod[k], 1])
-	if a.has("cost"): o.append(["Kosten", "%d Kraft" % roundi(a.cost), a.cost, -1])
+	if a.has("cost"): o.append(["Kosten", "%d Atem" % roundi(a.cost), a.cost, -1])
 	if a.has("cd"): o.append(["Abklingzeit", s.call(a.cd), a.cd, -1])
-	if a.has("gain"): o.append(["Kraftgewinn", str(roundi(a.gain)), a.gain, 1])
+	if a.has("gain"): o.append(["Atemgewinn", str(roundi(a.gain)), a.gain, 1])
 	if a.has("opfer"): o.append(["Eigenes Opfer", p.call(a.opfer) + " Leben", a.opfer, -1])
 	o.append(["Ausführung", ("%.2f s" % sek).replace(".", ","), sek, -1])
 	if a.kind == "shot" and int(a.get("n", 1)) > 1: o.append(["Fächer", "ringsum" if a.streu >= 300.0 else "%d Grad" % roundi(a.streu), a.streu, 0])
@@ -151,7 +150,7 @@ static func werte(a: Dictionary, base: float) -> Array:
 	if a.has("sog") or a.has("zieht"): o.append(["Sog", m.call(a.zieht) if a.has("zieht") else str(roundi(a.sog)), a.get("zieht", a.get("sog", 0.0)), 1])
 	var stoss := float(a.chain[0].get("push", 0.0)); if stoss > 3.5: o.append(["Rückstoß", zahl(snappedf(stoss, 0.1)), stoss, 1])
 	return o
-static func _lohn(v: Dictionary) -> String: return "+%d Kraft" % roundi(v.kraft) if v.has("kraft") else "+%s %% Leben" % zahl(v.heil) if v.has("heil") else "−%s s" % zahl(v.cd)
+static func _lohn(v: Dictionary) -> String: return "+%d Atem" % roundi(v.kraft) if v.has("kraft") else "+%s %% Leben" % zahl(v.heil) if v.has("heil") else "−%s s" % zahl(v.cd)
 # --- Eigenschaften der Gegner ---
 ## Art -> [Symbol, Kurzwort, was es heisst, was hilft]. {p} = Prozentwert der Regel
 const EIGEN := {

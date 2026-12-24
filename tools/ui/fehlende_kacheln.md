@@ -1,6 +1,6 @@
 # Fehlende Kacheln
 
-Neue Fähigkeiten und große Knoten des Baums ohne gemaltes Bild (222 Stück). Bis `art/ui/kachel/<id>.webp` da ist, zeigt das Spiel ein Symbol.
+Neue Fähigkeiten und große Knoten des Baums ohne gemaltes Bild (238 Stück). Bis `art/ui/kachel/<id>.webp` da ist, zeigt das Spiel ein Symbol.
 Die Bildmotive sind englisch, weil sie so in den Bildauftrag gehen.
 
 ## klingenwacht
@@ -282,3 +282,24 @@ Die Bildmotive sind englisch, weil sie so in den Bildauftrag gehen.
 | um_knall | Knall | dome of light bursting outward in a shock wave |
 | um_frei | Frei | broken hourglass with golden sand flying free |
 | um_wucht | Wucht | huge fist of stone cracking the ground |
+
+## sefka
+
+| ID | Name | Bildmotiv |
+|---|---|---|
+| leine_aus | Leine aus | old frayed rope whipping out over dark water, hook at the end |
+| muschelsporn | Muschelsporn | razor sharp mussel shell spur tied to a line, dripping green venom |
+| nie_losgelassen | Nie losgelassen | many hands holding one glowing rope in a storm |
+| sefka_a5_l7 | Doppelt geknotet | tight double sailor's knot in salt-crusted hemp |
+| sefka_a5_r7 | Gespannte Leine | taut line pulled from the dark deep, drops flying off |
+| sefka_a5_l14 | Kurzer Ruck | hand jerking a rope back, small wave breaking |
+| sefka_a5_rl | Hornige Hände | weathered calloused fisher hands gripping rope |
+| sefka_a5_rr | Halt dich fest | child's hand and adult hand on the same rope |
+| sefka_a5_rm | Salzharter Hanf | thick hemp rope stiff with white salt crystals |
+| sefka_a5_regel | Niemand bleibt unten | rope reaching down through black water to a faint light |
+| sefka_syn0 | Am Haken | barbed harpoon head caught in a net |
+| sefka_syn1 | Krabbenkorb | wicker crab trap snapping shut under water |
+| sefka_syn2 | Vergifteter Boden | spiked traps on the seabed oozing green poison |
+| sefka_syn3 | Brackwasser | murky green tide pool with dead shells |
+| sefka_syn4 | Das Wasser gibt her | ebbing tide leaving an old lantern on wet sand |
+| sefka_syn5 | Mutter und Tochter | two harpoons crossed, tied together with one rope |

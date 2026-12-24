@@ -99,6 +99,5 @@ func _tick(_d: float) -> void:
 
 func _ereignis(n: String) -> void:
 	match n:
-		"lizenz": await _ruhe(); hud.lizenz.oeffne(); var k: String = await hud.lizenz.gewaehlt; State.setze_klasse(k); await _ruhe(); _rede("pell_marke", _npcs.pell[0])
 		"leuchtfeuer": _leuchten(); Sfx.play("glocke", LATERNE)
 		"zum_watt": await _ruhe(); reise("watt", "treppe")

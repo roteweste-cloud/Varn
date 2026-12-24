@@ -94,10 +94,10 @@ static func sprecher(wer: String) -> String:
 	if wer == "held": return figur(State.held())
 	return KOPF.get(wer, wer)
 ## Name des Aussehens einer Spielfigur, zugleich Name von Portraet und Ganzfigur
-static func figur(h: Hero) -> String: return h.blatt().look
+static func figur(h: Hero) -> String: return h.bild()
 ## Symbol eines Baumknotens: seine Schule, sonst sein wichtigster Wert
-static func knoten(k: Dictionary, klasse := "") -> String:
-	if klasse != "" and k.art in ["gross", "regel", "synergie"] and _da("kachel/%s_%s" % [klasse, k.id]): return "%s_%s" % [klasse, k.id]
+static func knoten(k: Dictionary, baum: SkillTree = null) -> String:
+	if baum and k.art in ["gross", "regel", "synergie"] and _da("kachel/" + baum.kachel(k.id)): return baum.kachel(k.id)
 	if k.skill != "": return k.skill
 	if k.art in ["regel", "synergie"]: return k.art
 	for m: String in k.mods: if float(k.mods[m]) > 0.0: return m
@@ -107,6 +107,6 @@ static func knoten(k: Dictionary, klasse := "") -> String:
 ## Kategorie eines Werts, bestimmt Form und Farbe kleiner Knoten im Baum: angriff, schutz, attribut, kraft oder zustand
 static func kategorie(mod: String) -> String:
 	if mod in SkillTree.ATTR: return "attribut"
-	if mod in ["leben", "leben_p", "ruestung", "haltung_p", "schutz", "heilung", "heilung_selbst", "lebensraub", "regen", "dornen", "tempo", "rollen", "aura_schutz"]: return "schutz"
+	if mod in ["leben", "leben_p", "ruestung", "haltung_p", "schutz", "heilung", "heilung_selbst", "schilde", "lebensraub", "regen", "dornen", "tempo", "rollen", "aura_schutz"]: return "schutz"
 	if mod in ["gewinn", "kosten", "abkling", "fund"]: return "kraft"
 	return "zustand" if mod in ["dauer", "zustand_schaden", "s_gift", "s_blut"] else "angriff"

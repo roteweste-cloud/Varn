@@ -30,13 +30,13 @@ func _namen(p: Vector2, s: String, c := BONE) -> void:
 	draw_string_outline(schrift, p + Vector2(-w * 0.5, 0), s, 0, -1, Stil.px(17), 6, Color(0.03, 0.02, 0.01, 0.9)); text(p + Vector2(-w * 0.5, 0), s, 17, c)
 func _draw() -> void:
 	if karte == null or karte.g.party == null: return
-	_belegt.clear(); var namen_ := []; var p := karte.g.party; var gr := 26.0 if namen else 19.0
+	_belegt.clear(); var namen_ := []; var p := karte.g.party; var gr := 26.0 if namen else 19.0; var wittert := p.members.any(func(a: Actor) -> bool: return a.regel("witterung"))   # Gespuer ab 5: Benutzbares und Beute auch im Unerkundeten
 	for i: Interact in get_tree().get_nodes_in_group("benutzbar"):
-		if i.zeichen == "" or i.text == "" or not i.bereit() or not karte.bekannt(i.global_position): continue
+		if i.zeichen == "" or i.text == "" or not i.bereit() or not (wittert or karte.bekannt(i.global_position)): continue
 		var q := auf(i.global_position)
 		if rund > 0.0 and i.zeichen == "ausgang" and not _drin(q): q = size * 0.5 + (q - size * 0.5).limit_length(rund - 10.0)
 		if _drin(q): symbol(symbolname(i.zeichen), q, gr * (1.15 if i.zeichen == "ausgang" else 1.0)); namen_.append([q + Vector2(0, gr * 0.5 + 15), Gebiete.D[i.ziel].name if i.ziel != "" else NAME.get(i.text, i.text), GOLD if i.ziel != "" else BONE])
-	for l: Loot in get_tree().get_nodes_in_group("beute"): var q := auf(l.global_position); if _drin(q) and karte.bekannt(l.global_position): symbol("m_beute", q, gr * 0.8)
+	for l: Loot in get_tree().get_nodes_in_group("beute"): var q := auf(l.global_position); if _drin(q) and (wittert or karte.bekannt(l.global_position)): symbol("m_beute", q, gr * 0.8)
 	for e: Actor in get_tree().get_nodes_in_group("team1"):
 		if e.is_dead() or not e.alert or not karte.bekannt(e.global_position): continue
 		var q := auf(e.global_position); if _drin(q): symbol("m_boss" if e.d.get("boss", false) else "m_gegner", q, gr * (1.35 if e.d.get("boss", false) else 0.85))

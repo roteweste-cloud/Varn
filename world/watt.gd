@@ -90,8 +90,8 @@ func _inhalt() -> void:
 	else:
 		var n := Npc.neu("jonte", JONTE, 300, "Sitting_Idle"); add_child(n); n.still(); add_child(Interact.neu(JONTE, "Reglose Gestalt", _rede.bind("jonte_tot", null), func() -> bool: return not State.flags.has("jonte_tot")))
 	add_child(Lehre.neu(hud, [
-		["angriff", "{attack} greift an. Treffer laden den blauen Balken: deine Kraft.", _kampf, func() -> bool: return party.leader().power > 62.0],
-		["kern", "{core} setzt die Kraft für einen starken Schlag ein.", _kampf, func() -> bool: return party.leader().state == Actor.S.ACT and not party.leader()._act.get("grund", false)],
+		["angriff", "{attack} greift an. Treffer laden den blauen Balken: deinen Atem.", _kampf, func() -> bool: return party.leader().power > 62.0],
+		["kern", "{core} setzt den Atem für einen starken Schlag ein.", _kampf, func() -> bool: return party.leader().state == Actor.S.ACT and not party.leader()._act.get("grund", false)],
 		["rolle", "{dodge} weicht aus. Rote Kreise am Boden kündigen schwere Treffer an.", _kampf, func() -> bool: return party.leader().state == Actor.S.DODGE],
 		["pause", "Die Zeit steht. Zeiger mit dem Stick (oder der Maus) auf einen Gegner schieben, dann eine Fähigkeitstaste drücken: Das merkt einen Befehl vor.\n{member_next} wechselt die Figur, {tactical} lässt die Zeit weiterlaufen.", func() -> bool: return _pause_gezeigt, func() -> bool: return not Game.tactical],
 		["trank", "{trank} trinkt einen Heiltrank. Am Lagerfeuer werden alle wieder gesund.", func() -> bool: return party.leader().hp < party.leader().max_hp * 0.5, func() -> bool: return party.leader().hp > party.leader().max_hp * 0.6]] + Lehre.warum(party)))

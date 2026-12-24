@@ -12,6 +12,7 @@ zoellner: AUSKUNFT: VIER GOLD. WAHRHEIT: NICHT IM TARIF.
 {gold>=50} > Was kostet der Durchgang? -> zahlen
 > Mein Name ist %name%. -> name
 {flag:kiste_zu} > Eure Kiste ist unversehrt. Tragt das auch ein. -> kiste ! flag zoll_milde
+{herkunft:amt} > [Amt] Botengang. Das Amt zahlt keinen Zoll. -> bote ! flag zoll_milde
 > Wir zahlen nicht. -> kampf
 @zahlen
 zoellner: FÜNFZIG FÜR DAS LEBENDE GEWICHT.
@@ -32,6 +33,12 @@ sefka: Was meint er damit?
 @kiste
 zoellner: EHRLICHKEIT. SPALTE: NICHT VORHANDEN.
 erzaehler: Einer der Büttel hinter ihm legt den Schild ab, setzt sich auf den Boden und steht nicht mehr auf.
+-> kampf
+@bote
+zoellner: BOTE. TARIF: KEINER.
+erzaehler: Er sucht die Spalte, findet sie und fährt mit dem Finger ganz nach unten.
+zoellner: BOTENMARKE: ABGELAUFEN. VOR DREIHUNDERT JAHREN.
+erzaehler: Einer der Büttel hinter ihm hat trotzdem Haltung angenommen, wie man es vor einem Boten tut. Er bleibt so stehen.
 -> kampf
 @kampf
 zoellner: OFFENER BETRAG: ZWEI PERSONEN. EINTREIBUNG: SOFORT.

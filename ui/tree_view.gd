@@ -4,6 +4,7 @@ signal ausbauen(faehigkeit: String)
 ## Der grosse Baum: freier Zeiger mit Einrasten, Zoom, Wegvorschau, Erklaerung, Kategorien zum Hervorheben.
 const MIN := 0.22
 var h: Hero
+var lesen := false                    # nur ansehen: ganzer Baum ohne Nebel, ohne Punkte und Kosten
 var am_lager := false
 var kosten := 5
 var zeiger := Vector2(0, -160)
@@ -35,10 +36,10 @@ func zeige(held: Hero) -> void:
 	if not h.tree().nodes.has(ziel): ziel = SkillTree.MITTE
 
 ## Was das Kapitel noch nicht hergibt, liegt im Nebel: dort endet Bild, Zeiger und Auswahl
-func _tief(id: String) -> bool: return int(h.tree().nodes[id].tiefe) > int(Kapitel.wert("tiefe"))
-static func neblig() -> bool: return int(Kapitel.wert("tiefe")) < 29
-static func aussen() -> float: return 800.0 if neblig() else SkillTree.RADIUS
-static func _min() -> float: return 0.36 if neblig() else MIN
+func _tief(id: String) -> bool: return not lesen and int(h.tree().nodes[id].tiefe) > int(Kapitel.wert("tiefe"))
+func neblig() -> bool: return not lesen and int(Kapitel.wert("tiefe")) < 29
+func aussen() -> float: return 800.0 if neblig() else SkillTree.RADIUS
+func _min() -> float: return 0.36 if neblig() else MIN
 
 func bild() -> Rect2: return Rect2(0, 0, size.x - 372, size.y)
 func auf(p: Vector2) -> Vector2: return (p - mitte) * zoom + bild().get_center()
@@ -97,7 +98,7 @@ func _zoome(f: float, um := Vector2.INF) -> void:
 	var p := bild().get_center() if um == Vector2.INF or not bild().has_point(um) else um; var vor := zurueck(p); zoom = clampf(zoom * f, _min(), 1.7)
 	mitte = (mitte + vor - zurueck(p)).limit_length(aussen() * smoothstep(_min(), _min() * 2.4, zoom))
 
-const KAT := {"angriff": ["Angriff", Color(0.96, 0.46, 0.33)], "schutz": ["Schutz", Color(0.46, 0.70, 0.98)], "attribut": ["Attribute", Color(0.98, 0.80, 0.42)], "kraft": ["Kraft, Abklingzeit", Color(0.36, 0.88, 0.76)], "zustand": ["Zustände", Color(0.78, 0.54, 0.96)], "skill": ["Fähigkeiten", Color(0.96, 0.92, 0.80)]}
+const KAT := {"angriff": ["Angriff", Color(0.96, 0.46, 0.33)], "schutz": ["Schutz", Color(0.46, 0.70, 0.98)], "attribut": ["Attribute", Color(0.98, 0.80, 0.42)], "kraft": ["Atem, Abklingzeit", Color(0.36, 0.88, 0.76)], "zustand": ["Zustände", Color(0.78, 0.54, 0.96)], "skill": ["Fähigkeiten", Color(0.96, 0.92, 0.80)]}
 func hebe_hervor(k: String) -> void: filter = k; Sfx.ui("wahl")
 func _naechste() -> String: var l: Array = [""] + KAT.keys(); return l[(l.find(filter) + 1) % l.size()]
 func _legende_r() -> Rect2: return Rect2(12, size.y - 12.0 - 42.0 - KAT.size() * 23.0, 204, 42.0 + KAT.size() * 23.0)
@@ -122,15 +123,18 @@ func ausbaubar() -> String:
 	if h == null or not ziel in h.baum or not Kapitel.wert("ausbau"): return ""
 	return str(h.belegung.attack) if ziel == SkillTree.MITTE else str(h.tree().nodes[ziel].skill)
 func nimm() -> void:
+	if lesen: return
 	if ausbaubar() != "": ausbauen.emit(ausbaubar()); return
 	if ziel in h.baum: Sfx.ui("nein"); return
 	if h.nimm(ziel): Sfx.ui("befehl"); State.geaendert.emit()
 	else: Sfx.ui("nein")
 func vergiss() -> void:
+	if lesen: return
 	if not h.tree().darf_vergessen(h.baum, ziel) or (not am_lager and State.gold < kosten): Sfx.ui("nein"); return
 	if not am_lager: State.gold -= kosten
 	h.vergiss(ziel); Sfx.ui("zurueck"); State.geaendert.emit()
 func ausruesten() -> void:
+	if lesen: return
 	var s: String = h.tree().nodes[ziel].skill
 	if s == "" or not ziel in h.baum: Sfx.ui("nein"); return
 	var p: Array = Hero.SLOTS.filter(func(k: String) -> bool: return h.passt(k, s)); var i := -1
@@ -173,7 +177,7 @@ func _zeichne_baum() -> void:
 	for r: float in [642.0, 984.0, 1358.0]: ci.draw_arc(von, r * zoom, 0, TAU, 128, Color(tusche, 0.20), 1.5, true); ci.draw_arc(von, (r + 9.0) * zoom, 0, TAU, 128, Color(tusche, 0.11), 1.0, true)
 	if neblig(): zoom = maxf(zoom, _min())
 	var auf_weg := {}; for id: String in _weg: auf_weg[id] = true
-	var reicht := _weg.size() <= h.punkte_frei() and h.gesperrt(ziel) == ""; var habe := {}; for id: String in h.baum: habe[id] = true
+	var reicht := lesen or (_weg.size() <= h.punkte_frei() and h.gesperrt(ziel) == ""); var habe := {}; for id: String in h.baum: habe[id] = true
 	_kanten(ci, t, habe, auf_weg, reicht); _kleine(ci, habe, auf_weg, reicht)
 	for id: String in _rest: _knoten(ci, t, id, habe.has(id), auf_weg.has(id), reicht)
 	if neblig(): _nebel(ci)
@@ -270,7 +274,7 @@ func _knoten(ci: Control, t: SkillTree, id: String, hat: bool, plan: bool, reich
 	var schein := 0.75 if hat else 0.42 if k.skill != "" else 0.0; if filter != "" and filter == _kat[id]: schein = 0.7
 	if schein > 0.0: ci.draw_texture_rect(Stil.bild("fuellschein"), Rect2(p - gr * 1.05, gr * 2.1), false, Color(f, schein * (1.0 if ton == Color.WHITE else 0.3)))
 	# Erst das Bild, dann der Rahmen: sein Schatten liegt ueber dem Bild
-	var n := str(h.belegung.attack) if art == "start" else Stil.knoten(k, t.klasse); var hell := (Color.WHITE if hat else Color(0.90, 0.90, 0.92) if k.skill != "" else Color(0.80, 0.80, 0.82)) * ton; var gemalt := g > 13.0 and Stil._da("kachel/" + n)
+	var n := str(h.belegung.attack) if art == "start" else Stil.knoten(k, t); var hell := (Color.WHITE if hat else Color(0.90, 0.90, 0.92) if k.skill != "" else Color(0.80, 0.80, 0.82)) * ton; var gemalt := g > 13.0 and Stil._da("kachel/" + n)
 	if not gemalt: ci.draw_circle(p, g * (0.42 if art == "skill" else 0.38), Color(0.055, 0.042, 0.036).lerp(f, 0.30 if hat else 0.16) * ton, true, -1.0, true)
 	elif art == "start": Stil.kachel_form(ci, n, p, g * 0.375, 40, 0.0)
 	else: Stil.kachel_form(ci, n, p, g * float(FORM[art][0]), FORM[art][1], FORM[art][2], hell)
@@ -281,17 +285,22 @@ func _knoten(ci: Control, t: SkillTree, id: String, hat: bool, plan: bool, reich
 	if g <= 13.0 or gemalt: return
 	Stil.symbol(ci, Icons.symbolname(n), p, (56.0 if art == "start" else float(m[1])) * zoom * _boost(k.art), (Color.WHITE if hat else Color(0.86, 0.86, 0.88)) * ton)
 
+const KEHR := Color(0.95, 0.45, 0.36)   # Kehrseite der Klasse
 const ART := {"start": "Ursprung", "klein": "Kleiner Knoten", "mittel": "Mittlerer Knoten", "gross": "Großer Knoten", "regel": "Wesenszug, ändert die Regeln", "skill": "Schaltet eine Fähigkeit frei", "synergie": "Synergie zweier Pfade", "attribut": "Attribut"}
 func _erklaerung(t: SkillTree, r: Rect2) -> void:
 	var y := r.position.y; var x := r.position.x; var w := r.size.x; var k: Dictionary = t.nodes[ziel]; var hat: bool = ziel in h.baum
-	titel_(Vector2(x, y + 26), h.name, 26); text(Vector2(x, y + 50), "%s, Stufe %d" % [t.nodes[SkillTree.MITTE].name, h.stufe()], 17, MATT)
-	var frei := h.punkte_frei(); rechts(Vector2(x + w, y + 28), str(frei), 32, TEAL if frei > 0 else MATT, Stil.schrift("fett")); rechts(Vector2(x + w, y + 50), "Punkte frei", 16, MATT)
-	balken(Rect2(x, y + 62, w, 5), h.fortschritt(), GOLD); y += 88
+	titel_(Vector2(x, y + 26), h.name, 26); text(Vector2(x, y + 50), "%s, Stufe %d" % [h.titel(), h.stufe()], 17, MATT)
+	var frei := h.punkte_frei(); if not lesen: rechts(Vector2(x + w, y + 28), str(frei), 32, TEAL if frei > 0 else MATT, Stil.schrift("fett")); rechts(Vector2(x + w, y + 50), "Punkte frei", 16, MATT)
+	if not lesen: balken(Rect2(x, y + 62, w, 5), h.fortschritt(), GOLD)
+	y += 88
 	var iw := 0.0
-	if k.art != "start": var u := Rect2(x, y, 72, 72); platz(u, 2 if k.skill != "" and Abilities.D[k.skill].has("ult") else -1); var kn := Stil.knoten(k, t.klasse); iw = 84.0; if not Stil.kachel(self, kn, u.get_center(), 59): symbol(Icons.symbolname(kn), u.get_center(), 54)
-	var hh := absatz(Vector2(x + iw, y - 3), Texts.knotenname(k), 22, (KAT[_kat[ziel]][1] if k.art in ["klein", "mittel", "attribut"] and _kat.has(ziel) else t.farbe(ziel)).lightened(0.25), w - iw)
+	if k.art != "start": var u := Rect2(x, y, 72, 72); platz(u, 2 if k.skill != "" and Abilities.D[k.skill].has("ult") else -1); var kn := Stil.knoten(k, t); iw = 84.0; if not Stil.kachel(self, kn, u.get_center(), 59): symbol(Icons.symbolname(kn), u.get_center(), 54)
+	var hh := absatz(Vector2(x + iw, y - 3), h.titel() if k.art == "start" else Texts.knotenname(k), 22, (KAT[_kat[ziel]][1] if k.art in ["klein", "mittel", "attribut"] and _kat.has(ziel) else t.farbe(ziel)).lightened(0.25), w - iw)
 	hh += absatz(Vector2(x + iw, y + hh - 3), ART[k.art] + (": " + str(KAT[kategorie(k)][0]) if k.art in ["klein", "gross"] else "") + ("" if k.pfad < 0 else ". Pfad " + str(t.pfade[k.pfad].name)), 16, MATT, w - iw, kursiv); y += maxf(hh, iw - 10.0) + 8
-	if k.art == "start": y += absatz(Vector2(x, y), SkillTree.quelle(h.klasse).text, 19, BONE, w) + 6; y += absatz(Vector2(x, y), "Jeder Pfad ist eine Spezialisierung. " + ("Weiter draußen liegt Nebel. Er weicht, wenn deine Geschichte weitergeht." if neblig() else "Die stärkste Fähigkeit liegt ganz außen. Zwischen Nachbarpfaden warten Synergien für alle, die mischen."), 18, BONE, w) + 8; if Kapitel.wert("ausbau"): y += absatz(Vector2(x, y), "%s: %s ausbauen, %d Punkte investiert" % [taste("interact"), Abilities.D[h.belegung.attack].name, h.ausbau_punkte(h.belegung.attack)], 17, GOLD, w)
+	if k.art == "start":
+		y += absatz(Vector2(x, y), SkillTree.quelle(h.baum_id()).text, 19, BONE, w) + 6; var ei := h.eigenheiten()
+		for i in ei.size(): text(Vector2(x, y + 16), ei[i][0], 18, KEHR if i else TEAL, 0.0, Stil.schrift("fett")); y += 20; y += absatz(Vector2(x, y), ei[i][1], 17, BONE, w) + 6
+		y += absatz(Vector2(x, y), "Jeder Pfad ist eine Spezialisierung. " + ("Weiter draußen liegt Nebel. Er weicht, wenn deine Geschichte weitergeht." if neblig() else "Die stärkste Fähigkeit liegt ganz außen. Zwischen Nachbarpfaden warten Synergien für alle, die mischen."), 18, BONE, w) + 8; if Kapitel.wert("ausbau"): y += absatz(Vector2(x, y), "%s: %s ausbauen, %d Punkte investiert" % [taste("interact"), Abilities.D[h.belegung.attack].name, h.ausbau_punkte(h.belegung.attack)], 17, GOLD, w)
 	if k.skill != "":
 		var a := h.wirksam(k.skill); y += absatz(Vector2(x, y), a.desc, 19, BONE, w) + 6
 		for z: String in Texts.faehigkeit(a, h.blatt().base): y += absatz(Vector2(x, y), z, 17, TEAL, w)
@@ -305,6 +314,7 @@ func _erklaerung(t: SkillTree, r: Rect2) -> void:
 		for i: int in k.paar:
 			var n := t.im_pfad(h.baum, i); y += absatz(Vector2(x, y), "%s: %d von %d Punkten" % [t.pfade[i].name, mini(n, SkillTree.SYNERGIE_BRAUCHT), SkillTree.SYNERGIE_BRAUCHT], 17, TEAL if n >= SkillTree.SYNERGIE_BRAUCHT else RED, w)
 	y += 10
+	if lesen: return
 	if not hat:
 		if not _weg.is_empty(): y += absatz(Vector2(x, y), "Kostet %d %s, der ganze Weg wird mitgenommen." % [_weg.size(), "Punkt" if _weg.size() == 1 else "Punkte"], 18, GOLD if _weg.size() <= frei else RED, w)
 		if h.gesperrt(ziel) == "platz": y += absatz(Vector2(x, y + 4), "Dafür ist noch kein Platz frei. Plätze für Fähigkeiten öffnen sich, wenn die Geschichte weitergeht.", 18, GOLD, w) + 4

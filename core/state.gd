@@ -5,8 +5,7 @@ signal quest_neu(id: String)
 signal ereignis(name: String)
 signal beitritt(unit: String)
 signal abschied(unit: String)
-signal held_neu
-const VERSION := 4
+const VERSION := 5
 const GRAD := ["Erzählung", "Abenteuer", "Tiefsee"]
 const GRAD_F := [0.66, 1.0, 1.35]
 const BEUTEL_MAX := 120
@@ -25,6 +24,8 @@ var platz := {}            # Position der Gruppe beim Speichern, nach einer Reis
 var gebiet := "markt"
 var erkundet := {}         # Gebiet -> aufgedeckte Karte, ein Bit je Meterfeld
 var waren := {}            # Haendler -> Gegenstaende im Angebot
+var herkunft := "alles"      # Vergangenheit der Hauptfigur, siehe data/herkunft.gd
+var bau_fehlt := false      # Stand von vor dem Charakterbau, in dem noch keine Klasse gewaehlt war
 var plaetze := 0            # Plaetze fuer gelernte Faehigkeiten, die die Geschichte schon geoeffnet hat
 var kapitel: String:
 	get: return Kapitel.jetzt
@@ -38,26 +39,16 @@ func neues_spiel(klasse: String, schwierigkeit := 1, vorschlag := false) -> void
 	if vorschlag: helden.held.starte_mit_vorschlag()
 	aufnehmen("hedda"); aufnehmen("sefka")
 
-## Echter Anfang: allein am Kai. Klasse, Name und Gestalt vergibt das Lizenzamt.
-func neuer_anfang(schwierigkeit := 1) -> void:
-	kapitel = "prolog"; _leer(schwierigkeit); gebiet = "kai"; aufnehmen("held", "klingenwacht")
+## Echter Anfang: allein am Kai. bau kommt aus dem Charakterbau: klasse, gestalt, name, attr, herkunft, plus (Wert bei "alles"), haar, stoff, portraet
+func neuer_anfang(schwierigkeit := 1, bau := {}) -> void:
+	kapitel = "prolog"; _leer(schwierigkeit); gebiet = "kai"; aufnehmen("held", str(bau.get("klasse", "klingenwacht"))); if bau.is_empty(): return
+	var h := held(); setze_aussehen(h, bau); h.attr = bau.get("attr", h.grund_attr()).duplicate(); herkunft = str(bau.get("herkunft", "alles")); var w: String = Herkunft.D[herkunft].attr if Herkunft.D[herkunft].attr != "" else str(bau.get("plus", h.grund().rat[0])); h.attr[w] += 1; h.geaendert()
+static func setze_aussehen(h: Hero, bau: Dictionary) -> void:
+	h.name = str(bau.get("name", h.name)); h.gestalt = str(bau.get("gestalt", "")); h.portraet = str(bau.get("portraet", "")); h.haar = int(bau.get("haar", -1)); h.stoff = int(bau.get("stoff", -1))
 
 func _leer(schwierigkeit: int) -> void:
-	helden = {}; gruppe = []; gold = 15; beutel = []; traenke = 3; flags = {}; quests = {}; journal = []; zustimmung = {}; grad = schwierigkeit; zeit = 0.0; platz = {}; waren = {}; erkundet = {}; plaetze = 0
+	helden = {}; gruppe = []; gold = 15; beutel = []; traenke = 3; flags = {}; quests = {}; journal = []; zustimmung = {}; grad = schwierigkeit; zeit = 0.0; platz = {}; waren = {}; erkundet = {}; plaetze = 0; herkunft = "alles"; bau_fehlt = false
 	rng.randomize()
-
-## Neigung aus den Antworten im Lizenzamt. Gleichstand entscheidet die Reihenfolge der Klassen.
-func neigung() -> String:
-	var b := "klingenwacht"
-	for k: String in Abilities.KLASSEN: if int(flags.get("neigung_" + k, 0)) > int(flags.get("neigung_" + b, 0)): b = k
-	return b
-
-## Klasse festlegen: Name, Gestalt und Erfahrung bleiben, Attribute aus den Antworten kommen dazu.
-func setze_klasse(k: String) -> void:
-	var alt: Hero = helden.held; var h := Hero.neu("held", k); h.name = alt.name; h.gestalt = alt.gestalt; h.gib_xp(alt.xp); h.starte_ausruestung()
-	for s: String in alt.ausr: if alt.ausr[s] != Items.schlicht(str(alt.ausr[s].basis) if str(alt.ausr[s].basis) != "" else "deichschwert"): beutel.append(alt.ausr[s])   # Gefundenes geht nicht verloren
-	for a: String in SkillTree.ATTR: h.attr[a] += int(flags.get("plus_" + a, 0))
-	helden.held = h; held_neu.emit(); geaendert.emit()
 
 func aufnehmen(u: String, klasse := "") -> void:
 	if not helden.has(u):
@@ -162,22 +153,36 @@ func stimme(u: String, n: int) -> void:
 func to_dict() -> Dictionary:
 	var h := {}
 	for u: String in helden: h[u] = helden[u].to_dict()
-	return {"version": VERSION, "helden": h, "gruppe": gruppe, "gold": gold, "beutel": beutel, "traenke": traenke, "flags": flags, "quests": quests, "journal": journal, "zustimmung": zustimmung, "grad": grad, "zeit": zeit, "platz": platz, "gebiet": gebiet, "waren": waren, "erkundet": erkundet, "kapitel": kapitel, "plaetze": plaetze, "wann": Time.get_datetime_string_from_system(false, true)}
+	return {"version": VERSION, "helden": h, "gruppe": gruppe, "gold": gold, "beutel": beutel, "traenke": traenke, "flags": flags, "quests": quests, "journal": journal, "zustimmung": zustimmung, "grad": grad, "zeit": zeit, "platz": platz, "gebiet": gebiet, "waren": waren, "erkundet": erkundet, "kapitel": kapitel, "plaetze": plaetze, "herkunft": herkunft, "wann": Time.get_datetime_string_from_system(false, true)}
 
 func from_dict(d: Dictionary) -> bool:
 	if int(d.get("version", 0)) > VERSION or not d.has("helden") or not d.helden.has("held"): return false
 	if int(d.version) < 3: d = _von_version_2(d)
+	if int(d.version) < 5: d = _von_version_4(d)
 	kapitel = d.get("kapitel", "weite"); plaetze = int(d.get("plaetze", 0)); helden = {}
 	for u: String in d.helden: helden[u] = Hero.from_dict(d.helden[u])
 	gruppe = d.gruppe; gold = int(d.gold); beutel = d.beutel; traenke = int(d.traenke); flags = d.flags; zustimmung = {}; quests = {}
 	for k: String in d.quests: quests[k] = int(d.quests[k])
 	for k: String in d.zustimmung: zustimmung[k] = int(d.zustimmung[k])
 	grad = int(d.grad); zeit = d.zeit; platz = d.platz; gebiet = d.get("gebiet", "markt"); waren = d.get("waren", {}); erkundet = d.get("erkundet", {}); rng.randomize()
+	herkunft = str(d.get("herkunft", "alles")); if not Herkunft.D.has(herkunft): herkunft = "alles"
+	bau_fehlt = int(d.version) < 5 and gebiet == "kai" and not flags.has("marke")
 	if not Gebiete.D.has(gebiet): return false
 	if int(d.version) < 3: for h: Hero in helden.values(): h.starte_ausruestung()
 	if int(d.version) < 2: _von_version_1()
 	Journal.gespraech_aus(); journal = d.get("journal", []); if not d.has("journal"): Journal.nachtragen()
 	return true
+
+## Bis 3.0.0 gab es andere Werte, und Sefka lernte im Baum der Netzfaengerin. Die Hauptfigur behaelt ihre Punkte und darf sie einmal neu setzen, Gefaehrten beginnen mit ihren neuen Werten.
+func _von_version_4(alt: Dictionary) -> Dictionary:
+	var d := alt.duplicate(true)
+	for u: String in d.helden:
+		var h: Dictionary = d.helden[u]
+		if u == "held": h.umbau = 1; continue
+		var g: Dictionary = Abilities.GEFAEHRTEN[u]; var neu := 0; var war := int(h.get("attr_frei", 0)); for k: String in g.attr: neu += int(g.attr[k]); war += int(h.attr[k])
+		h.attr = g.attr.duplicate(); h.attr_frei = clampi(war - neu, 0, 5)
+		if g.has("baum"): h.baum = [SkillTree.MITTE]; h.ausbau = {}
+	return d
 
 ## Bis 1.2.0 gab es fuenf Plaetze: Waffe, Talisman, Ring und die alten Gegenstaende ziehen um. Leere Plaetze bekommen schlichte Stuecke.
 func _von_version_2(alt: Dictionary) -> Dictionary:

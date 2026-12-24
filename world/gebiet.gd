@@ -61,7 +61,7 @@ func _ready() -> void:
 	Musik.spiele("flucht" if id == "flut" else id)
 	Game.party_wiped.connect(func() -> void: _end("Die Flut nimmt euch", "Letzten Stand laden: "); hud.rat = Lehre.rat())
 	Game.vor_speichern = func() -> void: _merke(); karte.sichere()
-	State.beitritt.connect(_kommt); State.abschied.connect(_geht); State.ereignis.connect(_melde_ereignis); State.held_neu.connect(_held_neu); hud.dialog.gesagt.connect(_gesagt); hud.dialog.regie.connect(_regie)
+	State.beitritt.connect(_kommt); State.abschied.connect(_geht); State.ereignis.connect(_melde_ereignis); hud.dialog.gesagt.connect(_gesagt); hud.dialog.regie.connect(_regie)
 	Game.message.emit(Gebiete.D[id].name, Hud.GOLD)
 	Game.bild_geaendert.connect(_schlank); _schlank()
 	_warm_up()
@@ -379,12 +379,6 @@ func _kommt(u: String) -> void:
 	_stelle(u, at); _nachziehen(); Game.message.emit("%s schließt sich der Gruppe an" % State.helden[u].name, Hud.GOLD); Sfx.ui("befehl")
 func _geht(u: String) -> void: party.entferne(u); _nachziehen(); Game.message.emit("%s verlässt die Gruppe" % State.helden[u].name, Color(0.95, 0.5, 0.4)); Sfx.ui("zurueck")
 
-## Das Lizenzamt hat die Klasse vergeben: Kampffigur austauschen.
-func _held_neu() -> void:
-	for i in party.members.size():
-		var m := party.members[i]
-		if m.unit == "held": var at := m.global_position; var f := m.facing; _stelle("held", at, i); party.members[i].facing = f; party.members[i].model.rotation.y = f; return
-
 # --- Figuren und Gespraeche ---
 func _npc(wer: String, look: String, at: Vector3, yaw: float, d: String, t: String, ruhe: String, vor := Vector3.ZERO) -> Npc:
 	var n := Npc.neu(look, at, yaw, ruhe); add_child(n); var i := Interact.neu(at + vor, t, _rede.bind(d, n)); i.zeichen = "haendler" if Handel.LEUTE.has(wer) else "person"; add_child(i); _npcs[wer] = [n, i]; return n
@@ -427,13 +421,31 @@ func _regie(t: PackedStringArray) -> void:
 var _frei := Vector3.INF
 var _rett_t := 0.0
 var _gefangen := 0.0
+var _abseits := Vector3.INF
 func _rette(d: float) -> void:
 	_rett_t -= d; if _rett_t > 0.0 or Game.talking or _over or hud.fade > 0.02: return
 	_rett_t = 0.5; var l := party.leader(); if l.is_dead(): return
-	if _frei == Vector3.INF: _frei = l.global_position; _gefangen = 0.0; return
-	var w := NavigationServer3D.map_get_path(get_world_3d().navigation_map, l.global_position, _frei, true); if w.is_empty(): return
-	if w[-1].distance_to(_frei) < 1.8: _frei = l.global_position; _gefangen = 0.0; return
-	_gefangen += 0.5; if _gefangen >= 3.0: l.global_position = _frei + Vector3.UP * 0.2; l.velocity = Vector3.ZERO; l.reset_physics_interpolation(); _gefangen = 0.0
+	var m := get_world_3d().navigation_map; var hier := NavigationServer3D.map_get_closest_point(m, l.global_position); if _frei == Vector3.INF: _frei = _ausweg(m, hier); return
+	var w := NavigationServer3D.map_get_path(m, l.global_position, _frei, true); if w.is_empty(): return
+	var ab := hier - l.global_position; ab.y = 0.0; var fehlt := Vector2(w[-1].x - _frei.x, w[-1].z - _frei.z).length()
+	if fehlt < 0.5 and not (ab.length() > 0.2 and _versperrt(l, ab)): _frei = hier; _gefangen = 0.0; _abseits = Vector3.INF; return
+	# Knapp daneben, etwa hinter Faessern: zaehlt nur, wer sich dort auf der Stelle bewegt oder im Kampf unerreichbar steht
+	if fehlt < 1.8:
+		if l.wish.length() < 0.1 and not party.in_fight(): return
+		if _abseits == Vector3.INF: _abseits = l.global_position
+		elif l.flach(_abseits) > 5.0: _frei = hier; _gefangen = 0.0; _abseits = Vector3.INF; return
+	_gefangen += 0.5; if _gefangen >= 3.0: l.global_position = _frei + Vector3.UP * 0.2; l.velocity = Vector3.ZERO; l.reset_physics_interpolation(); _gefangen = 0.0; _abseits = Vector3.INF
+## Beim Laden: Steht die Gruppe auf einem Fleck, von dem aus nichts im Umkreis erreichbar ist, gilt der naechste Ort jenseits davon als frei
+func _ausweg(m: RID, hier: Vector3) -> Vector3:
+	var ort := hier; var nah := INF
+	for i in 16:
+		var p := NavigationServer3D.map_get_closest_point(m, hier + Vector3(5.0 if i % 2 else 3.2, 0, 0).rotated(Vector3.UP, TAU * i / 16.0)); if absf(p.y - hier.y) > 1.0 or p.distance_to(hier) < 1.5: continue
+		var w := NavigationServer3D.map_get_path(m, hier, p, true); if w.is_empty(): continue
+		if w[-1].distance_to(hier) > 2.8: return hier
+		if w[-1].distance_to(p) > 0.5 and p.distance_to(hier) < nah: nah = p.distance_to(hier); ort = p
+	return ort
+func _versperrt(l: Actor, ab: Vector3) -> bool:
+	var q := PhysicsRayQueryParameters3D.create(l.global_position + Vector3.UP * 0.45, l.global_position + Vector3.UP * 0.45 + ab, 1); return not get_world_3d().direct_space_state.intersect_ray(q).is_empty()
 
 ## Wortwechsel beim Gehen, siehe Unterwegs
 var _uw_pause := 6.0

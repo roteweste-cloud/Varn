@@ -1,5 +1,5 @@
 extends "res://tests/pruefer.gd"
-## Ganzer Ablauf nur mit Controller-Eingaben: Titel, Lizenzamt, Baum, Laden, Beitritt, Reise, Markt, Rast, Speichern, Titel, Fortsetzen, Laden.
+## Ganzer Ablauf nur mit Controller-Eingaben: Titel, Charakterbau, Lizenzamt, Baum, Laden, Beitritt, Reise, Markt, Rast, Speichern, Titel, Fortsetzen, Laden.
 const DP := {Vector2.LEFT: JOY_BUTTON_DPAD_LEFT, Vector2.RIGHT: JOY_BUTTON_DPAD_RIGHT, Vector2.UP: JOY_BUTTON_DPAD_UP, Vector2.DOWN: JOY_BUTTON_DPAD_DOWN}
 var foto := ""
 func _ready() -> void:
@@ -66,19 +66,26 @@ func _lauf() -> void:
 	if "stand" in teile: await _stand()
 	if "ende" in teile: State.kapitel = "weite"; State.neues_spiel("schattengaenger", 1); State.flags["feuer_markt"] = 1; Gebiete.lade(); await _da("markt"); await _einstellungen(); await _ecke(); await _finale()
 	Save.probe_weg(); fertig("ABLAUF " + "+".join(teile))
+## Charakterbau nur mit dem Controller: Klasse, Punkte, Vergangenheit, Gestalt, Name, Hinab
+func _baue_figur() -> void:
+	var c: Charakterbau = szene().bau; ok(c.offen and c.fokus == "kklingenwacht", "Charakterbau offen"); ok(await _zu(c, "kschattengaenger"), "Klasse erreichbar"); await _knopf(JOY_BUTTON_A); ok(c.klasse == "schattengaenger", "Klasse gewaehlt")
+	await _knopf(JOY_BUTTON_X); await _w(5); ok(c._lesen, "Talentbaum offen"); await _foto("bau_baum"); await _knopf(JOY_BUTTON_B); await _w(3); ok(not c._lesen and c.offen, "Zurueck zur Wahl")
+	await _knopf(JOY_BUTTON_RIGHT_SHOULDER); await _w(3); ok(c.schritt == Charakterbau.WERTE and await _zu(c, "-gespuer"), "Werte"); await _knopf(JOY_BUTTON_A); ok(c.frei() == 1 and await _zu(c, "+zaeh"), "Ein Punkt frei"); await _knopf(JOY_BUTTON_A); ok(c.frei() == 0 and int(c.werte().zaeh) == 3, "Punkt umgesetzt"); await _foto("bau_werte")
+	ok(await _zu(c, "weiter"), "Weiter erreichbar"); await _knopf(JOY_BUTTON_A); await _w(3); ok(c.schritt == Charakterbau.HERKUNFT and await _zu(c, "habschriften"), "Vergangenheit"); await _knopf(JOY_BUTTON_A)
+	await _knopf(JOY_BUTTON_RIGHT_SHOULDER); await _w(3); ok(await _zu(c, "gw"), "Gestalt"); await _knopf(JOY_BUTTON_A); await _knopf(JOY_BUTTON_RIGHT_SHOULDER); await _w(3); ok(c.schritt == Charakterbau.NAME and await _zu(c, "vWiebke"), "Name"); await _knopf(JOY_BUTTON_A)
+	await _knopf(JOY_BUTTON_LEFT_SHOULDER); await _knopf(JOY_BUTTON_RIGHT_SHOULDER); await _knopf(JOY_BUTTON_RIGHT_SHOULDER); await _w(3); ok(c.schritt == Charakterbau.BLATT and c.fokus == "los", "Uebersicht"); await _foto("bau_blatt"); await _knopf(JOY_BUTTON_A)
 func _anfang() -> void:
 	get_tree().change_scene_to_file("res://ui/title.tscn"); await _w(10)
 	ok(szene() is Ui and szene().hots.size() == 4, "Titel ohne Spielstand: Neues Spiel, Einstellungen, Neuigkeiten, Beenden"); await _foto("titel"); await _neuigkeiten(szene(), "t2")
 	ok(await _zu(szene(), "t0"), "Neues Spiel waehlbar")
-	await _knopf(JOY_BUTTON_A); await _foto("grad"); ok(szene()._stufe == 1 and szene().fokus == "g1", "Schwierigkeit offen, Mitte gewaehlt"); await _knopf(JOY_BUTTON_A)
-	ok(await _da("kai"), "Kai geladen"); ok(State.gruppe == ["held"] and State.held().name != "", "Start allein am Kai")
+	await _knopf(JOY_BUTTON_A); await _foto("grad"); ok(szene()._stufe == 1 and szene().fokus == "g1", "Schwierigkeit offen, Mitte gewaehlt"); await _knopf(JOY_BUTTON_A); await _w(5)
+	await _baue_figur()
+	ok(await _da("kai"), "Kai geladen"); ok(State.gruppe == ["held"] and State.held().name == "Wiebke" and State.held().gestalt == "w" and State.held().klasse == "schattengaenger" and State.herkunft == "abschriften" and int(State.held().attr.geist) == 2 and int(State.held().attr.zaeh) == 3, "Start allein am Kai, mit der gebauten Figur")
 	ok(await _bis(func() -> bool: return Game.talking, 400), "Ankunft beginnt von selbst"); await _foto("ankunft"); var n := await _rede([]); ok(n < 80 and State.quests.get("abstieg", 0) == 1, "Auftrag Lange Ebbe")
 	# Ohne Marke geht es nicht hinunter
 	ok(await _gehe("Mit Hedda Rauk sprechen"), "Weg zu Hedda"); await _knopf(JOY_BUTTON_A); await _rede([]); ok(not State.flags.has("unten") and szene().id == "kai", "Wache haelt ohne Marke auf")
-	ok(await _gehe("Am Lizenzamt vorsprechen"), "Weg zum Lizenzamt"); await _knopf(JOY_BUTTON_A); await _foto("pell"); n = await _rede(["Und die da", "nicht begeistert", "auf die Treppe", "Kind", "Wiebke", "eine Frau", "Nicht da sein", "Angeln", "kürzeren Weg"]); await _w(10)
-	var li: Lizenz = szene().hud.lizenz; ok(li.offen and li.fokus == "k1" and li.vorschlag == "schattengaenger", "Lizenz schlaegt Schattengaenger vor"); await _foto("lizenz")
-	ok(State.held().name == "Wiebke" and State.held().gestalt == "w", "Name und Gestalt"); await _knopf(JOY_BUTTON_A); ok(await _bis(func() -> bool: return Game.talking, 60), "Pell uebergibt die Marke"); await _rede([]); await _w(10)
-	ok(State.held().klasse == "schattengaenger" and State.flags.has("marke") and State.gruppe == ["held", "sefka"] and szene().party.members.size() == 2 and State.quests.abstieg == 2 and szene().party.leader().hero == State.held(), "Figur ist Schattengaenger"); ok(int(State.held().attr.gewandt) > int(Abilities.KLASSEN.schattengaenger.attr.gewandt), "Antworten zaehlen als Attribute"); await _foto("held")
+	ok(await _gehe("Am Lizenzamt vorsprechen"), "Weg zum Lizenzamt"); await _knopf(JOY_BUTTON_A); await _foto("pell"); n = await _rede(["Und die da", "nicht begeistert", "Seit Wochen", "[Abschriften]", "Kind", "Mehr nicht", "schon einmal"]); await _w(10)
+	ok(n < 80 and State.held().klasse == "schattengaenger" and State.flags.has("marke") and State.gruppe == ["held", "sefka"] and szene().party.members.size() == 2 and State.quests.abstieg == 2 and szene().party.leader().hero == State.held(), "Pell gibt die Marke, Sefka ist dabei"); await _foto("held")
 	# Baum: ersten Weg lernen
 	await _knopf(JOY_BUTTON_BACK); var me: Menu = szene().hud.menu; ok(me.offen and me.reiter == 0 and get_tree().paused, "Gruppenmenue offen, Spiel steht"); await _w(10)
 	ok(State.held().punkte_frei() == 0, "Der Prolog beginnt ohne Punkte"); State.oeffne_platz(1); var frei := State.held().punkte_frei(); var gross := State.held().baum.size()
@@ -140,7 +147,12 @@ func _ecke() -> void:
 	State.neuer_anfang(1); State.aufnehmen("sefka"); State.gebiet = "archiv"; for f: String in ["archiv_begonnen", "schlag3", "magazin_offen"]: State.flags[f] = 1
 	State.flags["pegel"] = 0; State.flags["pegel_folge"] = 1; for i in 40: State.flags["archiv_tot%d" % i] = 1
 	Gebiete.lade(); ok(await _da("archiv"), "Archiv geladen"); await _w(60); var l: Actor = szene().party.leader(); var vor := l.global_position
-	l.global_position = Vector3(20.8, -2.2, -0.6); await _w(90); ok(l.flach(vor) > 5.0, "Sitzt in der Ecke"); ok(await _bis(func() -> bool: return l.flach(vor) < 2.5, 300), "Kommt wieder heraus"); await _w(120); ok(l.flach(vor) < 2.5, "Und bleibt draussen"); State.kapitel = "weite"
+	l.global_position = Vector3(20.8, -2.2, -0.6); await _w(90); ok(l.flach(vor) > 5.0, "Sitzt in der Ecke"); ok(await _bis(func() -> bool: return l.flach(vor) < 2.5, 300), "Kommt wieder heraus"); await _w(120); ok(l.flach(vor) < 2.5, "Und bleibt draussen")
+	# Hinter den Faessern am Markt: kein Boden fuer Wege, aber Platz zum Stehen
+	State.gebiet = "markt"; Gebiete.lade(); ok(await _da("markt"), "Markt geladen"); for i in 200: if Game.talking: await _rede([]); break
+	else: await _w(1)
+	l = szene().party.leader(); await _w(60); l.global_position = Vector3(-12.6, 0.2, -10.4); await _w(20); ok(l.flach(Vector3(-12.6, 0, -10.4)) < 1.2, "Steht hinter den Faessern"); _stick(Vector2(0.7, 0.7)); ok(await _bis(func() -> bool: return l.flach(Vector3(-12.2, 0, -10.2)) > 3.0, 500), "Kommt hinter den Faessern hervor, sobald er weiterwill"); _stick(Vector2.ZERO); ok(szene()._ausweg(szene().get_world_3d().navigation_map, l.global_position).distance_to(l.global_position) < 1.0, "Auf freiem Platz gibt es nichts zu retten")
+	State.platz = {"x": -12.5, "z": -10.4}; Gebiete.lade(); ok(await _da("markt"), "In der Ecke gespeichert und geladen"); await _w(60); l = szene().party.leader(); ok(l.flach(Vector3(-12.5, 0, -10.4)) < 1.6, "Steht wieder in der Ecke"); _stick(Vector2(0.7, 0.7)); ok(await _bis(func() -> bool: return l.flach(Vector3(-12.2, 0, -10.2)) > 3.0, 500), "Kommt auch dann heraus"); _stick(Vector2.ZERO); State.kapitel = "weite"
 ## Von der Glocke ueber die Flucht in den Abspann und zurueck zur Entscheidung
 func _finale() -> void:
 	State.neues_spiel("klingenwacht", 1); State.gebiet = "turm"; for i in 21: State.flags["turm_tot%d" % i] = 1

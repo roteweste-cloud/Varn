@@ -14,8 +14,8 @@ g() { n=$1; shift; [ -n "$NUR" ] && case " $NUR " in *" $n "*) ;; *) return;; es
   wait $p || echo "FEHLER  Teil $n endete mit Fehler" >> "$T/$n"; }
 g regeln res://tests/run.tscn & g systeme res://tests/systems.tscn &
 for i in anfang stand ende; do g ablauf_$i res://tests/ablauf.tscn -- $i & done; g journal res://tests/journal.tscn & g musik res://tests/musik.tscn &
-# Kampf: fuenf Laeufer holen sich 15 Teile aus einer Schlange, die langen (Umwandlungen) zuerst. Mehr gleichzeitig gibt der Speicher nicht her
-Q=$(mktemp -d); for w in 1 2 3 4 5; do { for i in 7 8 9 10 11 12 13 14 0 1 2 3 4 5 6; do mkdir "$Q/$i" 2>/dev/null && g kampf$i res://tests/kampf.tscn -- $i; done; } & done
+# Kampf: fuenf Laeufer holen sich die Teile aus einer Schlange, die langen (Umwandlungen) zuerst. BAEUME = Klassen und Gefaehrten mit eigenem Baum, der Test prueft die Zahl. Mehr gleichzeitig gibt der Speicher nicht her
+BAEUME=8; N=$(seq 0 $((BAEUME-1))); TEILE="$(for i in $N; do echo u$i; done) dinge regeln $(for i in $N; do echo k$i; done)"; Q=$(mktemp -d); for w in 1 2 3 4 5; do { for i in $TEILE; do mkdir "$Q/$i" 2>/dev/null && g kampf_$i res://tests/kampf.tscn -- $i; done; } & done
 # Der Geschichtenbot ohne Punkte und Ausruestung, eine halbe Minute Watt
 [ -n "$NUR" ] || { timeout 80 sh tools/godot.sh --headless --fixed-fps 60 --path . -- --bot "" - 45 --ziele 1 --klasse schattengaenger --gebiet watt --stufe 2 --nackt > "$T/nackt" 2>&1; grep -q "NACKT unver" "$T/nackt" && grep -q "Gruppe tief" "$T/nackt" || echo "FEHLER  --nackt laeuft nicht" >> "$T/nackt"; } &
 wait; cat "$T"/* | grep -E "$F" | sort | uniq -c | sort -rn | head -${1:-40}; grep -q "FEHLER\|SCRIPT ERROR" "$T"/*; r=$?; rm -rf "$T" "$Q"; [ $r -ne 0 ]

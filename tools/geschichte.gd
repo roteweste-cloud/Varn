@@ -14,7 +14,7 @@ const STAND := ["Auf Ebbe", "halbes Wasser", "auf Flut"]
 const AUSGANG := [["zerschlage", "Zuschlagen"], ["sie halte", "Die Hand auf die Glocke"], ["beide Zeilen", "Noch ein letztes Mal"]]
 var _rad := ""
 const HART := ["nicht versprechen", "Das sage ich nur", "Dann nicht", "Nichts sagen", "Dann nimm sie dir", "Du hättest uns", "Nur den Mantel", "liegen lassen", "Die Laterne mitnehmen", "lass es", "dunkel", "Hol ihn dir selbst", "Die Reihe zertreten", "Aufbrechen", "Wir zahlen nicht", "Nichts.", "Die Marken bleiben", "Vier alte Marken", "Niemand.", "Die Finger aufbiegen", "Hätte es etwas", "Weitergehen", "Dann holen wir sie"]
-const WUNSCH := ["Hinunter ins Archiv", "Aufschließen", "Hinauf.", "Gehen wir", "Ich bringe sie alle", "Dann zünde ich", "Ich zünde sie an", "Öl. Für", "Jonte ist noch", "Oben drehen", "Und die da", "Nimm deine Leute", "Links oben", "[", "Einen Kristall", "Gib mir das Licht", "Wir holen dir", "Hier ist deine Pfeife", "Ansgar war da. Er steht", "„Geske", "„Ansgar", "Schlüssel", "Riegel", "Fünfzig Gold", "Was kostet", "Mein Name", "Hindurch", "Dass deine Mutter", "Harro. Harm schickt", "Aldis. Ich bin wach", "Hinunter ins Watt", "Sefka machen lassen", "Sefka, fass", "Weiter"]
+const WUNSCH := ["Hinunter ins Archiv", "Aufschließen", "Hinauf.", "Gehen wir", "Ich bringe sie alle", "Dann zünde ich", "Ich zünde sie an", "Öl. Für", "Jonte ist noch", "Oben drehen", "Und die da", "Nimm deine Leute", "Links oben", "[", "Einen Kristall", "Gib mir das Licht", "Wir holen dir", "Hier ist deine Pfeife", "Ansgar war da. Er steht", "„Geske", "„Ansgar", "Schlüssel", "Riegel", "Fünfzig Gold", "Was kostet", "Hindurch", "Dass deine Mutter", "Harro. Harm schickt", "Aldis. Ich bin wach", "Hinunter ins Watt", "Sefka machen lassen", "Sefka, fass", "Weiter"]
 static var art := 0
 static var ges := 0.0
 var _puls := 5.0 if "--spur" in OS.get_cmdline_user_args() else 30.0
@@ -58,6 +58,10 @@ func _ready() -> void:
 		_i = ZIELE.turm.size() - 1; var n := 0
 		for f: Actor in m.party.members: f.global_position = m.MITTE + Vector3(7.0 + n % 3, 0.4, 7.0 + n / 3); n += 1
 		m.party._cam_at = m.party.leader().global_position
+	if "--saat" in a: seed(100 + int(_wert("--saat", "0"))); State.rng.seed = 100 + int(_wert("--saat", "0"))
+	if "--wert" in a:   # Wertevergleich: 5 in einem Wert, 2 in allen anderen, nichts mehr zu verteilen
+		var h := State.held(); for k: String in h.attr: h.attr[k] = 5 if k == _wert("--wert", "") else 2
+		h.attr_frei = 0; h.geaendert(); m.party.auffrischen()
 	if "--pfad" in a and "--stand" in a and tode == 0: State.held().vergiss_alles()   # gleicher Stand, anderer Pfad
 	if "--sichere" in a and tode == 0: var so := FileAccess.open("%s/%d_%s.json" % [a[a.find("--sichere") + 1], art, m.id], FileAccess.WRITE); so.store_string(JSON.stringify(State.to_dict()))
 	bericht.append("%s ab %.0f s, Stufe %d, Gruppe %d, Gold %d" % [m.id, ges, State.held().stufe(), State.gruppe.size(), State.gold])
@@ -90,14 +94,13 @@ func _aus(r: String) -> void:
 	print("SPEICHER %.0f MB, Grafik %.0f MB, Objekte %d, Knoten %d, verwaist %d" % [OS.get_static_memory_usage() / 1048576.0, Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0, Performance.get_monitor(Performance.OBJECT_COUNT), Performance.get_monitor(Performance.OBJECT_NODE_COUNT), Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)])
 	# Dauerlauf: --dauer <Sekunden> beginnt nach jedem Ende mit der naechsten Klasse von vorn
 	var ar := OS.get_cmdline_user_args(); _summe += ges
-	if "--dauer" in ar and _summe < float(ar[ar.find("--dauer") + 1]): _versatz += 1; ges = 0.0; tode = 0; antworten = 0; bericht = []; State.neuer_anfang(1); Gebiete.lade(); return
+	if "--dauer" in ar and _summe < float(ar[ar.find("--dauer") + 1]): _versatz += 1; ges = 0.0; tode = 0; antworten = 0; bericht = []; State.neuer_anfang(1, {"klasse": _klasse()}); Gebiete.lade(); return
 	Save.probe_weg(); get_tree().quit(0 if r.begins_with("GESCHAFFT") else 1)
 
 func _davor(p: Party, l: Actor) -> bool:
 	if m.id == "flut" and State.erledigt("glocke"): _aus("GESCHAFFT, Ausgang %d, Vorsprung zuletzt %.0f m" % [int(State.flags.ausgang), m.welle - l.global_position.x]); return true
 	if m._over: return true
 	if Game.tactical: Game.tactical = false; return true
-	if m.hud.lizenz.offen: m.hud.lizenz._nimm(_klasse()); return true
 	if m.hud.handel.offen: m.hud.handel.schliesse(); return true
 	if m.hud.menu.offen: m.hud.menu.schliesse(); return true
 	if Game.talking: _antworte(); return true

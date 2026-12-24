@@ -12,7 +12,7 @@ const GURT := [Color(1.1, 0.96, 0.72), Color(0.90, 0.68, 0.48), Color(0.60, 0.52
 ## Teile der Schale -> Knochen
 const ZONEN := {"brust": ["spine_02", "spine_03"], "lang": ["pelvis", "spine_01", "spine_02", "spine_03", "clavicle_l", "clavicle_r", "upperarm_l", "upperarm_r"], "voll": ["spine_01", "spine_02", "spine_03", "clavicle_l", "clavicle_r"]}
 const UNTER_KAPUZE := {"sefka": "Hair_Long", "schatten": "Hair_Buzzed", "schatten_w": "Hair_BuzzedFemale"}
-const STABART := {"glut": "glut", "glut_w": "glut", "iven": "kerze", "dorrin": "salz"}
+const STABART := {"glut": "glut", "glut_w": "glut", "moench": "kerze", "moench_w": "kerze", "iven": "kerze", "dorrin": "salz"}
 
 static func aussehen(look: String, teile: Dictionary) -> Dictionary:
 	var d: Dictionary = CharacterBuilder.LOOKS[look].duplicate(true); if teile.is_empty(): return d

@@ -14,7 +14,6 @@ var _leer := {}
 var hint := ""
 var rat := ""              # nach einer Niederlage: was noch ungenutzt herumliegt
 var handel: Handel
-var lizenz: Lizenz
 var titel := ""            # Gebietsname auf dunklem Bild
 var untertitel := ""
 var karte: Karte
@@ -27,8 +26,8 @@ var lehre := ""            # Einfuehrung: Tasten stehen als {aktion} im Text
 
 func _ready() -> void:
 	super(); _font = schrift; _mini.rund = 110.0; _mini.visible = false; _mini.show_behind_parent = true; add_child(_mini)
-	menu = Menu.new(); dialog = DialogBox.new(); handel = Handel.new(); lizenz = Lizenz.new()
-	(func() -> void: for u: Ui in [dialog, handel, lizenz, menu]: get_parent().add_child(u)).call_deferred()
+	menu = Menu.new(); dialog = DialogBox.new(); handel = Handel.new()
+	(func() -> void: for u: Ui in [dialog, handel, menu]: get_parent().add_child(u)).call_deferred()
 	Game.leer.connect(func(x: String) -> void: _leer[x] = 0.5)
 	Game.damage_shown.connect(func(p: Vector3, n: int, k: String) -> void:
 		var wort := k.get_slice("+", 1) if "+" in k else ""; var stark := wort == "anfällig"; k = k.get_slice("+", 0)
@@ -112,7 +111,7 @@ func _portraits(sz: Vector2) -> void:
 	for i in n:
 		var m := party.members[i]; var on := i == party.active; var r := Rect2(20 if on else 16, y + i * HOCH, 62, 78); var v := m.hp / m.max_hp; _shown[m] = maxf(v, lerpf(_shown.get(m, v), v, 0.06))
 		if m.guard > 0.0: schein(r, Color(1.0, 0.45, 0.2))
-		portraet(r, m.d.look, on, 1.0 - v, m.is_dead())
+		portraet(r, Stil.figur(m.hero) if m.hero else str(m.d.look), on, 1.0 - v, m.is_dead())
 		if m.is_dead(): symbol("gefallen", r.get_center(), 46)
 		if m.absorb > 0.0: draw_rect(r.grow(-1), Color(0.80, 0.92, 1.0, 0.22)); symbol("st_schild", r.position + Vector2(8, 66), 24)
 		balken(Rect2(r.position + Vector2(2, 83), Vector2(58, 5)), v, Color(0.70, 0.17, 0.13) if v > 0.3 else Color(1.0, 0.36, 0.18), _shown[m]); balken(Rect2(r.position + Vector2(2, 93), Vector2(58, 3.4)), m.power / 100.0, Color(0.22, 0.66, 0.64))
@@ -122,6 +121,8 @@ func _portraits(sz: Vector2) -> void:
 		elif on and n > 1: taste_(Vector2(x, r.position.y + 24), "▲▼", 20)
 		var sx := x + 9.0
 		for z: String in m.zust: symbol("st_" + z, Vector2(sx, r.position.y + 58), 22); sx += 21.0
+		for z: Array in [["hitze", "s_feuer"], ["flut", "s_wasser"], ["ebbe", "abkling"]]:   # was die eigene Klasse gerade tut
+			if m.buffs.has(z[0]): symbol(z[1], Vector2(sx, r.position.y + 58), 22); sx += 13.0; if z[0] == "hitze": _text(Vector2(sx, r.position.y + 64), str(roundi(float(m.buffs.hitze.mods.schaden) / 5.0)), 16, Color(1.0, 0.55, 0.3) if float(m.buffs.hitze.mods.schaden) >= 30.0 else BONE); sx += 14.0
 		for q in m.queue.items.size(): symbol("punkt", Vector2(x + 8 + q * 18, r.position.y + 78), 18)
 
 func _taste(p: Vector2, g: String) -> void:

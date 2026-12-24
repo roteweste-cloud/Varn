@@ -8,4 +8,4 @@ const D := {
 	"turm": {"name": "Der Glockenturm", "schlag": 5, "unter": "Der fünfte Schlag", "szene": "res://world/turm.tscn"},
 	"flut": {"name": "Das Meer kommt zurück", "schlag": 6, "unter": "Der sechste Schlag", "szene": "res://world/flut.tscn"},
 }
-static func lade() -> void: (Engine.get_main_loop() as SceneTree).change_scene_to_file(D[State.gebiet].szene)
+static func lade() -> void: (Engine.get_main_loop() as SceneTree).change_scene_to_file("res://ui/title.tscn" if State.bau_fehlt else str(D[State.gebiet].szene))

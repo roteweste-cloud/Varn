@@ -8,11 +8,17 @@ bente: Meine zwölf Marken sind Blech. Eure ist älter als das Amt, die kennt di
 sefka: Da steht der Name meiner Mutter drauf.
 bente: Ich weiß, Sefka. Deshalb frage ich und nehme nicht.
 {kraft>=4} > [Kraft 4] Das Netz mit einer Hand herunterreißen. -> kraft ! flag karsk_klein
+{herkunft:werft} > [Werft] Der Spant, an dem du lehnst, ist durch. -> spant ! flag karsk_klein
+{herkunft:nebel} > [Schmuggel] Links oben atmen zwei. Die können jetzt aufhören, die Luft anzuhalten. -> gewusst ! flag karsk_klein
 {flag:bente_durchschaut} > Links oben liegen zwei mit Netzen. Grüßt sie von mir. -> gewusst ! flag karsk_klein
 {gold>=40} > Vierzig Gold, und ihr habt uns nicht gesehen. -> gold ! gold -40; flag bente_bezahlt
 > Dann nimm sie dir. -> kampf ! zust sefka 2
 @kraft
 erzaehler: Das Netz kommt herunter und bringt einen halben Mast mit. Zwei von Karsks Leuten sehen erst den Mast an, dann dich, und dann einander.
+-> kampf
+@spant
+erzaehler: Bente tritt einen Schritt vor. Hinter ihr gibt das Holz nach, ganz langsam, und nimmt zwei ihrer Leute und das Netz mit in den Schlick.
+bente: Danke. Wirklich.
 -> kampf
 @gewusst
 erzaehler: Die beiden mit den Netzen sehen sich an. Der eine geht. Dann der andere.

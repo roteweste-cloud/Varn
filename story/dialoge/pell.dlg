@@ -1,4 +1,4 @@
-# Am Tisch des Lizenzamts: eine Marke fuer zwei, Name, Handwerk
+# Am Tisch des Lizenzamts: eine Marke fuer zwei
 @start
 {flag:marke & flag:kassenbuch & !flag:pell_marken} -> marken
 {flag:marke} -> danach
@@ -62,6 +62,7 @@ sefka: Ich weiß, dass die Schlange lang ist.
 sefka: Wie viele Schläge?
 > Sieben. -> sieben
 > Ich zähle nicht. Ich liege wach. -> sieben
+{herkunft:abschriften} > [Abschriften] Sieben. Dorrin Asch schreibt das auch, auf jeder zweiten Seite. -> sieben
 @sieben
 erzaehler: Sie macht den Mund auf und wieder zu.
 sefka: Meine Mutter ist nachts auch immer aufgestanden. Sie hat gesagt, da weint jemand.
@@ -83,71 +84,28 @@ pell: Frau Sefka. Sie sind siebenunddreißig.
 sefka: Und?
 erzaehler: Sie sieht dich an, und dann, aus irgendeinem Grund, weg.
 sefka: Von mir aus. Dann eben du.
--> name
+-> zettel
 @kind_sie
 sefka: Kannst du überhaupt fischen?
 > Nein. -> fischen
 > Ich lerne schnell. -> fischen
 @fischen
 sefka: Fass unten nichts an, was zappelt.
--> name
-@name
-pell: Frau Sefka füllt bei mir drei Ordner. Über Sie habe ich einen Zettel. Darauf steht „Treppenkind“ und eine Schuhgröße, die nicht mehr stimmen dürfte. Wie heißen Sie?
-> Joris -> gestalt ! name Joris
-> Keno -> gestalt ! name Keno
-> Tamme -> gestalt ! name Tamme
-> Elin -> gestalt ! name Elin
-> Mara -> gestalt ! name Mara
-> Wiebke -> gestalt ! name Wiebke
-@gestalt
-sefka: %name%. Das wusste ich.
-pell: Für den Fall, dass wir Sie beschreiben müssen, notiere ich ...
-> ... eine Frau Anfang dreißig. -> frage1 ! gestalt w
-> ... einen Mann Anfang dreißig. -> frage1 ! gestalt m
-@frage1
-pell: Und Ihr Handwerk. Ich frage nicht, was Sie gelernt haben, das lügen alle. Unten kommt Ihnen jemand entgegen, der seit dreihundert Jahren tot ist. Was tun Sie?
-> Stehen bleiben. Hinter mir ist ja noch jemand. -> f1_steh ! neigung klingenwacht; plus zaeh
-> Nicht da sein, wo er hingreift. -> f1_weg ! neigung schattengaenger; plus gewandt
-> Licht machen. Viel Licht. -> f1_licht ! neigung glutweber; plus geist
-@f1_steh
-sefka: Ich stehe nicht hinter dir.
--> frage2
-@f1_weg
-sefka: Sag mir vorher Bescheid. Sonst greift er mich.
--> frage2
-@f1_licht
-pell: Bitte nicht hier. Das ist alles Papier.
--> frage2
-@frage2
-pell: Eine Tür klemmt, und dahinter steigt das Wasser.
-> Schulter dagegen. -> f2_schulter ! neigung klingenwacht; plus kraft
-> Erst die Angeln ansehen. -> f2_angel ! neigung schattengaenger; plus gespuer
-> Türen sind aus Holz. Holz brennt. -> f2_holz ! neigung glutweber; plus gespuer
-@f2_schulter
-pell: Wessen Schulter, tragen wir hinterher nach.
--> frage3
-@f2_angel
-sefka: Angeln. Während das Wasser steigt.
--> frage3
-@f2_holz
-sefka: Nasses Holz?
--> frage3
-@frage3
-erzaehler: Pell legt die Feder quer über den Zettel, bevor er weiterspricht.
-pell: Frau Sefka kann nicht mehr laufen, und es hat schon zum fünften Mal geschlagen. Das ist keine Fangfrage. Ich stelle sie nur diesmal vorher.
-> Ich trage sie. -> f3_tragen ! neigung klingenwacht; plus zaeh
-> Ich finde einen kürzeren Weg. -> f3_weg ! neigung schattengaenger; plus gespuer
-> Dann muss das Wasser eben warten. -> f3_wasser ! neigung glutweber; plus geist
-@f3_tragen
-sefka: Schreiben Sie auf, dass ich nicht getragen werden will.
-pell: Ich schreibe auf, dass er es trotzdem täte. Entschuldigung. Dass Sie es täten.
+-> zettel
+@zettel
+pell: Frau Sefka füllt bei mir drei Ordner. Über Sie habe ich einen Zettel. Darauf steht „%name%, Treppenkind“ und eine Schuhgröße, die nicht mehr stimmen dürfte.
+{herkunft:amt} > [Amt] Und der Lohn für den halben Oktober. -> lohn ! gold 4
+> Mehr nicht? -> mehr
+> Die Schuhgröße stimmt noch. -> schuhe
+@lohn
+pell: Der ist vorgemerkt. Seit Oktober.
+erzaehler: Er zählt dir vier Gold hin und schreibt eine Quittung. Dann schreibt er eine Quittung für die Quittung.
 -> buch
-@f3_weg
-sefka: Und ich humple hinterher. Na schön. Das ist wenigstens ehrlich.
+@mehr
+pell: Ordner bekommt, wer Anträge stellt. Sie haben nie etwas beantragt. Das ist mir aufgefallen.
 -> buch
-@f3_wasser
-pell: Das Wasser hat bisher auf niemanden gewartet.
-sefka: Vielleicht hat es nie jemand so gesagt.
+@schuhe
+sefka: Dann hattest du als Kind riesige Füße.
 -> buch
 @buch
 erzaehler: Er schlägt ein zweites Buch auf, das größere, und fährt mit dem Finger die Namen hinunter. Der Finger bleibt stehen.
@@ -162,8 +120,21 @@ pell: Das heißt, dass ich das Buch jetzt zumache.
 -> eintrag
 @eintrag
 erzaehler: Er klappt es zu, legt beide Hände darauf und lässt sie dort.
-pell: Kommen wir zu Ihrem Handwerk. Nach dem, was Sie gesagt haben, würde ich Folgendes eintragen.
-! ereignis lizenz
+pell: Fehlt noch Ihr Handwerk. Unten kommt Ihnen womöglich jemand entgegen, der seit dreihundert Jahren tot ist. Das Amt möchte wissen, was Sie dann tun.
+erzaehler: Du sagst es ihm. Er schreibt mit.
+{klasse:klingenwacht} pell: Klingenwacht. Dann gehen Sie vorn. Bitte sehen Sie sich trotzdem ab und zu um.
+{klasse:schattengaenger} pell: „Schatten.“ Das Amt führt so etwas nicht. Ich schreibe „Kundschaft“.
+{klasse:glutweber} pell: Feuer. Ich rücke die Akten nur aus Gewohnheit weg.
+{klasse:bergungsmeisterin} pell: Bergung. Das ist Frau Rauks Fach. Sie wird an der Treppe Ihre Knoten nachsehen.
+{klasse:kerzenmoench} pell: Der Kerzenorden. Der Orden hat mir heute früh geschrieben, er schicke niemanden. Ich nehme den Bleistift.
+{klasse:netzfaengerin} pell: Netz und Harpune. Dann wären Sie ja zu zweit vom Fach.
+{klasse:netzfaengerin} sefka: Das sehen wir dann.
+{klasse:gezeitengelehrter} pell: Gezeitenkunde. Bitte keine Eingaben.
+-> marke
+@marke
+erzaehler: Pell fädelt zwei Schnüre durch zwei Löcher. Sie sind so kurz, dass ihr beide einen Schritt aufeinander zugehen müsst.
+pell: Bis zum sechsten Schlag. Bitte kommen Sie wieder. Beide. Das ist keine Vorschrift.
+! flag marke; beitritt sefka; quest abstieg 2; xp 15
 -> ende
 @marken
 pell: Sie waren an meinem zweiten Tisch. Ich habe weggesehen. Es war nicht leicht, ich sitze ja daneben.
@@ -188,4 +159,8 @@ pell: Bringen Sie mir die Marken. Dann streiche ich, bis die Feder bricht.
 @hoeren
 pell: Ein Gelehrter namens Asch hat sie gehört. Er hat vierzehn Eingaben dazu geschrieben, die letzte in Reimen. Heute Mittag ist er ohne Marke die Treppe hinunter, und Frau Rauk hat genau in diesem Moment ihre Schuhe zugebunden.
 pell: Sie trägt Stiefel. Ohne Schnüre.
+{herkunft:abschriften} > [Abschriften] Vierzehn. Ich habe sie abgeschrieben. -> hand
+> Dann hat er wohl Glück gehabt. -> ende
+@hand
+pell: Das waren Sie? Die letzte haben Sie an drei Stellen verbessert. In den Reimen. Ich habe es niemandem gesagt.
 -> ende

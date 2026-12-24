@@ -36,7 +36,9 @@ func _baue_aus(s: String) -> void:
 func oeffne(r: int, lager := false, figur := -1) -> void:
 	_kz = 0.0; reiter = r; am_lager = lager; offen = true; visible = true; Game.menu_open = true; fokus = ""; _frage = ""; wer = clampi(wer if figur < 0 else figur, 0, State.gruppe.size() - 1); Sfx.ui("pause")
 	_eingabe_ab = Engine.get_process_frames() + 1
-func schliesse() -> void: offen = false; visible = false; Game.menu_open = false; am_lager = false; _belegen = false; _warte = ""; Sfx.ui("zurueck"); _zu = Engine.get_process_frames()
+func schliesse() -> void:
+	for q: Hero in State.helden.values(): if q.umbau == 2 and q.attr_frei == 0: q.umbau = 0
+	offen = false; visible = false; Game.menu_open = false; am_lager = false; _belegen = false; _warte = ""; Sfx.ui("zurueck"); _zu = Engine.get_process_frames()
 var _eingabe_ab := 0
 var _zu := 0
 func h() -> Hero: return State.helden[State.gruppe[clampi(wer, 0, State.gruppe.size() - 1)]]
@@ -188,7 +190,7 @@ func _drehe_figur(delta: float) -> void:
 	_mx = m.x; _figur.dreh += Input.get_axis("aim_left", "aim_right") * delta * 170.0
 func _ausruestung() -> void:
 	var q := h(); var b := q.blatt(); var unten := size.y - 62.0; var t := _figurfeld(); var zeig := {}; var alt := {}; var wo := ""; kasten(t)
-	Stil.fuellend(self, "gemaelde/" + State.gebiet, t.grow(-6), Color(0.36, 0.36, 0.40), 0.7); var fg := Vector2(186, 334); draw_texture_rect(_figur.zeige(b.look, Tracht.teile(q.ausr), b.idle, fg), Rect2(Vector2(t.get_center().x - fg.x * 0.5, t.position.y + 6), fg), false); Stil.leiste(self, t)
+	Stil.fuellend(self, "gemaelde/" + State.gebiet, t.grow(-6), Color(0.36, 0.36, 0.40), 0.7); var fg := Vector2(186, 334); draw_texture_rect(_figur.zeige(b.look, q.tracht(), b.idle, fg), Rect2(Vector2(t.get_center().x - fg.x * 0.5, t.position.y + 6), fg), false); Stil.leiste(self, t)
 	for s: String in Items.PLAETZE:
 		var it: Dictionary = q.ausr.get(s, {}); var r := Rect2(t.position + Vector2(12 if ORT[s] < 6 else 250, 13 + int(ORT[s]) % 6 * 54), Vector2(48, 48)); var an := feld("s" + s, r, _waehle_platz.bind(s), func() -> void: if State.ablegen(h(), s): Sfx.ui("zurueck"))
 		if _platz == s: schein(r, TEAL)
@@ -202,10 +204,12 @@ func _ausruestung() -> void:
 	for k: String in SkillTree.ATTR:
 		var r := Rect2(24, y + i * hz, 168, hz - 3); var an := feld("a" + k, r, func() -> void:
 			if q.attr_frei > 0: q.attr[k] += 1; q.attr_frei -= 1; q.geaendert(); State.geaendert.emit(); Sfx.ui("befehl")
+			else: Sfx.ui("nein"), func() -> void:
+			if q.nimm_wert(k): State.geaendert.emit(); Sfx.ui("zurueck")
 			else: Sfx.ui("nein"))
 		var m := r.get_center().y; reihe(r, an); symbol(k, Vector2(41, m), 24); kurz(Vector2(56, m + 6), Texts.ATTR[k], 16, Color(1.0, 0.90, 0.66) if an or q.attr_frei > 0 else BONE, 110); rechts(Vector2(184, m + 6), str(q.attribut(k)), 18, TEAL, Stil.schrift("fett")); if an: zeig = {"attr": k}
 		i += 1
-	text(Vector2(30, y + 5 * hz + hz * 0.62), "%d Punkte frei" % q.attr_frei, 16, GOLD if q.attr_frei > 0 else MATT); i = 0
+	text(Vector2(30, y + 5 * hz + hz * 0.62), ("%d Punkte frei" % q.attr_frei) if q.umbau == 0 or q.attr_frei > 0 else taste("m_x") + ": neu verteilen", 16, GOLD if q.attr_frei > 0 or q.umbau > 0 else MATT); i = 0
 	for z: Array in [["Leben", Texts.zahl(b.hp), "leben"], ["Schaden", "%d–%d" % [roundi(b.base_min), roundi(b.base_max)], "schaden"], ["Rüstung", Texts.zahl(b.armor), "ruestung"], ["Haltung", Texts.zahl(b.poise), "haltung_p"], ["Kritisch", Texts.zahl(8.0 + q.mod("krit")) + " %", "krit"], ["Tempo", Texts.zahl(b.speed), "tempo"]]:
 		var m := y + i * hz + hz * 0.5; symbol(z[2], Vector2(208, m), 22); text(Vector2(222, m + 6), z[0], 16, MATT); rechts(Vector2(334, m + 6), z[1], 17, BONE); i += 1
 	# Beutel mit Filter
@@ -229,7 +233,7 @@ func _ausruestung() -> void:
 	text(Vector2(bx, unten - 3), "%d von %d Plätzen belegt" % [State.beutel.size(), State.BEUTEL_MAX], 16, MATT); if n > zeilen * SPALTEN: rechts(Vector2(bx + 310, unten - 3), "Zeile %d–%d von %d" % [_roll + 1, _roll + zeilen, ceili(n / float(SPALTEN))], 16, MATT)
 	# Rechts: Karten und Vergleich
 	var k := Rect2(678, 112, size.x - 702, unten - 116); var x := k.position.x + 22; var w := k.size.x - 44; var yy := k.position.y + 18
-	if zeig.has("attr"): kasten(k); symbol(zeig.attr, Vector2(x + 26, yy + 24), 54); titel_(Vector2(x + 62, yy + 33), Texts.ATTR[zeig.attr], 24); yy += 62; yy += absatz(Vector2(x, yy), Texts.ATTR_TEXT[zeig.attr], 19, BONE, w) + 6; absatz(Vector2(x, yy), "Attribute öffnen auch Antworten in Gesprächen.", 17, MATT, w, kursiv)
+	if zeig.has("attr"): wertkarte(k, zeig.attr, q.attribut(zeig.attr))
 	elif zeig.has("leer") or zeig.is_empty() or fokus.begins_with("s"):
 		var hk := 0.0
 		if zeig.has("name"): var kr := Rect2(k.position, Vector2(k.size.x, 0)); kr.size.y = dingkarte(kr, zeig, Items.PLATZ_NAME[wo], false) + 6; dingkarte(kr, zeig, Items.PLATZ_NAME[wo]); hk = kr.size.y + 8

@@ -1,6 +1,6 @@
-# Varn 3.0.0 – Die Lange Ebbe
+# Varn 3.1.0 – Die Lange Ebbe
 
-Der ganze Prolog am Stück: **Laternenkai**, **Das Watt**, **Ertrunkener Markt**, **Gezeitenarchiv** und **Glockenturm**. Drei Klassen, eine Begleiterin, vier Versprechen, drei große Bosskämpfe und ein offenes Ende. Der Prolog ist der Auftakt, spätere Kapitel bauen auf deinen Entscheidungen auf.
+Der ganze Prolog am Stück: **Laternenkai**, **Das Watt**, **Ertrunkener Markt**, **Gezeitenarchiv** und **Glockenturm**. Sieben Klassen, eine Begleiterin, vier Versprechen, drei große Bosskämpfe und ein offenes Ende. Der Prolog ist der Auftakt, spätere Kapitel bauen auf deinen Entscheidungen auf.
 
 ## Auf Windows starten
 1. Das passende Paket wählen: `Varn-Windows-ARM64.zip` für Rechner mit Snapdragon-Prozessor, `Varn-Windows-x64.zip` für Rechner mit Intel oder AMD. Welcher es ist, steht unter **Einstellungen → System → Info → Systemtyp**.
@@ -48,10 +48,27 @@ Alle Tasten außer den Sticks lassen sich ändern: **Menü → System → Tasten
 
 **Im Gruppenmenü:** L1/R1 wechselt den Reiter, L2/R2 die Figur.
 
+## Deine Figur bauen
+Nach „Wie tief?“ baust du deine Figur, bevor das Spiel beginnt. Links stehen die sechs Schritte, L1/R1 wechselt. Zurück geht jederzeit, ohne dass etwas verloren geht. Wer nicht basteln will, nimmt nach der Klasse **Fertige Figur**.
+- **Klasse:** sieben zur Wahl, jede mit Stärken, Schwächen, einer Eigenheit und einer Kehrseite. **Talentbaum ansehen** zeigt den ganzen Baum ohne Nebel.
+- **Werte:** 12 Punkte, höchstens 5 je Wert. Kein Wert gehört einer einzelnen Klasse, jeder hilft jeder.
+- **Vergangenheit:** ein Punkt dazu und eigene Antworten in Gesprächen, erkennbar an der eckigen Klammer.
+- **Gestalt und Name:** Haar, Kleidung und Porträt sind frei wählbar, unabhängig von der Klasse.
+
+| Wert | Jeder Punkt über 1 | Bei 1 | Ab 5 | Ab 8 |
+|---|---|---|---|---|
+| Kraft | mehr Schaden mit allem, auch mit Zaubern | schwere Treffer unterbrechen dich | schwere Treffer werfen Gegner um | nichts unterbricht dich |
+| Gewandtheit | öfter kritisch, schnellere Angriffe | Ausweichrollen laden langsamer | erster Treffer nach der Rolle ist kritisch | eine Rolle mehr |
+| Geist | Heilung, Schilde, Fläche, Dauer | Stärkungen halten kürzer | jede fünfte Fähigkeit wirkt noch einmal halb | ein Drittel der ultimativen Ladung bleibt |
+| Zähigkeit | mehr Leben und Haltung | Gift, Brand, Blutung und Kälte halten doppelt so lange | unter 30 % Leben weniger Schaden | überlebt einmal je Kampf |
+| Gespür | kürzere Abklingzeiten, mehr Atem | Treffer in den Rücken schmerzen mehr | mehr Schaden gegen Gegner mit einem Zustand | alle 12 s geht ein Treffer daneben |
+
+**Spielstände aus 3.0.0** laufen weiter. Du verteilst die Werte einmal neu, und Sefka bekommt ihre Talentpunkte zurück, weil sie jetzt einen eigenen Baum hat.
+
 ## Der Fähigkeitenbaum
-- Jede Klasse hat einen eigenen Baum mit 685 Knoten und sechs Pfaden, auch die Gefährten.
+- Jede Klasse hat einen eigenen Baum mit 685 Knoten und sechs Pfaden. Sefkas Baum mischt fünf Pfade aus anderen Klassen mit einem, den es nur bei ihr gibt.
 - Linker Stick bewegt den Zeiger, rechter Stick hoch/runter zoomt. A lernt den ganzen angezeigten Weg auf einmal.
-- Form und Farbe kleiner Knoten zeigen, was sie bringen: Raute Angriff, Schild Schutz, Perlenring Attribut, Kreis Kraft und Abklingzeit, Tropfen Zustände. R3 oder Tab hebt eine Gruppe hervor, mit der Maus geht es per Klick in die Legende.
+- Form und Farbe kleiner Knoten zeigen, was sie bringen: Raute Angriff, Schild Schutz, Perlenring Attribut, Kreis Atem und Abklingzeit, Tropfen Zustände. R3 oder Tab hebt eine Gruppe hervor, mit der Maus geht es per Klick in die Legende.
 - **Im Prolog** beginnst du mit zwei Fähigkeiten und ohne freie Punkte. Jede Stufe bringt drei. Zweimal öffnet dir die Geschichte einen neuen Platz und gibt drei Punkte dazu. Am Ende sind es 15 Punkte und vier Fähigkeiten.
 - Es lassen sich nur so viele Fähigkeiten lernen, wie Plätze offen sind. Passive Knoten gehen immer.
 - Was im Nebel liegt, öffnet sich erst in späteren Kapiteln. Du kannst es dir trotzdem ansehen.

@@ -1,5 +1,17 @@
 # Neuigkeiten
 
+## 3.1.0 – 24.12.2026
+Du baust deine Figur jetzt selbst. **Spielstände aus 3.0.0 laufen weiter:** Du verteilst die Werte einmal neu, und Sefka bekommt ihre Talentpunkte zurück.
+- **Charakterbau vor dem Spiel:** Klasse, Werte, Vergangenheit, Gestalt, Porträt und Name. Den ganzen Talentbaum kannst du dir vorher ansehen. Wer nicht basteln will, nimmt die fertige Figur.
+- **Sieben Klassen zur Wahl** statt drei, jede mit einer Eigenheit und einer Kehrseite.
+- **Werte mit neuer Wirkung:** Jeder Wert hilft jeder Klasse. Bei 1 hat er eine Schwäche, ab 5 und ab 8 ändert er, wie du kämpfst.
+- **Sechs Vergangenheiten** mit eigenen Antworten in Gesprächen.
+- **Sefka** hat einen eigenen Talentbaum.
+- Das Lizenzamt ist kürzer. Fähigkeiten kosten jetzt „Atem“, damit „Kraft“ nur noch den Wert meint.
+- **Figuren:** neue Bewegungen und überarbeitetes Aussehen.
+- Behoben: In einer Ecke am Markt konnte die Figur stecken bleiben.
+- Noch nicht fein abgestimmt: Fernkämpfer haben es beim Zöllner spürbar schwerer als Nahkämpfer.
+
 ## 3.0.0 – 24.12.2026
 Der Prolog ist neu erzählt. Er ist jetzt der Auftakt eines größeren Spiels und keine abgeschlossene Geschichte mehr. **Spielstände aus Version 2 lassen sich nicht fortsetzen.** Sie bleiben sichtbar und werden gesichert, bevor etwas sie überschreibt.
 - **Eine Marke für zwei:** Nur Sefka geht mit dir hinunter, und sie hat einen Grund, es nicht zu wollen. Ob sie bis zum Turm bleibt, hängt daran, wie ehrlich du bist. Hedda, Iven und Dorrin triffst du weiterhin, jeder mit etwas, das er verschweigt.

@@ -11,7 +11,7 @@ extends RefCounted
 ##   ~ haltung wer Bewegung     Regie: Animation einer stehenden Figur
 const SPRECHER := {"held": "", "hedda": "Hedda", "sefka": "Sefka", "iven": "Iven", "dorrin": "Dorrin", "grete": "Grete Molk", "pell": "Pell, Lizenzamt", "ollo": "Ollo Brandt", "nele": "Nele", "harro": "Harro", "ansgar": "Bruder Ansgar", "fremder": "Jemand im Wasser", "harm": "Mutter Harm", "jonte": "Jonte", "bente": "Bente Karsk", "zoellner": "Der Zöllner", "wache": "Treppenwache", "maren": "Maren", "stimme": "Die Stimmgeberin", "erzaehler": ""}
 ## Alles, was ein Gespraech ausserhalb ausloesen darf. handel_x oeffnet den Laden von x.
-const EREIGNISSE := ["feuer", "schlag4", "laterne1", "laterne2", "laterne3", "salzling_weg", "harro_weg", "lizenz", "treppe", "leuchtfeuer", "bente_kampf", "bente_weg", "bente_tot", "steg_auf", "tor_auf", "schleuse", "zoellner_kampf", "handel_ollo", "handel_bente", "zum_kai", "zum_watt", "zum_markt", "zum_archiv", "zum_turm", "pegel0", "pegel1", "pegel2", "magazin_auf", "kapelle_auf", "kapelle_leer", "konflikt", "stimme_kampf", "maren_frei", "entscheidung", "ausgang1", "ausgang2", "ausgang3", "abspann"]
+const EREIGNISSE := ["feuer", "schlag4", "laterne1", "laterne2", "laterne3", "salzling_weg", "harro_weg", "treppe", "leuchtfeuer", "bente_kampf", "bente_weg", "bente_tot", "steg_auf", "tor_auf", "schleuse", "zoellner_kampf", "handel_ollo", "handel_bente", "zum_kai", "zum_watt", "zum_markt", "zum_archiv", "zum_turm", "pegel0", "pegel1", "pegel2", "magazin_auf", "kapelle_auf", "kapelle_leer", "konflikt", "stimme_kampf", "maren_frei", "entscheidung", "ausgang1", "ausgang2", "ausgang3", "abspann"]
 ## Text mit %name% fuer den Namen der Hauptfigur
 static func fuelle(t: String) -> String: return t.replace("%name%", State.held().name)
 const ORDNER := "res://story/dialoge/"
@@ -51,7 +51,7 @@ func lies(text: String) -> void:
 
 static func _liste(s: String) -> Array: return Array(s.split(";", false)).map(func(q: String) -> String: return q.strip_edges())
 
-const TESTE := "^(!?)(flag|mit|klasse|quest|zust|gold|gruppe|kraft|gewandt|geist|zaeh|gespuer)(?::([a-z0-9_]+))?(?:(>=|<=|=)(-?\\d+))?$"
+const TESTE := "^(!?)(flag|mit|klasse|herkunft|quest|zust|gold|gruppe|kraft|gewandt|geist|zaeh|gespuer)(?::([a-z0-9_]+))?(?:(>=|<=|=)(-?\\d+))?$"
 static var _re: RegEx
 static func zerlege(b: String) -> Dictionary:
 	if _re == null: _re = RegEx.create_from_string(TESTE)
@@ -66,6 +66,7 @@ static func gilt(wenn: String) -> bool:
 			"flag": v = int(State.flags.get(q.was, 0))
 			"mit": v = int(q.was in State.gruppe)
 			"klasse": v = int(State.held().klasse == q.was)
+			"herkunft": v = int(State.herkunft == q.was)
 			"quest": v = int(State.quests.get(q.was, 0))
 			"zust": v = int(State.zustimmung.get(q.was, 0))
 			"gold": v = State.gold
@@ -75,7 +76,7 @@ static func gilt(wenn: String) -> bool:
 		if ok == q.nicht: return false
 	return true
 
-const TUN := {"versprechen": 2, "platz": 1, "wird": 2, "flag": 1, "zust": 2, "quest": 2, "gold": 1, "xp": 1, "item": 1, "punkt": 1, "beitritt": 1, "abschied": 1, "trank": 1, "ereignis": 1, "neigung": 1, "plus": 1, "name": 1, "gestalt": 1}
+const TUN := {"versprechen": 2, "platz": 1, "wird": 2, "flag": 1, "zust": 2, "quest": 2, "gold": 1, "xp": 1, "item": 1, "punkt": 1, "beitritt": 1, "abschied": 1, "trank": 1, "ereignis": 1}
 static func tue(w: String) -> void:
 	var t := w.split(" ", false)
 	match t[0]:
@@ -93,10 +94,6 @@ static func tue(w: String) -> void:
 		"abschied": State.entlassen(t[1])
 		"trank": State.traenke += int(t[1])
 		"ereignis": State.ereignis.emit(t[1])
-		"neigung": State.flags["neigung_" + t[1]] = int(State.flags.get("neigung_" + t[1], 0)) + 1
-		"plus": State.flags["plus_" + t[1]] = int(State.flags.get("plus_" + t[1], 0)) + 1
-		"name": State.held().name = t[1]; State.geaendert.emit()
-		"gestalt": State.held().gestalt = "w" if t[1] == "w" else ""; State.held_neu.emit()
 
 ## Findet Sackgassen, tote Marken und Verweise auf Unbekanntes. gesetzt/gelesen sammeln Flags ueber alle Gespraeche.
 func pruefe(gesetzt: Dictionary, gelesen: Dictionary) -> PackedStringArray:
@@ -115,6 +112,7 @@ func pruefe(gesetzt: Dictionary, gelesen: Dictionary) -> PackedStringArray:
 				if q.art == "quest" and not Quests.D.has(q.was): f.append(ort + "Auftrag unbekannt: " + q.was)
 				if q.art in ["mit", "zust"] and not Abilities.GEFAEHRTEN.has(q.was): f.append(ort + "Figur unbekannt: " + q.was)
 				if q.art == "klasse" and not Abilities.KLASSEN.has(q.was): f.append(ort + "Klasse unbekannt: " + q.was)
+				if q.art == "herkunft" and not Herkunft.D.has(q.was): f.append(ort + "Vergangenheit unbekannt: " + q.was)
 			if x.art == "regie":
 				var g: PackedStringArray = x.was; var gut := g.size() == 2 and g[0] == "stille" and g[1].to_float() > 0.2 and g[1].to_float() < 4.0
 				if g.size() == 3 and g[0] in ["blick", "haltung"] and SPRECHER.has(g[1]): gut = (g[2] == "weg" or SPRECHER.has(g[2])) if g[0] == "blick" else CharacterBuilder.library().has_animation(g[2])
@@ -127,8 +125,6 @@ func pruefe(gesetzt: Dictionary, gelesen: Dictionary) -> PackedStringArray:
 				if (t[0] == "item" and not Items.gibt_es(t[1])) or (t[0] == "wird" and not (Items.gibt_es(t[1]) and Items.gibt_es(t[2]))): f.append(ort + "Gegenstand unbekannt: " + w)
 				if t[0] == "versprechen" and (not Quests.D.has(t[1]) or not Quests.D[t[1]].has("von") or not t[2] in Quests.WORT or Quests.D[t[1]].ausgang[t[2]] == ""): f.append(ort + "Versprechen unbekannt: " + w)
 				if t[0] == "ereignis" and not t[1] in EREIGNISSE: f.append(ort + "Ereignis unbekannt: " + w)
-				if t[0] == "neigung" and not Abilities.KLASSEN.has(t[1]): f.append(ort + "Klasse unbekannt: " + w)
-				if t[0] == "plus" and not t[1] in SkillTree.ATTR: f.append(ort + "Attribut unbekannt: " + w)
 				if t[0] in ["zust", "beitritt", "abschied"] and not Abilities.GEFAEHRTEN.has(t[1]): f.append(ort + "Figur unbekannt: " + w)
 			if x.has("ziel"):
 				if x.ziel != "ende" and not teile.has(x.ziel): f.append(ort + "Ziel fehlt: " + x.ziel)
