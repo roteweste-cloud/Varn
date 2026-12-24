@@ -136,7 +136,7 @@ func _skills(sz: Vector2) -> void:
 		elif s == "dodge":
 			if not Stil.kachel(self, "ausweichen", m, 54, f): symbol("tempo", m + Vector2(0, -5), 54, f)
 		elif not a.is_empty(): Icons.zeichne(self, m, a, f, 1.18)
-		else: Stil.kachel(self, "leer", m, 54, Color(0.7, 0.7, 0.7))
+		else: Stil.kachel(self, "leer" if Kapitel.platz_offen(s) else "gesperrt", m, 54, Color(0.7, 0.7, 0.7) if Kapitel.platz_offen(s) else Color(0.42, 0.42, 0.44))
 		if cd > 0.0 and s != "attack":
 			var k := r.grow(-4); draw_rect(Rect2(k.position, Vector2(k.size.x, k.size.y * minf(cd / total, 1.0))), Color(0.01, 0.02, 0.03, 0.62)); _text(r.position + Vector2(0, 43), "%d" % ceili(cd), 27, BONE, HORIZONTAL_ALIGNMENT_CENTER, 66)
 		if s == "dodge": var mx := int(l.rollen_max()); for k in mx: var p := r.position + Vector2(33 + (k - (mx - 1) * 0.5) * 14, 52); draw_circle(p, 5.5, Color(0.02, 0.03, 0.03), true, -1.0, true); draw_circle(p, 4, Color(0.42, 0.92, 0.84) if l.dodges >= k + 1 else Color(0.20, 0.26, 0.26), true, -1.0, true)

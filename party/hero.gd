@@ -1,9 +1,6 @@
 class_name Hero
 extends RefCounted
 ## Fortschritt einer Figur: Stufe, Attribute, Baum, Ausruestung, Belegung, KI. Rechnet daraus die Kampfwerte.
-const SCHWELLEN := [0, 110, 290, 560, 930, 1420]
-const START_PUNKTE := 8
-const JE_STUFE := 7
 const SLOTS := ["attack", "core", "skill1", "skill2", "skill3", "ult"]
 var unit := ""
 var klasse := ""
@@ -48,27 +45,37 @@ func tree() -> SkillTree: return SkillTree.fuer(klasse)
 func starte_mit_vorschlag() -> void:
 	for s: String in vorschlag(): nimm(tree().knoten_mit(s))
 
-func stufe() -> int:
-	var s := 1
-	for i in SCHWELLEN.size(): if xp >= SCHWELLEN[i]: s = i + 1
+static func schwellen() -> Array: return Kapitel.wert("schwellen")
+static func stufe_bei(e: int) -> int:
+	var l := schwellen(); var s := 1
+	for i in l.size(): if e >= l[i]: s = i + 1
 	return s
+func stufe() -> int: return stufe_bei(xp)
 func fortschritt() -> float:
-	var s := stufe(); if s >= SCHWELLEN.size(): return 1.0
-	return float(xp - SCHWELLEN[s - 1]) / (SCHWELLEN[s] - SCHWELLEN[s - 1])
-## Jedes Siebtel einer Stufe bringt sofort einen Baumpunkt.
+	var s := stufe(); var l := schwellen(); if s >= l.size(): return 1.0
+	return float(xp - l[s - 1]) / (l[s] - l[s - 1])
+## Eine Stufe bringt mehrere Baumpunkte, gleichmaessig ueber den Weg zu ihr verteilt.
 func punkte_gesamt() -> int:
-	var s := stufe()
-	return START_PUNKTE + (s - 1) * JE_STUFE + (0 if s >= SCHWELLEN.size() else floori(fortschritt() * JE_STUFE + 0.0001)) + bonus_punkte
+	var s := stufe(); var je: int = Kapitel.wert("je_stufe")
+	return int(Kapitel.wert("start")) + (s - 1) * je + (0 if s >= schwellen().size() else floori(fortschritt() * je + 0.0001)) + bonus_punkte
 func punkte_frei() -> int: return punkte_gesamt() - (baum.size() - 1) - ausbau_kosten()
 
 func gib_xp(n: int) -> Dictionary:
 	var s := stufe(); var p := punkte_gesamt()
-	xp = mini(xp + n, SCHWELLEN[-1]); attr_frei += stufe() - s; _alt = true
+	xp = mini(xp + n, schwellen()[-1]); attr_frei += stufe() - s; _alt = true
 	return {"stufen": stufe() - s, "punkte": punkte_gesamt() - p}
+
+func gelernt(b: Array = baum) -> int: return b.filter(func(id: String) -> bool: return tree().nodes[id].skill != "").size()
+## Warum das Kapitel einen Knoten noch nicht hergibt: "nebel" (zu weit draussen), "platz" (kein offener Platz fuer die Faehigkeit) oder leer
+func gesperrt(id: String) -> String:
+	var t := tree(); if int(t.nodes[id].tiefe) > int(Kapitel.wert("tiefe")): return "nebel"
+	if id in baum: return ""
+	var w := t.weg(baum, id); if w.any(func(k: String) -> bool: return int(t.nodes[k].tiefe) > int(Kapitel.wert("tiefe"))): return "nebel"
+	return "platz" if Kapitel.offen() < Kapitel.PLAETZE.size() and gelernt(w) > 0 and gelernt(baum + w) > Kapitel.offen() else ""
 
 func nimm(id: String) -> bool:
 	var t := tree(); var w := t.weg(baum, id)
-	if w.is_empty() or w.size() > punkte_frei(): return false
+	if w.is_empty() or w.size() > punkte_frei() or gesperrt(id) != "": return false
 	var probe := baum + w
 	if not t.erfuellt(probe, id): return false
 	baum = probe; _alt = true
@@ -88,7 +95,7 @@ func ausbau_kosten() -> int:
 	var n := 0; for s: String in ausbau: n += ausbau_punkte(s)
 	return n
 func baue_aus(s: String, k: String) -> bool:
-	var da := ausbau_von(s); if not s in bekannt() or not Ausbau.gueltig(s, da + [k]) or Ausbau.KOSTEN[Ausbau.knoten(s)[k].ebene] > punkte_frei(): return false
+	var da := ausbau_von(s); if not Kapitel.wert("ausbau") or not s in bekannt() or not Ausbau.gueltig(s, da + [k]) or Ausbau.KOSTEN[Ausbau.knoten(s)[k].ebene] > punkte_frei(): return false
 	ausbau[s] = da + [k]; _alt = true; return true
 func darf_abbauen(s: String, k: String) -> bool: return k in ausbau_von(s) and Ausbau.gueltig(s, ausbau_von(s).filter(func(x: String) -> bool: return x != k))
 func baue_ab(s: String, k: String) -> bool:
@@ -108,7 +115,7 @@ func verteile_ausbau() -> bool:
 
 func _einordnen(s: String) -> void:
 	var p: Array = {"kern": ["core"], "fertig": ["skill1", "skill2", "skill3"], "ult": ["ult"]}[Abilities.typ(Abilities.D[s])]
-	for k: String in p: if not belegung.has(k): belegung[k] = s; return
+	for k: String in p: if not belegung.has(k) and Kapitel.platz_offen(k): belegung[k] = s; return
 
 func bekannt() -> Array:
 	var o: Array = start_slots().values()
@@ -116,7 +123,7 @@ func bekannt() -> Array:
 	return o
 
 func passt(slot: String, s: String) -> bool:
-	return s in bekannt() and Abilities.typ(Abilities.D[s]) == {"attack": "grund", "core": "kern", "ult": "ult"}.get(slot, "fertig")
+	return Kapitel.platz_offen(slot) and s in bekannt() and Abilities.typ(Abilities.D[s]) == {"attack": "grund", "core": "kern", "ult": "ult"}.get(slot, "fertig")
 
 func belege(slot: String, s: String) -> bool:
 	if not passt(slot, s): return false
@@ -127,7 +134,7 @@ func belege(slot: String, s: String) -> bool:
 
 func _aufraeumen() -> void:
 	var b := bekannt()
-	for k: String in belegung.keys(): if not belegung[k] in b: belegung.erase(k)
+	for k: String in belegung.keys(): if not belegung[k] in b or not Kapitel.platz_offen(k): belegung.erase(k)
 	for k: String in ["attack", "core"]: if not belegung.has(k): belegung[k] = start_slots()[k]
 	for s: String in ausbau.keys(): if not s in b: ausbau.erase(s)
 
@@ -248,8 +255,8 @@ static func from_dict(d: Dictionary) -> Hero:
 	for k: String in d.attr: h.attr[k] = int(d.attr[k])
 	# Hat sich der Baum seit dem Speichern geaendert, gibt es alle Punkte zurueck statt eines kaputten Baums.
 	var b: Array = d.baum
-	if h.tree().gueltig(b) and b.size() - 1 <= h.punkte_gesamt(): h.baum = b
+	if h.tree().gueltig(b) and b.size() - 1 <= h.punkte_gesamt() and (Kapitel.offen() >= Kapitel.PLAETZE.size() or h.gelernt(b) <= Kapitel.offen()): h.baum = b
 	# Ungueltiger Ausbau einer Faehigkeit gibt ihre Punkte zurueck, zu viele Punkte alle
-	var au: Variant = d.get("ausbau", {}); if au is Dictionary: for s: Variant in au: if au[s] is Array and not au[s].is_empty() and Ausbau.gueltig(str(s), au[s]): h.ausbau[str(s)] = (au[s] as Array).duplicate()
+	var au: Variant = d.get("ausbau", {}); if au is Dictionary: for s: Variant in au: if Kapitel.wert("ausbau") and au[s] is Array and not au[s].is_empty() and Ausbau.gueltig(str(s), au[s]): h.ausbau[str(s)] = (au[s] as Array).duplicate()
 	h.belegung = d.belegung; h._alt = true; h._aufraeumen(); if h.punkte_frei() < 0: h.ausbau = {}
 	return h

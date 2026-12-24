@@ -169,6 +169,39 @@ const EINZEL := {
 	"kleingedrucktes": ["Das Kleingedruckte", "relikt", "", 0, 4, 0, {"kosten": 20, "schaden": 8, "leben": -20}, {"regel": "blut_statt_kraft"}, "Steht alles drin. Unten links."],
 }
 
+## Die Funde des Prologs, von Hand gesetzt: wie Einzelstuecke, dazu Seltenheit, Wert und Bild. Schwach mit Absicht, jeder erzaehlt etwas
+const FUNDE := {
+	"jontes_stiefel": ["Jontes Wattschuhe", "stiefel", "", 0, 1, 2, {"tempo": 3}, {}, "Links steht „L“ drin, rechts auch.", 1, 12, "wattstiefel"],
+	"lotsenmantel": ["Mantel des Lotsen", "umhang", "", 0, 1, 2, {"entgehen": 2, "abwehr": 6}, {}, "In der Tasche ein Fahrschein für die Rückfahrt.", 1, 14, "segeltuchumhang"],
+	"bente_klinge": ["Karsks Zweitklinge", "waffe", "klinge", 1, 2, [5, 8], {"angriff_tempo": 3}, {}, "Die erste behält sie.", 1, 16, "bergersaebel"],
+	"bente_dolch": ["Karsks Zweitdolch", "waffe", "dolch", 1, 2, [5, 8], {"krit": 3}, {}, "Der erste steckt noch irgendwo.", 1, 16, "schmugglerdolche"],
+	"bente_stab": ["Karsks Bootshaken", "waffe", "stab", 2, 2, [5, 10], {"zauber": 4}, {}, "Zum Heranziehen gedacht. Auch von fremden Booten.", 1, 16, "mastsplitter"],
+	"verschluckter_ring": ["Verschluckter Ring", "ring", "", 0, 2, 0, {"leben": 10, "ruestung": 2}, {}, "Gründlich gewaschen. Trotzdem.", 1, 14, "bronzering"],
+	"gretes_gurt": ["Gretes Werkzeuggurt", "guertel", "", 0, 2, 2, {"leben": 10, "trank": 8}, {}, "Drei Schlaufen sind leer. Sie weiß genau, welche.", 1, 14, "tauguertel"],
+	"ivens_kerze": ["Die zweiundzwanzigste Kerze", "amulett", "", 0, 2, 0, {"heilung": 8, "gewinn": 5}, {}, "Nie angezündet. Er hat sie trotzdem mitgezählt.", 1, 16, "bernsteintropfen"],
+	"zoll_klinge": ["Säbel des Eintreibers", "waffe", "klinge", 1, 3, [6, 10], {"s_klinge": 8, "kritschaden": 8}, {}, "Der Griff ist abgenutzt, die Schneide nicht.", 2, 30, "lotsenklinge"],
+	"zoll_dolch": ["Brieföffner des Zolls", "waffe", "dolch", 1, 3, [6, 9], {"krit": 4, "s_fluch": 8}, {}, "Für Briefe war er nie gedacht.", 2, 30, "ausbeiner"],
+	"zoll_stab": ["Eichstab von Tiefvarn", "waffe", "stab", 2, 3, [6, 12], {"zauber": 6, "abkling": 5}, {}, "Er maß, wie viel jemand noch schuldet.", 2, 30, "lotstab"],
+	"archivarsrock": ["Rock der Archivarin", "ruestung", "", 0, 2, 7, {"leben": 14, "abkling": 3}, {}, "Elf Taschen. In einer liegt noch ein Entschuldigungszettel.", 1, 18, "teerleder"],
+	"aktendeckel": ["Aktendeckel", "helm", "", 0, 2, 4, {"haltung_p": 6}, {}, "Vorgang: Kopfbedeckung. Vermerk: erledigt.", 1, 14, "kesselhaube"],
+	"marens_harpune": ["Marens Harpune", "waffe", "harpune", 2, 3, [6, 12], {"s_wurf": 10, "netzhalt": 10}, {}, "Im Schaft ein S. Die Schrift ist die einer Mutter, die es eilig hatte.", 2, 30, "walharpune"],
+	"aldis_faden": ["Glockenseil der Aldis", "handschuhe", "", 0, 3, 3, {"angriff_tempo": 4, "kraftfluss": 0.5}, {}, "Dreiunddreißig mal elf Jahre festgehalten.", 2, 30, "strickhandschuhe"],
+	"splitter": ["Bronzesplitter", "relikt", "", 0, 1, 0, {"gespuer": 1}, {}, "Er ist warm. Bronze sollte das nicht sein.", 1, 10, "glockensplitter"],
+	"siebenklang": ["Siebenklang, erste Scherbe", "relikt", "", 0, 2, 0, {"gespuer": 1}, {"bei": [{"bei": "treffer", "chance": 0.12, "icd": 6.0, "welle": {"dmg": 0.5, "r": 2.6, "farbe": Color(1.0, 0.76, 0.40)}}]}, "Eine von sieben. Die anderen antworten noch nicht.", 3, 60, "glockensplitter"],
+	# Waren am Kai
+	"ollo_haube": ["Ollos beste Kesselhaube", "helm", "", 0, 1, 3, {"haltung_p": 3}, {}, "Es ist auch seine einzige.", 1, 9, "kesselhaube"],
+	"ollo_handschuhe": ["Handschuhe, fast ein Paar", "handschuhe", "", 0, 1, 1, {"angriff_tempo": 2}, {}, "Der linke ist ehrlich erworben.", 1, 9, "strickhandschuhe"],
+	"ollo_kette": ["Muschelkette", "amulett", "", 0, 1, 0, {"leben": 8}, {}, "Bringt Glück, sagt Ollo. Wem, sagt er nicht.", 1, 9, "muschelkette"],
+	"karsk_netz": ["Netz Nummer neun", "nebenhand", "netz", 0, 1, 0, {"netzhalt": 8}, {}, "Acht brauchte sie selbst.", 1, 11, "krabbennetz"],
+	"karsk_gurt": ["Gebrauchter Gurt", "guertel", "", 0, 1, 1, {"leben": 6}, {}, "Mit einem Loch, das kein Dorn gemacht hat.", 1, 9, "tauguertel"],
+	"karsk_ring": ["Ring ohne Gravur", "ring", "", 0, 1, 0, {"kritschaden": 5}, {}, "Man sieht noch, wo sie war.", 1, 11, "salzring"],
+}
+## Funde, die es je nach Waffe der Hauptfigur gibt
+const JE_WAFFE := {"bente": {"klinge": "bente_klinge", "dolch": "bente_dolch", "stab": "bente_stab"}, "zoll": {"klinge": "zoll_klinge", "dolch": "zoll_dolch", "stab": "zoll_stab"}}
+## Was ein Boss fallen laesst. Bente gibt ihres im Gespraech her
+const BOSSFUND := {"schlickfresser": "verschluckter_ring", "zoellner": "zoll", "aktenfresser": "aktendeckel", "stimme": "aldis_faden"}
+const WAREN := {"ollo": ["ollo_haube", "ollo_handschuhe", "ollo_kette"], "bente": ["karsk_netz", "karsk_gurt", "karsk_ring"]}
+
 ## Schlichte Stufe-I-Stuecke je Klasse fuer den Anfang
 const START := {
 	"klingenwacht": ["deichschwert", "oelzeug", "wattstiefel"], "schattengaenger": ["muschelmesser", "netzmesser", "oelzeug", "wattstiefel"], "glutweber": ["treibholzstab", "oelzeug", "wattstiefel"],

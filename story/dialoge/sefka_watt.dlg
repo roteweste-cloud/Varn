@@ -7,7 +7,7 @@ sefka: Bevor du fragst: nein, ich habe keine Marke. Und nein, ich gehe nicht zur
 > Geh nach Hause, Sefka. -> ab ! zust sefka -5
 @ja
 sefka: Ich habe schon überlegt, wann du endlich fragst.
-! beitritt sefka
+! beitritt sefka; platz 1
 -> ende
 @ab
 sefka: Das hier ist näher an zu Hause als alles da oben.

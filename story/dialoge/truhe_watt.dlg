@@ -10,6 +10,6 @@ erzaehler: Eine Seekiste, halb im Schlick versunken. Der Deckel ist verkeilt.
 hedda: Bergungsmeisterin. Ich habe das gelernt.
 -> auf
 @auf
-erzaehler: Verquollene Seekarten, ein Beutel mit Münzen, zwei heile Fläschchen. Jemand hatte es eilig und kam trotzdem nicht weit.
-! gold 25; trank 1; xp 8
+erzaehler: Verquollene Seekarten, ein Beutel mit Münzen, ein heiles Fläschchen. Obenauf ein Lotsenmantel, ordentlich gefaltet. Wer es eilig hat, faltet nicht.
+! gold 15; trank 1; xp 8; item lotsenmantel
 -> ende

@@ -11,9 +11,8 @@ erzaehler: Ein Kasten aus Bronze und Mooreiche. Das Siegel des alten Zolls ist u
 @hedda
 {flag:hedda_frei} hedda: Ich schulde niemandem mehr etwas. Das hier wäre das erste Geld seit Jahren, das mir gehört.
 {!flag:hedda_frei} hedda: Du überraschst mich. Das passiert mir selten.
-erzaehler: Gold, Siegelwachs und ein Beil, das Hedda sehr lange ansieht.
-hedda: Das ist meins. Das war schon immer meins.
-! gold 35; item witwenmacher
+erzaehler: Gold, Siegelwachs und ein Schuldschein. Hedda liest den Namen darauf und steckt ihn ein, ohne ihn dir zu zeigen.
+! gold 35
 -> fertig
 @gier
 erzaehler: Das Siegel bricht. Irgendwo jenseits der Mauer schlägt jemand ein Buch auf.
@@ -21,7 +20,7 @@ erzaehler: Das Siegel bricht. Irgendwo jenseits der Mauer schlägt jemand ein Bu
 -> fertig
 @leise
 erzaehler: Der Deckel hebt sich, das Siegel hält. Wer nachzählt, wird eine Kiste zählen.
-! gold 20; item ring_33
+! gold 20
 -> fertig
 @zu
 {!mit:hedda} erzaehler: Ihr lasst die Kiste, wie sie ist. Das Wachs glänzt, als wäre es zufrieden.

@@ -162,8 +162,6 @@ func _gefallen(a: Actor, nr: int) -> void:
 	if a.unit == "zoellner":
 		_schranke(false)
 		for e: Actor in get_tree().get_nodes_in_group("team1"): if e.unit == "buettel" and e != a and not e.is_dead(): e.leide(e.max_hp * 9.0, party.leader(), "zustand")
-		var st: String = {"klinge": "zollhaken", "dolch": "schuldschein", "stab": "lotsenlicht"}[State.held().waffentyp()]
-		if not st in State.einzelstuecke(): add_child.call_deferred(Loot.neu(a.global_position * Vector3(1, 0, 1) + Vector3(0, 0.05, 0), party, Items.einzel(st)))
 		_nachspiel()
 func _nachspiel() -> void:
 	await get_tree().create_timer(2.8).timeout

@@ -9,13 +9,14 @@ erzaehler: Sie lässt den Säbel fallen. Ihre Leute, soweit sie noch stehen, tun
 > Du hättest uns hier begraben. -> tot ! flag bente_tot; zust hedda 2; zust sefka -10
 @gehen
 bente: Einfach so? Du bist zu weich für hier unten. Ich vergesse das nicht. Beides nicht.
-! ereignis bente_weg
+erzaehler: Eine Waffe lässt sie liegen. Vielleicht aus Eile, vielleicht nicht.
+! item bente; ereignis bente_weg
 -> ende
 @hilfe
-bente: Am Markt gibt es einen Steg am Wasser, mit Brettern vernagelt. Ich mache ihn euch auf. Dann schulde ich niemandem mehr etwas, und das ist mir sehr wichtig.
-! ereignis bente_weg
+bente: Am Markt gibt es einen Steg am Wasser, mit Brettern vernagelt. Ich mache ihn euch auf. Dann schulde ich niemandem mehr etwas, und das ist mir sehr wichtig. Hier. Das ist die Anzahlung.
+! item bente; ereignis bente_weg
 -> ende
 @tot
 erzaehler: Es geht schnell. Danach redet eine Weile niemand.
-! gold 30; item schuldschein; ereignis bente_tot
+! gold 20; item bente; ereignis bente_tot
 -> ende

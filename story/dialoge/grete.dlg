@@ -33,8 +33,8 @@ grete: Ist das ... sie ist ganz schleimig. Sie ist wunderschön.
 grete: Ein Wort ist ein Wort. Danke.
 -> schluss
 @schenken
-grete: Einfach so? Dann nehmt wenigstens die Stiefel hier. Die gehörten jemandem, der schneller war als ich.
-! item ebbstiefel
+grete: Einfach so? Dann nimm wenigstens meinen Gurt. Drei Werkzeuge fehlen. Die liegen da, wo ich nicht mehr hingehe.
+! item gretes_gurt
 -> schluss
 @behalten
 grete: Das ist nicht ... Das könnt ihr nicht.

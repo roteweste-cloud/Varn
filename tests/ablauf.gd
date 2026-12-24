@@ -4,7 +4,7 @@ const DP := {Vector2.LEFT: JOY_BUTTON_DPAD_LEFT, Vector2.RIGHT: JOY_BUTTON_DPAD_
 var foto := ""
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS; Save.probe_ordner()
-	var a := OS.get_cmdline_user_args(); if a.size() > 0: foto = a[0]; get_window().size = Vector2i(1280, 800)
+	var a := OS.get_cmdline_user_args(); if a.size() > 0 and "/" in a[0]: foto = a[0]; get_window().size = Vector2i(1280, 800)
 	_start.call_deferred()
 ## Selbst nicht die aktuelle Szene sein, sonst raeumt der Szenenwechsel den Test weg.
 func _start() -> void: reparent(get_tree().root); get_tree().current_scene = null; _lauf()
@@ -59,7 +59,13 @@ func _rede(wunsch: Array) -> int:
 		await _knopf(JOY_BUTTON_A)
 	return n
 func _lauf() -> void:
-	if "ende" in OS.get_cmdline_user_args(): State.neues_spiel("schattengaenger", 1); Gebiete.lade(); await _da("markt"); await _einstellungen(); await _finale(); Save.probe_weg(); fertig("ENDE"); return
+	# Drei unabhaengige Teile, damit sie gleichzeitig laufen koennen: anfang, stand, ende. Ohne Angabe alle nacheinander
+	var a := OS.get_cmdline_user_args(); var teile := ["anfang", "stand", "ende"].filter(func(x: String) -> bool: return x in a); if teile.is_empty(): teile = ["anfang", "stand", "ende"]
+	if "anfang" in teile: await _anfang()
+	if "stand" in teile: await _stand()
+	if "ende" in teile: State.kapitel = "weite"; State.neues_spiel("schattengaenger", 1); Gebiete.lade(); await _da("markt"); await _einstellungen(); await _finale()
+	Save.probe_weg(); fertig("ABLAUF " + "+".join(teile))
+func _anfang() -> void:
 	get_tree().change_scene_to_file("res://ui/title.tscn"); await _w(10)
 	ok(szene() is Ui and szene().hots.size() == 4, "Titel ohne Spielstand: Neues Spiel, Einstellungen, Neuigkeiten, Beenden"); await _foto("titel"); await _neuigkeiten(szene(), "t2")
 	ok(await _zu(szene(), "t0"), "Neues Spiel waehlbar")
@@ -74,11 +80,11 @@ func _lauf() -> void:
 	ok(State.held().klasse == "schattengaenger" and State.flags.has("marke") and szene().party.members.size() == 1 and szene().party.leader().hero == State.held(), "Figur ist Schattengaenger"); ok(int(State.held().attr.gewandt) > int(Abilities.KLASSEN.schattengaenger.attr.gewandt), "Antworten zaehlen als Attribute"); await _foto("held")
 	# Baum: ersten Weg lernen
 	await _knopf(JOY_BUTTON_BACK); var me: Menu = szene().hud.menu; ok(me.offen and me.reiter == 0 and get_tree().paused, "Gruppenmenue offen, Spiel steht"); await _w(10)
-	var frei := State.held().punkte_frei(); var gross := State.held().baum.size()
-	for i in 3: await _knopf(JOY_BUTTON_DPAD_UP); await _w(4)
+	ok(State.held().punkte_frei() == 0, "Der Prolog beginnt ohne Punkte"); State.oeffne_platz(1); var frei := State.held().punkte_frei(); var gross := State.held().baum.size()
+	for i in 2: await _knopf(JOY_BUTTON_DPAD_UP); await _w(4)
 	await _knopf(JOY_BUTTON_A); var kosten := frei - State.held().punkte_frei()
-	ok(kosten > 0 and State.held().baum.size() == gross + kosten, "Weg im Baum gelernt (%d Punkte)" % kosten); await _foto("baum_neu")
-	await _ausbau(me); await _ausruestung(me)
+	ok(kosten > 0 and State.held().baum.size() == gross + kosten, "Weg im Baum gelernt (%d Punkte, %s)" % [kosten, me.baum.ziel]); ok(kosten == 3 and State.held().belegung.has("skill1") and State.held().bekannt().size() == 3, "Drei Punkte reichen genau fuer die erste Faehigkeit, sie liegt auf dem neuen Platz"); await _foto("baum_neu")
+	await _ausruestung(me)
 	await _knopf(JOY_BUTTON_B); ok(not me.offen and not get_tree().paused, "Menue zu, Spiel laeuft")
 	# Haendler, Beitritt, Treppe
 	ok(await _gehe("Mit dem Händler sprechen"), "Weg zu Ollo"); await _knopf(JOY_BUTTON_A); await _rede(["Zeig mir"]); await _w(10); var ha: Handel = szene().hud.handel; ok(ha.offen, "Laden offen"); await _foto("laden_ollo")
@@ -88,10 +94,11 @@ func _lauf() -> void:
 	ok(szene().party.members.size() == 2 and not szene().party.in_fight(), "Zu zweit im Watt, noch ruhig")
 	# Zurueck und wieder hin: Gegner und Figuren bleiben stimmig
 	ok(await _gehe("Die Ebbtreppe hinauf"), "Weg zurueck"); await _knopf(JOY_BUTTON_A); await _rede(["inauf", "urück", "Ja"]); ok(await _da("kai"), "Wieder am Kai"); await _w(60); ok(szene().party.leader().flach(szene().tore.treppe) < 3.0, "Ankunft an der Treppe"); ok(not szene()._npcs.has("bente") and not szene()._npcs.has("hedda"), "Karsk ist unten, Hedda in der Gruppe")
-	# Ab hier der Markt mit dem fertigen Trupp
-	State.neues_spiel("schattengaenger", 1); Gebiete.lade(); ok(await _da("markt"), "Markt geladen")
-	# Gespraech und Beitritt
-	me = szene().hud.menu; ok(await _gehe("Mit dem Mönch sprechen"), "Weg zu Iven"); ok(not szene().party.in_fight() and not State.flags.has("markt_tot0"), "Bis zu Iven bleibt es ruhig"); await _knopf(JOY_BUTTON_A); ok(Game.talking, "Gespraech laeuft"); await _foto("iven")
+## Der Markt mit einem fertigen Trupp nach den Regeln der spaeteren Kapitel: Ausbau, Gespraech, Rast, Speichern, Titel, Laden, Niederlage
+func _stand() -> void:
+	State.kapitel = "weite"; State.neues_spiel("schattengaenger", 1); Gebiete.lade(); ok(await _da("markt"), "Markt geladen")
+	var me: Menu = szene().hud.menu; var n := 0; await _knopf(JOY_BUTTON_BACK); await _w(10); await _ausbau(me); await _knopf(JOY_BUTTON_B)
+	ok(await _gehe("Mit dem Mönch sprechen"), "Weg zu Iven"); ok(not szene().party.in_fight() and not State.flags.has("markt_tot0"), "Bis zu Iven bleibt es ruhig"); await _knopf(JOY_BUTTON_A); ok(Game.talking, "Gespraech laeuft"); await _foto("iven")
 	n = await _rede(["Wunden", "Einverstanden"]); await _w(20)
 	ok(n < 80 and not Game.talking, "Gespraech endet (%d Tastendruecke)" % n); ok("iven" in State.gruppe and szene().party.members.size() == 4, "Iven kaempft mit"); ok(State.quests.get("lichter", 0) == 1, "Auftrag Laternen")
 	ok(get_tree().get_nodes_in_group("team1").all(func(e: Actor) -> bool: return (is_equal_approx(e.staerke_f, 1.55 * szene().stufe_f) or is_equal_approx(e.staerke_f, 1.55 * szene().stufe_f * szene().rudel_f)) and is_equal_approx(e.max_hp, roundf(Abilities.UNITS[e.unit].hp * e.staerke_f)) and e.hp == e.max_hp), "Gegner ziehen beim Beitritt nach"); ok(get_tree().get_nodes_in_group("team1").filter(func(e: Actor) -> bool: return e.unit == "wattling").size() == 2, "Wattlinge kommen zu zweit")
@@ -114,8 +121,6 @@ func _lauf() -> void:
 	# Niederlage: Tafel, A laedt den letzten Stand
 	var stand: String = Save.daten("auto").gebiet; for a: Actor in szene().party.members.duplicate(): a.leide(99999.0, a, "zustand")
 	ok(await _bis(func() -> bool: return szene().hud.banner != "", 400), "Tafel nach der Niederlage"); await _foto("niederlage"); await _knopf(JOY_BUTTON_A); await _w(5); ok(await _da(stand), "Letzter Stand geladen"); ok(szene().party.members.all(func(m: Actor) -> bool: return not m.is_dead()), "Alle stehen wieder")
-	await _einstellungen(); await _finale()
-	Save.probe_weg(); fertig("ABLAUF")
 ## Versionsverlauf oeffnen, angebotenes Update zeigen, blaettern, schliessen
 func _neuigkeiten(u: Ui, id: String) -> void:
 	var ne: Neuigkeiten = u._news; ok(await _zu(u, id), "Neuigkeiten waehlbar"); await _knopf(JOY_BUTTON_A); await _w(5); ok(ne.offen and Update.version() in ne._blatt.get_parsed_text(), "Neuigkeiten offen, aktuelle Version steht drin"); await _foto("neuigkeiten_" + id)

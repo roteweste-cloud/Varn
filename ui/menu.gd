@@ -29,7 +29,9 @@ var _nachricht_t := 0.0
 
 func _ready() -> void:
 	super(); visible = false; baum = TreeView.new(); add_child(baum); baum.visible = false; _k.namen = true; _k.visible = false; add_child(_k); _blatt.visible = false; add_child(_blatt); _news.im_spiel = true; add_child(_news); _figur = Figurbild.new(); add_child(_figur); add_child(ausbau); baum.ausbauen.connect(_baue_aus)
-func _baue_aus(s: String) -> void: ausbau.oeffne(h(), s, am_lager)
+func _baue_aus(s: String) -> void:
+	if not Kapitel.wert("ausbau"): Sfx.ui("nein"); return
+	ausbau.oeffne(h(), s, am_lager)
 
 func oeffne(r: int, lager := false, figur := -1) -> void:
 	_kz = 0.0; reiter = r; am_lager = lager; offen = true; visible = true; Game.menu_open = true; fokus = ""; _frage = ""; wer = clampi(wer if figur < 0 else figur, 0, State.gruppe.size() - 1); Sfx.ui("pause")
@@ -95,7 +97,7 @@ func _draw() -> void:
 		KARTE: _karte()
 		SYSTEM: _system()
 	draw_rect(Rect2(0, size.y - 48, size.x, 48), Color(0, 0, 0, 0.35)); ranke(size.y - 50.0)
-	var hin: Array = [[["interact", "Ausbauen" if reiter == 0 and baum.ausbaubar() != "" else "Lernen"], ["m_x", "Belegen"], ["m_y", "Vergessen" + ("" if am_lager else " (5 Gold)")], ["RS" if Game.using_pad else "Rad", "Zoom"]], [["interact", "Wählen"], ["m_x", "Ausbauen"]], _beutelhinweise(), [["interact", "Weiter"], ["m_x", "Zurück"], ["m_y", "Regel löschen"]], [["RS" if Game.using_pad else "Rad", "Blättern"]] if _blatt.blaettert() else [], [["LS" if Game.using_pad else "WASD", "Verschieben"], ["RS" if Game.using_pad else "Rad", "Zoom"]], [["interact", "Wählen"]]][reiter]
+	var hin: Array = [[["interact", "Ausbauen" if reiter == 0 and baum.ausbaubar() != "" else "Lernen"], ["m_x", "Belegen"], ["m_y", "Vergessen" + ("" if am_lager else " (5 Gold)")], ["RS" if Game.using_pad else "Rad", "Zoom"]], [["interact", "Wählen"]] + ([["m_x", "Ausbauen"]] if Kapitel.wert("ausbau") else []), _beutelhinweise(), [["interact", "Weiter"], ["m_x", "Zurück"], ["m_y", "Regel löschen"]], [["RS" if Game.using_pad else "Rad", "Blättern"]] if _blatt.blaettert() else [], [["LS" if Game.using_pad else "WASD", "Verschieben"], ["RS" if Game.using_pad else "Rad", "Zoom"]], [["interact", "Wählen"]]][reiter]
 	if fokus in ["vMusik", "vKlang"]: hin = [["interact", "Lauter"], ["m_x", "Leiser"]]
 	hinweise(Vector2(24, size.y - 18), hin + [["dodge" if Game.using_pad else "menu", "Schließen"]])
 	if _nachricht_t > 0.0: rechts(Vector2(size.x - 24, size.y - 18), _nachricht, 19, GOLD)
@@ -132,11 +134,13 @@ func _faehigkeiten() -> void:
 		if an: _slot = s
 		reihe(r, an, s == _slot); var id: String = q.belegung.get(s, ""); var m := Rect2(r.position + Vector2(12, r.size.y * 0.5 - 35), Vector2(70, 70)); platz(m, 2 if s == "ult" else -1)
 		if id != "": Icons.zeichne(self, m.get_center(), Abilities.D[id], Color.WHITE, 1.22); _ausbaumarke(q, id, m); zeig = id if an else zeig
+		elif Kapitel.platz_offen(s) and Stil.kachel(self, "leer", m.get_center(), 57, Color(0.8, 0.8, 0.8)): pass
 		elif not Stil.kachel(self, "gesperrt", m.get_center(), 57, Color(0.8, 0.8, 0.8)): symbol("schloss", m.get_center(), 34, Color(0.5, 0.5, 0.5, 0.6))
-		kurz(r.position + Vector2(96, r.size.y * 0.5 - 4), Abilities.D[id].name if id != "" else "leer", 21, (Color(1.0, 0.90, 0.66) if an else BONE) if id != "" else MATT, 230); var b := taste_(r.position + Vector2(96, r.size.y * 0.5 + 6), taste(s), 23); text(r.position + Vector2(104 + b, r.size.y * 0.5 + 23), PLATZ[s], 16, MATT)
+		kurz(r.position + Vector2(96, r.size.y * 0.5 - 4), Abilities.D[id].name if id != "" else ("frei" if Kapitel.platz_offen(s) else "noch verschlossen"), 21, (Color(1.0, 0.90, 0.66) if an else BONE) if id != "" else MATT, 230); var b := taste_(r.position + Vector2(96, r.size.y * 0.5 + 6), taste(s), 23); text(r.position + Vector2(104 + b, r.size.y * 0.5 + 23), PLATZ[s], 16, MATT)
 	var liste: Array = q.bekannt().filter(func(x: String) -> bool: return q.passt(_slot, x))
 	titel_(Vector2(392, 138), PLATZ[_slot], 20); trenner(Vector2(384, 152), 410)
-	if liste.is_empty(): absatz(Vector2(392, 166), "Noch nichts Passendes gelernt. Fähigkeiten liegen im Baum als große Quadrate, ultimative am Ende eines Pfads.", 18, MATT, 400)
+	if not Kapitel.platz_offen(_slot): absatz(Vector2(392, 166), "Dieser Platz öffnet sich erst, wenn eure Geschichte weitergeht.", 18, MATT, 400)
+	elif liste.is_empty(): absatz(Vector2(392, 166), "Noch nichts Passendes gelernt. Fähigkeiten liegen im Baum als große Quadrate, ultimative am Ende eines Pfads.", 18, MATT, 400)
 	for i in liste.size():
 		var id: String = liste[i]; var r := Rect2(384, 168 + i * 66, 410, 60); var slot := _slot; var da: bool = q.belegung.get(_slot, "") == id
 		var an := feld("l%d" % i, r, func() -> void: q.belege(slot, id); Sfx.ui("befehl"); State.geaendert.emit(); fokus = "p" + slot, _baue_aus.bind(id))
@@ -147,7 +151,7 @@ func _faehigkeiten() -> void:
 		var a := q.wirksam(zeig); var w := k.size.x - 48; var x := k.position.x + 24; var u := Rect2(x + w * 0.5 - 62, k.position.y + 26, 124, 124); platz(u, 2 if a.has("ult") else -1); Icons.zeichne(self, u.get_center(), a, Color.WHITE, 2.15); var y := u.end.y + 40
 		titel_(Vector2(x, y), a.name, 24 if titelschrift.get_string_size(a.name, 0, -1, 24).x < w else 19, GOLD, w); trenner(Vector2(x, y + 16), w); y += 30; y += absatz(Vector2(x, y), a.desc, 20, BONE, w) + 10
 		for z: String in Texts.faehigkeit(a, q.blatt().base): y += absatz(Vector2(x, y), z, 18, TEAL, w) + 3
-		if Ausbau.hat(zeig):
+		if Ausbau.hat(zeig) and Kapitel.wert("ausbau"):
 			var n := q.ausbau_punkte(zeig); var hz := 96.0; if y + 20.0 < k.end.y - hz: y = k.end.y - hz
 			trenner(Vector2(x, y), w); text(Vector2(x, y + 32), "Ausbau: %s" % ("noch keine Punkte" if n == 0 else "%d Punkte" % n), 18, GOLD if n > 0 else MATT); var b := taste_(Vector2(x, y + 44), taste("m_x"), 25); text(Vector2(x + b + 10, y + 62), "Ausbauen", 18, BONE)
 

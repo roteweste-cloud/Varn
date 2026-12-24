@@ -15,6 +15,7 @@ static func ankauf(it: Dictionary) -> int: return maxi(roundi(float(it.wert) * 0
 func oeffne(w: String, p: Party) -> void:
 	wer = w; _p = p; offen = true; visible = true; Game.menu_open = true; fokus = ""; _roll = 0; _fuer = -1; _ab = Engine.get_process_frames() + 2; Sfx.ui("pause")
 	if State.waren.has(w): return
+	if not Kapitel.wert("zufall"): State.waren[w] = Items.Dinge.WAREN[w].map(Items.einzel); return
 	# Jede Art hoechstens einmal, nur Waffen auch mehrfach
 	var li := []; while li.size() < int(LEUTE[w][2]):
 		var arten := li.map(func(q: Dictionary) -> String: return q.slot); var it := Items.wuerfle(State.rng, State.held().stufe() + 1, State.waffentypen(), 40.0, false, State.einzelstuecke() + li.map(func(q: Dictionary) -> String: return q.get("einzel", "")), arten.filter(func(s: String) -> bool: return s != "waffe" or arten.count(s) > 1))

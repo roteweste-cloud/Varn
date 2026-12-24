@@ -2,13 +2,15 @@ extends "res://tests/pruefer.gd"
 ## Setzt jede einzelne Faehigkeit in einer leeren Arena ein und prueft ihre Wirkung. Danach jeder besondere Knoten im Gefecht.
 var held: Actor
 func _ready() -> void:
+	State.kapitel = "weite"
 	Save.probe_ordner(); var b := StaticBody3D.new(); var c := CollisionShape3D.new(); c.shape = WorldBoundaryShape3D.new(); b.add_child(c); add_child(b)
 	var teil := 0; var a := OS.get_cmdline_user_args(); if a.size() > 0: teil = int(a[0])
 	var kl: Array = PathsHero.D.keys() + PathsParty.D.keys()
-	for i in kl.size():   # Teile 0 bis 2: Klassen, 3 bis 5: deren Umwandlungen
-		if i % 3 == teil: await _klasse(kl[i])
-		if i % 3 == teil - 3: await _ausbau(kl[i])
-	if teil == 0: await _dinge(); await _gegner()
+	# Teile 0 bis 6: Klassen, 7 bis 13: deren Umwandlungen, 14: Dinge und Gegner. tools/tests.sh verteilt sie
+	assert(kl.size() == 7)
+	if teil < 7: await _klasse(kl[teil])
+	elif teil < 14: await _ausbau(kl[teil - 7])
+	else: await _dinge(); await _gegner()
 	Save.probe_weg(); fertig("KAMPF %d" % teil)
 
 func _figur(kl: String) -> Hero:

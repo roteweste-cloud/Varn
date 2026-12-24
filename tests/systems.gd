@@ -1,7 +1,7 @@
 extends "res://tests/pruefer.gd"
 ## Baum, Fortschritt, Beute, Speichern, Gespraeche. Ohne Szene.
 func _ready() -> void:
-	await get_tree().process_frame; Save.probe_ordner(); baeume(); held(); ausbau(); beute(); zusatzwerte(); anlegen(); umwandeln(); speichern(); anfang(); gespraeche(); dabei(); tasten(); ausgaenge(); updates(); oberflaeche(); karten_passen(); karte(); Save.probe_weg(); fertig("SYSTEME")
+	await get_tree().process_frame; Save.probe_ordner(); prolog(); State.kapitel = "weite"; baeume(); held(); ausbau(); beute(); zusatzwerte(); anlegen(); umwandeln(); speichern(); anfang(); gespraeche(); dabei(); tasten(); ausgaenge(); updates(); oberflaeche(); karten_passen(); karte(); Save.probe_weg(); fertig("SYSTEME")
 
 func baeume() -> void:
 	var skills := {}
@@ -42,12 +42,39 @@ func _nimm_alle(a: Hero, ziele: Array) -> bool:
 	for z: String in ziele: gut = z in a.baum or a.nimm(z)
 	return gut
 
+## Der Prolog: genau 15 Punkte, vier Faehigkeiten, kein Ausbau, der aeussere Baum im Nebel, feste Funde
+func prolog() -> void:
+	ok(State.kapitel == "prolog", "Das Spiel beginnt im Prolog"); State.neuer_anfang()
+	for k: String in Abilities.KLASSEN:
+		State.neuer_anfang(); State.setze_klasse(k); State.aufnehmen("sefka"); var h := State.held(); var s: Hero = State.helden.sefka
+		ok(h.punkte_frei() == 0 and h.bekannt().size() == 2 and h.belegung.size() == 2, k + ": beginnt mit zwei Faehigkeiten und ohne Punkte"); ok(s.punkte_frei() == 0 and s.bekannt().size() == 2, "Sefka ebenso")
+		State.gib_xp(Hero.schwellen()[1]); ok(h.punkte_frei() == 3 and not h.nimm("a0_s1") and h.gesperrt("a0_s1") == "platz", k + ": ohne Platz keine Faehigkeit"); ok(h.gesperrt("a0_l5") == "platz", "Auch nicht auf dem Weg nach draussen"); ok(h.nimm("a1_2") and h.punkte_frei() == 1, "Passive gehen immer")
+		State.oeffne_platz(1); State.oeffne_platz(1); ok(State.plaetze == 1 and h.punkte_frei() == 4 and s.punkte_frei() == 6, "Ein Platz bringt drei Punkte, nur einmal"); ok(h.nimm("a1_s1") and h.belegung.has("skill1") and not h.nimm("a0_s1"), "Eine Faehigkeit, keine zweite")
+		State.oeffne_platz(2); State.gib_xp(99999); ok(h.stufe() == 4 and h.punkte_gesamt() == 15 and s.punkte_gesamt() == 15, k + ": 15 Punkte am Ende, sind %d" % h.punkte_gesamt()); ok(h.nimm("a0_s1") and h.belegung.has("skill2") and not h.nimm("a2_s1") and h.bekannt().size() == 4, "Vier Faehigkeiten, keine fuenfte")
+		ok(not h.belege("skill3", h.belegung.skill1) and h.belege("skill2", h.belegung.skill1), "Nur offene Plaetze"); ok(not h.baue_aus(h.belegung.attack, "a0") and h.ausbau.is_empty(), "Ausbau bleibt zu"); ok(h.gesperrt("a0_s3") == "nebel" and h.gesperrt("a0_l18") == "nebel", "Aussen liegt Nebel")
+		State.aufnehmen("maren"); ok(State.helden.maren.punkte_gesamt() == 15 and State.helden.maren.bekannt().size() == 4 and State.helden.maren.punkte_frei() >= 0, "Maren kommt gleich stark")
+		h.vergiss_alles(); ok(h.nimm("a0_s2") == (h.gelernt(h.tree().weg(h.baum, "a0_s2")) <= 2), "Zweite Faehigkeit eines Pfads in Reichweite")
+		var d: Dictionary = JSON.parse_string(JSON.stringify(State.to_dict())); var vor := str(h.belegung) + str(h.baum); ok(State.from_dict(d) and State.kapitel == "prolog" and State.plaetze == 2 and str(State.held().belegung) + str(State.held().baum) == vor, k + ": Prolog uebersteht das Laden")
+	# Funde: vollstaendig, schwach, tragbar, jedes nur einmal
+	var legendaer := 0; State.neuer_anfang(); State.aufnehmen("sefka")
+	for id: String in Items.Dinge.FUNDE:
+		var it := Items.einzel(id); _ding(it); legendaer += int(int(it.rar) == 3); ok(it.tier <= 3 and Items.spruch(it) != "" and not "–" in Items.spruch(it), id + ": schwach und mit Spruch"); ok(ResourceLoader.exists("res://art/ui/ding/%s.png" % Items.bild(it)) or ResourceLoader.exists("res://art/ui/ding/%s.webp" % Items.bild(it)), id + ": Bild " + Items.bild(it))
+		ok(["held", "sefka"].any(func(u: String) -> bool: return Abilities.KLASSEN.keys().any(func(k: String) -> bool: return Items.passt(it, Hero.neu(u, k if u == "held" else "")))), id + ": jemand traegt es")
+	ok(legendaer == 1, "Genau ein legendaeres Stueck"); for q: Dictionary in Items.Dinge.JE_WAFFE.values(): for w: String in q: ok(Items.Dinge.FUNDE.has(q[w]) and Items.Dinge.FUNDE[q[w]][2] == w, "Fund je Waffe " + w)
+	State.gib_stueck("zoll"); State.gib_stueck("zoll"); ok(State.beutel.size() == 1 and State.beutel[0].einzel == "zoll_klinge", "Fund passt zur Waffe und kommt einmal")
+	State.gib_stueck("splitter"); ok(State.anlegen(State.held(), 1), "Splitter anlegen"); State.wandle_stueck("splitter", "siebenklang"); ok(State.held().ausr.relikt.einzel == "siebenklang" and State.held().extra().bei.size() == 1 and State.beutel.size() == 1, "Der Splitter erwacht dort, wo er steckt")
+	for f: String in DirAccess.get_files_at("res://story/dialoge"):
+		for w: String in ["item ", "wird "]:
+			for m: PackedStringArray in [FileAccess.get_file_as_string("res://story/dialoge/" + f).split(w)]: for i in range(1, m.size()): var id := m[i].get_slice(";", 0).get_slice("\n", 0).get_slice(" ", 0); if Items.EINZEL.has(id): ok(false, f + ": altes Einzelstueck " + id)
+	for q: String in Quests.D: var l: Dictionary = Quests.D[q].get("lohn", {}); ok(not l.has("punkt") and (not l.has("item") or Items.Dinge.FUNDE.has(l.item)), q + ": Lohn passt zum Prolog")
+	for w: String in Items.Dinge.WAREN: ok(Items.Dinge.WAREN[w].size() == 3, w + ": drei Waren")
+
 func held() -> void:
 	var h := Hero.neu("held", "klingenwacht"); var t := h.tree()
 	ok(h.punkte_frei() == 8, "8 Startpunkte"); ok(h.nimm("a0_s1"), "Weg zur ersten Faehigkeit"); ok(h.punkte_frei() == 5, "3 Punkte verbraucht"); ok(h.belegung.get("skill1", "") == "kielwasser", "neue Faehigkeit wird belegt")
 	ok(not h.nimm("a0_s3"), "zu weit ohne Punkte"); ok(h.punkte_frei() == 5, "Fehlversuch kostet nichts")
 	ok(not h.vergiss("a0_1"), "Stamm haengt an anderem"); ok(h.vergiss("a0_s1"), "Ende laesst sich vergessen"); ok(not h.belegung.has("skill1"), "vergessene Faehigkeit verlaesst den Platz")
-	var r := h.gib_xp(Hero.SCHWELLEN[1] / Hero.JE_STUFE + 1); ok(r.punkte == 1 and r.stufen == 0, "Punkt schon vor dem Aufstieg")
+	var r := h.gib_xp(Hero.schwellen()[1] / int(Kapitel.wert("je_stufe")) + 1); ok(r.punkte == 1 and r.stufen == 0, "Punkt schon vor dem Aufstieg")
 	h.gib_xp(99999); ok(h.stufe() == 6, "Hoechststufe"); ok(h.attr_frei == 5, "Attributpunkte"); var ges := h.punkte_gesamt(); ok(ges == 43, "43 Punkte aus Stufen, sind %d" % ges); h.bonus_punkte = 2; ok(h.punkte_gesamt() == 45, "45 Punkte im Prolog")
 	# Wunsch des Nutzers: ein Endskill ODER eine tiefe Kombination, nie alles
 	for k: String in PathsHero.D.keys() + PathsParty.D.keys():
@@ -258,11 +285,11 @@ func speichern() -> void:
 func anfang() -> void:
 	State.neuer_anfang(1); ok(State.gebiet == "kai" and State.gruppe == ["held"] and State.quests.is_empty(), "Neubeginn allein am Kai")
 	State.flags["plus_kraft"] = 1; State.flags["plus_zaeh"] = 1; State.setze_klasse("glutweber"); var kl: Dictionary = Abilities.KLASSEN.glutweber.attr
-	ok(State.held().klasse == "glutweber" and int(State.held().attr.kraft) == int(kl.kraft) + 1 and int(State.held().attr.zaeh) == int(kl.zaeh) + 1, "Antworten werden Attribute"); ok(State.held().punkte_frei() == Hero.START_PUNKTE and State.held().ausr.keys().size() >= 0, "Punkte frei")
+	ok(State.held().klasse == "glutweber" and int(State.held().attr.kraft) == int(kl.kraft) + 1 and int(State.held().attr.zaeh) == int(kl.zaeh) + 1, "Antworten werden Attribute"); ok(State.held().punkte_frei() == int(Kapitel.wert("start")) and State.held().ausr.keys().size() >= 0, "Punkte frei")
 	var d := State.to_dict().duplicate(true); d.gebiet = "watt"; d.platz = {"x": 3.0, "z": 1.0}; ok(State.from_dict(JSON.parse_string(JSON.stringify(d))) and State.gebiet == "watt" and State.held().klasse == "glutweber", "Gebiet wird geladen")
 	State.neues_spiel("klingenwacht", 1, true); d = State.to_dict().duplicate(true); d.version = 1; d.erase("gebiet"); d.erase("waren"); d.quests = {"markt": 2}; d.flags = {"tot0": 1, "tot9": 1, "licht1": 1}; ok(State.from_dict(JSON.parse_string(JSON.stringify(d))), "Stand aus 0.2.0 laedt")
 	ok(State.gebiet == "markt" and not State.flags.has("tot0") and State.flags.has("licht1") and State.quests.get("markt", 0) == 1, "Stand aus 0.2.0 landet im neuen Markt")
-	for q: String in Quests.D: var x: Dictionary = Quests.D[q]; ok(x.kurz.size() == x.stufen.size() - 1, q + ": Kurztext je offener Stufe"); ok(not x.lohn.has("item") or Items.EINZEL.has(x.lohn.item), q + ": Lohn gibt es")
+	for q: String in Quests.D: var x: Dictionary = Quests.D[q]; ok(x.kurz.size() == x.stufen.size() - 1, q + ": Kurztext je offener Stufe"); ok(not x.lohn.has("item") or Items.gibt_es(x.lohn.item), q + ": Lohn gibt es")
 	for g: String in Gebiete.D: ok(ResourceLoader.exists(Gebiete.D[g].szene), g + ": Szene")
 
 ## Gefaehrten sprechen nur, wenn sie dabei sind. Ausnahme: ihr eigenes Kennenlernen.

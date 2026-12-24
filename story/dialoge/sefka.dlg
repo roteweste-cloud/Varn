@@ -31,7 +31,7 @@ hedda: Sie geht so oder so. Mit uns kommt sie vielleicht auch zurück.
 -> wahl
 @ja
 sefka: Gut. Ich hätte dich sonst verfolgt.
-! beitritt sefka
+! beitritt sefka; platz 1
 -> ende
 @ab
 sefka: Wie du willst. Ich kenne noch einen anderen Weg nach unten. Er ist nur kälter.

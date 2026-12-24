@@ -165,8 +165,7 @@ func _besiegt() -> void:
 	State.flags[_tot(20)] = 1; State.gib_xp(120)
 	for e: Actor in get_tree().get_nodes_in_group("team1"): if e != boss and not e.is_dead(): e.leide(e.max_hp * 9.0, party.leader(), "zustand")
 	boss.alert = false; boss.brain.queue_free(); boss.brain = null; boss.remove_from_group("team1"); boss.wish = Vector3.ZERO; _schranke(false); Game.shake = 0.5; Sfx.play("zerfall", boss.global_position)
-	if not "siebenschlag" in State.einzelstuecke() and State.held().waffentyp() == "klinge": add_child(Loot.neu(MITTE + Vector3(2, 0.05, 1), party, Items.einzel("siebenschlag")))
-	for i in 6: add_child(Loot.neu(MITTE + Vector3(-3.0 + i * 1.3, 0.05, 2.4), party, Items.wuerfle(State.rng, State.held().stufe(), State.waffentypen(), 60.0, true, State.einzelstuecke())))
+	if not "aldis_faden" in State.einzelstuecke(): add_child(Loot.neu(MITTE + Vector3(1.0, 0.05, 1.6), party, Items.einzel("aldis_faden")))
 	await get_tree().create_timer(1.6).timeout
 	while Game.talking or party.in_fight(): await get_tree().process_frame
 	if _over: return

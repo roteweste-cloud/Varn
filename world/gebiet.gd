@@ -484,7 +484,12 @@ func _beute(a: Actor, f: float) -> void:
 	var stark: bool = a.d.get("boss", false); var am := a.global_position; am.y = _grund(am.x, am.z) + 0.05; var fund := 0.0; var gf := 1.0
 	var viele := 0.5 if a.d.get("eigen", {}).has("schwarm") else 1.0
 	for m in party.members: fund += m.hero.mod("fund"); gf += m.hero.mod("gold") / 100.0
-	for i in (6 if stark else (1 if State.rng.randf() < 0.58 * (1.0 + fund / 100.0) * viele else 0)):
+	if not Kapitel.wert("zufall"):
+		# Der Prolog wuerfelt nicht: Bosse tragen genau ein festes Stueck, alle anderen hoechstens einen Trank
+		var fest := Items.fuer_held(Items.Dinge.BOSSFUND.get(a.unit, ""), State.held())
+		if stark and f <= 1.3 and fest != "" and not fest in State.einzelstuecke(): add_child.call_deferred(Loot.neu(am, party, Items.einzel(fest)))
+		elif not stark and State.traenke < 5 and State.rng.randf() < float(Kapitel.wert("trank")) * viele: State.traenke += 1; Game.message.emit("Ein heiler Trank", Hud.TEAL)
+	else: for i in (6 if stark else (1 if State.rng.randf() < 0.58 * (1.0 + fund / 100.0) * viele else 0)):
 		var w := TAU * i / 6.0 + 0.5; add_child.call_deferred(Loot.neu(am + Vector3(cos(w), 0, sin(w)) * (1.3 if stark else 0.2), party, Items.wuerfle(State.rng, State.held().stufe(), State.waffentypen(), fund, stark, State.einzelstuecke())))
 	if stark or State.rng.randf() < 0.4 * viele: add_child.call_deferred(Loot.neu(am + Vector3(0.4, 0, -0.4), party, {}, roundi(State.rng.randf_range(3, 8) * f * gf * (5.0 if stark else 1.0))))
 

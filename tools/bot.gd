@@ -37,7 +37,7 @@ func _ready() -> void:
 	# Fertiger Aufbau zum Pruefen spaeter Stufen: --stufe 6 verteilt alle Punkte Richtung Endfaehigkeit eines Pfads.
 	var si := a.find("--stufe")
 	if si >= 0:
-		State.gib_xp(Hero.SCHWELLEN[int(a[si + 1]) - 1])
+		State.gib_xp(Hero.schwellen()[mini(int(a[si + 1]), Hero.schwellen().size()) - 1])
 		for h: Hero in State.helden.values() if not "--nackt" in a else []:
 			var pf := hash(h.unit) % h.tree().pfade.size() if not "--pfad" in a else int(a[a.find("--pfad") + 1]) % h.tree().pfade.size()
 			h.vergiss_alles(); h.nimm("a%d_s3" % pf)

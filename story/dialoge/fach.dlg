@@ -15,5 +15,5 @@ sefka: Nein. Sie ist verpfändet. Ich weiß noch nicht, ob das besser ist.
 {mit:sefka} sefka: Dann gehen wir jetzt schneller.
 -> nehmen
 @nehmen
-! flag maren_spur; item mutters_eisen; quest mutter 1; xp 15
+! flag maren_spur; item marens_harpune; quest mutter 1; xp 15
 -> ende

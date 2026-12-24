@@ -35,5 +35,5 @@ nele: Man kann sie sehen. Man kann sie von überall sehen, oder?
 > Ich hoffe es. -> lohn
 @lohn
 nele: Dann kriegst du das hier. Das hat Papa im Watt gefunden. Er hat gesagt, es bringt Glück, aber er hat es nie mitgenommen.
-! item ebbstiefel; quest kerze 3
+! item jontes_stiefel; quest kerze 3
 -> ende

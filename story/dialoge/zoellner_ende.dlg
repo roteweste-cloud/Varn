@@ -15,5 +15,5 @@ erzaehler: Die nächste Seite fehlt. Der Riss ist nicht alt.
 @zu
 {mit:hedda & !flag:hedda_frei} hedda: Nimm es mit. Pell soll sehen, wie so etwas ausgeht.
 {mit:hedda & flag:hedda_frei} hedda: Ein Buch weniger auf der Welt. Damit kann ich leben.
-! flag zollbuch; quest markt 2
+! flag zollbuch; quest markt 2; wird splitter siebenklang
 -> ende

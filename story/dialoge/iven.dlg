@@ -32,11 +32,11 @@ iven: Ich kann heilen. Das geht auch ohne Glauben, stellt sich heraus. Nehmt mic
 > Nein. -> ab
 @ja
 iven: Danke. Und wer blutet, sagt Bescheid. Tapferkeit hält keinen Verband.
-! beitritt iven
+! beitritt iven; platz 2
 -> ende
 @ja_hart
 iven: Später. Ein großes Wort für eine Nacht mit sechs Stunden.
-! beitritt iven
+! beitritt iven; platz 2
 -> ende
 @ab
 iven: Wie ihr meint. Ich bin hier, bis das Wasser kommt.

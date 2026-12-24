@@ -10,7 +10,8 @@ func _baum(id: String) -> void:
 	var b: TreeView = m.hud.menu.baum; b.ziel = id; b.zeiger = b.h.tree().nodes[id].pos; await _w(90); b.ziel = id; b.zeiger = b.h.tree().nodes[id].pos
 func _foto(n: String) -> void: Game.using_pad = pad; await _w(6); await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_jpg("%s/%s.jpg" % [out, n], 0.9)
 func _lauf() -> void:
-	await _w(90); for u: String in ["iven", "dorrin"]: State.aufnehmen(u)
+	if "prolog" in OS.get_cmdline_user_args(): await _w(90); await _prolog(); Save.probe_weg(); get_tree().quit(); return
+	State.kapitel = "weite"; await _w(90); for u: String in ["iven", "dorrin"]: State.aufnehmen(u)
 	if "--gegner" in OS.get_cmdline_user_args(): await _gegner(); Save.probe_weg(); get_tree().quit(); return
 	State.gib_xp(700); State.quest("lichter", 1); State.stimme("sefka", 12); State.stimme("hedda", -10)
 	await _w(400 if not "--weitere" in OS.get_cmdline_user_args() and not "--nur" in OS.get_cmdline_user_args() else 10)
@@ -30,6 +31,16 @@ func _lauf() -> void:
 	await _w(10); m._rede("kiste", null); await _w(120); for i in 3: await _w(2); if m.hud.dialog._wahl.is_empty(): m.hud.dialog._weiter()
 	for i in 4: if m.hud.dialog._wahl.is_empty(): m.hud.dialog._weiter()
 	await _w(60); await _foto("gespraech"); Save.probe_weg(); get_tree().quit()
+## Baum im Nebel, verschlossene Plaetze, feste Funde und Waren. Nur Hauptfigur und Sefka, wie am Ende des Prologs
+func _prolog() -> void:
+	State.kapitel = "prolog"; State.entlassen("hedda"); for h: Hero in State.helden.values(): h.xp = 0; h.vergiss_alles()
+	var me: Menu = m.hud.menu; var x := State.held(); State.geaendert.emit(); await _w(120); await _foto("p_welt"); me.oeffne(0); await _w(60); await _foto("p_baum_leer"); me.baum.zoom = 0.36; await _baum("mitte"); await _foto("p_baum_nebel"); me.baum.zoom = 0.7; await _baum("a0_l6"); await _foto("p_baum_nebel2"); me.baum.zoom = 0.85; me.reiter = 1; me.fokus = "pskill2"; await _foto("p_plaetze_zu")
+	State.oeffne_platz(1); x.nimm("a0_s1"); State.oeffne_platz(2); State.gib_xp(500); x.nimm("a1_s1"); me.reiter = 0; await _w(4); await _baum("a2_s1"); await _foto("p_baum_platz"); await _baum("a0_l6"); await _foto("p_baum_rand"); me.baum.zoom = 1.0; await _baum("a0_s1"); await _foto("p_baum_nah")
+	me.reiter = 1; me.fokus = "pskill1"; await _foto("p_plaetze_offen"); me.fokus = "pult"; await _foto("p_platz_ult")
+	for id: String in Items.Dinge.FUNDE: if Items.Dinge.FUNDE[id][1] != "waffe": State.gib_item(Items.einzel(id))
+	State.gib_stueck("zoll"); me.reiter = 2; await _w(6); for i in State.beutel.size(): if State.beutel[i].get("einzel", "") == "siebenklang": me.fokus = "i%d" % i
+	await _foto("p_siebenklang"); me.fokus = "i%d" % (State.beutel.size() - 1); await _foto("p_fund"); me.schliesse(); State.beutel.clear(); State.gold = 60; State.waren = {}; m.hud.handel.oeffne("ollo", m.party); await _w(6); m.hud.handel.fokus = "k0"; await _foto("p_laden")
+
 ## Ein Tagebuch, wie es nach dem Kai und dem halben Markt aussieht
 func _tagebuch() -> void:
 	State.quests = {"abstieg": 5, "kerze": 3, "sechs": 2, "vater": 2, "markt": 1, "lichter": 1, "marke": 1}; Journal.nachtragen(); Journal.antwort("grete", "Die Marke gehört dir. Geh hinauf, solange du kannst."); State.stimme("hedda", 3); State.stimme("iven", 4); State.stimme("sefka", -2); Journal.gespraech_aus(); Journal.gefaehrte("iven", true); Journal.sieg("schlickfresser")

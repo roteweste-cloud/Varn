@@ -25,6 +25,10 @@ var platz := {}            # Position der Gruppe beim Speichern, nach einer Reis
 var gebiet := "markt"
 var erkundet := {}         # Gebiet -> aufgedeckte Karte, ein Bit je Meterfeld
 var waren := {}            # Haendler -> Gegenstaende im Angebot
+var plaetze := 0            # Plaetze fuer gelernte Faehigkeiten, die die Geschichte schon geoeffnet hat
+var kapitel: String:
+	get: return Kapitel.jetzt
+	set(k): Kapitel.jetzt = k
 var rng := RandomNumberGenerator.new()
 
 ## Fertiger Dreiertrupp am Markt, fuer Tests und Messlaeufe.
@@ -36,10 +40,10 @@ func neues_spiel(klasse: String, schwierigkeit := 1, vorschlag := false) -> void
 
 ## Echter Anfang: allein am Kai. Klasse, Name und Gestalt vergibt das Lizenzamt.
 func neuer_anfang(schwierigkeit := 1) -> void:
-	_leer(schwierigkeit); gebiet = "kai"; aufnehmen("held", "klingenwacht")
+	kapitel = "prolog"; _leer(schwierigkeit); gebiet = "kai"; aufnehmen("held", "klingenwacht")
 
 func _leer(schwierigkeit: int) -> void:
-	helden = {}; gruppe = []; gold = 15; beutel = []; traenke = 3; flags = {}; quests = {}; journal = []; zustimmung = {}; grad = schwierigkeit; zeit = 0.0; platz = {}; waren = {}; erkundet = {}
+	helden = {}; gruppe = []; gold = 15; beutel = []; traenke = 3; flags = {}; quests = {}; journal = []; zustimmung = {}; grad = schwierigkeit; zeit = 0.0; platz = {}; waren = {}; erkundet = {}; plaetze = 0
 	rng.randomize()
 
 ## Neigung aus den Antworten im Lizenzamt. Gleichstand entscheidet die Reihenfolge der Klassen.
@@ -58,7 +62,7 @@ func setze_klasse(k: String) -> void:
 func aufnehmen(u: String, klasse := "") -> void:
 	if not helden.has(u):
 		var h := Hero.neu(u, klasse); h.starte_ausruestung(); helden[u] = h
-		if helden.has("held") and u != "held": h.xp = helden.held.xp; h.attr_frei = h.stufe() - 1
+		if helden.has("held") and u != "held": h.xp = helden.held.xp; h.attr_frei = h.stufe() - 1; h.bonus_punkte = helden.held.bonus_punkte
 		if u != "held": h.starte_mit_vorschlag(); zustimmung[u] = zustimmung.get(u, 0)
 	if not u in gruppe and gruppe.size() < Party.MAX_SIZE: gruppe.append(u); beitritt.emit(u); Journal.gefaehrte(u, true)
 	geaendert.emit()
@@ -87,9 +91,27 @@ func gib_punkt(n: int) -> void:
 	for u: String in helden: helden[u].bonus_punkte += n
 	geaendert.emit()
 
+## Die Geschichte oeffnet den n-ten Platz fuer eine Faehigkeit, mit genau den Punkten, die die erste kostet. Jeder Platz oeffnet sich nur einmal
+func oeffne_platz(n: int) -> void:
+	if n <= plaetze: return
+	gib_punkt((n - plaetze) * Kapitel.JE_PLATZ); plaetze = n
+	Game.message.emit("Ein Platz für eine Fähigkeit öffnet sich, mit %d Punkten im Baum" % Kapitel.JE_PLATZ, Color(0.42, 0.82, 0.78)); Sfx.ui("befehl"); geaendert.emit()
+
 func gib_item(it: Dictionary) -> bool:
 	if beutel.size() >= BEUTEL_MAX: gold += erloes(it); Game.message.emit("Beutel voll: %s wird zu %d Gold" % [it.name, erloes(it)], Color(0.8, 0.8, 0.74)); return false
 	beutel.append(it); Game.message.emit(it.name, Items.RAR_FARBE[int(it.rar)]); return true
+
+## Ein festes Stueck aus der Geschichte. Es gibt jedes nur einmal
+func gib_stueck(id: String) -> void:
+	id = Items.fuer_held(id, held()); if not id in einzelstuecke(): gib_item(Items.einzel(id))
+## Ein Stueck wird zu einem anderen, wo immer es gerade steckt
+func wandle_stueck(alt: String, neu: String) -> void:
+	var it := Items.einzel(neu); var da := false
+	for i in beutel.size(): if beutel[i].get("einzel", "") == alt: beutel[i] = it; da = true
+	for h: Hero in helden.values(): for s: String in h.ausr: if h.ausr[s].get("einzel", "") == alt: h.ausr[s] = it; h.geaendert(); da = true
+	if not da and not neu in einzelstuecke(): gib_item(it)
+	else: Game.message.emit(it.name, Items.RAR_FARBE[int(it.rar)])
+	geaendert.emit()
 
 func einzelstuecke() -> Array:
 	var o := []
@@ -123,9 +145,8 @@ func quest(id: String, stufe: int) -> void:
 	if stufe >= q.stufen.size():
 		var l: Dictionary = q.lohn
 		if l.has("xp"): gib_xp(l.xp)
-		if l.has("punkt"): gib_punkt(l.punkt); Game.message.emit("Ein zusätzlicher Baumpunkt für alle", Color(0.42, 0.82, 0.78))
 		if l.has("gold"): gold += int(l.gold)
-		if l.has("item") and not l.item in einzelstuecke(): gib_item(Items.einzel(l.item))
+		if l.has("item"): gib_stueck(l.item)
 func erledigt(id: String) -> bool: return int(quests.get(id, 0)) >= Quests.D[id].stufen.size()
 
 func stimme(u: String, n: int) -> void:
@@ -136,12 +157,12 @@ func stimme(u: String, n: int) -> void:
 func to_dict() -> Dictionary:
 	var h := {}
 	for u: String in helden: h[u] = helden[u].to_dict()
-	return {"version": VERSION, "helden": h, "gruppe": gruppe, "gold": gold, "beutel": beutel, "traenke": traenke, "flags": flags, "quests": quests, "journal": journal, "zustimmung": zustimmung, "grad": grad, "zeit": zeit, "platz": platz, "gebiet": gebiet, "waren": waren, "erkundet": erkundet, "wann": Time.get_datetime_string_from_system(false, true)}
+	return {"version": VERSION, "helden": h, "gruppe": gruppe, "gold": gold, "beutel": beutel, "traenke": traenke, "flags": flags, "quests": quests, "journal": journal, "zustimmung": zustimmung, "grad": grad, "zeit": zeit, "platz": platz, "gebiet": gebiet, "waren": waren, "erkundet": erkundet, "kapitel": kapitel, "plaetze": plaetze, "wann": Time.get_datetime_string_from_system(false, true)}
 
 func from_dict(d: Dictionary) -> bool:
 	if int(d.get("version", 0)) > VERSION or not d.has("helden") or not d.helden.has("held"): return false
 	if int(d.version) < 3: d = _von_version_2(d)
-	helden = {}
+	kapitel = d.get("kapitel", "weite"); plaetze = int(d.get("plaetze", 0)); helden = {}
 	for u: String in d.helden: helden[u] = Hero.from_dict(d.helden[u])
 	gruppe = d.gruppe; gold = int(d.gold); beutel = d.beutel; traenke = int(d.traenke); flags = d.flags; zustimmung = {}; quests = {}
 	for k: String in d.quests: quests[k] = int(d.quests[k])

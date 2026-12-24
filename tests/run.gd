@@ -1,5 +1,6 @@
 extends "res://tests/pruefer.gd"
 func _ready() -> void:
+	State.kapitel = "weite"
 	var seen := {}
 	# Schaden
 	ok(Rules.damage(10, 1.0, 0, false, false, false) == 10, "Grundschaden")

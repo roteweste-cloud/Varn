@@ -30,9 +30,9 @@ static func warum(p: Party) -> Array:
 		["panzer", func() -> String: return "%s: gepanzert, die meisten Treffer gleiten ab. Wucht und Fluch gehen hindurch%s. Mit gebrochener Haltung zählt der Panzer nicht." % [naechster(p, "gepanzert").d.name, _etwa(p, "gepanzert")], func() -> bool: return naechster(p, "gepanzert") != null, func() -> bool: return naechster(p, "gepanzert") == null or naechster(p, "gepanzert").is_broken()],
 		["schwarm", func() -> String: return "Ein Schwarm: viele, die wenig aushalten. Was mehrere zugleich trifft, räumt sie weg%s." % _etwa(p, "schwarm"), func() -> bool: return naechster(p, "schwarm") != null, func() -> bool: return naechster(p, "schwarm") == null],
 		["widerstand", "Graue Zahlen: Der Gegner widersteht dieser Art von Schaden. {tactical} hält die Zeit an, und der Zeiger zeigt, was stattdessen hilft.", func() -> bool: return _prallt and p.in_fight(), func() -> bool: return Game.tactical],
-		["punkte", func() -> String: return _punkte(), func() -> bool: return ruhe.call() and State.held().punkte_frei() >= 6, func() -> bool: return State.held().punkte_frei() < 6],
+		["punkte", func() -> String: return _punkte(), func() -> bool: return ruhe.call() and _brach() >= (3 if Kapitel.jetzt == "prolog" else 6), func() -> bool: return _brach() < (1 if Kapitel.jetzt == "prolog" else 6)],
 		["fund", func() -> String: var f := fund(); return "%s liegt im Beutel, und bei %s ist der Platz dafür noch leer: %s. {gruppe} öffnet das Gruppenmenü, unter Beutel legst du es an." % [f[1].name, f[0].name, _gut(f[1])], func() -> bool: return ruhe.call() and not fund().is_empty(), func() -> bool: return fund().is_empty()],
-		["punkte2", func() -> String: return _punkte(), func() -> bool: return ruhe.call() and State.held().punkte_frei() >= 15, func() -> bool: return State.held().punkte_frei() < 8]]
+		["punkte2", func() -> String: return _punkte(), func() -> bool: return ruhe.call() and _brach() >= (6 if Kapitel.jetzt == "prolog" else 15), func() -> bool: return _brach() < (4 if Kapitel.jetzt == "prolog" else 8)]]
 
 static func naechster(p: Party, art: String) -> Actor:
 	var b: Actor = null; var l := p.leader()
@@ -40,11 +40,12 @@ static func naechster(p: Party, art: String) -> Actor:
 	return b
 static func _etwa(p: Party, art: String) -> String: var a := Tactics.antworten(naechster(p, art), p.members); return "" if a.is_empty() else ", etwa %s von %s" % [a[0][1].name, a[0][0].d.name]
 
+static func _brach() -> int: return State.held().punkte_frei()
 ## Freie Punkte mit einem Ziel, das man damit erreicht. Am liebsten etwas, das durch Panzer geht, dann etwas gegen ganze Gruppen
 static func _punkte() -> String:
 	var h := State.held(); var t := h.tree(); var n := h.punkte_frei(); var best := []
 	for id: String in t.nodes:
-		if t.nodes[id].art != "skill" or id in h.baum: continue
+		if t.nodes[id].art != "skill" or id in h.baum or h.gesperrt(id) != "": continue
 		var a: Dictionary = Abilities.D[t.nodes[id].skill]; var w := t.weg(h.baum, id).size(); if w == 0 or w > n or a.chain.all(func(s: Dictionary) -> bool: return s.dmg <= 0.0): continue
 		var hart: bool = a.tags.any(func(x: String) -> bool: return x in Rules.DURCHSCHLAG) or (a.has("status") and Actor.DOT.has(a.status[0])); var g := w - (40 if hart else (20 if Rules.flaechig(a) else 0))
 		if best.is_empty() or g < best[0]: best = [g, a.name, "das kommt auch durch Panzer" if hart else ("das trifft ganze Gruppen" if Rules.flaechig(a) else "das lädt schneller als deine Kraft")]

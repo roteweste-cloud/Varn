@@ -42,8 +42,7 @@ static func laden(p: String) -> bool:
 static func zeile(p: String) -> String:
 	var d := daten(p); var n := "Automatisch" if p == "auto" else "Platz " + p
 	if d.is_empty(): return n + "  ·  leer"
-	var h: Dictionary = d.helden.held; var s := 1
-	for i in Hero.SCHWELLEN.size(): if int(h.xp) >= Hero.SCHWELLEN[i]: s = i + 1
+	var h: Dictionary = d.helden.held; var s := Hero.stufe_bei(int(h.xp))
 	var ort: String = Gebiete.D.get(d.get("gebiet", "markt"), {"name": "?"}).name
 	return "%s  ·  %s, %s %d  ·  %s  ·  %d:%02d h  ·  %s" % [n, h.name, SkillTree.quelle(h.klasse).name, s, ort, int(d.zeit) / 3600, int(d.zeit) / 60 % 60, str(d.wann).substr(0, 16)]
 

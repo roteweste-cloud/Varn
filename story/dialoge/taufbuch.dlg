@@ -19,7 +19,7 @@ erzaehler: Darunter eine zweite Zeile, dieselbe Hand, aber hastig: „Ich habe d
 {mit:dorrin} dorrin: Eine Mutter hat einem Meer etwas verschwiegen. Das Meer hat es gemerkt. Daher vierzehn Minuten.
 erzaehler: Ganz unten, so klein, dass man sich bücken muss: „Ein Name gilt, solange er geschrieben steht.“
 erzaehler: Neben dem Becken liegt ein Kleid, gefaltet wie gestern.
-! flag taufbuch; item taufkleid; quest archiv 4; quest glocke 1; xp 20
+! flag taufbuch; quest archiv 4; quest glocke 1; xp 20
 -> ende_konflikt
 @ende_konflikt
 ! ereignis konflikt

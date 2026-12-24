@@ -8,7 +8,7 @@ const PLATZ_NAME := {"haupthand": "Haupthand", "nebenhand": "Nebenhand", "helm":
 const SLOT_NAME := {"waffe": "Waffe", "nebenhand": "Nebenhand", "helm": "Kopfbedeckung", "ruestung": "Rüstung", "umhang": "Umhang", "handschuhe": "Handschuhe", "guertel": "Gürtel", "stiefel": "Stiefel", "amulett": "Amulett", "ring": "Ring", "relikt": "Relikt"}
 const HAEUFIG := {"waffe": 18, "nebenhand": 9, "helm": 9, "ruestung": 10, "umhang": 8, "handschuhe": 8, "guertel": 8, "stiefel": 9, "amulett": 7, "ring": 14, "relikt": 7}
 const TYP_NAME := {"klinge": "Klinge", "kurzklinge": "Kurze Klinge", "dolch": "Dolch", "axt": "Axt", "stab": "Stab", "kurzstab": "Kurzstab", "harpune": "Harpune", "wurfspeer": "Wurfspeer", "schild": "Schild", "fokus": "Fokus", "laterne": "Laterne", "netz": "Netz"}
-const RAR := ["Schlicht", "Solide", "Kostbar", "Einzelstück"]
+const RAR := ["Schlicht", "Solide", "Kostbar", "Legendär"]
 const RAR_FARBE := [Color(0.80, 0.80, 0.74), Color(0.42, 0.82, 0.78), Color(0.96, 0.78, 0.40), Color(1.0, 0.50, 0.30)]
 const ROEMISCH := ["", "I", "II", "III", "IV", "V"]
 ## Klasse -> Waffentypen, Typen der Nebenhand, darf zwei Waffen fuehren
@@ -20,17 +20,22 @@ const STIL := {
 	"zweihand": ["Zweihändig", {"schaden": 5.0, "haltungsschaden": 15.0}], "schild": ["Waffe und Schild", {"ruestung": 5.0, "block": 6.0}], "zwei_waffen": ["Zwei Waffen", {"angriff_tempo": 8.0}],
 	"fokus": ["Waffe und Fokus", {"zauber": 6.0, "abkling": 4.0}], "netz": ["Speer und Netz", {"reichweite": 6.0, "netzhalt": 15.0}], "einhand": ["Einhändig, freie Hand", {"krit": 3.0}]}
 
+## Einzelstueck oder fester Fund der Geschichte. Funde nennen am Ende Seltenheit, Wert und Bild
+static func _quelle(id: String) -> Array: return EINZEL[id] if EINZEL.has(id) else Dinge.FUNDE[id]
+static func gibt_es(id: String) -> bool: return EINZEL.has(id) or Dinge.FUNDE.has(id) or Dinge.JE_WAFFE.has(id)
+## Manche Funde gibt es je Waffe der Hauptfigur: "bente" wird zu "bente_klinge"
+static func fuer_held(id: String, h: Hero) -> String: return Dinge.JE_WAFFE[id][h.waffentyp()] if Dinge.JE_WAFFE.has(id) else id
 static func einzel(id: String) -> Dictionary:
-	var e: Array = EINZEL[id]
-	var it := {"einzel": id, "name": e[0], "slot": e[1], "typ": e[2], "basis": "", "haende": e[3], "tier": e[4], "rar": 3, "wert": 60, "spanne": [], "ruest": 0, "eigen": (e[6] as Dictionary).duplicate(), "werte": []}
+	var e := _quelle(id)
+	var it := {"einzel": id, "name": e[0], "slot": e[1], "typ": e[2], "basis": "", "haende": e[3], "tier": e[4], "rar": e[9] if e.size() > 9 else 3, "wert": e[10] if e.size() > 10 else 60, "spanne": [], "ruest": 0, "eigen": (e[6] as Dictionary).duplicate(), "werte": []}
 	if e[5] is Array: it.spanne = (e[5] as Array).duplicate()
 	else: it.ruest = e[5]
 	return rechne(it)
-static func spruch(it: Dictionary) -> String: return EINZEL[it.einzel][8] if it.has("einzel") else ""
+static func spruch(it: Dictionary) -> String: return _quelle(it.einzel)[8] if it.has("einzel") else ""
 ## Ausloeser, Boni gegen Zustaende und Sonderregeln eines Gegenstands
 static func extra(it: Dictionary) -> Dictionary:
 	var o := {"bei": [], "gegen": [], "regel": []}
-	if it.has("einzel"): _sammle(o, EINZEL[it.einzel][7])
+	if it.has("einzel"): _sammle(o, _quelle(it.einzel)[7])
 	for w: Dictionary in it.get("werte", []): if w.has("extra"): _sammle(o, w.extra)
 	return o
 static func _sammle(o: Dictionary, x: Dictionary) -> void:
@@ -39,7 +44,7 @@ static func _sammle(o: Dictionary, x: Dictionary) -> void:
 
 ## Bild ohne Ordner. Alte Gegenstaende ohne Grundtyp nehmen ihren ersten Namensteil.
 static func bild(it: Dictionary) -> String:
-	if it.has("einzel"): return it.einzel
+	if it.has("einzel"): return it.einzel if EINZEL.has(it.einzel) else Dinge.FUNDE[it.einzel][11]
 	return Dinge.BASIS[it.basis].bild if Dinge.BASIS.has(it.get("basis", "")) else Dinge.id_von(str(it.get("name", "")).get_slice(" ", 0))
 
 # --- Wuerfeln ---
@@ -144,7 +149,7 @@ static func zeilen(it: Dictionary) -> Array[Dictionary]:
 	if float(it.ruest) != 0.0: o.append({"text": "Rüstung %s" % Texts.zahl(it.ruest), "art": "spanne", "stufe": t, "spanne": _bis(b.ruest[0], b.ruest[1]) if b.has("ruest") else ""})
 	for s: String in Texts.mods(it.eigen): o.append({"text": s, "art": "eigen", "stufe": t, "spanne": ""})
 	for a: String in ["praefix", "suffix", "buerde"]: for w: Dictionary in it.werte: if w.art == a: o.append({"text": " ".join(_extratext(w.extra)) if w.has("extra") else Texts.mod(w.k, w.v), "art": a, "stufe": int(w.stufe), "spanne": _bis(w.min, w.max)})
-	if it.has("einzel"): for s: String in _extratext(EINZEL[it.einzel][7]): o.append({"text": s, "art": "wirkung", "stufe": t, "spanne": ""})
+	if it.has("einzel"): for s: String in _extratext(_quelle(it.einzel)[7]): o.append({"text": s, "art": "wirkung", "stufe": t, "spanne": ""})
 	return o
 static func text(it: Dictionary) -> PackedStringArray: return PackedStringArray(zeilen(it).map(func(z: Dictionary) -> String: return z.text))
 ## Unterzeile: Seltenheit, Art, Stufe

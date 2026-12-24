@@ -71,7 +71,7 @@ static func gilt(wenn: String) -> bool:
 		if ok == q.nicht: return false
 	return true
 
-const TUN := {"flag": 1, "zust": 2, "quest": 2, "gold": 1, "xp": 1, "item": 1, "punkt": 1, "beitritt": 1, "abschied": 1, "trank": 1, "ereignis": 1, "neigung": 1, "plus": 1, "name": 1, "gestalt": 1}
+const TUN := {"platz": 1, "wird": 2, "flag": 1, "zust": 2, "quest": 2, "gold": 1, "xp": 1, "item": 1, "punkt": 1, "beitritt": 1, "abschied": 1, "trank": 1, "ereignis": 1, "neigung": 1, "plus": 1, "name": 1, "gestalt": 1}
 static func tue(w: String) -> void:
 	var t := w.split(" ", false)
 	match t[0]:
@@ -80,7 +80,9 @@ static func tue(w: String) -> void:
 		"quest": State.quest(t[1], int(t[2]))
 		"gold": State.gold = maxi(State.gold + int(t[1]), 0)
 		"xp": State.gib_xp(int(t[1]))
-		"item": State.gib_item(Items.einzel(t[1]))
+		"item": State.gib_stueck(t[1])
+		"platz": State.oeffne_platz(int(t[1]))
+		"wird": State.wandle_stueck(t[1], t[2])
 		"punkt": State.gib_punkt(int(t[1]))
 		"beitritt": State.aufnehmen(t[1])
 		"abschied": State.entlassen(t[1])
@@ -113,7 +115,7 @@ func pruefe(gesetzt: Dictionary, gelesen: Dictionary) -> PackedStringArray:
 				if not TUN.has(t[0]) or t.size() != TUN[t[0]] + 1: f.append(ort + "Wirkung unlesbar: " + w); continue
 				if t[0] == "flag": gesetzt[t[1]] = true
 				if t[0] == "quest" and (not Quests.D.has(t[1]) or int(t[2]) > Quests.D[t[1]].stufen.size()): f.append(ort + "Auftrag unbekannt: " + w)
-				if t[0] == "item" and not Items.EINZEL.has(t[1]): f.append(ort + "Gegenstand unbekannt: " + w)
+				if (t[0] == "item" and not Items.gibt_es(t[1])) or (t[0] == "wird" and not (Items.gibt_es(t[1]) and Items.gibt_es(t[2]))): f.append(ort + "Gegenstand unbekannt: " + w)
 				if t[0] == "ereignis" and not t[1] in EREIGNISSE: f.append(ort + "Ereignis unbekannt: " + w)
 				if t[0] == "neigung" and not Abilities.KLASSEN.has(t[1]): f.append(ort + "Klasse unbekannt: " + w)
 				if t[0] == "plus" and not t[1] in SkillTree.ATTR: f.append(ort + "Attribut unbekannt: " + w)
