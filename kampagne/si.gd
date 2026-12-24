@@ -1,13 +1,13 @@
 extends RefCounted
 ## Freie Mitte: Sirr. Nur Konstanten.
 const GEBIETE := {
-	"si_hafen": {"name": "Der stille Hafen", "stadt": "Sirr", "unter": "Man flüstert, damit nichts hängen bleibt", "bild": "turm", "musik": "turm", "hafen": Vector2(0.47, 0.17), "karte": ["sirr", Vector2(0.50, 0.86), "karte"], "dauer": 60},
-	"si_terrassen": {"name": "Die Terrassen", "unter": "Wach von Sonnenuntergang bis Reue", "bild": "turm", "musik": "archiv", "karte": ["sirr", Vector2(0.48, 0.56), ""], "dauer": 1},
-	"si_garten": {"name": "Der Klanggarten", "unter": "Hier verklingt nichts", "bild": "turm", "musik": "turm", "karte": ["sirr", Vector2(0.24, 0.44), ""], "dauer": 1},
-	"si_archivar": {"name": "Der Turm der Vei", "unter": "Vierhundert Jahre, keine Notiz", "bild": "turm", "musik": "turm", "karte": ["sirr", Vector2(0.70, 0.28), ""], "dauer": 1},
-	"si_schlucht": {"name": "Die Lampenschlucht", "unter": "Hier unten war es einmal hell", "bild": "archiv", "musik": "watt", "karte": ["sirr", Vector2(0.80, 0.70), ""], "dauer": 3},
-	"si_haus": {"name": "Das Verzeihhaus", "unter": "Bitte ziehen Sie eine Nummer", "bild": "archiv", "musik": "archiv", "karte": ["sirr", Vector2(0.30, 0.22), ""], "dauer": 1},
-	"si_glocke": {"name": "Die Bleib-Glocke", "unter": "Sie hört sich selbst noch läuten", "bild": "turm", "musik": "turm"}}
+	"si_hafen": {"name": "Der stille Hafen", "stadt": "Sirr", "unter": "Man flüstert, damit nichts hängen bleibt", "bild": "sirr", "musik": "sirr", "hafen": Vector2(0.47, 0.17), "karte": ["sirr", Vector2(0.50, 0.86), "karte"], "dauer": 60},
+	"si_terrassen": {"name": "Die Terrassen", "unter": "Wach von Sonnenuntergang bis Reue", "bild": "sirr", "musik": "sirr", "karte": ["sirr", Vector2(0.48, 0.56), ""], "dauer": 1},
+	"si_garten": {"name": "Der Klanggarten", "unter": "Hier verklingt nichts", "bild": "sirr", "musik": "sirr", "karte": ["sirr", Vector2(0.24, 0.44), ""], "dauer": 1},
+	"si_archivar": {"name": "Der Turm der Vei", "unter": "Vierhundert Jahre, keine Notiz", "bild": "sirr", "musik": "sirr", "karte": ["sirr", Vector2(0.70, 0.28), ""], "dauer": 1},
+	"si_schlucht": {"name": "Die Lampenschlucht", "unter": "Hier unten war es einmal hell", "bild": "sirr", "musik": "watt", "karte": ["sirr", Vector2(0.80, 0.70), ""], "dauer": 3},
+	"si_haus": {"name": "Das Verzeihhaus", "unter": "Bitte ziehen Sie eine Nummer", "bild": "archiv", "musik": "sirr", "karte": ["sirr", Vector2(0.30, 0.22), ""], "dauer": 1},
+	"si_glocke": {"name": "Die Bleib-Glocke", "unter": "Sie hört sich selbst noch läuten", "bild": "sirr", "musik": "turm"}}
 const HAUPT := ["si_prozess"]
 const QUESTS := {
 	"si_prozess": {"name": "Der leere Abend", "kurz": ["Übernimm auf den Terrassen den Vorsitz im Prozess", "Sammle drei Aussagen: im Klanggarten, im Turm der Vei und beim Angeklagten", "Sieh im Verzeihhaus in Arus Zimmer nach", "Sprich auf den Terrassen das Urteil", "Geh zur Bleib-Glocke"], "stufen": ["In Sirr vergisst niemand etwas. Der oberste Verzeiher ist tot, und niemand erinnert sich, wer es war. Man sucht jemanden, der unbefangen ist. Du vergisst ja.", "Der Angeklagte hat ein Motiv. Es ist zweihundertzwölf Jahre alt und reimt sich nicht.", "Lumen Aru hat sein Zimmer vor seinem Tod selbst abgeschlossen. Von außen.", "Du weißt, was an jenem Abend geschehen ist. Jetzt musst du es sagen. Hier bleibt jedes Wort.", "Die Stadt möchte wissen, ob sie vergessen darf.", "Sirr hat ein Urteil. Man wird sich daran erinnern. Wahrscheinlich."], "lohn": {"xp": 520}},

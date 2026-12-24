@@ -1,7 +1,7 @@
 extends RefCounted
 ## Zwischenspiel: Varn, nach dem zweiten freien Ort. Nur Konstanten.
 const GEBIETE := {
-	"zs_kai": {"name": "Der Kai in Grau", "stadt": "Varn", "unter": "Varn. Jemand hat aufgeräumt", "bild": "kai", "musik": "kai", "hafen": Vector2(0.80, 0.30), "karte": ["varn", Vector2(0.56, 0.80), "karte"], "dauer": 40, "wenn": "flag:kennt_zs_kai & !flag:finale"},
+	"zs_kai": {"name": "Der Kai in Grau", "stadt": "Varn", "unter": "Varn. Jemand hat aufgeräumt", "bild": "kai", "musik": "stadt", "hafen": Vector2(0.80, 0.30), "karte": ["varn", Vector2(0.56, 0.80), "karte"], "dauer": 40, "wenn": "flag:kennt_zs_kai & !flag:finale"},
 	"zs_kueche": {"name": "Harms Küche", "unter": "Es ist gedeckt", "bild": "kai", "musik": "archiv"},
 	"zs_amt": {"name": "Das Lizenzamt", "unter": "Geöffnet. Zum ersten Mal auch mittags", "bild": "archiv", "musik": "archiv", "karte": ["varn", Vector2(0.44, 0.56), ""], "dauer": 1, "wenn": "flag:kennt_zs_amt & !flag:finale"},
 	"zs_turm": {"name": "Der Glockenturm bei Ebbe", "unter": "Man kann hinüberlaufen. Man sollte zurücklaufen", "bild": "turm", "musik": "turm", "karte": ["varn", Vector2(0.86, 0.90), ""], "dauer": 2, "wenn": "flag:kennt_zs_turm & !flag:finale"}}

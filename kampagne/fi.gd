@@ -1,12 +1,12 @@
 extends RefCounted
 ## Kapitel 8: die Nacht der letzten Ebbe und der Morgen danach. Nur Konstanten. Kennungen beginnen mit f_
 const GEBIETE := {
-	"f_kai": {"name": "Der Kai, letzte Ebbe", "stadt": "Varn", "unter": "Varn. Heute Nacht kommt alles zurück", "bild": "kai", "musik": "flut", "hafen": Vector2(0.80, 0.30), "karte": ["varn", Vector2(0.56, 0.80), "karte"], "dauer": 40, "wenn": "flag:kennt_f_kai & !flag:f_morgen"},
-	"f_markt": {"name": "Der Fischmarkt, zweite Welle", "unter": "Man hat die Stände umgedreht. Es sind jetzt Mauern", "bild": "kai", "musik": "flut", "karte": ["varn", Vector2(0.48, 0.58), ""], "dauer": 0, "wenn": "flag:kennt_f_markt & !flag:f_morgen"},
-	"f_treppe": {"name": "Die Treppe zum Turm", "unter": "Hier hat dich jemand gefunden", "bild": "turm", "musik": "flut", "karte": ["varn", Vector2(0.72, 0.44), ""], "dauer": 0, "wenn": "flag:kennt_f_treppe & !flag:f_morgen"},
+	"f_kai": {"name": "Der Kai, letzte Ebbe", "stadt": "Varn", "unter": "Varn. Heute Nacht kommt alles zurück", "bild": "varnnacht", "musik": "nacht", "hafen": Vector2(0.80, 0.30), "karte": ["varn", Vector2(0.56, 0.80), "karte"], "dauer": 40, "wenn": "flag:kennt_f_kai & !flag:f_morgen"},
+	"f_markt": {"name": "Der Fischmarkt, zweite Welle", "unter": "Man hat die Stände umgedreht. Es sind jetzt Mauern", "bild": "varnnacht", "musik": "nacht", "karte": ["varn", Vector2(0.48, 0.58), ""], "dauer": 0, "wenn": "flag:kennt_f_markt & !flag:f_morgen"},
+	"f_treppe": {"name": "Die Treppe zum Turm", "unter": "Hier hat dich jemand gefunden", "bild": "varnnacht", "musik": "nacht", "karte": ["varn", Vector2(0.72, 0.44), ""], "dauer": 0, "wenn": "flag:kennt_f_treppe & !flag:f_morgen"},
 	"f_turm": {"name": "Der Tisch", "unter": "Sieben Stühle. Einer davon ist sehr lange leer gewesen", "bild": "turm", "musik": "turm", "karte": ["varn", Vector2(0.86, 0.34), ""], "dauer": 0, "wenn": "flag:kennt_f_turm & !flag:f_morgen"},
 	"f_glocke": {"name": "Unter der Glocke", "unter": "Es war immer nur eine Frage", "bild": "turm", "musik": "turm"},
-	"f_morgen": {"name": "Der Morgen", "stadt": "Varn", "unter": "Varn. Es gibt Suppe", "bild": "kai", "musik": "kai", "karte": ["varn", Vector2(0.56, 0.80), ""], "dauer": 0, "wenn": "flag:f_morgen"}}
+	"f_morgen": {"name": "Der Morgen", "stadt": "Varn", "unter": "Varn. Es gibt Suppe", "bild": "varnmorgen", "musik": "kai", "karte": ["varn", Vector2(0.56, 0.80), ""], "dauer": 0, "wenn": "flag:f_morgen"}}
 const HAUPT := ["f_tisch"]
 const QUESTS := {
 	"f_tisch": {"name": "Sieben Stühle", "kurz": ["Halte den Kai", "Halte den Fischmarkt", "Komm über die Treppe zum Turm", "Setz dich an den Tisch", "Tritt unter die Glocke", "Geh hinaus in den Morgen"], "stufen": ["Ansil hebt sich. Das Wasser, das dort lag, kommt nach Varn. Und mit ihm alles, was offen ist.", "Der Kai steht. Auf dem Fischmarkt haben sie die Stände umgedreht.", "Der Markt steht. Die Treppe zum Turm ist frei, bis auf das, was darauf wartet.", "Herr Wenk hat den Tisch gedeckt. Es sind sieben Stühle.", "Es ist entschieden. Jetzt muss es noch jemand läuten.", "Es ist Morgen.", "Ende."], "lohn": {"xp": 0}}}

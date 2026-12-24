@@ -362,7 +362,7 @@ func gespraeche() -> void:
 	for x: String in ["torschluessel", "marke_da", "bente_fertig", "v_lichter", "licht1", "licht2", "pegel", "pegel_folge", "ausgang"]: g[x] = true
 	for u: String in Abilities.UNITS: for k: String in ["anfaellig", "widersteht"]: for t: String in Abilities.UNITS[u].get(k, []): ok(Texts.TAG.has(t), "%s: unbekannte Schule %s" % [u, t])
 	for u: String in Abilities.GEFAEHRTEN:   # jeder Gefaehrte laesst sich mit voller Ausruestung darstellen
-		var h := Hero.neu(u); var c := CharacterBuilder.build(h.bild() if CharacterBuilder.LOOKS.has(h.bild()) else str(Abilities.UNITS[u].look), {"ruestung": ["panzer", 3], "stiefel": 2, "handschuhe": 2}); ok(c.has_node("Skeleton3D"), u + " mit Ausruestung"); c.free()
+		var h := Hero.neu(u); var c := CharacterBuilder.build(h.bild() if CharacterBuilder.LOOKS.has(h.bild()) else str(Abilities.UNITS[u].look), {"ruestung": ["panzer", 3, null], "stiefel": ["stiefel", 3, null], "handschuhe": ["handschuhe", 3, null], "guertel": ["guertel", 3, null], "helm": ["helm", 3, null]}); ok(c.has_node("Skeleton3D"), u + " mit Ausruestung"); c.free()
 	# Wortwechsel beim Gehen: Kennung nur einmal, Sprecher bekannt, kurz genug, Flags werden irgendwo gesetzt
 	var uw := {}
 	for q: Array in Unterwegs.D:
@@ -408,7 +408,7 @@ func tasten() -> void:
 	g.tasten_zurueck(); ok(g.eigene.is_empty() and str(g.belegt("dodge", true)) == str(JOY_BUTTON_B), "Standard wiederhergestellt")
 
 func ausgaenge() -> void:
-	for n: String in ["kai", "watt", "markt", "archiv", "turm", "kampf", "flucht", "titel", "abspann"]:
+	for n: String in ["kai", "watt", "markt", "archiv", "turm", "kampf", "flucht", "titel", "abspann", "karr", "treib", "sirr", "umbra", "salm", "ansil", "schiff", "stadt", "nacht"]:
 		var st := load("res://audio/musik/%s.wav" % n) as AudioStreamWAV; ok(st != null and absf(st.get_length() - 40.0) < 0.01 and st.stereo, "Musik " + n)
 	for a in [1, 2, 3]:
 		for i in 30:

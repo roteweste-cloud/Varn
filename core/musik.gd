@@ -3,8 +3,8 @@ extends Node
 ## Ein Boss reisst das ab: ein Schlag, ein Atemzug Stille, dann sein eigenes Stueck, das mit seinen Phasen waechst. Danach erst Ruhe, dann das Gebiet.
 ## Beim Gebietswechsel blenden zwei solche Buendel ineinander. In der taktischen Pause klingt alles gedaempft.
 const STILL := -60.0
-## Stuecke, die es noch nicht gibt, klingen solange nach einem verwandten Ort
-const ERSATZ := {"karr": "watt", "treib": "kai", "sirr": "archiv", "umbra": "turm", "salm": "markt", "ansil": "watt", "nacht": "archiv", "schiff": "kai"}
+## Faellt ein Stueck aus, klingt solange ein verwandter Ort
+const ERSATZ := {"flut": "nacht"}
 const NUR_ALLEIN := ["titel", "flucht", "abspann"]
 var jetzt := ""
 var lage := 0   # 0 Erkundung, 1 Kampf, 2 Boss

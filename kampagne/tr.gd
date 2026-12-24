@@ -1,13 +1,13 @@
 extends RefCounted
 ## Freie Mitte: Treib. Nur Konstanten.
 const GEBIETE := {
-	"tr_ankunft": {"name": "Der Schwimmende Steg", "stadt": "Treib", "unter": "Heute hier", "bild": "watt", "musik": "watt", "hafen": Vector2(0.30, 0.56), "karte": ["treib", Vector2(0.80, 0.62), "karte"], "dauer": 60},
-	"tr_markt": {"name": "Der Tauschmarkt", "unter": "Alles ist gerade bei jemandem", "bild": "kai", "musik": "kai", "karte": ["treib", Vector2(0.52, 0.50), ""], "dauer": 1},
-	"tr_segel": {"name": "Die Segelgärten", "unter": "Man erntet, was weht", "bild": "watt", "musik": "watt", "karte": ["treib", Vector2(0.30, 0.28), ""], "dauer": 1},
-	"tr_rand": {"name": "Die losen Flöße", "unter": "Ein Schritt, dann Wasser", "bild": "watt", "musik": "watt", "karte": ["treib", Vector2(0.22, 0.70), ""], "dauer": 2},
-	"tr_bauch": {"name": "Der Bauch", "unter": "Woran alles hängt", "bild": "flut", "musik": "archiv", "karte": ["treib", Vector2(0.50, 0.76), ""], "dauer": 1},
-	"tr_wrack": {"name": "Der Schiffsfriedhof", "unter": "Hier legt man an, wenn man fertig ist", "bild": "flut", "musik": "watt", "karte": ["treib", Vector2(0.76, 0.24), ""], "dauer": 5},
-	"tr_glocke": {"name": "Die Gib-Glocke", "unter": "An einem Mast, den keiner bezahlt hat", "bild": "turm", "musik": "turm"}}
+	"tr_ankunft": {"name": "Der Schwimmende Steg", "stadt": "Treib", "unter": "Heute hier", "bild": "treib", "musik": "treib", "hafen": Vector2(0.30, 0.56), "karte": ["treib", Vector2(0.80, 0.62), "karte"], "dauer": 60},
+	"tr_markt": {"name": "Der Tauschmarkt", "unter": "Alles ist gerade bei jemandem", "bild": "treib", "musik": "treib", "karte": ["treib", Vector2(0.52, 0.50), ""], "dauer": 1},
+	"tr_segel": {"name": "Die Segelgärten", "unter": "Man erntet, was weht", "bild": "treib", "musik": "treib", "karte": ["treib", Vector2(0.30, 0.28), ""], "dauer": 1},
+	"tr_rand": {"name": "Die losen Flöße", "unter": "Ein Schritt, dann Wasser", "bild": "treib", "musik": "watt", "karte": ["treib", Vector2(0.22, 0.70), ""], "dauer": 2},
+	"tr_bauch": {"name": "Der Bauch", "unter": "Woran alles hängt", "bild": "tiefe", "musik": "umbra", "karte": ["treib", Vector2(0.50, 0.76), ""], "dauer": 1},
+	"tr_wrack": {"name": "Der Schiffsfriedhof", "unter": "Hier legt man an, wenn man fertig ist", "bild": "treib", "musik": "watt", "karte": ["treib", Vector2(0.76, 0.24), ""], "dauer": 5},
+	"tr_glocke": {"name": "Die Gib-Glocke", "unter": "An einem Mast, den keiner bezahlt hat", "bild": "treib", "musik": "turm"}}
 const HAUPT := ["tr_gib"]
 const QUESTS := {
 	"tr_gib": {"name": "Niemandes", "kurz": ["Setz dich auf dem Tauschmarkt an Ohm Jaros Tisch", "Sprich an den losen Flößen mit denen, die schneiden", "Sieh im Bauch nach, woran alles hängt", "Sprich mit Ohm Jaro über das, was du gefunden hast", "Geh zur Gib-Glocke"], "stufen": ["Treib gehört allen, und alle freuen sich, dass du da bist. Es gibt ein Fest. Jemand trägt deinen Hut.", "Du hast am Tisch einen Satz gesagt. Am Morgen fehlen elf Flöße.", "Alle Seile von Treib laufen unter der Stadt an einem Knoten zusammen. Etwas zieht daran.", "Im Nest des Allesfressers lag eine Dose mit vier Tagesrationen. Auf dem Deckel steht ein Name.", "Es muss jemand sagen, wie es hier weitergeht. Man sieht dich an.", "Treib hat ein neues Wort oder ein altes weniger."], "lohn": {"xp": 520}},

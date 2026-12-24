@@ -2,10 +2,10 @@ extends RefCounted
 ## Kapitel 1: Karrheim. Nur Konstanten.
 const GEBIETE := {
 	"k1_kai": {"name": "Der Kai am Morgen", "unter": "Varn, nach der Ebbe", "bild": "kai", "musik": "kai"},
-	"k1_fahrt": {"name": "Unterwegs nach Westen", "unter": "Zwölf Tage auf einem trockenen Schiff", "bild": "schiff", "musik": "kai"},
+	"k1_fahrt": {"name": "Unterwegs nach Westen", "unter": "Zwölf Tage auf einem trockenen Schiff", "bild": "schiff", "musik": "schiff"},
 	"k1_hafen": {"name": "Mole der Wartenden", "stadt": "Karrheim", "unter": "Karrheim, Stadt der Karr", "bild": "karrheim", "musik": "karr", "hafen": Vector2(0.17, 0.33), "karte": ["karr", Vector2(0.80, 0.70), "stadt"], "dauer": 40},
 	"k1_schalen": {"name": "Die Schalenstadt", "unter": "Karrheim. Hier ist gemeint, was gesagt wird", "bild": "karrheim", "musik": "karr", "karte": ["karr", Vector2(0.56, 0.52), "karte"]},
-	"k1_bruch": {"name": "Der Schalenbruch", "unter": "Wo Karrheim seine Häuser herholt", "bild": "karrheim", "musik": "watt", "karte": ["karr", Vector2(0.34, 0.66), ""]},
+	"k1_bruch": {"name": "Der Schalenbruch", "unter": "Wo Karrheim seine Häuser herholt", "bild": "karrheim", "musik": "karr", "karte": ["karr", Vector2(0.34, 0.66), ""]},
 	"k1_haeutung": {"name": "Die Häutungsklippen", "unter": "Hier lässt man, was zu klein geworden ist", "bild": "karrheim", "musik": "watt", "karte": ["karr", Vector2(0.20, 0.32), ""]},
 	"k1_ohr": {"name": "Das Ohr", "unter": "Im Dritten Rücken", "bild": "karrheim", "musik": "archiv", "karte": ["karr", Vector2(0.50, 0.24), ""]},
 	"k1_herz": {"name": "Unter der Stadt", "unter": "Etwas klopft, und es sind nicht die Steinhauer", "bild": "karrheim", "musik": "archiv"},

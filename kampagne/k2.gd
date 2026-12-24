@@ -2,14 +2,14 @@ extends RefCounted
 ## Kapitel 2: Varn. Nur Konstanten.
 const GEBIETE := {
 	"k2_kai": {"name": "Der Kai", "stadt": "Varn", "unter": "Varn. Die Stadt, die dich ausgetragen hat", "bild": "kai", "musik": "kai", "hafen": Vector2(0.80, 0.30), "karte": ["varn", Vector2(0.56, 0.80), "karte"], "dauer": 40, "wenn": "flag:kennt_k2_kai & !flag:zs_da & !flag:finale"},
-	"k2_markt": {"name": "Der Fischmarkt", "unter": "Hier erfährt man alles, vor allem das Falsche", "bild": "kai", "musik": "kai", "karte": ["varn", Vector2(0.48, 0.58), ""], "dauer": 1, "wenn": "flag:kennt_k2_markt & !flag:finale"},
-	"k2_ober": {"name": "Die Oberstadt", "unter": "Wo die Treppen Geländer haben", "bild": "kai", "musik": "kai", "karte": ["varn", Vector2(0.34, 0.34), ""], "dauer": 1, "wenn": "flag:kennt_k2_ober & !flag:finale"},
+	"k2_markt": {"name": "Der Fischmarkt", "unter": "Hier erfährt man alles, vor allem das Falsche", "bild": "kai", "musik": "stadt", "karte": ["varn", Vector2(0.48, 0.58), ""], "dauer": 1, "wenn": "flag:kennt_k2_markt & !flag:finale"},
+	"k2_ober": {"name": "Die Oberstadt", "unter": "Wo die Treppen Geländer haben", "bild": "kai", "musik": "stadt", "karte": ["varn", Vector2(0.34, 0.34), ""], "dauer": 1, "wenn": "flag:kennt_k2_ober & !flag:finale"},
 	"k2_unter": {"name": "Die Unterstadt", "unter": "Wo die Treppen aufhören", "bild": "markt", "musik": "watt", "karte": ["varn", Vector2(0.70, 0.62), ""], "dauer": 1, "wenn": "flag:kennt_k2_unter & !flag:finale"},
-	"k2_werft": {"name": "Die Werft", "unter": "Pech, Planken und gebrochene Zehen", "bild": "kai", "musik": "kai", "karte": ["varn", Vector2(0.82, 0.78), ""], "dauer": 1, "wenn": "flag:kennt_k2_werft & !flag:finale"},
+	"k2_werft": {"name": "Die Werft", "unter": "Pech, Planken und gebrochene Zehen", "bild": "kai", "musik": "schiff", "karte": ["varn", Vector2(0.82, 0.78), ""], "dauer": 1, "wenn": "flag:kennt_k2_werft & !flag:finale"},
 	"k2_berg": {"name": "Der Kapellenberg", "unter": "Der Kerzenorden, von innen", "bild": "archiv", "musik": "turm", "karte": ["varn", Vector2(0.62, 0.18), ""], "dauer": 1, "wenn": "flag:kennt_k2_berg & !flag:finale"},
 	"k2_rat": {"name": "Das Rathaus bei Nacht", "unter": "Einundvierzig Stühle, einer leer", "bild": "archiv", "musik": "archiv"},
-	"k2_zisterne": {"name": "Die Alte Zisterne", "unter": "Unter allem, was Varn trinkt", "bild": "flut", "musik": "archiv"},
-	"k2_quartier": {"name": "Deine vier Wände", "unter": "Es sind nur drei. Die vierte ist in Arbeit", "bild": "kai", "musik": "kai", "karte": ["varn", Vector2(0.24, 0.66), ""], "dauer": 1, "wenn": "flag:kennt_k2_quartier & !flag:finale"}}
+	"k2_zisterne": {"name": "Die Alte Zisterne", "unter": "Unter allem, was Varn trinkt", "bild": "tiefe", "musik": "archiv"},
+	"k2_quartier": {"name": "Deine vier Wände", "unter": "Es sind nur drei. Die vierte ist in Arbeit", "bild": "kai", "musik": "schiff", "karte": ["varn", Vector2(0.24, 0.66), ""], "dauer": 1, "wenn": "flag:kennt_k2_quartier & !flag:finale"}}
 const HAUPT := ["k2_liste"]
 const QUESTS := {
 	"k2_liste": {"name": "Freiwillige vor", "kurz": ["Hör dich um, wen der Rat sucht", "Sammle Stimmen gegen die Liste, dann geh nachts ins Rathaus", "Finde Nele, bevor der Vogt sie findet", "Bring Nele aus der Zisterne", "Entscheide, was aus dem Rat wird"], "stufen": ["Am Rathaus hängt eine Liste. „Freiwillige gesucht.“ Es steht nicht da, wofür, und es ist schon voll.", "Der Rat will ein neues Pfand, zur Sicherheit. Einundvierzig Leute stimmen ab. Jede Stimme dagegen hat einen Namen und eine Haustür.", "Die Sitzung ist aus. Nele steht auf der Liste und ist seit gestern fort. Der Vogt sucht sie auch.", "Unter der Unterstadt liegt die Alte Zisterne. Dort versteckt man sich, wenn man klein ist.", "Nele ist oben. Der Rat wartet vor dem Rathaus darauf, dass jemand sagt, wie es weitergeht.", "Varn hat ein neues Buch. Diesmal liegt es offen."], "lohn": {"xp": 520}},
