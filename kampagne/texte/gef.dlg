@@ -518,3 +518,204 @@ erzaehler: Er legt einen Stein auf die Planke, wo du stehst, und stellt sich dan
 erzaehler: Seine Hand ist kalt und rau und hat drei Finger. Er hält sich sehr vorsichtig fest, als wäre deine die zerbrechliche.
 ! holt dreistein
 -> ende
+
+=== streit_brack
+@start
+erzaehler: Brack sitzt nicht. Er hat neben dem Feuer drei Kerben in ein Brett geschnitten. Sie sind gleich tief.
+brack: Das sind Dinge, die du gesagt und nicht getan hast. Drei. Bei der vierten ist das Brett voll.
+> Du hast richtig gezählt. Es soll keine vierte geben. -> recht
+> Wer viel verspricht, dem fällt eben etwas herunter. -> hart
+@recht
+brack: Soll. Gut. Ich lasse das Messer weg.
+erzaehler: Er legt das Brett nicht ins Feuer. Er stellt es daneben.
+! zust brack 6
+-> ende
+@hart
+brack: Mir ist noch nie ein Stein heruntergefallen.
+! zust brack -4
+-> ende
+
+=== geht_brack
+@start
+erzaehler: Das Brett liegt auf deiner Decke. Es hat vier Kerben. Brack hat schon gepackt. Es war nicht viel.
+brack: Ich habe elf Jahre auf jemanden gewartet, der gesagt hat, er kommt gleich. Ich weiß, wie das anfängt.
+~ stille 1.6
+> Warte, Brack. -> eins
+> Dann geh. -> zwei
+@eins
+brack: Nein. Das kann ich. Ich will es nicht mehr.
+-> fort
+@zwei
+brack: Ja.
+-> fort
+@fort
+erzaehler: Deine Sachen hat er sortiert hingelegt, das Schwere unten. Er geht, ohne sich umzusehen, sechsundsiebzig Zentimeter je Schritt.
+sefka: Er hat dir das Brett dagelassen. Das ist das Gemeinste, was er je gemacht hat. Und er hat es bestimmt nicht gemein gemeint.
+! fort brack
+-> ende
+
+=== streit_iven
+@start
+iven: Ich ... darf ich etwas sagen? Du musst nicht antworten. Ich bin das gewohnt.
+iven: Ich habe heute Kartoffeln geschält und gemerkt, dass ich vor dir leiser rede. Vor dir. Das habe ich zuletzt in der Kapelle gemacht.
+> Das will ich nicht. Red laut mit mir. -> recht
+> Manches muss man eben hart entscheiden. -> hart
+@recht
+iven: Gut. Dann ... GUT. Nein. Das war zu laut. Aber danke.
+! zust iven 6
+-> ende
+@hart
+iven: Ja. Das haben sie dort auch gesagt. Es war immer jemand anderes, für den es hart war.
+! zust iven -4
+-> ende
+
+=== geht_iven
+@start
+erzaehler: Der Topf ist voll. Er hat für alle geschält, für drei Tage. Daran merkst du es.
+iven: Ich habe lange gewartet, dass mir jemand sagt, ich darf gehen. Heute Nacht habe ich gedacht: Vielleicht sagt das keiner. Vielleicht geht man dann einfach.
+> Es tut mir leid, Iven. -> eins
+> Ich halte dich nicht auf. -> zwei
+@eins
+iven: Das glaube ich dir. Wirklich. Es ... es reicht nur nicht mehr bis morgen.
+-> fort
+@zwei
+iven: Nein. Das ist es ja. Du hast nicht einmal gefragt, wohin.
+-> fort
+@fort
+erzaehler: Er lässt eine Kerze da. Sie brennt noch, als er schon nicht mehr zu sehen ist.
+sefka: Er hat „Danke“ zum Topf gesagt. Zum TOPF.
+! fort iven
+-> ende
+
+=== streit_dorrin
+@start
+dorrin: Ich habe eine Liste gemacht! Dinge, die ich an dir nicht verstehe! Sie war als Scherz gedacht, sie sollte kurz sein!
+erzaehler: Es sind vier Seiten. Er hat klein geschrieben.
+> Lies vor. Ich erkläre es dir. -> recht
+> Du musst nicht alles verstehen. -> hart
+@recht
+dorrin: Alles? Oh. Punkt eins bis neun sind eigentlich derselbe Punkt! Da spare ich mir ja Papier!
+! zust dorrin 6
+-> ende
+@hart
+dorrin: Doch. Das ist leider das Einzige, was ich kann.
+! zust dorrin -4
+-> ende
+
+=== geht_dorrin
+@start
+erzaehler: Dorrin hat seinen Koffer gepackt. Er geht nicht zu, weil die Bücher oben liegen statt unten.
+dorrin: Ich habe die Liste fertig! Es kommt etwas dabei heraus! Es kommt heraus, dass ich gehen sollte. Ich habe es dreimal nachgerechnet, ich hatte gehofft, ich hätte mich verrechnet.
+> Rechne noch einmal. -> eins
+> Dann stimmt es wohl. -> zwei
+@eins
+dorrin: Das ist sehr freundlich. Aber dann rechne ich ja, bis mir das Ergebnis gefällt. So arbeitet der Dekan!
+-> fort
+@zwei
+dorrin: Ja. Es stimmt meistens, wenn keiner widerspricht. Das ist das Traurige daran.
+-> fort
+@fort
+erzaehler: Er geht mit dem Koffer unter dem Arm und merkt erst nach einer Weile, dass er barfuß ist. Er dreht nicht um. Seine Schuhe stehen am Feuer.
+sefka: Er kommt wieder. Wegen der Schuhe. Oder? Keiner geht ohne Schuhe.
+! fort dorrin
+-> ende
+
+=== streit_bente_g
+@start
+bente_g: %name%, ich mache jeden Abend Kasse. Alte Gewohnheit. Du stehst im Minus.
+bente_g: Nicht mit Geld. Bei Geld wäre ich höflicher.
+> Was kostet es, das auszugleichen? -> recht
+> Schreib es an. -> hart
+@recht
+bente_g: Dass du fragst, war die erste Rate.
+! zust bente_g 6
+-> ende
+@hart
+bente_g: Ich schreibe nie an, was ich nicht eintreiben will. Merk dir den Satz.
+! zust bente_g -4
+-> ende
+
+=== geht_bente_g
+@start
+erzaehler: Bente Karsk hat ihren Mantel an und die Handschuhe auch. Auf der Bank liegt ein Zettel mit zwei Spalten. Die rechte ist sehr kurz.
+bente_g: Ich habe einmal für die falschen Leute gearbeitet und zu spät gekündigt. Diesmal bin ich pünktlich, %name%.
+> Ich hätte dich gern behalten. -> eins
+> Du gehst, weil es sich nicht lohnt. -> zwei
+@eins
+bente_g: Siehst du. „Behalten.“ Das ist das Wort, bei dem ich aufstehe.
+-> fort
+@zwei
+bente_g: Nein. Es hätte sich gelohnt. Das ist ja das Ärgerliche.
+-> fort
+@fort
+erzaehler: Sie liest den Zettel einmal laut vor, von oben bis unten. Dann unterschreibt sie ihn und nimmt ihn mit.
+sefka: Hat sie gerade dir gekündigt? Darf man das?
+! fort bente_g
+-> ende
+
+=== streit_pippa
+@start
+pippa: Weißt du, was ich gerade habe? Schlechte Laune! Und es ist Donnerstag!
+pippa: Bei uns haben immer alle entschieden, und keiner war schuld. Du entscheidest allein, und dann bist du auch nicht schuld. Das ist dasselbe, nur mit weniger Leuten!
+> Doch. Schuld war ich. -> recht
+> Einer muss entscheiden. -> hart
+@recht
+pippa: Oh. Das hat noch nie einer gesagt. Kann ich das haben? Den Satz? Meiner!
+! zust pippa 6
+-> ende
+@hart
+pippa: Ja. Und einer muss es aushalten. Das war bisher nie derselbe.
+! zust pippa -4
+-> ende
+
+=== geht_pippa
+@start
+erzaehler: Pippa hat ihre Sachen auf einen Haufen gelegt. An jedem hängt ein Zettel. Der Haufen reicht ihr bis zum Kinn.
+pippa: Mein Haken. Mein Löffel. Meine Füße. Die gehen jetzt. Das entscheide ICH, und schuld bin ich auch selbst, ich habe geübt!
+> Bleib. Bitte. -> eins
+> Nimm, was dir gehört. -> zwei
+@eins
+pippa: Das ist nett. Das nehme ich mit. Das ist jetzt meins.
+-> fort
+@zwei
+pippa: Hab ich. Das war das Einzige, was ich hier gelernt habe. Es war aber etwas Gutes.
+-> fort
+@fort
+erzaehler: Sie schleppt den Haufen allein. Zweimal fällt der Haken herunter, zweimal hebt sie ihn auf und sagt ihm, wem er gehört.
+sefka: Sie hat meinen Kamm. Ich sag nichts. Sie soll ihn haben.
+! fort pippa
+-> ende
+
+=== streit_ilune
+@start
+ilune: Deine Schultern sind bei den Ohren. Ich habe lange überlegt, ob ich noch fragen möchte.
+erzaehler: Sie hat die Hände in den Ärmeln. Du hast sie noch nie so gesehen.
+ilune: Es sind Leute zu Schaden gekommen. Ich fange sonst nur die auf, die gerade ankommen.
+> Frag mich weiter. Ich höre zu. -> recht
+> Du kannst nicht jeden auffangen. -> hart
+@recht
+ilune: Dann frage ich. Darf ich morgen neben dir gehen? Ich möchte sehen, wohin du schaust, bevor du entscheidest.
+! zust ilune 6
+-> ende
+@hart
+ilune: Das weiß ich. Ich führe eine Liste. Ich hatte gehofft, du auch.
+! zust ilune -4
+-> ende
+
+=== geht_ilune
+@start
+erzaehler: Eine Schüssel mit warmem Wasser steht vor deinem Platz. Ilune wartet, bis du die Hände hineingelegt hast.
+ilune: Das macht man bei uns am Anfang. Und am Ende. Ich möchte nicht mehr mitgehen. Ich frage diesmal nicht.
+> Darf ich dich darum bitten, zu bleiben? -> eins
+> Das Licht hat dir nie gutgetan. -> zwei
+@eins
+ilune: Ja. Bitten darf man immer. Danke, dass du gefragt hast. Nein.
+-> fort
+@zwei
+ilune: Das Licht war es nicht.
+-> fort
+@fort
+erzaehler: Sie trocknet dir die Hände ab, jeden Finger einzeln. Dann geht sie dorthin, wo es dunkler ist.
+sefka: Das Wasser ist noch warm. Lass sie drin. Bis es kalt ist.
+! fort ilune
+-> ende

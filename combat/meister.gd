@@ -62,10 +62,11 @@ func _ringe() -> void:
 	for i in 1 + int(stand > 1) + int(stand > 2 and State.grad > 0): get_tree().create_timer(0.45 + i * 1.1, false).timeout.connect(func() -> void: if is_instance_valid(me) and not me.is_dead() and not Game.talking: me.get_parent().add_child(Klangring.neu(me, 15.0, 6.2, -10.0 if i == 0 else randf() * TAU, plan.get("farbe", Color(0.42, 0.95, 0.88)))))
 func _marken() -> void:
 	var a: Dictionary = Abilities.D[plan.get("marke", "flutmarke")]
+	var schritt: Dictionary = a.chain[0].duplicate(); schritt.dmg = float(schritt.dmg) * 0.7   # Gefaehrten weichen spaet aus
 	var da: Array = []   # liegen Marken uebereinander, zaehlt nur eine: Eine dichte Gruppe naehme sonst fuenffachen Schaden
 	for f: Actor in me.foes():
 		if da.any(func(q: Vector3) -> bool: return f.flach(q) < 2.6): continue
-		da.append(f.global_position); var z := Zone.new(); z.setup(me, a, a.chain[0], f.global_position + Vector3(randf_range(-0.6, 0.6), 0, randf_range(-0.6, 0.6))); me.get_parent().add_child(z)
+		da.append(f.global_position); var z := Zone.new(); z.setup(me, a, schritt, f.global_position + Vector3(randf_range(-0.6, 0.6), 0, randf_range(-0.6, 0.6))); me.get_parent().add_child(z)
 func _sog() -> void:
 	_pose("Spell_Simple_Idle", 0.7, 1.1); Sfx.play("sog", me.global_position); Fx.ring(me.get_parent(), me.global_position, 7.0, plan.get("farbe", Color(0.3, 0.7, 0.9)))
 	for f: Actor in me.foes(): var q := me.global_position - f.global_position; q.y = 0.0; if q.length() < 11.0 and q.length() > 2.5: f.velocity += q.normalized() * 11.0; f.setze("langsam", 2.0, me)

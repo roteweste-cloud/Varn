@@ -50,7 +50,7 @@ func verrate(wie: String) -> void:
 	if wie == "geht":
 		var li := helden.keys().filter(func(u: String) -> bool: return not u in ["held", "sefka", "dreistein"] and not flags.has("fort_" + u)); if li.is_empty() or flags.has("verrat"): return
 		li.sort_custom(func(a: String, b: String) -> bool: return int(zustimmung.get(a, 0)) > int(zustimmung.get(b, 0))); var w: String = "dorrin" if "dorrin" in li and int(flags.get("posten", 0)) == 0 else li[0]
-		flags["verrat"] = 1; flags["verrat_" + w] = 1; entlassen(w)
+		flags["verrat"] = 1; flags["verrat_" + w] = 1; flags["fort_" + w] = 1; entlassen(w)   # ohne "fort" staende er auf dem Schiff und koennte vorzeitig zurueck, dann fehlte er im Amt
 	else:
 		for f: String in flags.keys(): if f.begins_with("verrat_") and helden.has(f.trim_prefix("verrat_")): var u := f.trim_prefix("verrat_"); flags.erase("fort_" + u); flags["zurueck_" + u] = 1; if gruppe.size() < platzzahl() and not u in gruppe: gruppe.append(u); beitritt.emit(u)
 		flags["verrat_vorbei"] = 1; geaendert.emit()
@@ -103,6 +103,12 @@ func aufnehmen(u: String, klasse := "") -> void:
 	if not u in gruppe and gruppe.size() < platzzahl(): gruppe.append(u); beitritt.emit(u); Journal.gefaehrte(u, true)
 	geaendert.emit()
 
+## Einer geht fuer immer. Was er an besonderen Stuecken trug, bleibt bei dir
+func geht(u: String) -> void:
+	if not helden.has(u): return
+	var h: Hero = helden[u]; flags["fort_" + u] = 1
+	for s: String in h.ausr.keys(): if int(h.ausr[s].get("rar", 0)) > 0: beutel.append(h.ausr[s]); h.ausr.erase(s)
+	h.geaendert(); entlassen(u); in_reserve(u)
 func entlassen(u: String) -> void:
 	if u == "held" or not u in gruppe: return
 	gruppe.erase(u); abschied.emit(u); Journal.gefaehrte(u, false); geaendert.emit()

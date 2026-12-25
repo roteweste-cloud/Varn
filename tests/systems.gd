@@ -379,6 +379,7 @@ func gespraeche() -> void:
 	for gg: String in Kampagne.PLAN: for x: String in ["kennt_", "war_", "da_"]: g[x + gg] = true
 	for gg: String in Kampagne.PLAN: for i in Kampagne.PLAN[gg].get("feinde", []).size(): g["%s_g%d" % [gg, i]] = true
 	for q: String in Quests.D: g["v_" + q] = true
+	for q: Array in Lagerfeuer.D: g["lf_" + q[0]] = true
 	for q: String in Kapitel.D: g["posten_" + q] = true
 	for q: String in Kampagne.WERKE: g["fertig_" + q] = true
 	for u: String in Abilities.GEFAEHRTEN: for x: String in ["fort_", "verrat_", "zurueck_"]: g[x + u] = true
@@ -521,6 +522,15 @@ func werte() -> void:
 
 ## Gefaehrtenbaeume: fuenf geliehene Pfade, einer eigen, kein Pfad bei zweien
 func gefaehrten() -> void:
+	# Wer fuer eine Weile geht, darf nicht vom Schiff zurueckgeholt werden: Er fehlte sonst dort, wo er warten soll
+	State.neues_spiel("klingenwacht"); State.kapitel = "m3"; State.aufnehmen("brack"); State.zustimmung.brack = 90; State.flags["posten"] = 1; State.verrate("geht")
+	ok(State.flags.has("verrat_brack") and not "brack" in State.gruppe and not "brack" in State.reserve(), "Wer gegangen ist, wartet nicht auf dem Schiff")
+	State.verrate("kommt"); ok("brack" in State.gruppe and not State.flags.has("fort_brack") and State.flags.has("verrat_vorbei"), "Wer zurueckkommt, ist wieder dabei")
+	# Streit: erst die Warnung, dann der Abschied, und die Ausruestung bleibt da
+	for u: String in ["brack", "iven", "dorrin", "bente_g", "pippa", "ilune"]:
+		State.neues_spiel("klingenwacht"); State.gruppe = ["held", "sefka"]; State.aufnehmen(u); State.flags["k1_ende"] = 1; State.zustimmung[u] = -25; var stuecke: int = State.helden[u].ausr.values().filter(func(it: Dictionary) -> bool: return int(it.get("rar", 0)) > 0).size(); var vorher := State.beutel.size()
+		ok(Lagerfeuer.naechstes() == "streit_" + u, u + ": zuerst die Warnung"); ok(Lagerfeuer.naechstes() == "geht_" + u, u + ": dann der Abschied"); State.geht(u)
+		ok(not u in State.gruppe and not u in State.reserve() and State.beutel.size() == vorher + stuecke, u + ": fort, die Stuecke bleiben")
 	var wer := {}
 	for k: String in PathsEigen.D:
 		var q: Dictionary = PathsEigen.D[k]; ok(q.geliehen.size() == 5 and q.syn.size() == 6 and q.eigen.skills.size() == 3, k + ": fuenf geliehen, einer eigen, sechs Verbindungen"); ok(Abilities.GEFAEHRTEN[k].baum == k and Hero.neu(k).tree().pfade.size() == 6, k + ": lernt in diesem Baum")

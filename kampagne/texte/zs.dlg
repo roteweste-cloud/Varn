@@ -182,7 +182,7 @@ wenk: Sie, Herr Yarel. Er hatte Sie siebenunddreißigmal darum gebeten. Ich habe
 erzaehler: Yarel steht auf. Er schiebt den Stuhl an den Tisch, so wie er stand. Er sieht nicht Wenk an. Er sieht dich an.
 yarel: „Nein, Yarel. Nichts.“ Neunzehn Uhr vier.
 erzaehler: Dann ist er fort. Man hört nicht einmal die Tür.
-! flag yarel_wahrheit; setz yarel_abende 0; flag yarel_fort; zust yarel -25; abschied yarel; zust hedda -6; zust sefka -4
+! flag yarel_wahrheit; setz yarel_abende 0; flag yarel_fort; flag fort_yarel; zust yarel -25; abschied yarel; zust hedda -6; zust sefka -4
 -> fragen
 @fragen
 {!flag:zw_wer} -> wer

@@ -105,7 +105,7 @@ static func gilt(wenn: String) -> bool:
 		if ok == q.nicht: return false
 	return true
 
-const TUN := {"scherbe": 1, "setz": 2, "plus": 2, "teil": 2, "kapitel": 1, "rede": 1, "geh": 1, "karte": 1, "stunden": 1, "reserve": 1, "holt": 1, "klang": 1, "heile": 0, "versprechen": 2, "platz": 1, "wird": 2, "flag": 1, "zust": 2, "quest": 2, "gold": 1, "xp": 1, "item": 1, "punkt": 1, "beitritt": 1, "abschied": 1, "verrat": 1, "trank": 1, "ereignis": 1}
+const TUN := {"scherbe": 1, "setz": 2, "plus": 2, "teil": 2, "kapitel": 1, "rede": 1, "geh": 1, "karte": 1, "stunden": 1, "reserve": 1, "holt": 1, "klang": 1, "heile": 0, "versprechen": 2, "platz": 1, "wird": 2, "flag": 1, "zust": 2, "quest": 2, "gold": 1, "xp": 1, "item": 1, "punkt": 1, "beitritt": 1, "fort": 1, "abschied": 1, "verrat": 1, "trank": 1, "ereignis": 1}
 static func tue(w: String) -> void:
 	var t := w.split(" ", false)
 	match t[0]:
@@ -134,6 +134,7 @@ static func tue(w: String) -> void:
 		"punkt": State.gib_punkt(int(t[1]))
 		"beitritt": State.aufnehmen(t[1])
 		"abschied": State.entlassen(t[1])
+		"fort": State.geht(t[1])
 		"verrat": State.verrate(t[1])
 		"trank": State.traenke += int(t[1])
 		"ereignis": State.ereignis.emit(t[1])
@@ -175,7 +176,7 @@ func pruefe(gesetzt: Dictionary, gelesen: Dictionary) -> PackedStringArray:
 				if t[0] == "karte" and not Gebiete.D.has(t[1]): f.append(ort + "Gebiet unbekannt: " + w)
 				if t[0] == "teil" and not Kampagne.WERKE.has(t[1]): f.append(ort + "Werkstueck unbekannt: " + w)
 				if t[0] == "kapitel" and not Kapitel.D.has(t[1]): f.append(ort + "Kapitel unbekannt: " + w)
-				if t[0] in ["zust", "beitritt", "abschied", "reserve", "holt"] and not Abilities.GEFAEHRTEN.has(t[1]): f.append(ort + "Figur unbekannt: " + w)
+				if t[0] in ["zust", "beitritt", "abschied", "fort", "reserve", "holt"] and not Abilities.GEFAEHRTEN.has(t[1]): f.append(ort + "Figur unbekannt: " + w)
 			if x.has("ziel"):
 				if x.ziel != "ende" and not teile.has(x.ziel): f.append(ort + "Ziel fehlt: " + x.ziel)
 				elif x.ziel != "ende" and not da.has(x.ziel): da[x.ziel] = true; rand.append(x.ziel)
