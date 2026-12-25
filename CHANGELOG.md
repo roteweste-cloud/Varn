@@ -12,6 +12,7 @@ Nach dem Prolog geht es weiter: **die ganze Kampagne bis zum Schluss.** Spielst�
 - **Dein Build wird fertig:** Mit Kapitel 6 hast du alle 170 Punkte. Danach kommt nichts Neues mehr dazu, das letzte Stück spielst du mit der fertigen Figur.
 - **Schwere Brocken:** Neun freiwillige Gegner, vorher angekündigt und ohne Nachteil auslassbar.
 - **Neue Gemälde, Porträts und Musik** für jeden Ort.
+- Noch von niemandem am Stück durchgespielt: Die Kampagne haben bisher nur Tests und Bots geprüft. Der Glutweber ist nach Kapitel 1 noch ungetestet.
 
 ## 3.1.0 – 24.12.2026
 Du baust deine Figur jetzt selbst. **Spielstände aus 3.0.0 laufen weiter:** Du verteilst die Werte einmal neu, und Sefka bekommt ihre Talentpunkte zurück.
