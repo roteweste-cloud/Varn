@@ -168,6 +168,7 @@ func _inhalt() -> void:
 	for q: Array in o.get("funde", []): _fund(q)
 	_frisch(); State.quest_neu.connect(func(_q: String) -> void: _alt = true); State.geaendert.connect(func() -> void: _alt = true)
 	if o.has("anfang") and not State.flags.has("da_" + id) and Dialog.gilt(o.get("anfang_wenn", "")): _anfang.call_deferred()
+	_nachholen.call_deferred()
 	State.flags["kennt_" + id] = 1; State.flags["war_" + id] = 1; if Gebiete.D[id].has("hafen"): State.anker = id
 func _p(x: float, z: float) -> Vector3: return Vector3(x, hoehe(x, z), z)
 func _anfang() -> void:
@@ -244,16 +245,26 @@ func _auferstehen() -> void:
 	for m in party.members: m.revive(1.0); m.hp = m.max_hp; var q := _boden_nahe(Vector3(tor.x + (i % 3 - 1) * 1.2, 0, tor.y + (i / 3) * 1.2)); m.global_position = Vector3(q.x, hoehe(q.x, q.z) + 0.2, q.z); i += 1
 	Game.talking = false; await create_tween().tween_property(hud, "fade", 0.0, 0.8).finished; _rede("posten", null)
 func _spaeter(d: String) -> void:
-	await get_tree().create_timer(1.3).timeout
+	var q := id + "|" + d; State.offen.append(q); await get_tree().create_timer(1.3).timeout
 	while party.in_fight() or Game.talking: await get_tree().process_frame
-	_rede(d, null)
+	State.offen.erase(q); _rede(d, null)
+## Wer mitten in einer Szene beendet hat, bekommt sie nach dem Laden noch einmal. Sonst bliebe die Geschichte stehen
+func _nachholen() -> void:
+	var li := State.offen.filter(func(q: String) -> bool: return q.get_slice("|", 0) == id); if li.is_empty() and State.weg == "": return
+	while hud.fade > 0.05: await get_tree().process_frame
+	await get_tree().process_frame
+	for q: String in li:
+		while party.in_fight() or Game.talking: await get_tree().process_frame
+		State.offen.erase(q); await _rede(q.get_slice("|", 1), null)
+	if li.is_empty(): _weiter()
 
 func _hirn(u: String) -> EnemyBrain: var d: Dictionary = Abilities.UNITS[u]; return Meister.new(d.meister) if d.has("meister") else super(u)
 
 func _rede(d: String, n: Npc) -> void:
 	await super(d, n)
 	if _over: return
-	_frisch()
+	_frisch(); await _weiter()
+func _weiter() -> void:
 	if State.folge != "":
 		var f := State.folge; State.folge = ""; await get_tree().process_frame; await _rede(f, null)
 	elif State.weg != "":

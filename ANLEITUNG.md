@@ -78,7 +78,7 @@ Nach „Wie tief?“ baust du deine Figur, bevor das Spiel beginnt. Links stehen
 - **Reisen:** Am Rand eines Gebiets (goldener Ring) öffnet sich die Karte. Ziel wählen, fertig. Zufällige Überfälle gibt es nicht. Hält dich unterwegs etwas auf, gehört es zu einer Geschichte.
 - **Freie Mitte:** Nach Kapitel 2 stehen drei Orte offen. Die Reihenfolge ist egal, die Gegner richten sich danach, der wievielte Ort es ist.
 - **Schiff:** Dein Lager auf dem Wasser. Hier wechselst du die Gruppe, sprichst mit allen und setzt Werkstücke zusammen.
-- **Gefährten:** Vier gehen mit. Wer an Bord bleibt, steigt trotzdem mit auf. Jeder hat eine Meinung zu dem, was du tust. Wer zu oft übergangen wird, kann gehen.
+- **Gefährten:** Vier gehen mit. Wer an Bord bleibt, steigt trotzdem mit auf. Jeder hat eine Meinung zu dem, was du tust. Wer zu oft übergangen wird, warnt dich einmal am Lagerfeuer und geht danach für immer. Seine besonderen Stücke bleiben bei dir.
 - **Allein oder zu zweit** sind die Gegner etwas schwächer, trotzdem wird es ohne Gefährten schwerer.
 
 ## Versprechen

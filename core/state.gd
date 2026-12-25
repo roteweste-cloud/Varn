@@ -33,6 +33,7 @@ var kapitel: String:
 var rng := RandomNumberGenerator.new()
 var stunden := 0            # Spielwelt: vergangene Stunden seit der Ebbe, waechst beim Reisen und Rasten
 var folge := ""             # Gespraech, das gleich nach dem laufenden beginnt
+var offen := []             # Gespraeche, die noch kommen muessen, "gebiet|gespraech": nach einem Kampf oder wenn mitten in einer Szene beendet wurde
 var anker := ""             # Hafen, in dem das Schiff liegt
 var reiseziel := ""         # wohin es nach einem Zwischenhalt weitergeht
 var weg := ""               # Reise, die gleich nach dem laufenden Gespraech beginnt, "gebiet:tor"
@@ -92,7 +93,7 @@ static func setze_aussehen(h: Hero, bau: Dictionary) -> void:
 	h.name = str(bau.get("name", h.name)); h.gestalt = str(bau.get("gestalt", "")); h.portraet = str(bau.get("portraet", "")); h.haar = int(bau.get("haar", -1)); h.stoff = int(bau.get("stoff", -1))
 
 func _leer(schwierigkeit: int) -> void:
-	helden = {}; gruppe = []; gold = 15; beutel = []; traenke = 3; flags = {}; quests = {}; journal = []; zustimmung = {}; grad = schwierigkeit; zeit = 0.0; platz = {}; waren = {}; erkundet = {}; plaetze = 0; herkunft = "alles"; bau_fehlt = false; stunden = 0; folge = ""; weg = ""; anker = ""; reiseziel = ""
+	offen = []; helden = {}; gruppe = []; gold = 15; beutel = []; traenke = 3; flags = {}; quests = {}; journal = []; zustimmung = {}; grad = schwierigkeit; zeit = 0.0; platz = {}; waren = {}; erkundet = {}; plaetze = 0; herkunft = "alles"; bau_fehlt = false; stunden = 0; folge = ""; weg = ""; anker = ""; reiseziel = ""
 	rng.randomize()
 
 func aufnehmen(u: String, klasse := "") -> void:
@@ -205,7 +206,7 @@ func stimme(u: String, n: int) -> void:
 func to_dict() -> Dictionary:
 	var h := {}
 	for u: String in helden: h[u] = helden[u].to_dict()
-	return {"version": VERSION, "helden": h, "gruppe": gruppe, "gold": gold, "beutel": beutel, "traenke": traenke, "flags": flags, "quests": quests, "journal": journal, "zustimmung": zustimmung, "grad": grad, "zeit": zeit, "platz": platz, "gebiet": gebiet, "waren": waren, "erkundet": erkundet, "kapitel": kapitel, "plaetze": plaetze, "herkunft": herkunft, "stunden": stunden, "anker": anker, "reiseziel": reiseziel, "wann": Time.get_datetime_string_from_system(false, true)}
+	return {"version": VERSION, "helden": h, "gruppe": gruppe, "gold": gold, "beutel": beutel, "traenke": traenke, "flags": flags, "quests": quests, "journal": journal, "zustimmung": zustimmung, "grad": grad, "zeit": zeit, "platz": platz, "gebiet": gebiet, "waren": waren, "erkundet": erkundet, "kapitel": kapitel, "plaetze": plaetze, "herkunft": herkunft, "stunden": stunden, "anker": anker, "offen": offen + ([gebiet + "|" + folge] if folge != "" and Kampagne.PLAN.has(gebiet) else []), "weg": weg if Kampagne.PLAN.has(gebiet) else "", "reiseziel": reiseziel, "wann": Time.get_datetime_string_from_system(false, true)}
 
 func from_dict(d: Dictionary) -> bool:
 	if int(d.get("version", 0)) > VERSION or not d.has("helden") or not d.helden.has("held"): return false
@@ -219,7 +220,7 @@ func from_dict(d: Dictionary) -> bool:
 	for k: String in d.zustimmung: zustimmung[k] = int(d.zustimmung[k])
 	grad = int(d.grad); zeit = d.zeit; platz = d.platz; gebiet = d.get("gebiet", "markt"); waren = d.get("waren", {}); erkundet = d.get("erkundet", {}); rng.randomize()
 	herkunft = str(d.get("herkunft", "alles")); if not Herkunft.D.has(herkunft): herkunft = "alles"
-	stunden = int(d.get("stunden", 0)); folge = ""; weg = ""; anker = d.get("anker", ""); reiseziel = d.get("reiseziel", "")
+	stunden = int(d.get("stunden", 0)); folge = ""; weg = d.get("weg", ""); offen = d.get("offen", []); anker = d.get("anker", ""); reiseziel = d.get("reiseziel", "")
 	bau_fehlt = int(d.version) < 5 and gebiet == "kai" and not flags.has("marke")
 	if not Gebiete.D.has(gebiet): return false
 	if int(d.version) < 3: for h: Hero in helden.values(): h.starte_ausruestung()

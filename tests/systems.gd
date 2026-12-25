@@ -276,7 +276,11 @@ func speichern() -> void:
 	ok(State.anlegen(State.held(), 0) and "schuldschein" in State.held().ausr.haupthand.get("einzel", ""), "anlegen"); State.helden.sefka.regeln = [{"wenn": "ziel_3", "dann": "skill1"}]; State.helden.sefka.nur_befehl = ["ult"]; State.platz = {"x": 1.5, "z": -2.0}
 	var vorher := JSON.stringify(State.to_dict(), "", true); var bl := str(State.held().blatt()); ok(Save.schreiben("1"), "schreiben"); State.neues_spiel("glutweber"); ok(Save.laden("1"), "laden")
 	var a: Dictionary = JSON.parse_string(vorher); var b: Dictionary = JSON.parse_string(JSON.stringify(State.to_dict(), "", true)); a.erase("wann"); b.erase("wann"); ok(a == b, "Spielstand identisch nach Laden"); ok(str(State.held().blatt()) == bl, "Kampfwerte identisch"); ok(State.held().tree().gueltig(State.held().baum), "Baum gueltig"); ok(Save.neuester() == "1", "neuester Stand")
-	ok(Save.schreiben("1"), "zweites Schreiben"); var f := FileAccess.open(Save.pfad("1"), FileAccess.WRITE); f.store_string("{kaputt"); f.close(); ok(Save.laden("1"), "beschaedigte Datei: voriger Stand springt ein"); ok(not Save.laden("3"), "leerer Platz laedt nicht")
+	ok(Save.schreiben("1"), "zweites Schreiben")
+	# Ausstehende Szenen ueberstehen das Beenden
+	State.gebiet = "um_glocke"; State.folge = "um_abschied"; State.offen = ["um_guss|um_sunna_aus"]; State.weg = "schiff:"; ok(Save.schreiben("2"), "schreiben mitten in der Szene"); State.neues_spiel("glutweber"); ok(State.offen.is_empty(), "Neues Spiel ohne alte Szenen")
+	ok(Save.laden("2") and State.offen == ["um_guss|um_sunna_aus", "um_glocke|um_abschied"] and State.weg == "schiff:" and State.folge == "", "Ausstehende Szenen kommen nach dem Laden"); ok(Save.laden("1"), "zurueck zum ersten Stand")
+	var f := FileAccess.open(Save.pfad("1"), FileAccess.WRITE); f.store_string("{kaputt"); f.close(); ok(Save.laden("1"), "beschaedigte Datei: voriger Stand springt ein"); ok(not Save.laden("3"), "leerer Platz laedt nicht")
 	# Staende aus Version 2: bleiben sichtbar, lassen sich nicht fortsetzen, werden beim Ueberschreiben gesichert
 	var v2 := State.to_dict().duplicate(true); v2.version = 3; v2.erase("kapitel"); var af := FileAccess.open(Save.pfad("3"), FileAccess.WRITE); af.store_string(JSON.stringify(v2)); af.close()
 	ok(not Save.laden("3") and "Version 2" in Save.zeile("3") and not Save.fortsetzbar("3") and Save.neuester() != "3", "Alter Stand wird erkannt"); ok(Save.schreiben("3") and Save.laden("3"), "Platz wieder nutzbar")
