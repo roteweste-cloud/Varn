@@ -60,7 +60,7 @@ func _antworte() -> void:
 func _ziel(l: Actor) -> void:
 	_such -= get_process_delta_time(); _z += get_process_delta_time()
 	if not is_instance_valid(_it) or not _it.bereit() or _such <= 0.0: _it = _naechster(l); _such = 1.2
-	if _it and _z > 45.0 and not m.party.in_fight(): var h := _key(_it); print("HAENGT %s: %s bei %s" % [m.id, _it.text, l.global_position.snapped(Vector3.ONE * 0.1)]); _war[h] = [int(_war.get(h, [0, 0])[0]) + 3, _stand()]; _it = _naechster(l); _z = 0.0
+	if _it and _z > 45.0 and not m.party.in_fight(): var h := _key(_it); print("HAENGT %s: %s bei %s, nah %s, Pause %s, Menue %s offen %s" % [m.id, _it.text, l.global_position.snapped(Vector3.ONE * 0.1), m.party.nah.text if m.party.nah else "-", Game.tactical, Game.menu_open, m.hud.get_parent().get_children().filter(func(c: Node) -> bool: return c is Ui).map(func(c: Node) -> String: return "%s:%s" % [c.name, c.get("offen")])]); _war[h] = [int(_war.get(h, [0, 0])[0]) + 3, _stand()]; _it = _naechster(l); _z = 0.0
 	var wo := Vector3.INF
 	var feind: Actor = null
 	for e: Actor in l.foes(): if e.invuln < 100.0 and (feind == null or l.flach(e.global_position) < l.flach(feind.global_position)): feind = e

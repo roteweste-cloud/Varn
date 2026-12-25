@@ -1,11 +1,11 @@
 # Neuigkeiten
 
-## 4.0.0 – 24.12.2026
+## 4.0.0 – 25.12.2026
 Nach dem Prolog geht es weiter: **die ganze Kampagne bis zum Schluss.** Spielstände ab 3.0.0 laufen weiter.
 - **Acht Kapitel:** Der Anfang und das Ende stehen fest. Dazwischen liegen drei Orte, deren Reihenfolge du bestimmst.
 - **Reisen:** Du suchst dein Ziel auf gemalten Karten aus. Unterwegs gibt es keine Überfälle vom Fließband. Wenn etwas passiert, hat es eine Geschichte.
 - **Ein eigenes Schiff** als Lager. Du nimmst vier Gefährten mit, die anderen warten an Bord und steigen mit dir auf.
-- **Neue Gefährten** mit eigenem Willen, eigenen Aufträgen und eigener Meinung zu dem, was du tust.
+- **Neue Gefährten** mit eigenem Willen, eigenen Aufträgen und eigener Meinung zu dem, was du tust. Wer zu oft übergangen wird, warnt dich einmal und geht dann.
 - **Zuneigung:** Manche Gefährten können dir näherkommen. Jeder hat dabei eigene Vorlieben.
 - **Entscheidungen mit Folgen:** Was du zusagst, verschweigst oder verschenkst, kommt wieder. Das Nachspiel erzählt, was daraus wurde.
 - **Werkstücke:** Seltene Teile liegen über mehrere Orte verstreut und lassen sich an Bord zusammensetzen, jeweils in einer von zwei Fassungen.

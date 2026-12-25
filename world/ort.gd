@@ -256,13 +256,16 @@ func _nachholen() -> void:
 	for q: String in li:
 		while party.in_fight() or Game.talking: await get_tree().process_frame
 		State.offen.erase(q); await _rede(q.get_slice("|", 1), null)
-	if li.is_empty(): _weiter()
+	while Game.menu_open or Game.talking: await get_tree().process_frame
+	if li.is_empty() and not _over: _weiter()
 
 func _hirn(u: String) -> EnemyBrain: var d: Dictionary = Abilities.UNITS[u]; return Meister.new(d.meister) if d.has("meister") else super(u)
 
 func _rede(d: String, n: Npc) -> void:
 	await super(d, n)
-	if _over: return
+	if _over:   # schon auf Reisen: die Folgeszene wartet hier auf die Rueckkehr
+		if State.folge != "": State.offen.append(id + "|" + State.folge); State.folge = ""
+		State.weg = ""; return
 	_frisch(); await _weiter()
 func _weiter() -> void:
 	if State.folge != "":

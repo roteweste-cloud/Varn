@@ -112,13 +112,13 @@ func schlagkarte(n: int, titel: String, unter: String, bild := "nebel") -> void:
 # --- Reisen ---
 func reise(ziel: String, tor: String) -> void:
 	if _over: return
-	_over = true; Game.tactical = false; Game.talking = true
+	_over = true; Game.tactical = false; Game.talking = true; State.weg = ""   # ein Ziel aus einem Gespraech gilt nur bis zur naechsten Reise
 	for m in party.members: if m.is_dead(): m.revive(0.3)
 	_merke(); karte.sichere(); State.gebiet = ziel; State.platz = {"tor": tor}; Sfx.ui("befehl")
 	hud.titel = Gebiete.D[ziel].name; hud.untertitel = Gebiete.D[ziel].unter; hud.schlaege = int(Gebiete.D[ziel].schlag)
 	await create_tween().tween_property(hud, "fade", 1.0, 0.5).finished
 	for i in 3: await get_tree().process_frame
-	Gebiete.lade()
+	Game.menu_open = false; Gebiete.lade()
 
 # --- Boden, Licht und Bauteile ---
 ## Feste Koerper aus dem Bauplan der Kulisse: Mitte, Groesse, Drehung, Neigung
